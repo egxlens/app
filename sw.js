@@ -1,7 +1,7 @@
 // EGX Lens PWA service worker (v2.4) - offline app shell + last-data fallback.
 // App shell is precached; data API responses are cached network-first so the
 // app opens offline with the last fetched prices.
-const VERSION = 'egxlens-pwa-v36'; // bump every release so installed PWAs pick up the new shell on next load
+const VERSION = 'egxlens-pwa-v37'; // bump every release so installed PWAs pick up the new shell on next load
 const SHELL = 'shell-' + VERSION;
 const DATA = 'data-' + VERSION;
 const PRECACHE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -34,6 +34,28 @@ self.addEventListener('fetch', (e) => {
   // The download page + APK zip must always come fresh from the network:
   // a cached zip would hand buyers a stale APK after an update.
   if (url.pathname.indexOf('/dl/') !== -1) return;
+
+  // v4.1: studio-voice clips for the daily picks' narration. The manifest is
+  // network-first (fresh key map), clips cache-first (same filename per day,
+  // so the cache stays small and replay works offline).
+  if (url.origin === self.location.origin && url.pathname.indexOf('/audio/') !== -1) {
+    if (url.pathname.indexOf('voice.json') !== -1) {
+      e.respondWith(
+        fetch(req).then((res) => {
+          if (res && res.ok) { const copy = res.clone(); caches.open(DATA).then((c) => c.put(req, copy)).catch(() => {}); }
+          return res;
+        }).catch(() => caches.match(req).then((hit) => hit || Response.error()))
+      );
+    } else {
+      e.respondWith(
+        caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+          if (res && res.ok) { const copy = res.clone(); caches.open(DATA).then((c) => c.put(req, copy)).catch(() => {}); }
+          return res;
+        }))
+      );
+    }
+    return;
+  }
 
   if (DATA_HOSTS.indexOf(url.host) !== -1) {
     // Data/fonts: network first, fall back to last cached copy when offline.
