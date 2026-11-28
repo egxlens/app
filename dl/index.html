@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محو أمية المتداولين — نزّل التطبيق</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+    background: #0b1220; color: #e8eef7;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+.page { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.card { width: 100%; max-width: 380px; text-align: center; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-size: 24px; font-weight: 800; color: #fff; }
+.btn {
+    display: block; background: #2fd0a5; color: #062018;
+    font-size: 21px; font-weight: 800; text-decoration: none;
+    padding: 18px 20px; border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(47, 208, 165, .35);
+}
+.btn:active { transform: scale(.97); }
+.steps { display: flex; flex-direction: column; gap: 14px; text-align: right; font-size: 17px; line-height: 1.7; color: #c7d3e5; }
+.steps b {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #1d4a3e; color: #4ade80; font-size: 15px; margin-left: 8px;
+}
+.one { font-size: 17px; line-height: 1.8; color: #c7d3e5; }
+.note { border-top: 1px solid #22314d; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.big { font-size: 18px; color: #fff; }
+</style>
+</head>
+<body>
+<div class="page"><div class="card" id="card"></div></div>
+<script>
+(function () {
+    var ua = navigator.userAgent || '';
+    var inApp = /(; wv\)|WhatsApp|FBAN|FBAV|FB_IAB|Messenger|Instagram|Telegram|TikTok|musical_ly|Line\/|Twitter)/i.test(ua);
+    var isAndroid = /Android/i.test(ua);
+    var isIphone = /iPhone|iPad|iPod/i.test(ua);
+    var PAGE = 'https://egxlens.github.io/app/dl/';
+    var APP = 'https://egxlens.github.io/app/';
+    var card = document.getElementById('card');
+
+    function h(html) { card.innerHTML = html; }
+    var title = '<h1>محو أمية المتداولين</h1>';
+
+    if (inApp && isAndroid) {
+        var intent = 'intent://egxlens.github.io/app/dl/#Intent;scheme=https;action=android.intent.action.VIEW;' +
+            'S.browser_fallback_url=' + encodeURIComponent(PAGE) + ';end';
+        h(title +
+          '<p class="one">المتصفح ده مش بيحمّل ملفات. خطوة واحدة الأول:</p>' +
+          '<a class="btn" href="' + intent + '">افتح الصفحة في كروم ←</a>' +
+          '<p class="one">وبعدين دوس الزرار الأخضر اللي هيظهرلك.</p>');
+        return;
+    }
+    if (inApp) {
+        h(title +
+          '<p class="one big">دوس ⋯ أو زرار المشاركة وافتح اللينك في سفاري أو كروم، وبعدها ارجع للزرار.</p>');
+        return;
+    }
+    if (isIphone) {
+        h(title +
+          '<a class="btn" href="' + APP + '">افتح التطبيق ←</a>' +
+          '<div class="steps">' +
+          '<div><b>١</b> دوس الزرار الأخضر — التطبيق هيشتغل في سفاري</div>' +
+          '<div><b>٢</b> دوس زرار المشاركة (المربع اللي طالع منه سهم)</div>' +
+          '<div><b>٣</b> اختار «إضافة إلى الشاشة الرئيسية» — التطبيق هيبقى أيقونة عندك ✅</div>' +
+          '</div>');
+        return;
+    }
+    h(title +
+      '<a class="btn" href="egx-lens.zip" download>⬇ نزّل التطبيق</a>' +
+      '<div class="steps">' +
+      '<div><b>١</b> دوس الزرار الأخضر — ملف التطبيق بينزل</div>' +
+      '<div><b>٢</b> افتح الملف اللي نزل ودوس على التطبيق اللي جواه</div>' +
+      '<div><b>٣</b> لو الموبايل سألك، دوس «سماح» — خلاص ✅</div>' +
+      '</div>' +
+      '<div class="note">' +
+      '<p class="one big">عندك نسخة أقدم من ٣.٥ على موبايلك؟</p>' +
+      '<div class="steps">' +
+      '<div><b>١</b> نزّل الإصدار الجديد وسطّبه بالخطوات اللي فوق</div>' +
+      '<div><b>٢</b> افتحه واكتب كود التفعيل بتاعك تاني — نفس الكود شغال</div>' +
+      '<div><b>٣</b> لو عايز بياناتك القديمة: من النسخة القديمة دوس أدوات ← «جهّز النسخة» وانسخ النص، وفي الجديدة أدوات ← الصقه ودوس «استرجع»</div>' +
+      '<div><b>٤</b> امسح النسخة القديمة من موبايلك</div>' +
+      '</div></div>');
+})();
+</script>
+</body>
+</html>
