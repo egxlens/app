@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Scan EGX tickers on Yahoo Finance, rank opportunities, emit src/sniper.ts."""
+import json, math, os, time, urllib.request, sys
+
+CANDIDATES = ['COMI','ETEL','SWDY','HRHO','NIPH','SEIG','TMGH','EAST','ABUK','MFPC','SKPC','ALCN','AMOC','ISPH','CLHO','ORAS','ORWE','PHDC','TALM','HELI','JUFO','BTFH','RAYA','FWRY','ADIB','CIRA','MASR','ACAMD','ARCC','CCAP','OCDI','ATQA','MCQE','PRCL','ISMQ','EMFD','AMER','EGTS','ORHD','EFID','SUGR','BINV','CICH','CSAG','DOMT','AMIA','MTIE','ASCM','POUL','EGBE','ATLC','ELEC','GTWL','MPCI','BIOC','ZMID','MAAL','LUTS','AMES','LCSW','EGAL','GBCO','INFI','MPCO','KABO','EGCH','EFIH','ARAB','SVCE','ZEOT','MBSC','AJWA','MCRO','CANA','HDBK','PHAR','ELSH','AFMC','COSG','MENA','ACGC','AIFI','ETRS','SCEM','OIH','RUBX','GRCA','DTPP','ICFC','CERA','MPRC','CAED','GIHD','IEEC','KZPC','SIPC','ENGC','MHOT','COPR','GDWA','RMDA','MBEG','EEII','SAUD','CCRS','RACC','GGCC','DAPH','ELKA','SDTI','FAIT','MOSC','PRDC','SPIN','UEGC','IRON','MICH','PRMH','MOIN','MILS','NCCW','MOED','ASPI','AXPH','OFH','AREH','SNFC','MOIL','DSCW','UNIP','EGREF','CNFN','ADCI','NINH','ROTO','CIEB','EHDR','EXPA','CPCI','SMFR','EFIC','OBRI','AALR','SPMD','FAITA','ODIN','MEPA','ADPC','RREI','CEFM','ISMA','KWIN','NHPS','SCFM','ICID','EASB','OLFI','EGAS','IFAP','GSSC','ALUM','EBSC','IDRE','NAHO','UNIT','OCPH','EALR','WKOL','FERC','AFDI','EPCO','MIPH','SCTS','ECAP','EDFM','UEFM','MFSC','GMCI','PHTV','ELWA','WCDF','EGSA','NEDA','MMAT','EOSB','RAKT','ELNA','TRTO']
+
+EGX_HEADERS = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json', 'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
+
+def egx_market_watch():
+    """One official EGX market-watch snapshot, keyed by Reuters symbol."""
+    url = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
+    try:
+        req = urllib.request.Request(url, headers=EGX_HEADERS)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read())
+        items = d['data']['data'] if isinstance(d.get('data'), dict) else d['data']
+        out = {}
+        for it in items:
+            sym = (it.get('reuters') or '').replace('.CA', '').strip()
+            close = it.get('closePrice')
+            if sym and close is not None:
+                out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime')}
+        return out or None
+    except Exception as e:
+        print('EGX market-watch FAILED:', e, file=sys.stderr)
+        return None
+
+def egx_market_status():
+    """Official EGX market status: (status_Ar, statusDate) or None."""
+    url = 'https://beta.egx.com.eg/api/bff/egx/market-status'
+    try:
+        req = urllib.request.Request(url, headers=EGX_HEADERS)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read())
+        dd = d.get('data') or {}
+        return dd.get('status_Ar') or dd.get('status') or '', dd.get('statusDate') or ''
+    except Exception as e:
+        print('EGX market-status FAILED:', e, file=sys.stderr)
+        return None
+
+def fetch(sym):
+    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}.CA?range=1y&interval=1d'
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.loads(r.read())
+    except Exception as e:
+        return None
+    res = d.get('chart', {}).get('result')
+    if not res: return None
+    res = res[0]
+    ts = res.get('timestamp') or []
+    q = res['indicators']['quote'][0]
+    bars = []
+    for i, t in enumerate(ts):
+        c, h, l, o = q['close'][i], q['high'][i], q['low'][i], q['open'][i]
+        v = q['volume'][i] or 0
+        if c is None or h is None or l is None: continue
+        bars.append(dict(t=t*1000, o=o or c, h=h, l=l, c=c, v=v))
+    if len(bars) < 130: return None
+    name = (res.get('meta') or {}).get('longName') or sym
+    return name, bars
+
+def sma(vals, n):
+    return sum(vals[-n:]) / n if len(vals) >= n else None
+
+def atr14(bars):
+    trs = []
+    for i in range(max(1, len(bars)-15), len(bars)):
+        b, pc = bars[i], bars[i-1]['c']
+        trs.append(max(b['h']-b['l'], abs(b['h']-pc), abs(b['l']-pc)))
+    return sum(trs)/len(trs) if trs else None
+
+def levels(bars, current_price=None):
+    """Replicate the App.tsx approach loosely: swing highs/lows over 6m + floor pivots."""
+    recent = bars[-126:]
+    highs = [b['h'] for b in recent]; lows = [b['l'] for b in recent]
+    last = current_price if current_price is not None else bars[-1]['c']
+    # swing points
+    res, sup = [], []
+    for i in range(2, len(recent)-2):
+        h = recent[i]['h']; l = recent[i]['l']
+        if h == max(x['h'] for x in recent[i-2:i+3]): res.append(h)
+        if l == min(x['l'] for x in recent[i-2:i+3]): sup.append(l)
+    # floor pivots from last month
+    m = bars[-21:]
+    p = (max(b['h'] for b in m) + min(b['l'] for b in m) + m[-1]['c']) / 3
+    res += [2*p - min(b['l'] for b in m)]
+    sup += [2*p - max(b['h'] for b in m)]
+    res = sorted({round(x,3) for x in res if x > last})
+    sup = sorted({round(x,3) for x in sup if x < last}, reverse=True)
+    return sup, res
+
+def touch_count(bars, level, pct=0.008):
+    visits, touching = 0, False
+    for b in bars[-126:]:
+        hit = abs(b['l']-level)/level <= pct or (b['l'] <= level <= b['h'])
+        if hit and not touching:
+            visits += 1
+        touching = hit
+    return visits
+
+def empirical_days(bars, entry, stop, t1):
+    durs = []
+    for i in range(len(bars)-130, len(bars)-3):
+        if i < 0: continue
+        c = bars[i]['c']
+        if not (entry * 0.995 <= c <= entry * 1.02): continue
+        for j in range(i+1, min(i+41, len(bars))):
+            if bars[j]['l'] <= stop: break
+            if bars[j]['h'] >= t1:
+                durs.append(j - i); break
+    if len(durs) >= 2:
+        durs.sort()
+        return durs[len(durs)//2]
+    return None
+
+def pattern(b):
+    rng = b['h'] - b['l']
+    if rng <= 0: return None
+    body = abs(b['c'] - b['o']); bull = b['c'] >= b['o']
+    lw = min(b['c'], b['o']) - b['l']; uw = b['h'] - max(b['c'], b['o'])
+    if bull and lw >= rng*0.45 and uw <= rng*0.2: return 'hammer'
+    if bull and body >= rng*0.65: return 'marubozu'
+    return None
+
+def bucket_of(days):
+    """Trade-duration bucket matching the chart tab's horizon chips."""
+    if days is None: return 'swing'
+    if days <= 3: return 'spec'
+    if days <= 14: return 'swing'
+    return 'inv'
+
+def risk_tier(atr, close):
+    """Same thresholds as the chart risk chip: ATR14/price."""
+    if not atr or not close: return None
+    r = atr / close
+    if r < 0.02: return 'low'
+    if r <= 0.035: return 'mid'
+    return 'high'
+
+def volatility_fields(bars, close):
+    """v3.8 (Ahmed): data for the طياري (speculative) warning - ATR14 as % of
+    price and average 20-session turnover in EGP. Presentation only."""
+    atr = atr14(bars)
+    atr_pct = round(atr / close * 100, 1) if atr and close else None
+    vavg = sma([b['v'] for b in bars if b['v'] > 0][-20:] or [0], 20)
+    turn20 = round(vavg * close, -3) if vavg and close else None
+    return atr_pct, turn20
+
+def is_tayari(close, atr_pct, turn20):
+    """v3.8 (Ahmed): mirror of src/tayari.ts - speculative / penny flag for the
+    الأسهم الطيارة screen. Any one condition flags the stock."""
+    if not close or close <= 0: return False
+    if close < 1: return True
+    if turn20 is not None and turn20 < 750000: return True
+    if close < 5 and atr_pct is not None and atr_pct > 4: return True
+    if atr_pct is not None and atr_pct > 7: return True
+    return False
+
+def duration_label(days):
+    n = ar(days, 0)
+    if days <= 1: return 'جلسة أو اتنين'
+    if days <= 5: return 'أيام قليلة (~' + n + ' جلسات)'
+    if days <= 12: return 'أسبوع لأسبوعين (~' + n + ' جلسات)'
+    if days <= 25: return '٢ لـ٤ أسابيع (~' + n + ' جلسة)'
+    return 'أكتر من شهر (~' + n + ' جلسة)'
+
+AR_DIG = str.maketrans('0123456789.', '٠١٢٣٤٥٦٧٨٩.')
+def ar(x, nd=2):
+    return f'{x:.{nd}f}'.translate(AR_DIG)
+
+# v3.6 (Ahmed): استثمار gets its own honest long-horizon pass instead of
+# whatever the short-term scan happened to tag >14 sessions (usually nothing).
+# Selection only: long-term uptrend + price near a MAJOR (well-tested) support.
+# The entry/stop/target shown reuse the exact same level and stop math as the
+# short-term pass; only the candidate filter and the target choice differ
+# (farthest of 3 resistances, mirroring the chart tab's استثمار horizon).
+def analyze_inv(sym, name, bars, current_price=None):
+    last = bars[-1]
+    close = current_price if current_price is not None else last['c']
+    closes = [b['c'] for b in bars]
+    s50, s100 = sma(closes, 50), sma(closes, 100)
+    if s50 is None or s100 is None: return None
+    if not (close > s100 and s50 > s100): return None  # long-horizon uptrend
+    sup, res = levels(bars, close)
+    if not sup: return None
+    support = sup[0]
+    dist = (close - support) / close
+    if dist < -0.005 or dist > 0.06: return None
+    entry = round(close, 3)  # near the major support
+    touches = touch_count(bars, support)
+    if touches < 3: return None  # major = tested
+    stop = round(support * 0.97, 3)  # buffer below historical support; entry is current EGX snapshot close
+    hi52 = max(b['h'] for b in bars)
+    # farthest of the first 3 resistances, like the chart tab's استثمار horizon
+    t1 = res[2] if len(res) > 2 else (res[1] if len(res) > 1 else (res[0] if res else None))
+    far = 'أبعد مقاومة في البيانات'
+    if t1 is None or t1 < entry * 1.06:
+        if hi52 >= close * 1.08:
+            t1, far = hi52, 'أعلى سعر في سنة'
+        else:
+            return None
+    t1 = round(t1, 3)
+    risk = entry - stop; rew = t1 - entry
+    if risk <= 0 or rew / risk < 1.5: return None
+    atr = atr14(bars)
+    score = touches + min(rew / risk, 3) + min(((t1 - close) / close) * 25, 3)
+    reason = ('اتجاه صاعد على المدى الطويل (متوسط ٥٠ يوم فوق ١٠٠ يوم والسعر فوقهم)، والسعر قريب من دعم رئيسي ' + ar(entry) +
+              ' ارتد منه حوالي ' + ar(touches, 0) + ' مرات في ٦ شهور — الهدف المعروض هو ' + far + ' ' + ar(t1) +
+              ' والوقف ' + ar(stop) + ' تحت الدعم')
+    return dict(sym=sym, name=name, close=round(close,3), entry=entry, stop=stop, t1=t1,
+                rr=round(rew/risk,2), days=None, duration='٣ لـ٦ شهور (مدة طويلة)',
+                bucket='inv', risk=risk_tier(atr, close) or 'mid',
+                atrPct=volatility_fields(bars, close)[0], turn20=volatility_fields(bars, close)[1],
+                reason=reason, score=round(score,2), last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
+
+# Closest-to-qualifying: real uptrends whose price is just too far above their
+# major support today. Shown under a clear "watch, don't enter" label when
+# استثمار has no picks — never dressed up as opportunities.
+def analyze_inv_near(sym, name, bars, current_price=None):
+    last = bars[-1]
+    close = current_price if current_price is not None else last['c']
+    closes = [b['c'] for b in bars]
+    s50, s100 = sma(closes, 50), sma(closes, 100)
+    if s50 is None or s100 is None: return None
+    if not (close > s100 and s50 > s100): return None
+    sup, _ = levels(bars, close)
+    if not sup: return None
+    support = sup[0]
+    dist = (close - support) / close
+    if dist <= 0.06 or dist > 0.2: return None
+    entry = round(close, 3)
+    touches = touch_count(bars, support)
+    if touches < 3: return None
+    atr_pct, turn20 = volatility_fields(bars, close)
+    return dict(sym=sym, name=name, close=round(close,3), distPct=dist*100, touches=touches,
+                atrPct=atr_pct, turn20=turn20,
+                note='اتجاهه صاعد على المدى الطويل، بس سعره أعلى من دعمه الرئيسي ' + ar(entry) +
+                     ' بحوالي ' + ar(dist*100, 1) + '٪ — الفكرة الاستثمارية تتحسن لو قرب من الدعم تاني')
+
+def analyze(sym, name, bars, current_price=None):
+    last = bars[-1]
+    close = current_price if current_price is not None else last['c']
+    closes = [b['c'] for b in bars]
+    s20, s50 = sma(closes, 20), sma(closes, 50)
+    sup, res = levels(bars, close)
+    if not sup or not res: return None
+    support = sup[0]
+    dist = (close - support) / close
+    if dist < -0.005 or dist > 0.03: return None  # near historical support only
+    entry = round(close, 3)
+    t1 = res[0]
+    stop = round(support * 0.97, 3)
+    risk = entry - stop; rew = t1 - entry
+    if risk <= 0 or rew / risk < 1.2: return None
+    touches = touch_count(bars, support)
+    if touches < 3: return None
+    atr = atr14(bars)
+    days = empirical_days(bars, entry, stop, t1)
+    if days is None and atr:
+        days = max(2, round((t1 - entry) / (atr * 0.6)))
+    vavg = sma([b['v'] for b in bars if b['v'] > 0][-20:] or [0], 20)
+    vol_ok = False if current_price is not None else (vavg and last['v'] >= vavg * 0.9)
+    above20 = s20 and close >= s20
+    above50 = s50 and close >= s50
+    pat = None if current_price is not None else pattern(last)
+    score = 0
+    score += touches
+    if above50: score += 2
+    if above20: score += 1
+    if vol_ok: score += 2
+    if pat: score += 1.5
+    score += min(rew/risk, 3)
+    # reason line
+    bits = [f'الدخول التعليمي عند لقطة الإغلاق {ar(entry)}، وأقرب دعم تاريخي {ar(support)} ارتد منه حوالي {ar(touches,0)} مرات في ٦ شهور']
+    if current_price is not None: bits.append('السعر الحالي من لقطة البورصة الرسمية؛ الدعوم والمقاومات من تاريخ Yahoo حتى ' + time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
+    if above50: bits.append('فوق متوسط ٥٠ يوم')
+    elif above20: bits.append('فوق متوسط ٢٠ يوم')
+    if vol_ok: bits.append('والتداول ماشي كويس')
+    if pat == 'hammer': bits.append('والشمعة الأخيرة هامر')
+    elif pat == 'marubozu': bits.append('والشمعة الأخيرة صاعدة قوية')
+    reason = '، '.join(bits)
+    return dict(sym=sym, name=name, close=round(close,3), entry=entry, stop=stop, t1=t1,
+                rr=round(rew/risk,2), days=days, duration=duration_label(days or 99),
+                bucket=bucket_of(days), risk=risk_tier(atr, close) or 'mid',
+                atrPct=volatility_fields(bars, close)[0], turn20=volatility_fields(bars, close)[1],
+                reason=reason, score=round(score,2), touches=touches,
+                last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
+
+SNAP_APPLY = "\nexport const SNIPER_BAKED_GEN = SNIPER_GEN;\n// Fresh-data hook: snap-boot.ts passes a validated daily snapshot (same shapes as the exports above). Arrays/objects are\n// refilled in place and the text/number exports are live bindings, so every importer sees the new values.\nexport function applySnap(s: any): boolean {\n  try {\n    const okPick = (x: any) => x && typeof x.sym === 'string' && [x.close, x.entry, x.stop, x.t1].every((n: any) => typeof n === 'number' && isFinite(n) && n > 0);\n    if (!s || typeof s !== 'object' || s.v !== 1) return false;\n    if (!Array.isArray(s.SNIPER_PICKS) || s.SNIPER_PICKS.length > 40 || !s.SNIPER_PICKS.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV) || s.SNIPER_INV.length > 40 || !s.SNIPER_INV.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV_NEAR) || !Array.isArray(s.TAYARI_LIST) || s.TAYARI_LIST.length > 400) return false;\n    if (!s.EGX_SNAPSHOT_MOVERS || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.up) || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.dn)) return false;\n    if (!s.EGX_SNAPSHOT_PRICES || typeof s.EGX_SNAPSHOT_PRICES !== 'object' || !s.SNIPER_EGX || typeof s.SNIPER_EGX !== 'object') return false;\n    if (![s.SNIPER_AT, s.SNIPER_LAST_DATE, s.SNIPER_SOURCE_LABEL, s.SNIPER_TECHNICAL_DATE].every((t: any) => typeof t === 'string' && t.length > 0)) return false;\n    if (typeof s.SNIPER_UNIVERSE !== 'number' || typeof s.SNIPER_GEN !== 'number' || s.SNIPER_GEN <= SNIPER_GEN) return false;\n    const fill = (a: any[], b: any[]) => { a.length = 0; for (const x of b) a.push(x); };\n    const fillO = (a: any, b: any) => { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, b); };\n    fill(SNIPER_PICKS, s.SNIPER_PICKS); fill(SNIPER_INV, s.SNIPER_INV); fill(SNIPER_INV_NEAR, s.SNIPER_INV_NEAR); fill(TAYARI_LIST, s.TAYARI_LIST);\n    fillO(EGX_SNAPSHOT_MOVERS, s.EGX_SNAPSHOT_MOVERS); fillO(EGX_SNAPSHOT_PRICES, s.EGX_SNAPSHOT_PRICES); fillO(SNIPER_EGX, s.SNIPER_EGX);\n    SNIPER_AT = s.SNIPER_AT; SNIPER_LAST_DATE = s.SNIPER_LAST_DATE; SNIPER_SOURCE_LABEL = s.SNIPER_SOURCE_LABEL;\n    SNIPER_TECHNICAL_DATE = s.SNIPER_TECHNICAL_DATE; SNIPER_UNIVERSE = s.SNIPER_UNIVERSE; SNIPER_GEN = s.SNIPER_GEN;\n    return true;\n  } catch { return false; }\n}\n"
+SNAP_LETS = ['SNIPER_AT', 'SNIPER_LAST_DATE', 'SNIPER_SOURCE_LABEL', 'SNIPER_TECHNICAL_DATE', 'SNIPER_UNIVERSE']
+def snap_finalize(js):
+    """Live bindings + applySnap so the app can load the daily snapshot without a new install."""
+    import re as _re
+    for n in SNAP_LETS:
+        js = _re.sub(r'^export const %s =' % n, 'export let %s =' % n, js, flags=_re.M)
+    js = _re.sub(r'^export let SNIPER_AT =', 'export let SNIPER_GEN = %d;\nexport let SNIPER_AT =' % int(time.time()), js, count=1, flags=_re.M)
+    return js + SNAP_APPLY
+
+def main():
+    egx = egx_market_watch()
+    if not egx:
+        raise SystemExit('Official EGX market-watch snapshot unavailable; refusing to refresh snapshot.')
+    missing_egx = [sym for sym in CANDIDATES if sym not in egx]
+    if missing_egx:
+        raise SystemExit('Official EGX snapshot missing ' + str(len(missing_egx)) + ' candidate symbols; refusing mixed-date refresh: ' + ','.join(missing_egx))
+    mstat = egx_market_status()
+    out, inv_all, near_all = [], [], []
+    tayari_all = []
+    covered, failed = [], []
+    for sym in CANDIDATES:
+        r = fetch(sym)
+        if not r:
+            failed.append(sym); print(f'{sym}: NO DATA', file=sys.stderr); continue
+        name, bars = r
+        covered.append(sym)
+        cl = float(egx[sym]['closePrice'])
+        ap, tn = volatility_fields(bars, cl)
+        if is_tayari(cl, ap, tn):
+            tayari_all.append(dict(sym=sym, name=name, close=cl, atrPct=ap, turn20=tn))
+        a = analyze(sym, name, bars, current_price=cl)
+        if a: out.append(a)
+        ai = analyze_inv(sym, name, bars, current_price=cl)
+        if ai: inv_all.append(ai)
+        else:
+            an = analyze_inv_near(sym, name, bars, current_price=cl)
+            if an: near_all.append(an)
+        time.sleep(0.4)
+    out.sort(key=lambda x: -x['score'])
+    inv_all.sort(key=lambda x: -x['score'])
+    near_all.sort(key=lambda x: (-x['touches'], x['distPct']))
+    egx_verified, egx_dropped = False, []
+    print('covered:', len(covered), covered)
+    print('no data:', failed)
+    print('opportunities:', len(out))
+    for o in out:
+        print(json.dumps(o, ensure_ascii=False))
+    top = out[:15]
+    inv_top = [o for o in inv_all if not any(p['sym'] == o['sym'] for p in top)][:5]
+    inv_near = [o for o in near_all if not any(p['sym'] == o['sym'] for p in top) and not any(p['sym'] == o['sym'] for p in inv_top)][:5]
+    months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+    ct = time.gmtime(time.time() + 2*3600)
+    day = str(ct.tm_mday).translate(AR_DIG); mon = months[ct.tm_mon-1]; yr = str(ct.tm_year).translate(AR_DIG)
+    h = ct.tm_hour % 12 or 12; hh = str(h).translate(AR_DIG); mm = ('%02d' % ct.tm_min).translate(AR_DIG)
+    part = 'صباحا' if ct.tm_hour < 12 else 'عصرا'
+    ts = f'{day} {mon} {yr} الساعة {hh}:{mm} {part} بتوقيت القاهرة'
+    js = '// AUTO-GENERATED snapshot at publish time by scan_sniper.py\n'
+    js += 'export const SNIPER_AT = ' + json.dumps(ts) + ';\n'
+    js += 'export const SNIPER_LAST_DATE = ' + json.dumps('2026-11-29') + ';\n'
+    js += 'export const SNIPER_SOURCE_LABEL = ' + json.dumps('بورصة مصر · لقطة 29 نوفمبر', ensure_ascii=False) + ';\n'
+    js += 'export const SNIPER_TECHNICAL_DATE = ' + json.dumps((out or inv_all)[0]['last_date'] if (out or inv_all) else '') + ';\n'
+    basket = ['COMI','ETEL','SWDY','HRHO','TMGH','EAST','ABUK','MFPC','SKPC','ALCN','AMOC','ISPH','ORAS','ORWE','PHDC','TALM','JUFO','BTFH','FWRY','ADIB','EFIH','CLHO','ORHD','EMFD','SUGR','CIRA']
+    mover_rows = []
+    for sym in basket:
+        row = egx.get(sym) or {}
+        try:
+            c, prev = float(row['closePrice']), float(row['prevClose'])
+            if prev > 0:
+                mover_rows.append(dict(sym=sym, close=c, chg=(c/prev-1)*100))
+        except (TypeError,ValueError,KeyError): pass
+    mover_rows.sort(key=lambda x: x['chg'])
+    js += 'export const EGX_SNAPSHOT_MOVERS = ' + json.dumps(dict(up=sorted(mover_rows,key=lambda x:-x['chg'])[:3],dn=mover_rows[:3],date='2026-11-29',at=int(time.time()*1000),n=len(mover_rows)), ensure_ascii=False) + ';\n'
+    snapshot_prices = {}
+    for sym, row in egx.items():
+        try:
+            snapshot_prices[sym] = {k: float(row[k]) if k in ('closePrice','prevClose','openPrice','high','low') and row.get(k) is not None else row.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime')}
+        except (TypeError,ValueError): pass
+    js += 'export const EGX_SNAPSHOT_PRICES = ' + json.dumps(snapshot_prices, ensure_ascii=False) + ';\n'
+
+    js += 'export interface SniperPick { sym: string; name: string; close: number; entry: number; stop: number; t1: number; rr: number; days: number | null; duration: string; bucket: \'spec\' | \'swing\' | \'inv\'; risk: \'low\' | \'mid\' | \'high\'; reason: string; atrPct?: number | null; turn20?: number | null }\n'
+    js += 'export const SNIPER_PICKS: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','touches','last_date')} for o in top], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export const SNIPER_INV: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','last_date')} for o in inv_top], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export type InvNear = { sym: string; name: string; close: number; note: string; atrPct?: number | null; turn20?: number | null }\n'
+    js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export const SNIPER_UNIVERSE = ' + json.dumps(len(covered)) + ';\n'
+    tayari_all.sort(key=lambda x: -(x['atrPct'] or 0))
+    js += 'export type TayariRow = { sym: string; name: string; close: number; atrPct: number | null; turn20: number | null }\n'
+    js += 'export const TAYARI_LIST: TayariRow[] = ' + json.dumps(tayari_all, ensure_ascii=False, indent=1) + ';\n'
+    mstat_ar = mstat[0] if mstat else ''
+    egx_dropped = list(dict.fromkeys(egx_dropped))  # a symbol can drop from both lists
+    egx_meta = dict(verified=egx_verified, dropped=0, droppedSyms=[], marketAr=mstat_ar, snapshotDate='2026-11-29', technicalDate=(out or inv_all)[0]['last_date'] if (out or inv_all) else '')
+    js += 'export const SNIPER_EGX = ' + json.dumps(egx_meta, ensure_ascii=False) + ';\n'
+    # v4.1: sidecar for the studio-voice pipeline (make_voice_texts.py): full
+    # pick dicts incl. touches, which sniper.ts strips. Additive; no logic change.
+    OUT_DIR = os.environ.get('EGX_OUT_DIR', '/downloads/egx-lens')
+    os.makedirs(OUT_DIR + '/out', exist_ok=True)
+    # v4.3.2 (Ahmed): 'all'/'all_inv' = every stock with a valid trade, for the
+    # automatic edge-tts voice pipeline (additive; picks/inv unchanged).
+    json.dump({'picks': top, 'inv': inv_top, 'all': out, 'all_inv': inv_all}, open(OUT_DIR + '/out/voice-picks.json', 'w'), ensure_ascii=False)
+    js = snap_finalize(js)
+    _tp = (OUT_DIR + '/sniper.ts') if os.environ.get('EGX_OUT_DIR') else '/downloads/egx-lens/src/sniper.ts'
+    open(_tp, 'w').write(js)
+    print('wrote src/sniper.ts with', len(top), 'picks +', len(inv_top), 'inv +', len(inv_near), 'inv-near')
+
+main()
