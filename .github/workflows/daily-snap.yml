@@ -1,0 +1,43 @@
+name: daily-snap
+# Refreshes snap.json (sniper picks, EGX snapshot, movers) by itself. Free GitHub Actions, no tokens needed.
+# Times are UTC. Sun-Thu after the EGX close, plus a pre-open refresh. Run it by hand from the Actions tab if needed.
+on:
+  schedule:
+    - cron: '45 13 * * 0-4'
+    - cron: '15 7 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: daily-snap
+  cancel-in-progress: false
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan and build snap.json
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          EGX_OUT_DIR="$RUNNER_TEMP/out" python _datajob/scan_sniper.py
+          EGX_SNIPER_TS="$RUNNER_TEMP/out/sniper.ts" python _datajob/make_snap.py "$RUNNER_TEMP/snap.json"
+          python - <<'PY'
+          import json, os, sys
+          d = json.load(open(os.environ['RUNNER_TEMP'] + '/snap.json'))
+          if not d.get('SNIPER_PICKS') or not d.get('EGX_SNAPSHOT_PRICES'):
+              sys.exit('refusing to publish an empty snapshot')
+          print('ok gen', d['SNIPER_GEN'], 'picks', len(d['SNIPER_PICKS']), 'prices', len(d['EGX_SNAPSHOT_PRICES']))
+          PY
+          cp "$RUNNER_TEMP/snap.json" snap.json
+      - name: Commit snap.json
+        run: |
+          git config user.name "egx-daily"
+          git config user.email "egx-daily@users.noreply.github.com"
+          git add snap.json
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "snap $(date -u +%Y%m%d-%H%M)"
+          git push
