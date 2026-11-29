@@ -1,5 +1,301 @@
-{"v":1,"chapters":[
-{"id":"c1","title":"البورصة من الصفر","sub":"المحاضرة الأولى: أساسيات السوق","videos":[]},
-{"id":"c2","title":"المصطلحات ووقف الخسارة","sub":"الكلام اللي لازم تفهمه قبل أول صفقة","videos":[]},
-{"id":"c3","title":"الدعم والمقاومة","sub":"المحاضرة التانية: إزاي تقرأ المستويات","videos":[]}
-]}
+{
+"v": 2,
+"chapters": [
+{
+"id": "c-candles",
+"title": "الشموع",
+"sub": "قراءة الشمعة وأشهر الأشكال",
+"videos": [
+{
+"id": "igjhkk3LjEk",
+"title": "الشموع الغريبة والسيولة",
+"yt": "igjhkk3LjEk"
+},
+{
+"id": "mQqwlVJUAjg",
+"title": "اقرأ الهيكل قبل ما تسمي الشمعة",
+"yt": "mQqwlVJUAjg"
+},
+{
+"id": "1YNqBgLw7G8",
+"title": "الشمعة بتسجّل إيه؟",
+"yt": "1YNqBgLw7G8"
+},
+{
+"id": "WbTBFqKrYUM",
+"title": "نفس الشمعة، حركتين مختلفتين؟",
+"yt": "WbTBFqKrYUM"
+},
+{
+"id": "6IvsYWrtaRo",
+"title": "نفس الشمعة، فترة مختلفة",
+"yt": "6IvsYWrtaRo"
+},
+{
+"id": "mzpAi-v43IQ",
+"title": "الأخضر مش معناه أعلى من امبارح",
+"yt": "mzpAi-v43IQ"
+},
+{
+"id": "hqPMXVVtQds",
+"title": "إغلاق امبارح مش لازم يبقى افتتاح النهارده",
+"yt": "hqPMXVVtQds"
+},
+{
+"id": "EUZWAJExTwA",
+"title": "لازم السهم يرجع لسعره القديم؟",
+"yt": "EUZWAJExTwA"
+},
+{
+"id": "mouX-cYvVp8",
+"title": "هامر ولا راجل مشنوق؟ المكان يفرق",
+"yt": "mouX-cYvVp8"
+},
+{
+"id": "XOkf3n_S9O0",
+"title": "الشهاب والمطرقة المقلوبة",
+"yt": "XOkf3n_S9O0"
+},
+{
+"id": "4XmpJMMfCz4",
+"title": "قاع الملقاط والتلات جنود: بص على التركيب",
+"yt": "4XmpJMMfCz4"
+},
+{
+"id": "BxiZm54bhQ4",
+"title": "دعم مستهلك ولا مجرد حركة عرضية؟",
+"yt": "BxiZm54bhQ4"
+}
+]
+},
+{
+"id": "c-trend",
+"title": "خطوط الاتجاه والنماذج",
+"sub": "الاتجاه والكسر والنماذج السعرية",
+"videos": [
+{
+"id": "sG6I8nJF7KE",
+"title": "رسم خط الاتجاه",
+"yt": "sG6I8nJF7KE"
+},
+{
+"id": "4pvktL4ZYC8",
+"title": "الاتجاه غير خط الاتجاه",
+"yt": "4pvktL4ZYC8"
+},
+{
+"id": "-O_RsRlPJ-8",
+"title": "مد الخط بعد كسره",
+"yt": "-O_RsRlPJ-8"
+},
+{
+"id": "yFwpyxr342E",
+"title": "كسر الخط مش انعكاس مؤكد",
+"yt": "yFwpyxr342E"
+},
+{
+"id": "Feaxg9eTGOc",
+"title": "خدعة زاوية الشارت",
+"yt": "Feaxg9eTGOc"
+},
+{
+"id": "LpwY2euPE0E",
+"title": "اللاين تشارت يبسّط، لكنه بيخفي تفاصيل",
+"yt": "LpwY2euPE0E"
+},
+{
+"id": "APL2q9-YO54",
+"title": "طرق الدخول والاتجاه مش منفصلين",
+"yt": "APL2q9-YO54"
+},
+{
+"id": "QVSFOFIS6s8",
+"title": "التأكيد مش بديل لخطة الوقف",
+"yt": "QVSFOFIS6s8"
+},
+{
+"id": "eB9bWwdCaOI",
+"title": "المثلث الصاعد لازم يصعد؟",
+"yt": "eB9bWwdCaOI"
+},
+{
+"id": "uqoo_mPemXQ",
+"title": "العلم والوتد: فرق مهم في شكل الحدود",
+"yt": "uqoo_mPemXQ"
+},
+{
+"id": "DTMoyPMrVVI",
+"title": "الرأس والكتفين: الرسم وشرط الاكتمال",
+"yt": "DTMoyPMrVVI"
+},
+{
+"id": "EluZ6vU_PK8",
+"title": "قاع مزدوج ولا مجرد قاعين؟",
+"yt": "EluZ6vU_PK8"
+},
+{
+"id": "eMD4I_qoG0U",
+"title": "النموذج السعري: هدف محتمل مش وعد",
+"yt": "eMD4I_qoG0U"
+},
+{
+"id": "ncvaeVdcLLg",
+"title": "تلاقي أدوات التحليل: دليل أقوى ولا خطوط أكتر؟",
+"yt": "ncvaeVdcLLg"
+},
+{
+"id": "uomp4WrVbSE",
+"title": "اختبر فهمك على شارت قديم",
+"yt": "uomp4WrVbSE"
+}
+]
+},
+{
+"id": "c-gaps",
+"title": "الفجوات",
+"sub": "فجوة الافتتاح وتغطيتها",
+"videos": [
+{
+"id": "KbJII4AI9Oo",
+"title": "فجوة افتتاح كاملة ولا جزئية؟",
+"yt": "KbJII4AI9Oo"
+},
+{
+"id": "PpX_8uL-uT8",
+"title": "تغطية الفجوة مش وعد بالارتداد",
+"yt": "PpX_8uL-uT8"
+}
+]
+},
+{
+"id": "c-ma",
+"title": "المتوسطات المتحركة",
+"sub": "يتأخر ولا يسبق؟",
+"videos": [
+{
+"id": "rmriF5LSrKc",
+"title": "المتوسط المتحرك: متوسط آخر شموع بس",
+"yt": "rmriF5LSrKc"
+},
+{
+"id": "yoJekh6pRAk",
+"title": "المتوسط البسيط والأُسّي: مين بيهتم بالأحدث؟",
+"yt": "yoJekh6pRAk"
+},
+{
+"id": "8GhG9gUXRlM",
+"title": "المتوسط المتحرك بيتأخر: ده عيب ولا ميزة؟",
+"yt": "8GhG9gUXRlM"
+}
+]
+},
+{
+"id": "c-rsi",
+"title": "مؤشر RSI",
+"sub": "السرعة والتشبع والتباعد",
+"videos": [
+{
+"id": "8igHGioGLuw",
+"title": "مؤشر RSI: بيقيس سرعة الحركة",
+"yt": "8igHGioGLuw"
+},
+{
+"id": "ZUeLMZJKkLM",
+"title": "RSI فوق ٧٠: تشبّع ولا قوة؟",
+"yt": "ZUeLMZJKkLM"
+},
+{
+"id": "hesNIkJgJAk",
+"title": "دايفرجنس RSI: لما المؤشر يخالف السعر",
+"yt": "hesNIkJgJAk"
+}
+]
+},
+{
+"id": "c-macd",
+"title": "مؤشر MACD",
+"sub": "المتوسطين والإشارة والصفر",
+"videos": [
+{
+"id": "B4ehpKTumQM",
+"title": "مؤشر MACD: فرق بين متوسطين",
+"yt": "B4ehpKTumQM"
+},
+{
+"id": "kIdX7XCdhak",
+"title": "خط الإشارة في MACD: يعني إيه تقاطع؟",
+"yt": "kIdX7XCdhak"
+},
+{
+"id": "z3zUawuAgh8",
+"title": "MACD: خط الصفر والتباعد",
+"yt": "z3zUawuAgh8"
+}
+]
+},
+{
+"id": "c-fib",
+"title": "فيبوناتشي",
+"sub": "إزاي تتحسب وتتقرا",
+"videos": [
+{
+"id": "qXFi4gyzZmE",
+"title": "فيبوناتشي بيقول إيه فعلًا؟",
+"yt": "qXFi4gyzZmE"
+},
+{
+"id": "jMPND_7Vpj4",
+"title": "اتجاه رسم فيبوناتشي: منين لفين؟",
+"yt": "jMPND_7Vpj4"
+},
+{
+"id": "nD49GOZoh9M",
+"title": "نحسب تصحيح فيبوناتشي بمثال بسيط",
+"yt": "nD49GOZoh9M"
+},
+{
+"id": "pxL7AWSnhXY",
+"title": "منطقة فيبوناتشي: عرض ثابت لكل سهم؟",
+"yt": "pxL7AWSnhXY"
+},
+{
+"id": "Vc7kx7e3W3A",
+"title": "ليه خمسين في المية في أداة فيبوناتشي؟",
+"yt": "Vc7kx7e3W3A"
+},
+{
+"id": "gB7_sFYffIo",
+"title": "23.6% فيبوناتشي: شرط طريقة مش قانون للسوق",
+"yt": "gB7_sFYffIo"
+},
+{
+"id": "wNRqM2gSedw",
+"title": "نسب فيبوناتشي مقلوبة؟ راجع الإعدادات",
+"yt": "wNRqM2gSedw"
+},
+{
+"id": "EOXo7MsAmxA",
+"title": "فيبوناتشي ارتداد ولا امتداد؟",
+"yt": "EOXo7MsAmxA"
+}
+]
+},
+{
+"id": "c-app",
+"title": "شرح التطبيق",
+"sub": "أول خطوات في التطبيق وعجلة الحظ",
+"videos": [
+{
+"id": "zjA6Z6O6zTU",
+"title": "أول خطوات في التطبيق: عجلة الحظ وتسجيل الدخول وأفضل الفرص اليوم",
+"yt": "zjA6Z6O6zTU"
+},
+{
+"id": "s-vHL9bb0Sw",
+"title": "الحق الخصم ولف عجلة الحظ  تطبيق بيقرا الصفقة ويطلعلك الدخول والهدف والوقف",
+"yt": "s-vHL9bb0Sw"
+}
+]
+}
+]
+}
