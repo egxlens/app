@@ -472,8 +472,12 @@ def main():
         _hm = max((str(r.get('writeTime') or '')[8:12] for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8), default='')
         _pp0 = OUT_DIR + '/plans.json'
         if os.path.exists(_pp0): os.remove(_pp0)
-        if not (_hm.isdigit() and _hm >= '1430'):
-            raise RuntimeError('session not complete (writeTime ' + _hm + '), plans not frozen')
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from plan_gate import plan_gate, load_verified
+        _n_on = sum(1 for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8)
+        _ok, _why = plan_gate(sd8, _hm, _n_on, len(egx), load_verified(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verified_sessions.json')))
+        if not _ok:
+            raise RuntimeError('plans not frozen: ' + _why)
         json.dump(plan_in, open(OUT_DIR + '/bars.json', 'w'))
         _pc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan_capture.mjs')
         if os.path.exists(_pc):
