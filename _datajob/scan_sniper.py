@@ -274,7 +274,7 @@ def analyze(sym, name, bars, current_price=None):
     score += min(rew/risk, 3)
     # reason line
     bits = [f'الدخول التعليمي عند لقطة الإغلاق {ar(entry)}، وأقرب دعم تاريخي {ar(support)} ارتد منه حوالي {ar(touches,0)} مرات في ٦ شهور']
-    if current_price is not None: bits.append('السعر الحالي من لقطة البورصة الرسمية؛ الدعوم والمقاومات من تاريخ Yahoo حتى ' + time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
+    if current_price is not None: bits.append('السعر الحالي من لقطة البورصة الرسمية؛ الدعوم والمقاومات من حركة السهم الأخيرة')
     if above50: bits.append('فوق متوسط ٥٠ يوم')
     elif above20: bits.append('فوق متوسط ٢٠ يوم')
     if vol_ok: bits.append('والتداول ماشي كويس')
