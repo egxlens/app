@@ -302,14 +302,53 @@ def main():
     egx = egx_market_watch()
     if not egx:
         raise SystemExit('Official EGX market-watch snapshot unavailable; refusing to refresh snapshot.')
-    missing_egx = [sym for sym in CANDIDATES if sym not in egx]
-    if missing_egx:
-        raise SystemExit('Official EGX snapshot missing ' + str(len(missing_egx)) + ' candidate symbols; refusing mixed-date refresh: ' + ','.join(missing_egx))
+    # Session date = the date the official snapshot was written for (EGX's own lastTradeDate field lags one session).
+    from collections import Counter
+    wd = Counter((r.get('writeTime') or '')[:8] for r in egx.values() if (r.get('writeTime') or '')[:8].isdigit())
+    if len(egx) < 150 or not wd:
+        raise SystemExit('Official EGX snapshot too small or undated (' + str(len(egx)) + ' rows); refusing to refresh snapshot.')
+    sd8, sdn = wd.most_common(1)[0]
+    if sdn < 0.6 * len(egx):
+        raise SystemExit('Official EGX snapshot rows carry mixed write dates ' + str(dict(wd)) + '; refusing mixed-date refresh.')
+    session = sd8[:4] + '-' + sd8[4:6] + '-' + sd8[6:8]
+    prev = {}
+    try:
+        _pp = os.environ.get('EGX_PREV_SNAP') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'snap.json')
+        prev = json.load(open(_pp, encoding='utf-8')).get('EGX_SNAPSHOT_PRICES') or {}
+    except Exception as e:
+        print('previous snapshot unavailable:', e, file=sys.stderr)
+    notrade, carried, unavailable = [], [], []
+    for sym in CANDIDATES:
+        r = egx.get(sym)
+        if r is None:
+            pr = prev.get(sym)
+            if pr and isinstance(pr.get('closePrice'), (int, float)):
+                pw = str(pr.get('writeTime') or '')[:8]
+                asof = (pw[:4] + '-' + pw[4:6] + '-' + pw[6:8]) if pw.isdigit() and len(pw) == 8 else str(pr.get('lastTradeDate') or '')[:10]
+                egx[sym] = dict(pr, lastTradeDate=asof + 'T00:00:00', noTrade=True, asOf=asof, carried=True)
+                carried.append(sym)
+            else:
+                unavailable.append(sym)
+            continue
+        wt = (r.get('writeTime') or '')[:8]
+        traded = wt == sd8 and (r.get('volume') or 0) > 0
+        if traded:
+            r['lastTradeDate'] = session + 'T00:00:00'
+        else:
+            r['noTrade'] = True
+            r['asOf'] = str(r.get('lastTradeDate') or '')[:10]
+            notrade.append(sym)
+    bad = len(carried) + len(unavailable) + len(notrade)
+    print('session', session, '| no trade today:', notrade, '| carried from previous snapshot:', carried, '| unavailable:', unavailable)
+    if len(carried) + len(unavailable) > 0.12 * len(CANDIDATES) or bad > 0.4 * len(CANDIDATES):
+        raise SystemExit('Official EGX snapshot is missing/untraded for ' + str(bad) + ' of ' + str(len(CANDIDATES)) + ' candidates; refusing refresh (broken snapshot).')
     mstat = egx_market_status()
     out, inv_all, near_all = [], [], []
     tayari_all = []
     covered, failed = [], []
     for sym in CANDIDATES:
+        if sym in egx and egx[sym].get('noTrade') or sym not in egx:
+            continue  # no trade this session: carried close shown in prices only, never mixed into picks
         r = fetch(sym)
         if not r:
             failed.append(sym); print(f'{sym}: NO DATA', file=sys.stderr); continue
@@ -347,24 +386,26 @@ def main():
     ts = f'{day} {mon} {yr} الساعة {hh}:{mm} {part} بتوقيت القاهرة'
     js = '// AUTO-GENERATED snapshot at publish time by scan_sniper.py\n'
     js += 'export const SNIPER_AT = ' + json.dumps(ts) + ';\n'
-    js += 'export const SNIPER_LAST_DATE = ' + json.dumps('2026-11-29') + ';\n'
-    js += 'export const SNIPER_SOURCE_LABEL = ' + json.dumps('بورصة مصر · لقطة 29 نوفمبر', ensure_ascii=False) + ';\n'
+    js += 'export const SNIPER_LAST_DATE = ' + json.dumps(session) + ';\n'
+    js += 'export const SNIPER_SOURCE_LABEL = ' + json.dumps('بورصة مصر · لقطة ' + str(int(session[8:])) + ' ' + months[int(session[5:7])-1], ensure_ascii=False) + ';\n'
     js += 'export const SNIPER_TECHNICAL_DATE = ' + json.dumps((out or inv_all)[0]['last_date'] if (out or inv_all) else '') + ';\n'
     basket = ['COMI','ETEL','SWDY','HRHO','TMGH','EAST','ABUK','MFPC','SKPC','ALCN','AMOC','ISPH','ORAS','ORWE','PHDC','TALM','JUFO','BTFH','FWRY','ADIB','EFIH','CLHO','ORHD','EMFD','SUGR','CIRA']
     mover_rows = []
     for sym in basket:
         row = egx.get(sym) or {}
+        if row.get('noTrade'): continue
         try:
             c, prev = float(row['closePrice']), float(row['prevClose'])
             if prev > 0:
                 mover_rows.append(dict(sym=sym, close=c, chg=(c/prev-1)*100))
         except (TypeError,ValueError,KeyError): pass
     mover_rows.sort(key=lambda x: x['chg'])
-    js += 'export const EGX_SNAPSHOT_MOVERS = ' + json.dumps(dict(up=sorted(mover_rows,key=lambda x:-x['chg'])[:3],dn=mover_rows[:3],date='2026-11-29',at=int(time.time()*1000),n=len(mover_rows)), ensure_ascii=False) + ';\n'
+    js += 'export const EGX_SNAPSHOT_MOVERS = ' + json.dumps(dict(up=sorted(mover_rows,key=lambda x:-x['chg'])[:3],dn=mover_rows[:3],date=session,at=int(time.time()*1000),n=len(mover_rows)), ensure_ascii=False) + ';\n'
     snapshot_prices = {}
     for sym, row in egx.items():
         try:
             snapshot_prices[sym] = {k: float(row[k]) if k in ('closePrice','prevClose','openPrice','high','low') and row.get(k) is not None else row.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime')}
+            if row.get('noTrade'): snapshot_prices[sym].update(noTrade=True, asOf=row.get('asOf'))
         except (TypeError,ValueError): pass
     js += 'export const EGX_SNAPSHOT_PRICES = ' + json.dumps(snapshot_prices, ensure_ascii=False) + ';\n'
 
@@ -379,7 +420,7 @@ def main():
     js += 'export const TAYARI_LIST: TayariRow[] = ' + json.dumps(tayari_all, ensure_ascii=False, indent=1) + ';\n'
     mstat_ar = mstat[0] if mstat else ''
     egx_dropped = list(dict.fromkeys(egx_dropped))  # a symbol can drop from both lists
-    egx_meta = dict(verified=egx_verified, dropped=0, droppedSyms=[], marketAr=mstat_ar, snapshotDate='2026-11-29', technicalDate=(out or inv_all)[0]['last_date'] if (out or inv_all) else '')
+    egx_meta = dict(verified=egx_verified, dropped=0, droppedSyms=[], marketAr=mstat_ar, snapshotDate=session, technicalDate=(out or inv_all)[0]['last_date'] if (out or inv_all) else '')
     js += 'export const SNIPER_EGX = ' + json.dumps(egx_meta, ensure_ascii=False) + ';\n'
     # v4.1: sidecar for the studio-voice pipeline (make_voice_texts.py): full
     # pick dicts incl. touches, which sniper.ts strips. Additive; no logic change.
