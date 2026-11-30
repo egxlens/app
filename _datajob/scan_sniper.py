@@ -314,7 +314,11 @@ def main():
     prev = {}
     try:
         _pp = os.environ.get('EGX_PREV_SNAP') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'snap.json')
-        prev = json.load(open(_pp, encoding='utf-8')).get('EGX_SNAPSHOT_PRICES') or {}
+        if os.path.exists(_pp):
+            prev = json.load(open(_pp, encoding='utf-8')).get('EGX_SNAPSHOT_PRICES') or {}
+        else:  # packaged copy has no snap.json next to it: use the published one
+            with urllib.request.urlopen('https://egxlens.github.io/app/snap.json', timeout=20) as _r:
+                prev = json.loads(_r.read()).get('EGX_SNAPSHOT_PRICES') or {}
     except Exception as e:
         print('previous snapshot unavailable:', e, file=sys.stderr)
     notrade, carried, unavailable = [], [], []
