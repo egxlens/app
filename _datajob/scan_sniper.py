@@ -468,6 +468,12 @@ def main():
     # Freeze every stock's stock-page plan (same math as the app, built from src/plan-core.ts) for the previous-plan view.
     try:
         import subprocess
+        # Only a COMPLETE session may be frozen: the snapshot's writeTime for the session date must be at/after 14:30 Cairo close.
+        _hm = max((str(r.get('writeTime') or '')[8:12] for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8), default='')
+        _pp0 = OUT_DIR + '/plans.json'
+        if os.path.exists(_pp0): os.remove(_pp0)
+        if not (_hm.isdigit() and _hm >= '1430'):
+            raise RuntimeError('session not complete (writeTime ' + _hm + '), plans not frozen')
         json.dump(plan_in, open(OUT_DIR + '/bars.json', 'w'))
         _pc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan_capture.mjs')
         if os.path.exists(_pc):

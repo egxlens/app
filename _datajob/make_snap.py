@@ -33,6 +33,9 @@ if os.path.exists(_pj):
         if len(_pl) >= 50:
             out['PLANS'] = {'date': out['SNIPER_LAST_DATE'], 'at': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'plans': _pl}
     except Exception: pass
+# Same session again (retry/rerun): keep the first frozen baseline untouched; never overwrite it or rotate it.
+if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') == out['SNIPER_LAST_DATE']:
+    out['PLANS'] = prev['PLANS']
 if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') and prev['PLANS']['date'] < out['SNIPER_LAST_DATE']:
     out['PREV_PLANS'] = prev['PLANS']
 elif prev and prev.get('PREV_PLANS'):
