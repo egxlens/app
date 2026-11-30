@@ -288,7 +288,7 @@ def analyze(sym, name, bars, current_price=None):
                 reason=reason, score=round(score,2), touches=touches,
                 last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
 
-SNAP_APPLY = "\nexport const SNIPER_BAKED_GEN = SNIPER_GEN;\n// Fresh-data hook: snap-boot.ts passes a validated daily snapshot (same shapes as the exports above). Arrays/objects are\n// refilled in place and the text/number exports are live bindings, so every importer sees the new values.\nexport function applySnap(s: any): boolean {\n  try {\n    const okPick = (x: any) => x && typeof x.sym === 'string' && [x.close, x.entry, x.stop, x.t1].every((n: any) => typeof n === 'number' && isFinite(n) && n > 0);\n    if (!s || typeof s !== 'object' || s.v !== 1) return false;\n    if (!Array.isArray(s.SNIPER_PICKS) || s.SNIPER_PICKS.length > 40 || !s.SNIPER_PICKS.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV) || s.SNIPER_INV.length > 40 || !s.SNIPER_INV.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV_NEAR) || !Array.isArray(s.TAYARI_LIST) || s.TAYARI_LIST.length > 400) return false;\n    if (!s.EGX_SNAPSHOT_MOVERS || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.up) || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.dn)) return false;\n    if (!s.EGX_SNAPSHOT_PRICES || typeof s.EGX_SNAPSHOT_PRICES !== 'object' || !s.SNIPER_EGX || typeof s.SNIPER_EGX !== 'object') return false;\n    if (![s.SNIPER_AT, s.SNIPER_LAST_DATE, s.SNIPER_SOURCE_LABEL, s.SNIPER_TECHNICAL_DATE].every((t: any) => typeof t === 'string' && t.length > 0)) return false;\n    if (typeof s.SNIPER_UNIVERSE !== 'number' || typeof s.SNIPER_GEN !== 'number' || s.SNIPER_GEN <= SNIPER_GEN) return false;\n    const fill = (a: any[], b: any[]) => { a.length = 0; for (const x of b) a.push(x); };\n    const fillO = (a: any, b: any) => { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, b); };\n    fill(SNIPER_PICKS, s.SNIPER_PICKS); fill(SNIPER_INV, s.SNIPER_INV); fill(SNIPER_INV_NEAR, s.SNIPER_INV_NEAR); fill(TAYARI_LIST, s.TAYARI_LIST);\n    fillO(EGX_SNAPSHOT_MOVERS, s.EGX_SNAPSHOT_MOVERS); fillO(EGX_SNAPSHOT_PRICES, s.EGX_SNAPSHOT_PRICES); fillO(SNIPER_EGX, s.SNIPER_EGX);\n    SNIPER_AT = s.SNIPER_AT; SNIPER_LAST_DATE = s.SNIPER_LAST_DATE; SNIPER_SOURCE_LABEL = s.SNIPER_SOURCE_LABEL;\n    SNIPER_TECHNICAL_DATE = s.SNIPER_TECHNICAL_DATE; SNIPER_UNIVERSE = s.SNIPER_UNIVERSE; SNIPER_GEN = s.SNIPER_GEN;\n    return true;\n  } catch { return false; }\n}\n"
+SNAP_APPLY = "\nexport const SNIPER_BAKED_GEN = SNIPER_GEN;\n// Fresh-data hook: snap-boot.ts passes a validated daily snapshot (same shapes as the exports above). Arrays/objects are\n// refilled in place and the text/number exports are live bindings, so every importer sees the new values.\nexport function applySnap(s: any): boolean {\n  try {\n    const okPick = (x: any) => x && typeof x.sym === 'string' && [x.close, x.entry, x.stop, x.t1].every((n: any) => typeof n === 'number' && isFinite(n) && n > 0);\n    if (!s || typeof s !== 'object' || s.v !== 1) return false;\n    if (!Array.isArray(s.SNIPER_PICKS) || s.SNIPER_PICKS.length > 40 || !s.SNIPER_PICKS.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV) || s.SNIPER_INV.length > 40 || !s.SNIPER_INV.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV_NEAR) || !Array.isArray(s.TAYARI_LIST) || s.TAYARI_LIST.length > 400) return false;\n    if (!s.EGX_SNAPSHOT_MOVERS || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.up) || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.dn)) return false;\n    if (!s.EGX_SNAPSHOT_PRICES || typeof s.EGX_SNAPSHOT_PRICES !== 'object' || !s.SNIPER_EGX || typeof s.SNIPER_EGX !== 'object') return false;\n    if (![s.SNIPER_AT, s.SNIPER_LAST_DATE, s.SNIPER_SOURCE_LABEL, s.SNIPER_TECHNICAL_DATE].every((t: any) => typeof t === 'string' && t.length > 0)) return false;\n    if (typeof s.SNIPER_UNIVERSE !== 'number' || typeof s.SNIPER_GEN !== 'number' || s.SNIPER_GEN <= SNIPER_GEN) return false;\n    const okHist = s.OWN_HIST === undefined || (s.OWN_HIST && typeof s.OWN_HIST === 'object' && Object.keys(s.OWN_HIST).length < 400 && Object.values(s.OWN_HIST).every((a: any) => Array.isArray(a) && a.length <= 400 && a.every((b: any) => Array.isArray(b) && b.length === 6 && typeof b[0] === 'string' && b.slice(1).every((n: any) => typeof n === 'number' && isFinite(n)))));\n    if (!okHist) return false;\n    const fill = (a: any[], b: any[]) => { a.length = 0; for (const x of b) a.push(x); };\n    const fillO = (a: any, b: any) => { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, b); };\n    fill(SNIPER_PICKS, s.SNIPER_PICKS); fill(SNIPER_INV, s.SNIPER_INV); fill(SNIPER_INV_NEAR, s.SNIPER_INV_NEAR); fill(TAYARI_LIST, s.TAYARI_LIST);\n    fillO(EGX_SNAPSHOT_MOVERS, s.EGX_SNAPSHOT_MOVERS); fillO(EGX_SNAPSHOT_PRICES, s.EGX_SNAPSHOT_PRICES); fillO(SNIPER_EGX, s.SNIPER_EGX); if (s.OWN_HIST) fillO(OWN_HIST, s.OWN_HIST);\n    SNIPER_AT = s.SNIPER_AT; SNIPER_LAST_DATE = s.SNIPER_LAST_DATE; SNIPER_SOURCE_LABEL = s.SNIPER_SOURCE_LABEL;\n    SNIPER_TECHNICAL_DATE = s.SNIPER_TECHNICAL_DATE; SNIPER_UNIVERSE = s.SNIPER_UNIVERSE; SNIPER_GEN = s.SNIPER_GEN;\n    return true;\n  } catch { return false; }\n}\n"
 SNAP_LETS = ['SNIPER_AT', 'SNIPER_LAST_DATE', 'SNIPER_SOURCE_LABEL', 'SNIPER_TECHNICAL_DATE', 'SNIPER_UNIVERSE']
 def snap_finalize(js):
     """Live bindings + applySnap so the app can load the daily snapshot without a new install."""
@@ -311,14 +311,16 @@ def main():
     if sdn < 0.6 * len(egx):
         raise SystemExit('Official EGX snapshot rows carry mixed write dates ' + str(dict(wd)) + '; refusing mixed-date refresh.')
     session = sd8[:4] + '-' + sd8[4:6] + '-' + sd8[6:8]
-    prev = {}
+    prev = {}; prev_hist = {}
     try:
         _pp = os.environ.get('EGX_PREV_SNAP') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'snap.json')
         if os.path.exists(_pp):
-            prev = json.load(open(_pp, encoding='utf-8')).get('EGX_SNAPSHOT_PRICES') or {}
+            _ps = json.load(open(_pp, encoding='utf-8'))
         else:  # packaged copy has no snap.json next to it: use the published one
             with urllib.request.urlopen('https://egxlens.github.io/app/snap.json', timeout=20) as _r:
-                prev = json.loads(_r.read()).get('EGX_SNAPSHOT_PRICES') or {}
+                _ps = json.loads(_r.read())
+        prev = _ps.get('EGX_SNAPSHOT_PRICES') or {}
+        prev_hist = _ps.get('OWN_HIST') or {}
     except Exception as e:
         print('previous snapshot unavailable:', e, file=sys.stderr)
     notrade, carried, unavailable = [], [], []
@@ -357,8 +359,10 @@ def main():
         if not r:
             failed.append(sym); print(f'{sym}: NO DATA', file=sys.stderr); continue
         name, bars = r
-        covered.append(sym)
         cl = float(egx[sym]['closePrice'])
+        if cl > 0 and abs(bars[-1]['c'] / cl - 1) > 0.25:
+            failed.append(sym); print(f'{sym}: Yahoo feed far from official close, own history only', file=sys.stderr); continue
+        covered.append(sym)
         ap, tn = volatility_fields(bars, cl)
         if is_tayari(cl, ap, tn):
             tayari_all.append(dict(sym=sym, name=name, close=cl, atrPct=ap, turn20=tn))
@@ -370,6 +374,31 @@ def main():
             an = analyze_inv_near(sym, name, bars, current_price=cl)
             if an: near_all.append(an)
         time.sleep(0.4)
+    # Own daily history (official EGX snapshot OHLC) for every listed stock Yahoo cannot chart. One bar per traded session.
+    own_hist = {}
+    def _d8(w):
+        w = str(w or '')[:8]
+        return (w[:4] + '-' + w[4:6] + '-' + w[6:8]) if len(w) == 8 and w.isdigit() else None
+    def _bar(d, r):
+        try:
+            vals = [float(r['openPrice']), float(r['high']), float(r['low']), float(r['closePrice'])]
+            if min(vals) <= 0 or vals[1] < vals[2]: return None
+            return [d] + vals + [int(r.get('volume') or 0)]
+        except (TypeError, ValueError, KeyError): return None
+    cov = set(covered)
+    for sym, row in egx.items():
+        if sym in cov: continue
+        hist = [b for b in (prev_hist.get(sym) or []) if isinstance(b, list) and len(b) == 6]
+        if not hist and not row.get('carried') and sym in prev:
+            pr = prev[sym]; d = _d8(pr.get('writeTime')); b = _bar(d, pr) if d and (pr.get('volume') or 0) > 0 else None
+            if b: hist.append(b)
+        if not row.get('noTrade') and not row.get('carried') and (row.get('volume') or 0) > 0:
+            b = _bar(session, row)
+            if b:
+                hist = [x for x in hist if x[0] != session] + [b]
+        hist.sort(key=lambda x: x[0])
+        if hist: own_hist[sym] = hist[-400:]
+    print('own history symbols:', len(own_hist), 'days:', sorted(set(len(v) for v in own_hist.values())))
     out.sort(key=lambda x: -x['score'])
     inv_all.sort(key=lambda x: -x['score'])
     near_all.sort(key=lambda x: (-x['touches'], x['distPct']))
@@ -426,6 +455,7 @@ def main():
     egx_dropped = list(dict.fromkeys(egx_dropped))  # a symbol can drop from both lists
     egx_meta = dict(verified=egx_verified, dropped=0, droppedSyms=[], marketAr=mstat_ar, snapshotDate=session, technicalDate=(out or inv_all)[0]['last_date'] if (out or inv_all) else '')
     js += 'export const SNIPER_EGX = ' + json.dumps(egx_meta, ensure_ascii=False) + ';\n'
+    js += 'export const OWN_HIST: Record<string, (string | number)[][]> = ' + json.dumps(own_hist, ensure_ascii=False, separators=(',', ':')) + ';\n'
     # v4.1: sidecar for the studio-voice pipeline (make_voice_texts.py): full
     # pick dicts incl. touches, which sniper.ts strips. Additive; no logic change.
     OUT_DIR = os.environ.get('EGX_OUT_DIR', '/downloads/egx-lens')
