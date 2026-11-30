@@ -24,5 +24,13 @@ elif prev and prev.get('PREV_IDEAS') and prev.get('SNIPER_LAST_DATE') == out['SN
     out['PREV_IDEAS'] = prev['PREV_IDEAS']
 elif prev and prev.get('PREV_IDEAS'):
     out['PREV_IDEAS'] = prev['PREV_IDEAS']
+def _agg(d):
+    r = [v for v in d['EGX_SNAPSHOT_PRICES'].values() if (v.get('trades') or 0) > 0]
+    return {'date': d['SNIPER_LAST_DATE'], 'n': len(r), 'shares': sum(v['volume'] for v in r), 'value': round(sum(v['value'] for v in r)), 'trades': sum(v['trades'] for v in r),
+            'up': sum(1 for v in r if v['closePrice'] > v['prevClose']), 'dn': sum(1 for v in r if v['closePrice'] < v['prevClose'])}
+try:
+    if prev and prev.get('SNIPER_LAST_DATE') and prev['SNIPER_LAST_DATE'] < out['SNIPER_LAST_DATE']: out['PREV_MKT'] = _agg(prev)
+    elif prev and prev.get('PREV_MKT'): out['PREV_MKT'] = prev['PREV_MKT']
+except Exception: pass
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
