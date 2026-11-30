@@ -1,0 +1,86 @@
+// ../_job/plan-job.ts
+import fs from "fs";
+
+// ../src/plan-core.ts
+function buildLevels(bars, openNow, priceOverride) {
+  const n = bars.length;
+  const base = openNow && n > 1 ? bars[n - 2] : bars[n - 1];
+  const P = (base.h + base.l + base.c) / 3;
+  const price = priceOverride ?? bars[n - 1].c;
+  const raw = [
+    { v: P + (base.h - base.l), tag: "r2", side: "res" },
+    { v: 2 * P - base.l, tag: "r1", side: "res" },
+    { v: 2 * P - base.h, tag: "s1", side: "sup" },
+    { v: P - (base.h - base.l), tag: "s2", side: "sup" }
+  ];
+  const from = Math.max(2, n - 126);
+  for (let i = from; i < n - 2; i++) {
+    const h = bars[i].h, l = bars[i].l;
+    if (h > bars[i - 1].h && h > bars[i - 2].h && h > bars[i + 1].h && h > bars[i + 2].h) raw.push({ v: h, tag: "hi", side: "res" });
+    if (l < bars[i - 1].l && l < bars[i - 2].l && l < bars[i + 1].l && l < bars[i + 2].l) raw.push({ v: l, tag: "lo", side: "sup" });
+  }
+  const dedupe = (lv) => {
+    const s = lv.slice().sort((a, b) => a.v - b.v);
+    const out2 = [];
+    for (const x of s) {
+      const lastO = out2[out2.length - 1];
+      if (!lastO || Math.abs(x.v - lastO.v) / price >= 0.012) out2.push(x);
+    }
+    return out2;
+  };
+  const above = dedupe(raw.filter((x) => x.side === "res" && x.v >= price * 0.995)).slice(0, 3);
+  const belowAll = dedupe(raw.filter((x) => x.side === "sup" && x.v < price * 0.995));
+  const below = belowAll.slice(Math.max(0, belowAll.length - 3));
+  return { price, above, below };
+}
+function planOf(bars, openNow, snapClose, horizon) {
+  const n = bars.length;
+  if (!n) return null;
+  const last = bars[n - 1];
+  const price = snapClose != null && Number.isFinite(snapClose) ? snapClose : last.c;
+  const { above, below } = buildLevels(bars, openNow, price);
+  if (!(below.length && above.length)) return null;
+  const sup1 = below[below.length - 1];
+  const sup2 = below.length > 1 ? below[below.length - 2] : null;
+  const res1 = above[0], res2 = above.length > 1 ? above[1] : null, res3 = above.length > 2 ? above[2] : null;
+  let entryLv = sup1, stopLv = sup1, t1Lv = res1;
+  let t2 = res2 ? res2.v : null;
+  if (horizon === "swing") {
+    if (sup2) stopLv = sup2;
+    t1Lv = res2 || res1;
+    t2 = null;
+  } else if (horizon === "inv") {
+    if (sup2) {
+      entryLv = sup2;
+      stopLv = sup2;
+    }
+    t1Lv = res3 || res2 || res1;
+    t2 = null;
+  }
+  const hasSnap = snapClose != null && Number.isFinite(snapClose);
+  const entry = hasSnap ? price : entryLv.v;
+  if (hasSnap) {
+    stopLv = below[below.length - 1];
+  }
+  const stop = stopLv.v * 0.995;
+  return [entry, stop, t1Lv.v, t2];
+}
+
+// ../_job/plan-job.ts
+var r3 = (n) => n == null ? null : Math.round(n * 1e3) / 1e3;
+var inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+var out = {};
+for (const sym of Object.keys(inp)) {
+  const { bars, snap } = inp[sym];
+  try {
+    const o = {};
+    for (const h of ["spec", "swing", "inv"]) {
+      const p = planOf(bars, false, snap, h);
+      if (p) o[h] = p.map(r3);
+    }
+    if (Object.keys(o).length) out[sym] = o;
+  } catch {
+  }
+}
+fs.writeFileSync(process.argv[3], JSON.stringify(out));
+console.log("plans", Object.keys(out).length, "of", Object.keys(inp).length);

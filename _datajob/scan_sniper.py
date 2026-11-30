@@ -352,6 +352,7 @@ def main():
     out, inv_all, near_all = [], [], []
     tayari_all = []
     covered, failed = [], []
+    plan_in = {}
     for sym in CANDIDATES:
         if sym in egx and egx[sym].get('noTrade') or sym not in egx:
             continue  # no trade this session: carried close shown in prices only, never mixed into picks
@@ -363,6 +364,7 @@ def main():
         if cl > 0 and abs(bars[-1]['c'] / cl - 1) > 0.25:
             failed.append(sym); print(f'{sym}: Yahoo feed far from official close, own history only', file=sys.stderr); continue
         covered.append(sym)
+        plan_in[sym] = {'bars': bars, 'snap': cl}
         ap, tn = volatility_fields(bars, cl)
         if is_tayari(cl, ap, tn):
             tayari_all.append(dict(sym=sym, name=name, close=cl, atrPct=ap, turn20=tn))
@@ -463,6 +465,15 @@ def main():
     # v4.3.2 (Ahmed): 'all'/'all_inv' = every stock with a valid trade, for the
     # automatic edge-tts voice pipeline (additive; picks/inv unchanged).
     json.dump({'picks': top, 'inv': inv_top, 'all': out, 'all_inv': inv_all}, open(OUT_DIR + '/out/voice-picks.json', 'w'), ensure_ascii=False)
+    # Freeze every stock's stock-page plan (same math as the app, built from src/plan-core.ts) for the previous-plan view.
+    try:
+        import subprocess
+        json.dump(plan_in, open(OUT_DIR + '/bars.json', 'w'))
+        _pc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan_capture.mjs')
+        if os.path.exists(_pc):
+            subprocess.run(['node', _pc, OUT_DIR + '/bars.json', OUT_DIR + '/plans.json'], check=True, timeout=120)
+    except Exception as e:
+        print('plan capture skipped:', e, file=sys.stderr)
     js = snap_finalize(js)
     _tp = (OUT_DIR + '/sniper.ts') if os.environ.get('EGX_OUT_DIR') else '/downloads/egx-lens/src/sniper.ts'
     open(_tp, 'w').write(js)

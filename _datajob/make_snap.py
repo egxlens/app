@@ -24,6 +24,21 @@ elif prev and prev.get('PREV_IDEAS') and prev.get('SNIPER_LAST_DATE') == out['SN
     out['PREV_IDEAS'] = prev['PREV_IDEAS']
 elif prev and prev.get('PREV_IDEAS'):
     out['PREV_IDEAS'] = prev['PREV_IDEAS']
+# Every stock's plan frozen after the session (plans.json written next to sniper.ts by the scan). PLANS = this session, PREV_PLANS = the one before.
+import datetime
+_pj = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')), 'plans.json')
+if os.path.exists(_pj):
+    try:
+        _pl = json.load(open(_pj))
+        if len(_pl) >= 50:
+            out['PLANS'] = {'date': out['SNIPER_LAST_DATE'], 'at': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'plans': _pl}
+    except Exception: pass
+if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') and prev['PLANS']['date'] < out['SNIPER_LAST_DATE']:
+    out['PREV_PLANS'] = prev['PLANS']
+elif prev and prev.get('PREV_PLANS'):
+    out['PREV_PLANS'] = prev['PREV_PLANS']
+if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
+
 def _agg(d):
     # per-symbol rows (value, shares, trades) of the previous session, so the app can compare the SAME stocks
     return {'date': d['SNIPER_LAST_DATE'], 'rows': {k: [round(v['value']), v['volume'], v['trades']] for k, v in d['EGX_SNAPSHOT_PRICES'].items() if (v.get('trades') or 0) > 0}}
