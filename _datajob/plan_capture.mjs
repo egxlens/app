@@ -2,7 +2,7 @@
 import fs from "fs";
 
 // ../src/plan-core.ts
-function buildLevels(bars, openNow, priceOverride) {
+function buildLevels(bars, openNow, priceOverride, strictRes) {
   const n = bars.length;
   const base = openNow && n > 1 ? bars[n - 2] : bars[n - 1];
   const P = (base.h + base.l + base.c) / 3;
@@ -28,7 +28,7 @@ function buildLevels(bars, openNow, priceOverride) {
     }
     return out2;
   };
-  const above = dedupe(raw.filter((x) => x.side === "res" && x.v >= price * 0.995)).slice(0, 3);
+  const above = dedupe(raw.filter((x) => x.side === "res" && (strictRes ? x.v > price : x.v >= price * 0.995))).slice(0, 3);
   const belowAll = dedupe(raw.filter((x) => x.side === "sup" && x.v < price * 0.995));
   const below = belowAll.slice(Math.max(0, belowAll.length - 3));
   return { price, above, below };
@@ -38,7 +38,8 @@ function planOf(bars, openNow, snapClose, horizon) {
   if (!n) return null;
   const last = bars[n - 1];
   const price = snapClose != null && Number.isFinite(snapClose) ? snapClose : last.c;
-  const { above, below } = buildLevels(bars, openNow, price);
+  const { above: aboveAll, below } = buildLevels(bars, openNow, price);
+  const above = horizon === "spec" ? buildLevels(bars, openNow, price, true).above : aboveAll;
   if (!(below.length && above.length)) return null;
   const sup1 = below[below.length - 1];
   const sup2 = below.length > 1 ? below[below.length - 2] : null;
@@ -58,7 +59,8 @@ function planOf(bars, openNow, snapClose, horizon) {
     t2 = null;
   }
   const hasSnap = snapClose != null && Number.isFinite(snapClose);
-  const entry = hasSnap ? price : entryLv.v;
+  const specTick = price > 2 ? 0.01 : 1e-3;
+  const entry = hasSnap ? horizon === "spec" ? Math.round((price - specTick) * 1e3) / 1e3 : price : entryLv.v;
   if (hasSnap) {
     stopLv = below[below.length - 1];
   }
