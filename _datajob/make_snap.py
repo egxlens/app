@@ -52,6 +52,22 @@ try:
     if prev and prev.get('SNIPER_LAST_DATE') and prev['SNIPER_LAST_DATE'] < out['SNIPER_LAST_DATE']: out['PREV_MKT'] = _agg(prev)
     elif prev and prev.get('PREV_MKT'): out['PREV_MKT'] = prev['PREV_MKT']
 except Exception: pass
+# Health check of today's official rows (nothing is changed, only reported). A traded stock whose row is unusable, or a universe stock with no row for the session, is listed and logged.
+try:
+    _sd = out['SNIPER_LAST_DATE']; _px = out['EGX_SNAPSHOT_PRICES']; _bad = []; _norow = []; _traded = 0
+    for _k, _r in _px.items():
+        if str(_r.get('lastTradeDate') or '')[:10] != _sd or not (_r.get('trades') or 0) > 0: continue
+        _traded += 1
+        if not all(isinstance(_r.get(x), (int, float)) for x in ('openPrice', 'high', 'low', 'closePrice', 'prevClose', 'volume')) or not _r['closePrice'] > 0:
+            _bad.append(_k)
+    for _sym in ((out.get('PLANS') or {}).get('plans') or {}):
+        if _sym not in _px: _norow.append(_sym)
+    out['SNAP_HEALTH'] = {'date': _sd, 'traded': _traded, 'unusable': _bad, 'noRow': _norow}
+    print('snap health:', _sd, 'traded', _traded, 'unusable', _bad, 'no row', _norow)
+    if _traded < 50 or len(_bad) > 0.1 * _traded:
+        sys.exit('refusing to publish: official snapshot looks incomplete (traded %d, unusable %d)' % (_traded, len(_bad)))
+except SystemExit: raise
+except Exception as _e: print('snap health check skipped:', _e)
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
