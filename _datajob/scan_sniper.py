@@ -475,7 +475,29 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from plan_gate import plan_gate, load_verified
         _n_on = sum(1 for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8)
-        _ok, _why = plan_gate(sd8, _hm, _n_on, len(egx), load_verified(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verified_sessions.json')))
+        import datetime as _dt
+        try:
+            from zoneinfo import ZoneInfo
+            _now = _dt.datetime.now(ZoneInfo('Africa/Cairo'))
+        except Exception:
+            _now = None
+        _ms = egx_market_status()
+        _closed = bool(_ms) and (str(_ms[0]) in ('مغلق',) or 'close' in str(_ms[0]).lower())
+        _late = sum(1 for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8 and str(r.get('writeTime') or '')[8:12] >= '1430')
+        _pm = None
+        try:
+            _ps = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'snap.json')))
+            _pp = _ps.get('EGX_SNAPSHOT_PRICES') or {}
+            _pd = _ps.get('SNIPER_LAST_DATE') or ''
+            if _pd and _pd.replace('-', '') < sd8:
+                _com = [k for k in egx if k in _pp and _pp[k].get('closePrice') and egx[k].get('prevClose')]
+                if len(_com) >= 100:
+                    _pm = sum(1 for k in _com if abs(float(egx[k]['prevClose']) - float(_pp[k]['closePrice'])) <= 0.0051) / len(_com)
+        except Exception:
+            _pm = None
+        _auto = dict(closed=_closed, now=_now, prev_close_match=_pm, rows_after_close=(_late / _n_on if _n_on else 0))
+        _ok, _why = plan_gate(sd8, _hm, _n_on, len(egx), load_verified(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verified_sessions.json')), _auto)
+        print('plan gate:', _ok, _why, 'prev_close_match', _pm)
         if not _ok:
             raise RuntimeError('plans not frozen: ' + _why)
         json.dump(plan_in, open(OUT_DIR + '/bars.json', 'w'))

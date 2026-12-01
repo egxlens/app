@@ -17,6 +17,9 @@ pp = sys.argv[2] if len(sys.argv) > 2 else 'snap.json'  # the published snap.jso
 if os.path.exists(pp):
     try: prev = json.load(open(pp))
     except Exception: prev = None
+# Safety: never publish an older session over a newer one, and never lose the frozen baselines.
+if prev and prev.get('SNIPER_LAST_DATE') and out['SNIPER_LAST_DATE'] < prev['SNIPER_LAST_DATE']:
+    sys.exit('refusing to publish: new session date is older than the published one')
 keep = ['sym','name','close','entry','stop','t1','rr','duration','bucket','risk']
 if prev and prev.get('SNIPER_LAST_DATE') and prev['SNIPER_LAST_DATE'] < out['SNIPER_LAST_DATE'] and prev.get('SNIPER_PICKS'):
     out['PREV_IDEAS'] = {'date': prev['SNIPER_LAST_DATE'], 'picks': [{k: x[k] for k in keep if k in x} for x in prev['SNIPER_PICKS']]}
@@ -51,3 +54,5 @@ try:
 except Exception: pass
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
+if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
+if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusing to publish: previous-session plans would be lost')
