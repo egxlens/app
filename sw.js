@@ -1,7 +1,7 @@
 // EGX Lens PWA service worker (v2.4) - offline app shell + last-data fallback.
 // App shell is precached; data API responses are cached network-first so the
 // app opens offline with the last fetched prices.
-const VERSION = 'egxlens-pwa-v175'; // bump every release so installed PWAs pick up the new shell on next load
+const VERSION = 'egxlens-pwa-v176'; // bump every release so installed PWAs pick up the new shell on next load
 const SHELL = 'shell-' + VERSION;
 const DATA = 'data-' + VERSION;
 const PRECACHE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
