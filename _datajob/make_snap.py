@@ -72,3 +72,9 @@ json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':')
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
 if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusing to publish: previous-session plans would be lost')
+# Research log (best effort, never blocks the snap): writes patterns.json and movers_today.json. Not read by the app.
+try:
+    import subprocess as _sp, os as _os
+    _env = dict(_os.environ, LEARN_SNAP=sys.argv[1])
+    _sp.run([sys.executable, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'learn_daily.py')], env=_env, timeout=240, check=False)
+except BaseException as _e: print('learn_daily skipped:', repr(_e)[:200])
