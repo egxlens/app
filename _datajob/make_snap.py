@@ -76,5 +76,6 @@ if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusi
 try:
     import subprocess as _sp, os as _os
     _env = dict(_os.environ, LEARN_SNAP=sys.argv[1])
+    _sp.run([sys.executable, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'hits_log.py'), sys.argv[1]], timeout=60, check=False)
     _sp.run([sys.executable, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'learn_daily.py')], env=_env, timeout=240, check=False)
 except BaseException as _e: print('learn_daily skipped:', repr(_e)[:200])

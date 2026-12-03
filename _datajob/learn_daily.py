@@ -152,7 +152,7 @@ def main():
         try:
             sh = lambda *a: subprocess.run(a, cwd=OUT, check=True, capture_output=True, text=True, timeout=60)
             sh('git', 'config', 'user.name', 'egx-daily'); sh('git', 'config', 'user.email', 'egx-daily@users.noreply.github.com')
-            sh('git', 'add', 'patterns.json', 'movers_today.json')
+            sh('git', 'add', 'patterns.json', 'movers_today.json', 'hits.json')
             if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=OUT).returncode != 0:
                 sh('git', 'commit', '-m', 'learn ' + session)
                 sh('git', 'pull', '--rebase', 'origin', 'main'); sh('git', 'push')
