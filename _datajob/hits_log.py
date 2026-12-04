@@ -16,8 +16,13 @@ def judge_hit(p, snap):
     if not (lo <= hi + e and all(lo - e <= v <= hi + e for v in (op, cl))): return None
     if lo > p['entry']: return None
     hitT, hitS = hi >= p['t1'], lo <= p['stop']
-    if hitT and not hitS and op <= p['entry']:
-        return {'sym': p['sym'], 'name': p.get('name', ''), 'ideaDate': pv, 'hitDate': last, 'entry': p['entry'], 't1': p['t1'], 'high': hi}
+    if hitS: return None
+    if hitT and op <= p['entry']:
+        return {'sym': p['sym'], 'name': p.get('name', ''), 'ideaDate': pv, 'hitDate': last, 'entry': p['entry'], 't1': p['t1'], 'high': hi, 'kind': 't1'}
+    # v4.6.25 (Ahmed): a move of +4% or more from the entry price also counts as achieved,
+    # even if the first target was not reached. Entry zone must have been touched.
+    if hi >= p['entry'] * 1.04:
+        return {'sym': p['sym'], 'name': p.get('name', ''), 'ideaDate': pv, 'hitDate': last, 'entry': p['entry'], 't1': p['t1'], 'high': hi, 'kind': 'p4'}
     return None
 def merge(hits, snap):
     keys = {(h['sym'], h['ideaDate']) for h in hits}
