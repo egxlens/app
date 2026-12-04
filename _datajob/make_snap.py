@@ -75,6 +75,37 @@ try:
         sys.exit('refusing to publish: official snapshot looks incomplete (traded %d, unusable %d)' % (_traded, len(_bad)))
 except SystemExit: raise
 except Exception as _e: print('snap health check skipped:', _e)
+# Accumulation list: the investable bucket only, one machine-readable block so an alert can fire when a stock enters its zone.
+# price = the row's close (the same number the app shows). Zone = support +-: lo = sup*0.995, hi = sup*1.02.
+# INV picks sit on their support (entry). NEAR rows are above it by distPct, so sup = close/(1+distPct/100).
+try:
+    _rows = []
+    for _x in (out.get('SNIPER_INV') or []):
+        _p = _x.get('close'); _sup = _x.get('entry') or _p
+        if not all(isinstance(v, (int, float)) and v > 0 for v in (_p, _sup)): continue
+        _rows.append((_x.get('sym'), _p, _sup, 'inv'))
+    for _x in (out.get('SNIPER_INV_NEAR') or []):
+        _p = _x.get('close'); _d = _x.get('distPct')
+        if not isinstance(_p, (int, float)) or _p <= 0: continue
+        _sup = round(_p / (1 + _d / 100.0), 4) if isinstance(_d, (int, float)) and _d > 0 else None
+        _rows.append((_x.get('sym'), _p, _sup, 'near'))
+    _list = []
+    for _sym, _p, _sup, _tag in _rows:
+        if not _sup:
+            _list.append({'sym': _sym, 'zone_low': None, 'zone_high': None, 'price': _p,
+                          'state': 'near', 'need_down_pct': None, 'src': _tag}); continue
+        _lo = round(_sup * 0.995, 4); _hi = round(_sup * 1.02, 4)
+        _need = 0.0 if _p <= _hi else round((_p - _hi) / _p * 100, 1)
+        _st = 'in_zone' if _p <= _hi else ('near' if _need <= 12 else 'far')
+        _list.append({'sym': _sym, 'zone_low': _lo, 'zone_high': _hi, 'price': _p,
+                      'state': _st, 'need_down_pct': _need, 'src': _tag})
+    _list.sort(key=lambda r: (0 if r['state'] == 'in_zone' else 1, r['need_down_pct'] if r['need_down_pct'] is not None else 99))
+    out['ACCUM'] = {'date': out['SNIPER_LAST_DATE'],
+                    'signals': [r for r in _list if r['state'] == 'in_zone'],
+                    'list': _list}
+    print('accum:', len(_list), 'in zone', len(out['ACCUM']['signals']))
+except Exception as _e:
+    print('accum skipped:', repr(_e)[:160])
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

@@ -462,7 +462,7 @@ def main():
     js += 'export const SNIPER_PICKS: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','touches','last_date')} for o in top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_INV: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','last_date')} for o in inv_top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export type InvNear = { sym: string; name: string; close: number; note: string; atrPct?: number | null; turn20?: number | null }\n'
-    js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20','distPct')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_UNIVERSE = ' + json.dumps(len(covered)) + ';\n'
     tayari_all.sort(key=lambda x: -(x['atrPct'] or 0))
     js += 'export type TayariRow = { sym: string; name: string; close: number; atrPct: number | null; turn20: number | null }\n'
