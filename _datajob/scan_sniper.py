@@ -61,6 +61,15 @@ def fetch(sym):
     name = (res.get('meta') or {}).get('longName') or sym
     return name, bars
 
+def entry_zone(bars):
+    # educational entry zone: from the lowest low of the last 30 sessions up to the lower of (20-day average close, that low + 3%)
+    if len(bars) < 30: return None
+    lo = min(b['l'] for b in bars[-30:])
+    av = sum(b['c'] for b in bars[-20:]) / 20
+    hi = min(av, lo * 1.03)
+    if not (lo > 0) or not (hi >= lo * 1.005): return None
+    return round(lo, 4), round(hi, 4)
+
 def sma(vals, n):
     return sum(vals[-n:]) / n if len(vals) >= n else None
 
@@ -353,6 +362,7 @@ def main():
     tayari_all = []
     covered, failed = [], []
     plan_in = {}
+    zones_out = {}
     for sym in CANDIDATES:
         if sym in egx and egx[sym].get('noTrade') or sym not in egx:
             continue  # no trade this session: carried close shown in prices only, never mixed into picks
@@ -365,6 +375,10 @@ def main():
             failed.append(sym); print(f'{sym}: Yahoo feed far from official close, own history only', file=sys.stderr); continue
         covered.append(sym)
         plan_in[sym] = {'bars': bars, 'snap': cl}
+        try:
+            _z = entry_zone(bars)
+            if _z: zones_out[sym] = [_z[0], _z[1], cl]
+        except Exception: pass
         ap, tn = volatility_fields(bars, cl)
         if is_tayari(cl, ap, tn):
             tayari_all.append(dict(sym=sym, name=name, close=cl, atrPct=ap, turn20=tn))
@@ -506,6 +520,10 @@ def main():
             subprocess.run(['node', _pc, OUT_DIR + '/bars.json', OUT_DIR + '/plans.json'], check=True, timeout=120)
     except Exception as e:
         print('plan capture skipped:', e, file=sys.stderr)
+    try:  # best effort: entry zones for the app's "inside the zone" list; never blocks the snapshot
+        if os.environ.get('EGX_OUT_DIR') and len(zones_out) >= 30:
+            json.dump({'date': session, 'n': len(covered), 'z': zones_out}, open(OUT_DIR + '/zones.json', 'w'))
+    except Exception as _e: print('zones skipped:', _e, file=sys.stderr)
     js = snap_finalize(js)
     _tp = (OUT_DIR + '/sniper.ts') if os.environ.get('EGX_OUT_DIR') else '/downloads/egx-lens/src/sniper.ts'
     open(_tp, 'w').write(js)

@@ -45,6 +45,13 @@ elif prev and prev.get('PREV_PLANS'):
     out['PREV_PLANS'] = prev['PREV_PLANS']
 if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
 
+try:  # entry zones written by the scan next to sniper.ts; kept only when they belong to the same session
+    _zj = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')), 'zones.json')
+    if os.path.exists(_zj):
+        _z = json.load(open(_zj))
+        if _z.get('date') == out['SNIPER_LAST_DATE'] and len(_z.get('z') or {}) >= 30: out['ZONES'] = _z
+except Exception as _e: print('zones skipped:', _e)
+
 def _agg(d):
     # per-symbol rows (value, shares, trades) of the previous session, so the app can compare the SAME stocks
     return {'date': d['SNIPER_LAST_DATE'], 'rows': {k: [round(v['value']), v['volume'], v['trades']] for k, v in d['EGX_SNAPSHOT_PRICES'].items() if (v.get('trades') or 0) > 0}}
