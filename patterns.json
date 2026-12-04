@@ -1,0 +1,102 @@
+{
+ "v": 1,
+ "date": "2026-12-03",
+ "generated": "2026-12-04T09:02:15Z",
+ "universe": 188,
+ "weak_days_used": 59,
+ "learn_days": 41,
+ "test_days": 18,
+ "promotion_rule": "hit rate beats the weak-day base rate by >= 8 points in both learn and test parts, n >= 150 in each",
+ "rules": [
+  {
+   "id": "green_upper_close",
+   "desc": "Previous day green, closed in the top 40% of its range",
+   "learn": {
+    "n": 1484,
+    "hit": 0.2871,
+    "base": 0.2381,
+    "lift": 0.0489
+   },
+   "test": {
+    "n": 797,
+    "hit": 0.261,
+    "base": 0.1897,
+    "lift": 0.0713
+   },
+   "promoted": false
+  },
+  {
+   "id": "green_upper_vol1",
+   "desc": "Same, with volume >= 1x its 20-day average",
+   "learn": {
+    "n": 713,
+    "hit": 0.3394,
+    "base": 0.2381,
+    "lift": 0.1013
+   },
+   "test": {
+    "n": 383,
+    "hit": 0.2715,
+    "base": 0.1897,
+    "lift": 0.0818
+   },
+   "promoted": true
+  },
+  {
+   "id": "green_upper_vol15",
+   "desc": "Same, with volume >= 1.5x its 20-day average",
+   "learn": {
+    "n": 486,
+    "hit": 0.3416,
+    "base": 0.2381,
+    "lift": 0.1034
+   },
+   "test": {
+    "n": 197,
+    "hit": 0.3096,
+    "base": 0.1897,
+    "lift": 0.1199
+   },
+   "promoted": true
+  },
+  {
+   "id": "above_sma20_50",
+   "desc": "Closed above both SMA20 and SMA50",
+   "learn": {
+    "n": 3705,
+    "hit": 0.2699,
+    "base": 0.2381,
+    "lift": 0.0318
+   },
+   "test": {
+    "n": 521,
+    "hit": 0.2131,
+    "base": 0.1897,
+    "lift": 0.0233
+   },
+   "promoted": false
+  },
+  {
+   "id": "oversold_hammer",
+   "desc": "RSI14 < 35 with a hammer candle",
+   "learn": {
+    "n": 78,
+    "hit": 0.1795,
+    "base": 0.2381,
+    "lift": -0.0586
+   },
+   "test": {
+    "n": 89,
+    "hit": 0.0562,
+    "base": 0.1897,
+    "lift": -0.1335
+   },
+   "promoted": false
+  }
+ ],
+ "promoted": [
+  "green_upper_vol1",
+  "green_upper_vol15"
+ ],
+ "note": "Educational research log. Not advice. Not read by the app."
+}
