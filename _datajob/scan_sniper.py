@@ -245,7 +245,7 @@ def analyze_inv_near(sym, name, bars, current_price=None):
     atr_pct, turn20 = volatility_fields(bars, close)
     return dict(sym=sym, name=name, close=round(close,3), distPct=dist*100, touches=touches,
                 atrPct=atr_pct, turn20=turn20,
-                note='اتجاهه صاعد على المدى الطويل، بس سعره أعلى من دعمه الرئيسي ' + ar(entry) +
+                note='اتجاهه صاعد على المدى الطويل، بس سعره أعلى من دعمه الرئيسي ' + ar(support) +
                      ' بحوالي ' + ar(dist*100, 1) + '٪ — الفكرة الاستثمارية تتحسن لو قرب من الدعم تاني')
 
 def analyze(sym, name, bars, current_price=None):
