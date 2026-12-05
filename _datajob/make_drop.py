@@ -17,6 +17,10 @@ MIN_VALUE = 5e6          # today's turnover floor for the drop list
 MAX_CHG = 5.0            # already up more than this: excluded
 MIN_CHG = -5.0           # falling hard: excluded, this is not an entry list
 MIN_RATIO = 1.0          # at least its own 20-session average
+MAX_ABOVE_AVG = 8.0      # last close this far above its 20-session average close: already ran, skip
+MIN_BELOW_HIGH = 2.0     # last close this close to its 30-session high: at the top, skip
+RELAX_ABOVE = 15.0       # if the strict rule leaves fewer than 2 names, widen once to this
+RELAX_BELOW = 0.5
 READY_HHMM = '11:00'     # Cairo
 SECOND_SECTOR = 0.6      # a second sector shows only if >= 60% of the top one's turnover
 
@@ -31,8 +35,14 @@ def cairo_now():
     return datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)
 
 
-def yahoo_avg(sym):
-    """Average turnover (volume x close) over the 20 sessions before the latest."""
+def yahoo_stats(sym):
+    """Turnover average over the 20 sessions before the latest, plus where the price sits now.
+
+    avg:     turnover average (volume x close), the same measure the drop list ranks on
+    last:    the latest close (or the live price when the feed carries today's bar)
+    avg20c:  plain average close of those same 20 sessions
+    hi30:    highest high of the last 30 sessions
+    """
     url = 'https://query1.finance.yahoo.com/v8/finance/chart/%s.CA?range=1y&interval=1d' % sym
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -42,13 +52,30 @@ def yahoo_avg(sym):
         if not res:
             return None
         q = res[0]['indicators']['quote'][0]
-        bars = [(c, v or 0) for c, v in zip(q['close'], q['volume']) if c is not None]
+        highs = q.get('high') or q['close']
+        bars = [(c, v or 0, h if h is not None else c)
+                for c, v, h in zip(q['close'], q['volume'], highs) if c is not None]
         if len(bars) < 25:
             return None
         last20 = bars[-21:-1]
-        return sum(c * v for c, v in last20) / len(last20) or None
+        avg = sum(c * v for c, v, h in last20) / len(last20) or None
+        return {'avg': avg,
+                'last': bars[-1][0],
+                'avg20c': sum(c for c, v, h in last20) / len(last20),
+                'hi30': max(h for c, v, h in bars[-30:])}
     except Exception:
         return None
+
+
+def not_extended(st, above=MAX_ABOVE_AVG, below=MIN_BELOW_HIGH):
+    """False when the stock has already run: too far above its own average, or sitting at its high."""
+    if not st:
+        return False
+    if st['avg20c'] and st['last'] > st['avg20c'] * (1 + above / 100.0):
+        return False
+    if st['hi30'] and st['last'] > st['hi30'] * (1 - below / 100.0):
+        return False
+    return True
 
 
 def main():
@@ -112,15 +139,26 @@ def main():
         cand.sort(key=lambda c: -c[0])
         cand = cand[:14]
         with ThreadPoolExecutor(max_workers=8) as ex:
-            avgs = list(ex.map(lambda c: yahoo_avg(c[1]), cand))
-        for (v, sym, it, chg), avg in zip(cand, avgs):
-            if not avg:
-                continue
-            ratio = v / avg
-            if ratio < MIN_RATIO:
-                continue
-            picks.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
-                          'val': round(v), 'ratio': round(ratio, 2), 'chg': round(chg, 2)})
+            stats = dict(zip([c[1] for c in cand], ex.map(lambda c: yahoo_stats(c[1]), cand)))
+
+        def build(cands, above, below):
+            out = []
+            for v, sym, it, chg in cands:
+                st = stats.get(sym)
+                if not st or not st['avg']:
+                    continue
+                ratio = v / st['avg']
+                if ratio < MIN_RATIO:
+                    continue
+                if not not_extended(st, above, below):
+                    continue
+                out.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
+                            'val': round(v), 'ratio': round(ratio, 2), 'chg': round(chg, 2)})
+            return out
+
+        picks = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH)
+        if len(picks) < 2:
+            picks = build(cand, RELAX_ABOVE, RELAX_BELOW)
         picks.sort(key=lambda p: -p['ratio'])
         picks = picks[:5]
         # a second sector block, only if it is genuinely active too
@@ -130,13 +168,16 @@ def main():
             cand2.sort(key=lambda c: -c[0])
             cand2 = cand2[:6]
             with ThreadPoolExecutor(max_workers=6) as ex:
-                avgs2 = list(ex.map(lambda c: yahoo_avg(c[1]), cand2))
+                stats2 = dict(zip([c[1] for c in cand2], ex.map(lambda c: yahoo_stats(c[1]), cand2)))
             p2 = []
-            for (v, sym, it), avg in zip(cand2, avgs2):
-                if not avg:
+            for (v, sym, it) in cand2:
+                st = stats2.get(sym)
+                if not st or not st['avg']:
                     continue
-                r = v / avg
+                r = v / st['avg']
                 if r < MIN_RATIO:
+                    continue
+                if not not_extended(st):
                     continue
                 p2.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
                            'val': round(v), 'ratio': round(r, 2), 'chg': round(it.get('chgPer') or 0, 2)})
