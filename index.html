@@ -47,10 +47,10 @@ Error generating stack: `+a.message+`
  let ready=d.ready_at?Date.parse(d.ready_at):0,mins=ready>0?Math.ceil((ready-now)/60000):0;
  let eod=d.eod||((d.market!=="open"&&d.sectors&&d.top)?{date:d.date,total:d.total,sectors:d.sectors,top:d.top}:null);
  let mo=v=>!v?"":(v>=1e9?(v/1e9).toFixed(2)+" مليار":(v/1e6).toFixed(1)+" مليون");
- let ar=x=>String(x).replace(/[0-9]/g,q=>"٠١٢٣٤٥٦٧٨٩"[q]);
+ let ar=x=>String(x).replace(/[0-9]/g,q=>"٠١٢٣٤٥٦٧٨٩"[q]);let dlab=v=>{let p=String(v||"").split("-");if(p.length!==3)return v||"";let m=+p[1];return (+p[2])+" "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][m-1]||""};
  let hdr=(t,mute)=>l.default.createElement("div",{className:"egx-sd-h"},l.default.createElement("b",null,"فين السيولة؟"),l.default.createElement("span",{className:"egx-sd-chip"+(mute?" mute":"")},t));
  let line=(t)=>l.default.createElement("p",{className:"egx-sd-p"},t);
- let eodBox=eod?l.default.createElement("div",{className:"egx-sd-eod"},l.default.createElement("b",null,"آخر جلسة"+(eod.date?" "+eod.date:"")),(eod.sectors||[]).slice(0,3).map((x,i)=>l.default.createElement("div",{key:"e"+i,className:"egx-sd-row"},l.default.createElement("span",null,x.s),l.default.createElement("i",null,ar(x.share)+"٪")))):null;
+ let eodBox=eod?l.default.createElement("div",{className:"egx-sd-eod"},l.default.createElement("b",null,"آخر جلسة"+(eod.date?" "+dlab(eod.date):"")),(eod.sectors||[]).slice(0,3).map((x,i)=>l.default.createElement("div",{key:"e"+i,className:"egx-sd-row"},l.default.createElement("span",null,x.s),l.default.createElement("i",null,ar(x.share)+"٪")))):null;
  let pick=(p)=>l.default.createElement("button",{key:p.sym,type:"button",className:"egx-sd-pick",onClick:()=>onOpen(p.sym)},
    l.default.createElement("span",{className:"egx-sd-sym",dir:"ltr"},p.sym),
    l.default.createElement("span",{className:"egx-sd-nm"},p.name),
