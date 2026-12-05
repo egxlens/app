@@ -53,8 +53,12 @@ Error generating stack: `+a.message+`
    let A=B.slice(i+1,i+6);if(A.length<5)continue;
    let ho=A.every(b=>b.c>lo*1.005),br=A[4].c<lo*0.98;
    if(!ho&&!br)continue;
+   let w0=Math.max(0,i-per+1),wh=0,wl=1e9;for(let j=w0;j<=i+5&&j<n;j++){let b=B[j];if(b.h>wh)wh=b.h;if(b.l<wl)wl=b.l}
+   let wsp=(wh-wl)||1,bad=!1;
+   for(let j=i+1;j<=i+5&&j<n;j++){let b=B[j],rg=b.h-b.l;if(rg/wsp>0.45||rg/(b.c||1)>0.12){bad=!0;break}}
+   if(bad)continue;
    out.push({i:i,lo:lo,tc:tc,kind:ho?"hold":"break",a1:A[0].c,a5:A[4].c})}
-  out.sort((x,y)=>(y.i-x.i)||(y.tc-x.tc));return out},[bb]);
+  out.sort((x,y)=>(y.i-x.i)||(y.tc-x.tc));return out},[bb,per]);
  l.default.useEffect(()=>{sk(picks.length?picks[nx%picks.length]:null);sa(null)},[picks,nx]);
  let perBtns=[[21,"آخر شهر"],[63,"٣ شهور"],[126,"٦ شهور"]];
  let hdr=l.default.createElement("button",{type:"button",className:"egx-learn-h",onClick:()=>{a(v=>!v);sn(0)}},
@@ -73,9 +77,9 @@ Error generating stack: `+a.message+`
   let N=all.length,step=(W-PL-PR)/N,bw=Math.max(2.6,Math.min(6,step*0.55));
   let X=i=>PL+step*(i+0.5),Y=p=>PT+(H-PT-PB)*(1-(p-lo)/spn);
   let cv=[];
-  all.forEach((b,i)=>{let dim=i>=vis.length,col=(b.c>=b.o?(dim?"#2fe08a55":"#2fe08a"):(dim?"#ff7a9a55":"#ff7a9a"));let y1=Y(b.h),y2=Y(b.l),yo=Y(b.o),yc=Y(b.c),tp=Math.min(yo,yc),bt=Math.max(yo,yc);
+  all.forEach((b,i)=>{let dim=i>=vis.length,col=(b.c>=b.o?(dim?"#2fe08a99":"#2fe08a"):(dim?"#ff7a9a99":"#ff7a9a"));let y1=Y(b.h),y2=Y(b.l),yo=Y(b.o),yc=Y(b.c),tp=Math.min(yo,yc),bt=Math.max(yo,yc);
    cv.push(l.default.createElement("line",{key:"l"+i,x1:X(i),y1:y1,x2:X(i),y2:y2,stroke:col,strokeWidth:1}));
-   cv.push(l.default.createElement("rect",{key:"r"+i,x:X(i)-bw/2,y:tp,width:bw,height:Math.max(1.4,bt-tp),fill:col,rx:0.8}))});
+   cv.push(l.default.createElement("rect",{key:"r"+i,x:X(i)-bw/2,y:tp,width:bw,height:Math.max(2.2,bt-tp),fill:col,rx:0.8}))});
   let lvY=Y(pk.lo);
   let chart=l.default.createElement("div",{className:"egx-learn-cv"},
     l.default.createElement("svg",{viewBox:"0 0 "+W+" "+H},
