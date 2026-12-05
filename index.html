@@ -68,7 +68,7 @@ Error generating stack: `+a.message+`
  else if(st==="none")body=l.default.createElement("p",{className:"egx-learn-msg"},"مفيش شموع يومية كفاية للسهم ده عندنا، فمفيش تمرين عليه دلوقتي.");
  else if(!pk)body=l.default.createElement("p",{className:"egx-learn-msg"},"مفيش لحظة واضحة في تاريخ السهم ده عندنا، فمفيش تمرين عليه دلوقتي.");
  else{
-  let B=bb.bars,from=Math.max(0,pk.i-per+1),to=pk.i,vis=B.slice(from,to+1),hid=B.slice(to+1,to+6),all=vis.concat(hid);
+  let B=bb.bars,from=Math.max(0,pk.i-per+1),to=pk.i,vis=B.slice(from,to+1),hid=B.slice(to+1,to+6),all=an==null?vis:vis.concat(hid);
   let lo=Math.min(...all.map(b=>b.l)),hi=Math.max(...all.map(b=>b.h)),spn=(hi-lo)||1,W=320,H=150,PL=4,PR=34,PT=8,PB=10;
   let N=all.length,step=(W-PL-PR)/N,bw=Math.max(2.6,Math.min(6,step*0.55));
   let X=i=>PL+step*(i+0.5),Y=p=>PT+(H-PT-PB)*(1-(p-lo)/spn);
