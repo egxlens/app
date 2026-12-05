@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Build drop.json: sector liquidity + the 11:00 early-liquidity drop.
+usage: make_drop.py <out.json> [previous drop.json]
+
+Source: the official EGX market-watch feed (same one scan_sniper.py uses).
+No new dependency, no key, no cost.
+"""
+import json, os, sys, urllib.request, datetime, statistics
+from concurrent.futures import ThreadPoolExecutor
+
+H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
+     'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
+WATCH = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
+STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
+
+MIN_VALUE = 5e6          # today's turnover floor for the drop list
+MAX_CHG = 5.0            # already up more than this: excluded
+MIN_CHG = -5.0           # falling hard: excluded, this is not an entry list
+MIN_RATIO = 1.0          # at least its own 20-session average
+READY_HHMM = '11:00'     # Cairo
+SECOND_SECTOR = 0.6      # a second sector shows only if >= 60% of the top one's turnover
+
+
+def get(url):
+    req = urllib.request.Request(url, headers=H)
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return json.loads(r.read())
+
+
+def cairo_now():
+    return datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)
+
+
+def yahoo_avg(sym):
+    """Average turnover (volume x close) over the 20 sessions before the latest."""
+    url = 'https://query1.finance.yahoo.com/v8/finance/chart/%s.CA?range=1y&interval=1d' % sym
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.loads(r.read())
+        res = (d.get('chart') or {}).get('result')
+        if not res:
+            return None
+        q = res[0]['indicators']['quote'][0]
+        bars = [(c, v or 0) for c, v in zip(q['close'], q['volume']) if c is not None]
+        if len(bars) < 25:
+            return None
+        last20 = bars[-21:-1]
+        return sum(c * v for c, v in last20) / len(last20) or None
+    except Exception:
+        return None
+
+
+def main():
+    out_path = sys.argv[1]
+    prev_path = sys.argv[2] if len(sys.argv) > 2 else None
+    now = cairo_now()
+    today = now.strftime('%Y-%m-%d')
+
+    try:
+        d = get(WATCH)
+        items = d['data']['data'] if isinstance(d.get('data'), dict) else d['data']
+    except Exception as e:
+        sys.exit('market-watch failed: %s' % e)
+    try:
+        st = get(STATUS).get('data') or {}
+        status = st.get('status') or ''
+    except Exception:
+        status = ''
+
+    is_open = status.lower().startswith('open')
+    write_times = [str(x.get('writeTime') or '') for x in items if x.get('writeTime')]
+    src_write = max(write_times) if write_times else ''
+    lag_min = None
+    if len(src_write) >= 12:
+        try:
+            wt = datetime.datetime.strptime(src_write[:12], '%Y%m%d%H%M').replace(tzinfo=datetime.timezone.utc) - datetime.timedelta(hours=2)
+            lag_min = int((now - wt).total_seconds() // 60)
+        except Exception:
+            lag_min = None
+
+    # sector totals over every symbol the feed returns with a sector
+    agg = {}
+    for it in items:
+        sec = it.get('sectorA')
+        if not sec:
+            continue
+        v = it.get('value') or 0
+        a = agg.setdefault(sec, {'s': sec, 'v': 0.0, 'n': 0, 'tr': 0, 'sym': []})
+        a['v'] += v
+        a['n'] += 1
+        if (it.get('volume') or 0) > 0:
+            a['tr'] += 1
+        a['sym'].append((v, (it.get('reuters') or '').replace('.CA', ''), it))
+    sectors = sorted(agg.values(), key=lambda a: -a['v'])
+    total = sum(a['v'] for a in sectors) or 1
+    for a in sectors:
+        a['share'] = round(100 * a['v'] / total, 1)
+    top = sectors[0] if sectors else None
+
+    # the drop list: rank by today's turnover against the stock's own 20-session average
+    picks = []
+    if is_open and top:
+        cand = []
+        for v, sym, it in top['sym']:
+            if v < MIN_VALUE:
+                continue
+            chg = it.get('chgPer')
+            if chg is None or chg > MAX_CHG or chg < MIN_CHG:
+                continue
+            cand.append((v, sym, it, chg))
+        cand.sort(key=lambda c: -c[0])
+        cand = cand[:14]
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            avgs = list(ex.map(lambda c: yahoo_avg(c[1]), cand))
+        for (v, sym, it, chg), avg in zip(cand, avgs):
+            if not avg:
+                continue
+            ratio = v / avg
+            if ratio < MIN_RATIO:
+                continue
+            picks.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
+                          'val': round(v), 'ratio': round(ratio, 2), 'chg': round(chg, 2)})
+        picks.sort(key=lambda p: -p['ratio'])
+        picks = picks[:5]
+        # a second sector block, only if it is genuinely active too
+        if len(sectors) > 1 and sectors[1]['v'] >= SECOND_SECTOR * top['v']:
+            s2 = sectors[1]
+            cand2 = [(v, sym, it) for v, sym, it in s2['sym'] if v >= MIN_VALUE and (it.get('chgPer') or 0) <= MAX_CHG]
+            cand2.sort(key=lambda c: -c[0])
+            cand2 = cand2[:6]
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                avgs2 = list(ex.map(lambda c: yahoo_avg(c[1]), cand2))
+            p2 = []
+            for (v, sym, it), avg in zip(cand2, avgs2):
+                if not avg:
+                    continue
+                r = v / avg
+                if r < MIN_RATIO:
+                    continue
+                p2.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
+                           'val': round(v), 'ratio': round(r, 2), 'chg': round(it.get('chgPer') or 0, 2)})
+            p2.sort(key=lambda p: -p['ratio'])
+            if p2:
+                top['second'] = {'s': s2['s'], 'share': s2['share'], 'n': s2['n'], 'tr': s2['tr'], 'picks': p2[:3]}
+
+    if top:
+        big = max(top['sym'], key=lambda t: t[0]) if top['sym'] else None
+        top_out = {'s': top['s'], 'share': top['share'], 'n': top['n'], 'tr': top['tr'],
+                   'big': ({'sym': big[1], 'share': round(100 * big[0] / (top['v'] or 1), 1)} if big else None)}
+        if 'second' in top:
+            top_out['second'] = top['second']
+    else:
+        top_out = None
+
+    sectors_out = [{'s': a['s'], 'share': a['share'], 'n': a['n'], 'tr': a['tr']} for a in sectors[:6]]
+
+    # last completed session, for the "data not here yet" fallback
+    eod = None
+    if prev_path and os.path.exists(prev_path):
+        try:
+            prev = json.load(open(prev_path))
+            if prev.get('date') and prev.get('date') != today and prev.get('sectors'):
+                eod = {'date': prev['date'], 'total': prev.get('total'), 'sectors': prev['sectors'], 'top': prev.get('top')}
+            elif prev.get('eod') and prev['eod'].get('date') != today:
+                eod = prev['eod']
+        except Exception:
+            pass
+    if eod is None and not is_open and top_out:
+        eod = {'date': src_write[:8] and '%s-%s-%s' % (src_write[0:4], src_write[4:6], src_write[6:8]),
+               'total': round(total), 'sectors': sectors_out, 'top': top_out}
+
+    ready = '%sT%s:00+02:00' % (today, READY_HHMM)
+    out = {
+        'v': 1,
+        'date': today,
+        'ready_at': ready,
+        'built_at': now.strftime('%Y-%m-%dT%H:%M:%S+02:00'),
+        'market': 'open' if is_open else 'closed',
+        'status': status,
+        'live': bool(is_open and lag_min is not None and lag_min <= 45),
+        'src_write': src_write,
+        'src_lag_min': lag_min,
+        'total': round(total),
+        'sectors': sectors_out,
+        'top': top_out,
+        'picks': picks if is_open else [],
+        'eod': eod,
+    }
+    json.dump(out, open(out_path, 'w'), ensure_ascii=False)
+    print('drop', out['date'], out['market'], 'live', out['live'], 'lag', lag_min,
+          'sectors', len(sectors_out), 'picks', len(picks), 'top', top_out['s'] if top_out else None)
+
+
+if __name__ == '__main__':
+    main()
