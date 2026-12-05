@@ -19,7 +19,7 @@ def egx_market_watch():
             sym = (it.get('reuters') or '').replace('.CA', '').strip()
             close = it.get('closePrice')
             if sym and close is not None:
-                out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime')}
+                out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc')}
         return out or None
     except Exception as e:
         print('EGX market-watch FAILED:', e, file=sys.stderr)

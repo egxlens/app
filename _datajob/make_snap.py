@@ -86,6 +86,7 @@ try:
     _prev_date = _prev.get('date')
     _prev_in = set(r.get('sym') for r in (_prev.get('signals') or [])) if _prev_date and _prev_date != out['SNIPER_LAST_DATE'] else set()
     MIN_VAL = 20000000
+    MIN_MC = 50000000000
     _list = []
     for _sym, _zr in _z.items():
         try:
@@ -97,6 +98,8 @@ try:
         _val = _r.get('value') or 0
         if not isinstance(_p, (int, float)) or _p <= 0: continue
         if not isinstance(_val, (int, float)) or _val < MIN_VAL: continue
+        _mc = _r.get('mc') or 0
+        if not isinstance(_mc, (int, float)) or _mc < MIN_MC: continue
         try:
             _lo = round(float(_lo), 4); _hi = round(float(_hi), 4)
         except Exception:
@@ -105,14 +108,15 @@ try:
         _st = 'in_zone' if _p <= _hi else ('near' if _need <= 12 else 'far')
         if _st == 'far': continue
         _list.append({'sym': _sym, 'zone_low': _lo, 'zone_high': _hi, 'price': round(float(_p), 3),
-                      'state': _st, 'need_down_pct': _need, 'liq_m': round(float(_val) / 1e6, 1), 'src': 'zone'})
+                      'state': _st, 'need_down_pct': _need, 'liq_m': round(float(_val) / 1e6, 1),
+                      'mcap_bn': round(float(_mc) / 1e9, 1), 'src': 'zone'})
     _list.sort(key=lambda r: (0 if r['state'] == 'in_zone' else 1, r['need_down_pct'], -r['liq_m']))
     _list = _list[:20]
     _in = [r for r in _list if r['state'] == 'in_zone']
     _entered = [r['sym'] for r in _in if r['sym'] not in _prev_in]
     for _r in _list:
         _r['entered'] = _r['sym'] in _entered
-    out['ACCUM'] = {'date': out['SNIPER_LAST_DATE'], 'min_value': MIN_VAL,
+    out['ACCUM'] = {'date': out['SNIPER_LAST_DATE'], 'min_value': MIN_VAL, 'min_mcap': MIN_MC,
                     'entered': _entered, 'signals': _in, 'list': _list}
     print('accum:', len(_list), 'in zone', len(_in), 'entered', _entered)
 except Exception as _e:
