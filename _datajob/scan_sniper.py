@@ -521,8 +521,18 @@ def main():
     except Exception as e:
         print('plan capture skipped:', e, file=sys.stderr)
     try:  # best effort: entry zones for the app's "inside the zone" list; never blocks the snapshot
+        trend_out = {}
+        try:  # trend tag per zone symbol: 2 above SMA50 and SMA200, 0 below both, 1 mixed
+            for _s in zones_out:
+                _b = ((plan_in.get(_s) or {}).get('bars') or [])
+                if len(_b) < 200: continue
+                _cl = [x['c'] for x in _b]; _last = _cl[-1]
+                _m50 = sum(_cl[-50:]) / 50.0; _m200 = sum(_cl[-200:]) / 200.0
+                trend_out[_s] = 2 if (_last > _m50 and _last > _m200) else (0 if (_last < _m50 and _last < _m200) else 1)
+        except Exception as _te:
+            trend_out = {}; print('trend skipped:', _te, file=sys.stderr)
         if os.environ.get('EGX_OUT_DIR') and len(zones_out) >= 30:
-            json.dump({'date': session, 'n': len(covered), 'z': zones_out}, open(OUT_DIR + '/zones.json', 'w'))
+            json.dump({'date': session, 'n': len(covered), 'z': zones_out, 't': trend_out}, open(OUT_DIR + '/zones.json', 'w'))
     except Exception as _e: print('zones skipped:', _e, file=sys.stderr)
     js = snap_finalize(js)
     _tp = (OUT_DIR + '/sniper.ts') if os.environ.get('EGX_OUT_DIR') else '/downloads/egx-lens/src/sniper.ts'

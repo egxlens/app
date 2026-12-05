@@ -50,6 +50,7 @@ try:  # entry zones written by the scan next to sniper.ts; kept only when they b
     if os.path.exists(_zj):
         _z = json.load(open(_zj))
         if _z.get('date') == out['SNIPER_LAST_DATE'] and len(_z.get('z') or {}) >= 30: out['ZONES'] = _z
+        if isinstance(_z.get('t'), dict) and len(_z['t']) >= 30: out['TREND'] = {'date': _z['date'], 't': _z['t']}
 except Exception as _e: print('zones skipped:', _e)
 
 def _agg(d):
