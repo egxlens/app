@@ -75,35 +75,46 @@ try:
         sys.exit('refusing to publish: official snapshot looks incomplete (traded %d, unusable %d)' % (_traded, len(_bad)))
 except SystemExit: raise
 except Exception as _e: print('snap health check skipped:', _e)
-# Accumulation list: the investable bucket only, one machine-readable block so an alert can fire when a stock enters its zone.
-# price = the row's close (the same number the app shows). Zone = support +-: lo = sup*0.995, hi = sup*1.02.
-# INV picks sit on their support (entry). NEAR rows are above it by distPct, so sup = close/(1+distPct/100).
+# Accumulation list: big, liquid stocks whose price sits at/near a major support zone.
+# Selection = traded value (liquidity, EGP this session) >= MIN_VAL, plus a support zone from ZONES.
+# No trend requirement. Zone = [support*0.995, support*1.02] exactly as ZONES stores it.
+# entered = in the zone today but not in the zone in the previous published session (in-app badge only).
 try:
-    _rows = []
-    for _x in (out.get('SNIPER_INV') or []):
-        _p = _x.get('close'); _sup = _x.get('entry') or _p
-        if not all(isinstance(v, (int, float)) and v > 0 for v in (_p, _sup)): continue
-        _rows.append((_x.get('sym'), _p, _sup, 'inv'))
-    for _x in (out.get('SNIPER_INV_NEAR') or []):
-        _p = _x.get('close'); _d = _x.get('distPct')
-        if not isinstance(_p, (int, float)) or _p <= 0: continue
-        _sup = round(_p / (1 + _d / 100.0), 4) if isinstance(_d, (int, float)) and _d > 0 else None
-        _rows.append((_x.get('sym'), _p, _sup, 'near'))
+    _z = ((out.get('ZONES') or {}).get('z') or {})
+    _px = out.get('EGX_SNAPSHOT_PRICES') or {}
+    _prev = ((prev or {}).get('ACCUM') or {})
+    _prev_date = _prev.get('date')
+    _prev_in = set(r.get('sym') for r in (_prev.get('signals') or [])) if _prev_date and _prev_date != out['SNIPER_LAST_DATE'] else set()
+    MIN_VAL = 20000000
     _list = []
-    for _sym, _p, _sup, _tag in _rows:
-        if not _sup:
-            _list.append({'sym': _sym, 'zone_low': None, 'zone_high': None, 'price': _p,
-                          'state': 'near', 'need_down_pct': None, 'src': _tag}); continue
-        _lo = round(_sup * 0.995, 4); _hi = round(_sup * 1.02, 4)
+    for _sym, _zr in _z.items():
+        try:
+            _lo, _hi, _zc = _zr[0], _zr[1], _zr[2]
+        except Exception:
+            continue
+        _r = _px.get(_sym) or {}
+        _p = _r.get('closePrice') or _zc
+        _val = _r.get('value') or 0
+        if not isinstance(_p, (int, float)) or _p <= 0: continue
+        if not isinstance(_val, (int, float)) or _val < MIN_VAL: continue
+        try:
+            _lo = round(float(_lo), 4); _hi = round(float(_hi), 4)
+        except Exception:
+            continue
         _need = 0.0 if _p <= _hi else round((_p - _hi) / _p * 100, 1)
         _st = 'in_zone' if _p <= _hi else ('near' if _need <= 12 else 'far')
-        _list.append({'sym': _sym, 'zone_low': _lo, 'zone_high': _hi, 'price': _p,
-                      'state': _st, 'need_down_pct': _need, 'src': _tag})
-    _list.sort(key=lambda r: (0 if r['state'] == 'in_zone' else 1, r['need_down_pct'] if r['need_down_pct'] is not None else 99))
-    out['ACCUM'] = {'date': out['SNIPER_LAST_DATE'],
-                    'signals': [r for r in _list if r['state'] == 'in_zone'],
-                    'list': _list}
-    print('accum:', len(_list), 'in zone', len(out['ACCUM']['signals']))
+        if _st == 'far': continue
+        _list.append({'sym': _sym, 'zone_low': _lo, 'zone_high': _hi, 'price': round(float(_p), 3),
+                      'state': _st, 'need_down_pct': _need, 'liq_m': round(float(_val) / 1e6, 1), 'src': 'zone'})
+    _list.sort(key=lambda r: (0 if r['state'] == 'in_zone' else 1, r['need_down_pct'], -r['liq_m']))
+    _list = _list[:20]
+    _in = [r for r in _list if r['state'] == 'in_zone']
+    _entered = [r['sym'] for r in _in if r['sym'] not in _prev_in]
+    for _r in _list:
+        _r['entered'] = _r['sym'] in _entered
+    out['ACCUM'] = {'date': out['SNIPER_LAST_DATE'], 'min_value': MIN_VAL,
+                    'entered': _entered, 'signals': _in, 'list': _list}
+    print('accum:', len(_list), 'in zone', len(_in), 'entered', _entered)
 except Exception as _e:
     print('accum skipped:', repr(_e)[:160])
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
