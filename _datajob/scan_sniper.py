@@ -6,24 +6,47 @@ CANDIDATES = ['COMI','ETEL','SWDY','HRHO','NIPH','SEIG','TMGH','EAST','ABUK','MF
 
 EGX_HEADERS = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json', 'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
 
-def egx_market_watch():
-    """One official EGX market-watch snapshot, keyed by Reuters symbol."""
+def egx_market_watch(retries=None, wait=None):
+    """One official EGX market-watch snapshot, keyed by Reuters symbol.
+
+    Before the session starts the feed can answer with an empty list. Wait and
+    retry a few times so an early scheduled run still succeeds once data lands.
+    An empty snapshot is never returned: after the last attempt this returns None
+    and the caller refuses to publish.
+    """
+    if retries is None:
+        try: retries = max(1, int(os.environ.get('EGX_WATCH_RETRIES', '6')))
+        except ValueError: retries = 6
+    if wait is None:
+        try: wait = max(0, int(os.environ.get('EGX_WATCH_WAIT', '60')))
+        except ValueError: wait = 60
     url = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
-    try:
-        req = urllib.request.Request(url, headers=EGX_HEADERS)
-        with urllib.request.urlopen(req, timeout=20) as r:
-            d = json.loads(r.read())
-        items = d['data']['data'] if isinstance(d.get('data'), dict) else d['data']
-        out = {}
-        for it in items:
-            sym = (it.get('reuters') or '').replace('.CA', '').strip()
-            close = it.get('closePrice')
-            if sym and close is not None:
-                out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc')}
-        return out or None
-    except Exception as e:
-        print('EGX market-watch FAILED:', e, file=sys.stderr)
-        return None
+    last = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=EGX_HEADERS)
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.loads(r.read())
+            items = d['data']['data'] if isinstance(d.get('data'), dict) else d['data']
+            out = {}
+            for it in items:
+                sym = (it.get('reuters') or '').replace('.CA', '').strip()
+                close = it.get('closePrice')
+                if sym and close is not None:
+                    out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc')}
+            if out:
+                if attempt > 1:
+                    print('market-watch: %d rows after %d attempts' % (len(out), attempt), file=sys.stderr)
+                return out
+            last = 'feed returned an empty list'
+            print('market-watch: empty list on attempt %d/%d' % (attempt, retries), file=sys.stderr)
+        except Exception as e:
+            last = e
+            print('market-watch: attempt %d/%d failed: %s' % (attempt, retries, e), file=sys.stderr)
+        if attempt < retries:
+            time.sleep(wait)
+    print('EGX market-watch FAILED after %d attempts: %s' % (retries, last), file=sys.stderr)
+    return None
 
 def egx_market_status():
     """Official EGX market status: (status_Ar, statusDate) or None."""
