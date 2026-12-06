@@ -101,8 +101,9 @@ def main():
     lag_min = None
     if len(src_write) >= 12:
         try:
-            wt = datetime.datetime.strptime(src_write[:12], '%Y%m%d%H%M').replace(tzinfo=datetime.timezone.utc) - datetime.timedelta(hours=2)
-            lag_min = int((now - wt).total_seconds() // 60)
+            # writeTime is Cairo wall-clock time; compare it with the Cairo wall clock (both naive).
+            wt = datetime.datetime.strptime(src_write[:12], '%Y%m%d%H%M')
+            lag_min = max(0, int((now.replace(tzinfo=None) - wt).total_seconds() // 60))
         except Exception:
             lag_min = None
 
