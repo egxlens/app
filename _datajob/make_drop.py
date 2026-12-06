@@ -38,6 +38,20 @@ def boubyan():
     return set()
 
 
+def zones():
+    """Entry zones shipped with the app snapshot (snap.json ZONES.z): symbol -> [lo, hi, price]."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for base in (os.path.join(here, '..'), here, os.getcwd()):
+            f = os.path.join(base, 'snap.json')
+            if os.path.exists(f):
+                z = (json.load(open(f, encoding='utf8')).get('ZONES') or {}).get('z') or {}
+                return {str(k).upper(): v for k, v in z.items() if isinstance(v, list) and len(v) >= 2}
+    except Exception:
+        pass
+    return {}
+
+
 def get(url):
     req = urllib.request.Request(url, headers=H)
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -246,6 +260,22 @@ def main():
     if eod is None and not is_open and top_out:
         eod = {'date': src_write[:8] and '%s-%s-%s' % (src_write[0:4], src_write[4:6], src_write[6:8]),
                'total': round(total), 'sectors': sectors_out, 'top': top_out}
+
+    # each pick carries the session price and the plan's entry zone, so the app can say
+    # whether the name is at an entry point or outside it
+    Z = zones()
+    px_by = {}
+    for it in items:
+        s_ = (it.get('reuters') or '').replace('.CA', '')
+        if s_ and it.get('closePrice'):
+            px_by[s_.upper()] = it.get('closePrice')
+    for _p in picks + ((top or {}).get('second') or {}).get('picks', []):
+        _px = px_by.get(str(_p.get('sym', '')).upper())
+        if _px:
+            _p['px'] = round(float(_px), 3)
+        _z = Z.get(str(_p.get('sym', '')).upper())
+        if _z:
+            _p['ez'] = [round(float(_z[0]), 3), round(float(_z[1]), 3)]
 
     ready = '%sT%s:00+02:00' % (today, READY_HHMM)
     out = {
