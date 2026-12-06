@@ -1,7 +1,7 @@
 // EGX Lens PWA service worker (v2.4) - offline app shell + last-data fallback.
 // App shell is precached; data API responses are cached network-first so the
 // app opens offline with the last fetched prices.
-const VERSION = 'egxlens-pwa-v270'; // bump every release so installed PWAs pick up the new shell on next load
+const VERSION = 'egxlens-pwa-v271'; // bump every release so installed PWAs pick up the new shell on next load
 const SHELL = 'shell-' + VERSION;
 const DATA = 'data-' + VERSION;
 const PRECACHE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
@@ -87,8 +87,9 @@ self.addEventListener('fetch', (e) => {
       );
       return;
     }
+    // v4.6.86: drop/snap and the other daily files were falling into the cache-first branch below (ignoreSearch hid the ?t= buster), so a phone kept an old copy. They are network first now.
     // v4.6.18: small live JSON (subscriber count, hits log) is network first, so a new number shows on the next open instead of one visit later.
-    if (/\/(subs|hits|sharia|notices|offer)\.json$/.test(url.pathname)) {
+    if (/\/(subs|hits|sharia|notices|offer|drop|snap|learn|flags|movers_today|patterns|version)\.json$/.test(url.pathname)) {
       e.respondWith(
         fetch(req, { cache: 'no-store' }).then((res) => {
           if (res && res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {}); }
