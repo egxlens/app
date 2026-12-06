@@ -73,6 +73,60 @@ def entry_zone(bars):
 def sma(vals, n):
     return sum(vals[-n:]) / n if len(vals) >= n else None
 
+# Daily cluster: how many independent tools sit in one narrow zone around the
+# close (fib levels of the year range, tested pivots, MA20/MA50, 36-bar trend).
+# Same math as the app's EgxClus so the card line matches the live scan.
+def egx_clus(bars):
+    try:
+        if not bars or len(bars) < 60:
+            return dict(n=0, t=[], lo=0, hi=0, d=99)
+        w = bars[-250:]
+        p = w[-1]['c']
+        hi = max(b['h'] for b in w); lo = min(b['l'] for b in w)
+        if not (hi > lo) or not (p > 0):
+            return dict(n=0, t=[], lo=0, hi=0, d=99)
+        FB = 'فيبوناتشي'; SR = 'دعم/مقاومة'
+        L = [[hi - (hi - lo) * f, FB] for f in (0.236, 0.382, 0.5, 0.618, 0.786)]
+        for i in range(2, len(w) - 2):
+            isH = isL = True
+            for k in range(i - 2, i + 3):
+                if k == i: continue
+                if w[k]['h'] > w[i]['h']: isH = False
+                if w[k]['l'] < w[i]['l']: isL = False
+            if isH: L.append([w[i]['h'], SR])
+            if isL: L.append([w[i]['l'], SR])
+        c = [b['c'] for b in w]
+        a20 = sma(c, 20); a50 = sma(c, 50)
+        if a20: L.append([a20, 'متوسط ٢٠'])
+        if a50: L.append([a50, 'متوسط ٥٠'])
+        k = min(36, len(c)); ys = c[-k:]; mx = (k - 1) / 2.0
+        my = sum(ys) / float(k)
+        den = sum((j - mx) * (j - mx) for j in range(k))
+        num = sum((j - mx) * (ys[j] - my) for j in range(k))
+        sl = (num / den) if den else 0.0
+        L.append([my + sl * (k - 1 - mx), 'ترند'])
+        L = [x for x in L if x[0] > 0]
+        L.sort(key=lambda x: x[0])
+        best = dict(n=0, t=[], lo=0, hi=0, d=99)
+        groups = []
+        for lv in L:
+            if groups and abs(lv[0] - groups[-1][0][0]) / groups[-1][0][0] <= 0.02:
+                groups[-1].append(lv); continue
+            groups.append([lv])
+        for g in groups:
+            t = []
+            zl = zh = g[0][0]
+            for lv in g:
+                if lv[1] not in t: t.append(lv[1])
+                zl = min(zl, lv[0]); zh = max(zh, lv[0])
+            if len(t) >= 2 and zl > 0 and (zh - zl) / zl <= 0.06:
+                d = 0.0 if zl <= p <= zh else min(abs(p - zl), abs(p - zh)) / p * 100
+                if d <= 5 and (len(t) > best['n'] or (len(t) == best['n'] and d < best['d'])):
+                    best = dict(n=len(t), t=t, lo=round(zl, 2), hi=round(zh, 2), d=round(d, 1))
+        return best
+    except Exception:
+        return dict(n=0, t=[], lo=0, hi=0, d=99)
+
 def atr14(bars):
     trs = []
     for i in range(max(1, len(bars)-15), len(bars)):
@@ -222,7 +276,8 @@ def analyze_inv(sym, name, bars, current_price=None):
                 rr=round(rew/risk,2), days=None, duration='٣ لـ٦ شهور (مدة طويلة)',
                 bucket='inv', risk=risk_tier(atr, close) or 'mid',
                 atrPct=volatility_fields(bars, close)[0], turn20=volatility_fields(bars, close)[1],
-                reason=reason, score=round(score,2), last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
+                reason=reason, score=round(score,2), cl=egx_clus(bars),
+                last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
 
 # Closest-to-qualifying: real uptrends whose price is just too far above their
 # major support today. Shown under a clear "watch, don't enter" label when
@@ -244,7 +299,7 @@ def analyze_inv_near(sym, name, bars, current_price=None):
     if touches < 3: return None
     atr_pct, turn20 = volatility_fields(bars, close)
     return dict(sym=sym, name=name, close=round(close,3), distPct=dist*100, touches=touches,
-                atrPct=atr_pct, turn20=turn20,
+                atrPct=atr_pct, turn20=turn20, cl=egx_clus(bars),
                 note='اتجاهه صاعد على المدى الطويل، بس سعره أعلى من دعمه الرئيسي ' + ar(support) +
                      ' بحوالي ' + ar(dist*100, 1) + '٪ — الفكرة الاستثمارية تتحسن لو قرب من الدعم تاني')
 
@@ -295,6 +350,7 @@ def analyze(sym, name, bars, current_price=None):
                 bucket=bucket_of(days), risk=risk_tier(atr, close) or 'mid',
                 atrPct=volatility_fields(bars, close)[0], turn20=volatility_fields(bars, close)[1],
                 reason=reason, score=round(score,2), touches=touches,
+                cl=egx_clus(bars),
                 last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
 
 SNAP_APPLY = "\nexport const SNIPER_BAKED_GEN = SNIPER_GEN;\n// Fresh-data hook: snap-boot.ts passes a validated daily snapshot (same shapes as the exports above). Arrays/objects are\n// refilled in place and the text/number exports are live bindings, so every importer sees the new values.\nexport function applySnap(s: any): boolean {\n  try {\n    const okPick = (x: any) => x && typeof x.sym === 'string' && [x.close, x.entry, x.stop, x.t1].every((n: any) => typeof n === 'number' && isFinite(n) && n > 0);\n    if (!s || typeof s !== 'object' || s.v !== 1) return false;\n    if (!Array.isArray(s.SNIPER_PICKS) || s.SNIPER_PICKS.length > 40 || !s.SNIPER_PICKS.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV) || s.SNIPER_INV.length > 40 || !s.SNIPER_INV.every(okPick)) return false;\n    if (!Array.isArray(s.SNIPER_INV_NEAR) || !Array.isArray(s.TAYARI_LIST) || s.TAYARI_LIST.length > 400) return false;\n    if (!s.EGX_SNAPSHOT_MOVERS || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.up) || !Array.isArray(s.EGX_SNAPSHOT_MOVERS.dn)) return false;\n    if (!s.EGX_SNAPSHOT_PRICES || typeof s.EGX_SNAPSHOT_PRICES !== 'object' || !s.SNIPER_EGX || typeof s.SNIPER_EGX !== 'object') return false;\n    if (![s.SNIPER_AT, s.SNIPER_LAST_DATE, s.SNIPER_SOURCE_LABEL, s.SNIPER_TECHNICAL_DATE].every((t: any) => typeof t === 'string' && t.length > 0)) return false;\n    if (typeof s.SNIPER_UNIVERSE !== 'number' || typeof s.SNIPER_GEN !== 'number' || s.SNIPER_GEN <= SNIPER_GEN) return false;\n    const okHist = s.OWN_HIST === undefined || (s.OWN_HIST && typeof s.OWN_HIST === 'object' && Object.keys(s.OWN_HIST).length < 400 && Object.values(s.OWN_HIST).every((a: any) => Array.isArray(a) && a.length <= 400 && a.every((b: any) => Array.isArray(b) && b.length === 6 && typeof b[0] === 'string' && b.slice(1).every((n: any) => typeof n === 'number' && isFinite(n)))));\n    if (!okHist) return false;\n    const fill = (a: any[], b: any[]) => { a.length = 0; for (const x of b) a.push(x); };\n    const fillO = (a: any, b: any) => { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, b); };\n    fill(SNIPER_PICKS, s.SNIPER_PICKS); fill(SNIPER_INV, s.SNIPER_INV); fill(SNIPER_INV_NEAR, s.SNIPER_INV_NEAR); fill(TAYARI_LIST, s.TAYARI_LIST);\n    fillO(EGX_SNAPSHOT_MOVERS, s.EGX_SNAPSHOT_MOVERS); fillO(EGX_SNAPSHOT_PRICES, s.EGX_SNAPSHOT_PRICES); fillO(SNIPER_EGX, s.SNIPER_EGX); if (s.OWN_HIST) fillO(OWN_HIST, s.OWN_HIST);\n    SNIPER_AT = s.SNIPER_AT; SNIPER_LAST_DATE = s.SNIPER_LAST_DATE; SNIPER_SOURCE_LABEL = s.SNIPER_SOURCE_LABEL;\n    SNIPER_TECHNICAL_DATE = s.SNIPER_TECHNICAL_DATE; SNIPER_UNIVERSE = s.SNIPER_UNIVERSE; SNIPER_GEN = s.SNIPER_GEN;\n    return true;\n  } catch { return false; }\n}\n"
@@ -462,7 +518,7 @@ def main():
     js += 'export const SNIPER_PICKS: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','touches','last_date')} for o in top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_INV: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','last_date')} for o in inv_top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export type InvNear = { sym: string; name: string; close: number; note: string; atrPct?: number | null; turn20?: number | null }\n'
-    js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20','distPct')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20','distPct','cl')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_UNIVERSE = ' + json.dumps(len(covered)) + ';\n'
     tayari_all.sort(key=lambda x: -(x['atrPct'] or 0))
     js += 'export type TayariRow = { sym: string; name: string; close: number; atrPct: number | null; turn20: number | null }\n'
