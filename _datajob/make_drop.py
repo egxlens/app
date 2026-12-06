@@ -25,6 +25,19 @@ READY_HHMM = '11:00'     # Cairo
 SECOND_SECTOR = 0.6      # a second sector shows only if >= 60% of the top one's turnover
 
 
+def boubyan():
+    """Symbols on the Boubyan Capital Sharia list shipped with the app (sharia.json). Empty set if unreadable."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for base in (os.path.join(here, '..'), here, os.getcwd()):
+            f = os.path.join(base, 'sharia.json')
+            if os.path.exists(f):
+                return {str(x['s']).upper() for x in json.load(open(f, encoding='utf8')).get('list', []) if x.get('s')}
+    except Exception:
+        pass
+    return set()
+
+
 def get(url):
     req = urllib.request.Request(url, headers=H)
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -125,12 +138,15 @@ def main():
     for a in sectors:
         a['share'] = round(100 * a['v'] / total, 1)
     top = sectors[0] if sectors else None
+    BOUB = boubyan()
 
     # the drop list: rank by today's turnover against the stock's own 20-session average
     picks = []
     if is_open and top:
         cand = []
         for v, sym, it in top['sym']:
+            if BOUB and sym.upper() not in BOUB:
+                continue   # the gift only carries names on the Boubyan list
             if v < MIN_VALUE:
                 continue
             chg = it.get('chgPer')
@@ -162,10 +178,29 @@ def main():
             picks = build(cand, RELAX_ABOVE, RELAX_BELOW)
         picks.sort(key=lambda p: -p['ratio'])
         picks = picks[:5]
+        if BOUB and not picks:
+            cand = []
+            for sec in sectors:
+                for v, sym, it in sec['sym']:
+                    if sym.upper() not in BOUB or v < MIN_VALUE:
+                        continue
+                    chg = it.get('chgPer')
+                    if chg is None or chg > MAX_CHG or chg < MIN_CHG:
+                        continue
+                    cand.append((v, sym, it, chg))
+            cand.sort(key=lambda c: -c[0])
+            cand = cand[:14]
+            with ThreadPoolExecutor(max_workers=8) as ex:
+                stats = dict(zip([c[1] for c in cand], ex.map(lambda c: yahoo_stats(c[1]), cand)))
+            picks = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH)
+            if len(picks) < 2:
+                picks = build(cand, RELAX_ABOVE, RELAX_BELOW)
+            picks.sort(key=lambda p: -p['ratio'])
+            picks = picks[:5]
         # a second sector block, only if it is genuinely active too
         if len(sectors) > 1 and sectors[1]['v'] >= SECOND_SECTOR * top['v']:
             s2 = sectors[1]
-            cand2 = [(v, sym, it) for v, sym, it in s2['sym'] if v >= MIN_VALUE and (it.get('chgPer') or 0) <= MAX_CHG]
+            cand2 = [(v, sym, it) for v, sym, it in s2['sym'] if v >= MIN_VALUE and (it.get('chgPer') or 0) <= MAX_CHG and (not BOUB or sym.upper() in BOUB)]
             cand2.sort(key=lambda c: -c[0])
             cand2 = cand2[:6]
             with ThreadPoolExecutor(max_workers=6) as ex:
