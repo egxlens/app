@@ -235,12 +235,37 @@ def main():
             if p2:
                 top['second'] = {'s': s2['s'], 'share': s2['share'], 'n': s2['n'], 'tr': s2['tr'], 'picks': p2[:3]}
 
+    hist = []
     if top:
         big = max(top['sym'], key=lambda t: t[0]) if top['sym'] else None
+        # Sector share history: one line per session, so the 20-session average is exact
+        # instead of being rebuilt from per-symbol averages. The multiple is published
+        # only once enough sessions sit behind it.
+        MIN_HIST = 10
+        _shares = {x['s']: x['share'] for x in sectors[:6]}
+        hist = []
+        if prev_path and os.path.exists(prev_path):
+            try:
+                _pv = json.load(open(prev_path))
+                hist = _pv.get('sector_hist') or []
+                if not hist and _pv.get('date') and _pv.get('sectors'):
+                    hist = [{'d': _pv['date'], 's': {x['s']: x['share'] for x in _pv['sectors']}}]
+            except Exception:
+                hist = []
+        hist = [h for h in hist if h.get('d') != today][-29:]
+        hist.append({'d': today, 's': _shares})
         top_out = {'s': top['s'], 'share': top['share'], 'n': top['n'], 'tr': top['tr'],
                    'big': ({'sym': big[1], 'share': round(100 * big[0] / (top['v'] or 1), 1)} if big else None)}
         if 'second' in top:
             top_out['second'] = top['second']
+        _prior = [h['s'].get(top_out['s']) for h in hist if h.get('d') != today]
+        _prior = [x for x in _prior if isinstance(x, (int, float)) and x > 0][-20:]
+        top_out['days'] = len(_prior)
+        if len(_prior) >= MIN_HIST:
+            _avg = sum(_prior) / len(_prior)
+            if _avg > 0:
+                top_out['avg'] = round(_avg, 1)
+                top_out['mult'] = round(top_out['share'] / _avg, 1)
     else:
         top_out = None
 
@@ -290,6 +315,7 @@ def main():
         'src_lag_min': lag_min,
         'total': round(total),
         'sectors': sectors_out,
+        'sector_hist': hist,
         'top': top_out,
         'picks': picks if is_open else [],
         'eod': eod,

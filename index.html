@@ -302,7 +302,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
  }else{
   let t=d.top;
   kids.push(hdr("١١:٠٠"));
-  t&&kids.push(l.default.createElement("div",{className:"egx-sd-sec"},"القطاع الأكثر سيولة النهاردة: ",l.default.createElement("b",null,t.s)," · "+ar(t.share)+"٪ من سيولة السوق · "+ar(t.n)+" سهم منهم "+ar(t.tr)+" اتداولوا"));
+  t&&kids.push(l.default.createElement("div",{className:"egx-sd-sec"},"القطاع الأكثر سيولة النهاردة: ",l.default.createElement("b",null,t.s)," · "+ar(t.share)+"٪ من سيولة السوق · "+ar(t.n)+" سهم منهم "+ar(t.tr)+" اتداولوا",t.mult?l.default.createElement("span",null," · "+ar(t.mult)+"× متوسطه"):null));
   let ps=d.picks||[];
   if(ps.length){
    ps.forEach(p=>kids.push(pick(p)));
