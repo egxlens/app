@@ -289,7 +289,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
  let kids=[];
  if(d.market==="closed"){
   kids.push(hdr("السوق مقفول",!0));
-  kids.push(line("السوق مقفول النهاردة. دي صورة آخر جلسة عشان متفضلش قدامك شاشة فاضية."));
+  kids.push(line("السوق مقفول النهاردة. دي صورة آخر جلسة."));
   eodBox&&kids.push(eodBox);
  }else if(d.date!==today||!d.live){
   kids.push(hdr("مستني البيانات",!0));
@@ -297,7 +297,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
   eodBox&&kids.push(eodBox);
  }else if(now<ready){
   kids.push(hdr("بيفتح ١١:٠٠"));
-  kids.push(line("السيولة بتتحرك بعد أول ساعة من الجلسة، فبنستنى الساعة ١١ ونطلعلك اللي دخلت فيه فلوس النهاردة."));
+  kids.push(line("بنستنى أول ساعة من الجلسة، وبعدها بنطلع اللي دخلت فيه فلوس النهاردة."));
   kids.push(l.default.createElement("div",{className:"egx-sd-n"},ar(mins>0?mins:0)+" دقيقة"));
  }else{
   let t=d.top;
@@ -312,7 +312,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
     t.second.picks.forEach(p=>kids.push(pick(p)));
    }
   }else{
-   kids.push(line("مفيش سهم في القطاع الأكثر سيولة سيولته فوق متوسطه لحد دلوقتي. السوق بيفضل هادي كده أحيانًا، ومش لازم نلاقي حاجة كل يوم."));
+   kids.push(line("مفيش سهم في القطاع فوق متوسطه النهاردة."));
   }
   kids.push(l.default.createElement(ct,{title:"إزاي حسبنا ده؟"},
    l.default.createElement("p",{className:"egx-sd-p"},"بنجمع قيمة التداول لكل قطاع، واللي فوق هو اللي أخد أكبر نصيب. جوه القطاع بنرتّب السهم على نسبة سيولته النهاردة لمتوسطه هو في آخر ٢٠ جلسة، ومش بنعرض سهم طالع أكتر من ٥٪ النهاردة ولا سهم سيولته أقل من ٥ مليون جنيه."),
