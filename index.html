@@ -105,7 +105,10 @@ function egxRescue(sym){
   if(!z||!plan||!(cl>0))return null;
   var lvl=plan[1],fl=z[0];
   if(!(lvl>0)||cl>=lvl)return null;
-  var r={lvl:lvl,up:(lvl/cl-1)*100,fl:(fl>0&&fl<cl)?fl:null,dn:null};
+  var sw=snap&&snap.SWEEP&&snap.SWEEP.s&&snap.SWEEP.s[String(sym||"").toUpperCase()];
+  var swl=sw&&typeof sw.low==="number"&&sw.low>0?sw.low:null;
+  var low=(swl!=null&&swl<cl)?swl:((fl>0&&fl<cl)?fl:null);
+  var r={lvl:lvl,up:(lvl/cl-1)*100,fl:low,dn:null,src:(swl!=null&&swl<cl)?"sw":"fl"};
   if(r.fl!=null)r.dn=(1-r.fl/cl)*100;
   return r;
  }catch(e){return null}
