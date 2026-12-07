@@ -47,12 +47,20 @@ html[data-theme] .egx-pick{
 html[data-theme] .egx-pick .egx-symchip{
   background:linear-gradient(180deg,#fff8cf,#ffd94a 44%,#e9a707);
   border:1px solid rgba(255,242,180,.95);
-  border-radius:12px;
-  padding:4px 11px;
+  border-radius:14px;
+  padding:8px 14px;
+  gap:8px;
+  min-height:46px;
+  flex:0 1 auto;
+  min-width:0;
+  max-width:calc(100% - 92px);
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 -1px 0 rgba(120,70,0,.35) inset, 0 8px 20px -6px rgba(255,190,30,.55), 0 0 24px rgba(255,196,40,.30);
 }
-html[data-theme] .egx-pick .egx-symchip-s{color:#20142e;font-weight:900;letter-spacing:.8px;text-shadow:0 1px 0 rgba(255,255,255,.55)}
-html[data-theme] .egx-pick .egx-symchip-n{color:#4a3312;font-weight:700}
+html[data-theme] .egx-pick .egx-symchip-s{color:#20142e;font-weight:900;font-size:16px;letter-spacing:1.1px;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+html[data-theme] .egx-pick .egx-symchip-n{color:#4a3312;font-weight:700;font-size:13.5px;line-height:1.35;flex:1 1 auto;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
+html[data-theme] .egx-pick .egx-symchip-s{flex:0 0 auto}
+html[data-theme] .egx-pick .egx-src{flex:0 0 auto}
+html[data-theme] .egx-pick .egx-pick-star{flex:0 0 auto}
 html[data-theme] .egx-pick .egx-src{border:0;background:transparent;color:#c8b6dd;letter-spacing:.3px}
 html[data-theme] .egx-pick .egx-src.egx-src-sn{color:#ffd84a}
 html[data-theme] .egx-pick .egx-pick-dur{background:transparent;border:1px solid rgba(255,216,74,.35);color:#ffd84a;border-radius:999px}
