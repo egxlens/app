@@ -126,11 +126,14 @@ function egxSweepFix(M){
   if(!M||!M.sym)return M;
   var b=egxSwBase(M);
   M.entry=b.entry;M.stop=b.stop;M.t1=b.t1;M.rr=b.rr;M.__swNo=0;
-  var c=egxSwCalc(M.sym,egxSwPlan(M),M.atrPct);
-  if(!c)return M;
-  if(c.k==="reclaim"&&c.st!=null&&c.r1!=null&&c.r1>=1.5&&c.r2!=null&&c.r2>=2){M.entry=c.L;M.stop=c.st;M.rr=c.r1;return M}
-
-  M.entry=c.L;M.__swNo=1;
+  var plan=egxSwPlan(M),c=egxSwCalc(M.sym,plan,M.atrPct);
+  if(!c||!(c.L>0))return M;
+  var st=c.st,tg=plan[2];
+  if(st!=null&&st>0&&st<c.L&&tg>c.L){
+   M.entry=c.L;M.stop=st;M.t1=tg;M.t2=(plan[3]!=null&&plan[3]>tg)?plan[3]:null;
+   M.rr=(M.t1-M.entry)/(M.entry-M.stop);M.__swNo=1;
+   return M;
+  }
   return M;
  }catch(e){return M}
 }
