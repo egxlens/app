@@ -102,7 +102,7 @@ function egxSweepFix(M){
   var c=egxSwCalc(M.sym,egxSwPlan(M),M.atrPct);
   if(!c)return M;
   if(c.k==="reclaim"&&c.st!=null&&c.r1!=null&&c.r1>=1.5&&c.r2!=null&&c.r2>=2){M.entry=c.L;M.stop=c.st;M.rr=c.r1;return M}
-  if(c.k==="above")return M;
+
   M.entry=c.L;M.__swNo=1;
   return M;
  }catch(e){return M}
@@ -115,7 +115,11 @@ function egxSweepLine(R,M){
   if(c.k==="bad")return R.createElement("span",{className:"egx-sw bad"},"اتكسر تحت مستوى السحب "+Ie(c.L)+" · مفيش دخول لحد ما يقفل فوقه تاني");
   if(c.k==="on")return R.createElement("span",{className:"egx-sw no"},"السعر على مستوى السحب "+Ie(c.L)+" · مفيش دخول");
   if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"السحب بقاله "+Ie(c.n,0)+" جلسات · مفيش دخول");
-  if(c.k==="above")return R.createElement("span",{className:"egx-sw plain"},"فوق المستوى "+Ie(c.L)+" · +"+Ie((c.cl/c.L-1)*100,1)+"٪");
+  if(c.k==="above"){
+   var b0=egxSwBase(M),rr0=(b0&&typeof b0.rr==="number")?b0.rr:null;
+   if(rr0!=null&&rr0<1.5)return R.createElement("span",{className:"egx-sw no"},"العائد/مخاطرة "+Ie(rr0,1)+"× أقل من 1.5 · مفيش دخول");
+   return R.createElement("span",{className:"egx-sw no"},"فوق المستوى "+Ie(c.L)+" · +"+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
+  }
   var head=(c.n>=2)?"اتسحب من "+Ie(c.n,0)+" جلسات":"اتسحب وردّ";
   if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},head+" · الذيل "+Ie(c.lo));
   var r1=c.r1,r2=c.r2,txt=head+" · الذيل "+Ie(c.lo)+" · عائد/مخاطرة ";
