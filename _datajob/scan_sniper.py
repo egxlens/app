@@ -338,12 +338,16 @@ def analyze(sym, name, bars, current_price=None):
     if dist < -0.005 or dist > 0.03: return None  # near historical support only
     entry = round(close, 3)
     t1 = res[0]
-    stop = round(support * 0.97, 3)
+    atr = atr14(bars)
+    # v2 (Ahmed, 7 Dec): the stop sits one ATR14 under the support that carries the
+    # setup, instead of a flat 3% under it. These names move 3-4.5% a day, so the old
+    # stop sat inside one day's noise and ordinary movement took it out.
+    stop = round(support - atr, 3) if atr else round(support * 0.97, 3)
+    if stop >= entry: stop = round(min(support * 0.97, entry * 0.99), 3)
     risk = entry - stop; rew = t1 - entry
     if risk <= 0 or rew / risk < 1.2: return None
     touches = touch_count(bars, support)
     if touches < 3: return None
-    atr = atr14(bars)
     days = empirical_days(bars, entry, stop, t1)
     if days is None and atr:
         days = max(2, round((t1 - entry) / (atr * 0.6)))
