@@ -49,6 +49,13 @@ function egxSwPlan(M){
  }catch(e){}
  var b=egxSwBase(M);return [b.entry,b.stop,b.t1,null];
 }
+function egxSwRec(sym){
+ try{
+  var snap=null;try{snap=JSON.parse(localStorage.getItem(Nh)||"null")}catch(e){}
+  var s=snap&&snap.SWEEP&&snap.SWEEP.s,r=s&&s[String(sym||"").toUpperCase()];
+  return r&&r.low>0?r:null;
+ }catch(e){return null}
+}
 function egxSwCalc(sym,plan,atrPct){
  try{
   var px=(typeof Ht!=="undefined"&&Ht)?Ht[sym]:null;
@@ -64,6 +71,16 @@ function egxSwCalc(sym,plan,atrPct){
    return {k:"reclaim",L:L,lo:lo,cl:cl,st:st,r1:(t1-L)/risk,r2:t2?(t2-L)/risk:null};
   }
   if(Math.abs(cl/L-1)<=0.01)return {k:"on",L:L,lo:lo,cl:cl};
+  var rec=egxSwRec(sym);
+  if(rec){
+   var n=rec.n|0;
+   if(n>3)return {k:"exp",n:n,L:L,lo:rec.low,cl:cl};
+   if(n>=2){
+    var st2=null,r1b=null,r2b=null;
+    if(a){st2=rec.low*(1-0.25*a/100);var rk=L-st2;if(rk>0&&t1){r1b=(t1-L)/rk;r2b=t2?(t2-L)/rk:null;}}
+    return {k:"reclaim",n:n,L:L,lo:rec.low,cl:cl,st:st2,r1:r1b,r2:r2b};
+   }
+  }
   return null;
  }catch(e){return null}
 }
@@ -85,8 +102,10 @@ function egxSweepLine(R,M){
   if(!c)return null;
   if(c.k==="bad")return R.createElement("span",{className:"egx-sw bad"},"اتكسر تحت مستوى السحب "+Ie(c.L)+" · مفيش دخول لحد ما يقفل فوقه تاني");
   if(c.k==="on")return R.createElement("span",{className:"egx-sw no"},"السعر على مستوى السحب "+Ie(c.L)+" · مفيش دخول");
-  if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},"اتسحب وردّ · الذيل "+Ie(c.lo));
-  var r1=c.r1,r2=c.r2,txt="اتسحب وردّ · الذيل "+Ie(c.lo)+" · عائد/مخاطرة ";
+  if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"السحب بقاله "+Ie(c.n,0)+" جلسات · مفيش دخول");
+  var head=(c.n>=2)?"اتسحب من "+Ie(c.n,0)+" جلسات":"اتسحب وردّ";
+  if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},head+" · الذيل "+Ie(c.lo));
+  var r1=c.r1,r2=c.r2,txt=head+" · الذيل "+Ie(c.lo)+" · عائد/مخاطرة ";
   if(r1>=1.5&&r2!=null&&r2>=2)return R.createElement("span",{className:"egx-sw ok"},txt+"\u2066"+r1.toFixed(2)+"×\u2069 و \u2066"+r2.toFixed(2)+"×\u2069");
   return R.createElement("span",{className:"egx-sw no"},txt+"\u2066"+r1.toFixed(2)+"×\u2069 · مفيش دخول");
  }catch(e){return null}

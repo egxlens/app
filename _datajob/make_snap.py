@@ -44,6 +44,15 @@ if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') a
 elif prev and prev.get('PREV_PLANS'):
     out['PREV_PLANS'] = prev['PREV_PLANS']
 if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
+# Cross-session sweep state: which swept names are still live, for how many sessions, and when they die.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sweep_state
+    out['SWEEP'] = sweep_state.update((prev or {}).get('SWEEP'), (out.get('PLANS') or {}).get('plans'),
+                                      out.get('EGX_SNAPSHOT_PRICES'), out['SNIPER_LAST_DATE'])
+except Exception as _e:
+    print('sweep state skipped:', _e)
+
 
 try:  # entry zones written by the scan next to sniper.ts; kept only when they belong to the same session
     _zj = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')), 'zones.json')
