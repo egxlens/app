@@ -91,6 +91,70 @@ html[data-theme] .egx-pick .egx-pick-grid:has(>span:nth-child(4)) b{font-size:20
 html[data-theme] .egx-pick .egx-pick-grid:has(>span:nth-child(4)) i{font-size:10.5px;letter-spacing:.2px}
 
 </style>
+<style id="dirA">
+html[data-theme] .egx-pick>.egx-sw{display:none!important}
+html[data-theme] .egx-pick{
+  position:relative;
+  background:
+    radial-gradient(120% 90% at 86% -12%, rgba(255,214,90,.12), transparent 58%),
+    radial-gradient(90% 70% at 6% 112%, rgba(169,139,255,.12), transparent 60%),
+    linear-gradient(168deg,#22172f 0%,#1d1329 58%,#160f1e 100%);
+  border:1px solid rgba(169,139,255,.20);
+  border-radius:20px;
+  padding:14px 14px 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 60px 70px -60px rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(0,0,0,.55),
+    0 18px 34px -20px rgba(0,0,0,.95);
+}
+html[data-theme] .egx-pick .egx-symchip{
+  background:linear-gradient(180deg,#fff8cf,#ffd94a 44%,#e9a707);
+  border:1px solid rgba(255,242,180,.95);
+  border-radius:14px;
+  padding:8px 14px;
+  gap:8px;
+  min-height:46px;
+  flex:0 1 auto;
+  min-width:0;
+  max-width:calc(100% - 92px);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 -1px 0 rgba(120,70,0,.35) inset, 0 8px 20px -6px rgba(255,190,30,.55), 0 0 24px rgba(255,196,40,.30);
+}
+html[data-theme] .egx-pick .egx-symchip-s{color:#20142e;font-weight:900;font-size:16px;letter-spacing:1.1px;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+html[data-theme] .egx-pick .egx-symchip-n{color:#4a3312;font-weight:700;font-size:13.5px;line-height:1.35;flex:1 1 auto;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
+html[data-theme] .egx-pick .egx-symchip-s{flex:0 0 auto}
+html[data-theme] .egx-pick .egx-symchip-d{display:none!important}
+html[data-theme] .egx-pick .egx-src{flex:0 0 auto}
+html[data-theme] .egx-pick .egx-pick-star{flex:0 0 auto}
+html[data-theme] .egx-pick .egx-src{border:0;background:transparent;color:#a992c6;letter-spacing:.3px}
+html[data-theme] .egx-pick .egx-src.egx-src-sn{color:#ffd84a}
+html[data-theme] .egx-pick .egx-pick-dur{background:rgba(169,139,255,.08);border:1px solid rgba(169,139,255,.30);color:#cbb8ea;border-radius:999px}
+html[data-theme] .egx-pick .egx-pick-star{color:#9c8bb0}
+html[data-theme] .egx-pick .egx-pick-grid{
+  margin:16px 0 6px;gap:5px;padding:11px 4px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(169,139,255,.13),rgba(169,139,255,.05));
+  box-shadow:inset 0 1px 0 rgba(200,180,255,.14), inset 0 0 0 1px rgba(169,139,255,.10);
+}
+html[data-theme] .egx-pick .egx-pick-grid>span{background:none;border:0;padding:0;align-items:center;text-align:center}
+html[data-theme] .egx-pick .egx-pick-grid i{font-size:11px;letter-spacing:.4px;color:#a992c6}
+html[data-theme] .egx-pick .egx-pick-grid b{font-size:27px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+html[data-theme] .egx-pick .egx-pick-grid b:not(.g):not(.r){color:#fdfbff;text-shadow:0 0 18px rgba(255,255,255,.16)}
+html[data-theme] .egx-pick .egx-pick-grid b.g{color:#4ff0a4;text-shadow:0 0 20px rgba(61,220,132,.35)}
+html[data-theme] .egx-pick .egx-pick-grid b.r{color:#ff8b95;text-shadow:0 0 20px rgba(240,97,109,.32)}
+html[data-theme] .egx-pick .egx-clus{color:#b8a3d0}
+html[data-theme] .egx-pick .egx-pl{margin:10px 0 0;padding-top:11px;border-top:1px solid rgba(169,139,255,.18)}
+html[data-theme] .egx-pick .egx-hz3 i{color:#a992c6;font-size:12px}
+html[data-theme] .egx-pick .egx-hz3 button{border:1px solid rgba(169,139,255,.28);color:#d5c6ef;background:rgba(169,139,255,.07)}
+html[data-theme] .egx-pick .egx-hz3 button.on{background:linear-gradient(180deg,#c9b6ff,#a98bff);color:#1d1230;border-color:rgba(190,170,255,.9);box-shadow:0 6px 16px -8px rgba(169,139,255,.7)}
+html[data-theme] .egx-pick .egx-pl>button{border:1px solid rgba(169,139,255,.30);color:#e7dcff;background:rgba(169,139,255,.06)}
+html[data-theme] .egx-pick .egx-more-wrap{color:#a992c6}
+
+/* four cells only when a second target exists: smaller numbers, same panel */
+html[data-theme] .egx-pick .egx-pick-grid:has(>span:nth-child(4)){gap:5px;padding:11px 4px}
+html[data-theme] .egx-pick .egx-pick-grid:has(>span:nth-child(4)) b{font-size:20px;letter-spacing:-.3px}
+html[data-theme] .egx-pick .egx-pick-grid:has(>span:nth-child(4)) i{font-size:10.5px;letter-spacing:.2px}
+
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -207,7 +271,7 @@ function egxSweepLine(R,M){
   if(c.k==="on")return R.createElement("span",{className:"egx-sw no"},"السعر عند أقل سعر نزل له "+Ie(c.L)+" · مفيش دخول");
   if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"النزلة بقالها "+Ie(c.n,0)+" جلسات · مفيش دخول");
   if(c.k==="above"){
-   var b0=egxSwBase(M),rr0=(b0&&b0.entry>0&&b0.stop>0&&b0.t1>b0.entry&&b0.entry>b0.stop)?(b0.t1-b0.entry)/(b0.entry-b0.stop):null;
+   var rr0=(M.entry>0&&M.stop>0&&M.t1>M.entry&&M.entry>M.stop)?(M.t1-M.entry)/(M.entry-M.stop):null;
    if(rr0!=null&&rr0<1.5)return R.createElement("span",{className:"egx-sw no"},"مكسب/خسارة "+Ie(rr0,1)+"× أقل من 1.5 · مفيش دخول");
    return R.createElement("span",{className:"egx-sw no"},"السعر فوق المستوى "+Ie(c.L)+" بـ "+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
   }
