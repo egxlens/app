@@ -139,17 +139,17 @@ function egxSweepLine(R,M){
   if(!M||!M.sym)return null;
   var plan=egxSwPlan(M),c=egxSwCalc(M.sym,plan,M.atrPct);
   if(!c)return null;
-  if(c.k==="bad")return R.createElement("span",{className:"egx-sw bad"},"اتكسر تحت مستوى السحب "+Ie(c.L)+" · مفيش دخول لحد ما يقفل فوقه تاني");
-  if(c.k==="on")return R.createElement("span",{className:"egx-sw no"},"السعر على مستوى السحب "+Ie(c.L)+" · مفيش دخول");
-  if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"السحب بقاله "+Ie(c.n,0)+" جلسات · مفيش دخول");
+  if(c.k==="bad")return R.createElement("span",{className:"egx-sw bad"},"قفل تحت أقل سعر نزل له "+Ie(c.L)+" · مفيش دخول لحد ما يقفل فوقه تاني");
+  if(c.k==="on")return R.createElement("span",{className:"egx-sw no"},"السعر عند أقل سعر نزل له "+Ie(c.L)+" · مفيش دخول");
+  if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"النزلة بقالها "+Ie(c.n,0)+" جلسات · مفيش دخول");
   if(c.k==="above"){
    var b0=egxSwBase(M),rr0=(b0&&typeof b0.rr==="number")?b0.rr:null;
-   if(rr0!=null&&rr0<1.5)return R.createElement("span",{className:"egx-sw no"},"العائد/مخاطرة "+Ie(rr0,1)+"× أقل من 1.5 · مفيش دخول");
-   return R.createElement("span",{className:"egx-sw no"},"فوق المستوى "+Ie(c.L)+" · +"+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
+   if(rr0!=null&&rr0<1.5)return R.createElement("span",{className:"egx-sw no"},"مكسب/خسارة "+Ie(rr0,1)+"× أقل من 1.5 · مفيش دخول");
+   return R.createElement("span",{className:"egx-sw no"},"السعر فوق المستوى "+Ie(c.L)+" بـ "+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
   }
-  var head=(c.n>=2)?"اتسحب من "+Ie(c.n,0)+" جلسات":"اتسحب وردّ";
-  if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},head+" · الذيل "+Ie(c.lo));
-  var r1=c.r1,r2=c.r2,txt=head+" · الذيل "+Ie(c.lo)+" · عائد/مخاطرة ";
+  var head=(c.n>=2)?"نزل من "+Ie(c.n,0)+" جلسات":"نزل وردّ";
+  if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},head+" · أقل سعر "+Ie(c.lo));
+  var r1=c.r1,r2=c.r2,txt=head+" · أقل سعر "+Ie(c.lo)+" · مكسب/خسارة ";
   if(r1>=1.5&&r2!=null&&r2>=2)return R.createElement("span",{className:"egx-sw ok"},txt+"\u2066"+r1.toFixed(2)+"×\u2069 و \u2066"+r2.toFixed(2)+"×\u2069");
   return R.createElement("span",{className:"egx-sw no"},txt+"\u2066"+r1.toFixed(2)+"×\u2069 · مفيش دخول");
  }catch(e){return null}
@@ -213,7 +213,7 @@ function egxZfSort(a,b){
 }
 function egxZfTag(r,gm,passOf,whyOf,R){
  try{
-  if(passOf(r)){let g=gm[r.sym];return "دخول · الذيل "+R(g.lo)+" · عائد/مخاطرة "+R(g.r1,1)+"× و "+R(g.r2,1)+"×"}
+  if(passOf(r)){let g=gm[r.sym];return "دخول · أقل سعر "+R(g.lo)+" · مكسب/خسارة "+R(g.r1,1)+"× و "+R(g.r2,1)+"×"}
   if(r.state==="in")return "لا يوجد دخول · "+whyOf(r);
   if(r.state==="stale")return "لا يوجد دخول · بيانات قديمة: آخر تداول "+r.last;
   if(r.state==="above")return "لا يوجد دخول · السعر فوق المستوى بـ "+R(r.pct,1)+"٪";
@@ -233,7 +233,7 @@ function EgxZoneFilter({onPick,sharia,isHalal}){
  let gateOf=r=>egxSwCalc(r.sym,[r.entry,r.stop,r.t1,r.t2||null],atrM[r.sym]);
  let gm={};rows.forEach(r=>{gm[r.sym]=gateOf(r)});
  let passOf=r=>{let g=gm[r.sym];return !!(g&&g.k==="reclaim"&&g.st!=null&&g.r1!=null&&g.r1>=1.5&&g.r2!=null&&g.r2>=2)};
- let whyOf=r=>{let g=gm[r.sym];if(g&&g.r1!=null){return "العائد/مخاطرة "+R(g.r1,1)+"× أقل من 1.5"}return "مفيش سحب اترد · مفيش دخول"};
+ let whyOf=r=>{let g=gm[r.sym];if(g&&g.r1!=null){return "مكسب/خسارة "+R(g.r1,1)+"× أقل من 1.5"}return "لسه ما نزلش للوقف ورجع"};
  let pk={};try{(snap.SNIPER_PICKS||[]).forEach(x=>{if(x&&x.sym)pk[x.sym]=1})}catch(e){}
  let isCard=r=>!!pk[r.sym]&&passOf(r);
  let pos=rows.filter(r=>isCard(r)),neg=rows.filter(r=>!isCard(r));
