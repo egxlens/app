@@ -168,7 +168,7 @@ function egxZfData(snap){
    let q=px&&px[k],price=q&&typeof q.closePrice==="number"&&q.closePrice>0?q.closePrice:v[2];
    if(!(price>0))return;
    let lo=v[0],hi=v[1],last=q&&q.lastTradeDate?String(q.lastTradeDate).slice(0,10):"";
-   let row={sym:k,name:nm[k]||"",price:price,lo:lo,hi:hi,entry:pl[0],stop:pl[1],t1:pl[2],last:last};
+   let row={sym:k,name:nm[k]||"",price:price,lo:lo,hi:hi,entry:pl[0],stop:pl[1],t1:pl[2],t2:pl[3],low:(q&&typeof q.low==="number")?q.low:null,last:last};
    if(last&&LD&&last!==LD){row.state="stale";row.pct=null}
    else if(price>=lo*0.995&&price<=hi*1.005){row.state="in";row.pct=0}
    else if(price>hi){row.state="above";row.pct=(price/hi-1)*100}
@@ -193,19 +193,24 @@ function EgxZoneFilter({onPick,sharia,isHalal}){
   return all.slice().sort(egxZfSort)},[snap,sharia,isHalal]);
  if(!rows)return null;
  let arN=x=>String(x).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
- let pos=rows.filter(r=>r.state==="in"),neg=rows.filter(r=>r.state!=="in");
- let card=r=>l.default.createElement("button",{key:r.sym,type:"button",className:"egx-zf-c "+(r.state==="in"?"in":"no"),onClick:()=>onPick&&onPick(r.sym)},
+ let atrM={};try{[].concat(snap.TAYARI_LIST||[],snap.SNIPER_PICKS||[],snap.SNIPER_INV||[],snap.SNIPER_INV_NEAR||[]).forEach(x=>{if(x&&x.sym&&typeof x.atrPct==="number")atrM[x.sym]=x.atrPct})}catch(e){}
+ let gateOf=r=>egxSwCalc(r.sym,[r.entry,r.stop,r.t1,r.t2||null],atrM[r.sym]);
+ let gm={};rows.forEach(r=>{if(r.state==="in")gm[r.sym]=gateOf(r)});
+ let passOf=r=>{let g=gm[r.sym];return !!(g&&g.k==="reclaim"&&g.st!=null&&g.r1!=null&&g.r1>=1.5&&g.r2!=null&&g.r2>=2)};
+ let whyOf=r=>{let g=gm[r.sym];if(g&&g.r1!=null){return "العائد/مخاطرة "+R(g.r1,1)+"× أقل من 1.5"}return "مفيش سحب اترد · مفيش دخول"};
+ let pos=rows.filter(r=>r.state==="in"&&passOf(r)),neg=rows.filter(r=>!(r.state==="in"&&passOf(r)));
+ let card=r=>l.default.createElement("button",{key:r.sym,type:"button",className:"egx-zf-c "+((r.state==="in"&&passOf(r))?"in":"no"),onClick:()=>onPick&&onPick(r.sym)},
   l.default.createElement("span",{className:"egx-zf-top"},l.default.createElement("b",{dir:"ltr"},r.sym),l.default.createElement("span",{className:"egx-zf-px",dir:"ltr"},R(r.price))),
   r.name?l.default.createElement("span",{className:"egx-zf-nm"},r.name):null,
   l.default.createElement("span",{className:"egx-zf-tag"},
-   r.state==="in"?"دخول متاح · السعر جوه المنطقة "+R(r.lo)+" – "+R(r.hi):
+   r.state==="in"?(passOf(r)?"دخول متاح · السعر جوه المنطقة "+R(r.lo)+" – "+R(r.hi):"لا يوجد دخول · "+whyOf(r)):
    r.state==="stale"?"لا يوجد دخول · بيانات قديمة: آخر تداول "+r.last:
    r.state==="above"?"لا يوجد دخول · السعر فوق المنطقة بـ "+R(r.pct,1)+"٪":
    "لا يوجد دخول · السعر تحت المنطقة بـ "+R(r.pct,1)+"٪"),
   l.default.createElement("span",{className:"egx-zf-pl"},l.default.createElement("span",null,"دخول ",R(r.entry)),l.default.createElement("span",null,"وقف ",R(r.stop)),l.default.createElement("span",null,"هدف ",R(r.t1))));
  return l.default.createElement("div",{className:"egx-zf"},
   l.default.createElement("div",{className:"egx-zf-h"},l.default.createElement("b",null,"في منطقة الدخول"),l.default.createElement("span",{className:"egx-zf-n"},arN(pos.length)+" سهم")),
-  pos.length?pos.map(card):l.default.createElement("p",{className:"egx-zf-e"},"مفيش سهم جوه منطقة الدخول النهاردة."),
+  pos.length?pos.map(card):l.default.createElement("p",{className:"egx-zf-e"},"مفيش دخول النهاردة · "+arN(neg.length)+" سهم تحت المستوى"),
   neg.length?l.default.createElement("button",{type:"button",className:"egx-zf-bar","aria-expanded":open,onClick:()=>setOpen(o=>!o)},
    l.default.createElement("b",null,"لا يوجد دخول · "+arN(neg.length)+" سهم"),
    l.default.createElement("span",null,open?"اقفل القايمة":"دوس تشوف السبب"),
