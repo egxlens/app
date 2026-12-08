@@ -52,6 +52,27 @@ def zones():
     return {}
 
 
+def snapshot_prices():
+    """Per-symbol close and session date from the snapshot shipped with the app (snap.json)."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for base in (os.path.join(here, '..'), here, os.getcwd()):
+            f = os.path.join(base, 'snap.json')
+            if os.path.exists(f):
+                j = json.load(open(f, encoding='utf8'))
+                pr = j.get('EGX_SNAPSHOT_PRICES') or {}
+                dd = str(j.get('SNIPER_LAST_DATE') or '')[:10]
+                out = {}
+                for k, v in pr.items():
+                    if isinstance(v, dict):
+                        out[str(k).upper()] = {'close': v.get('closePrice'),
+                                               'date': str(v.get('lastTradeDate') or '')[:10] or dd}
+                return out
+    except Exception:
+        pass
+    return {}
+
+
 def get(url):
     req = urllib.request.Request(url, headers=H)
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -289,18 +310,38 @@ def main():
     # each pick carries the session price and the plan's entry zone, so the app can say
     # whether the name is at an entry point or outside it
     Z = zones()
-    px_by = {}
+    SNAP = snapshot_prices()
+    it_by = {}
     for it in items:
         s_ = (it.get('reuters') or '').replace('.CA', '')
-        if s_ and it.get('closePrice'):
-            px_by[s_.upper()] = it.get('closePrice')
-    for _p in picks + ((top or {}).get('second') or {}).get('picks', []):
-        _px = px_by.get(str(_p.get('sym', '')).upper())
-        if _px:
-            _p['px'] = round(float(_px), 3)
-        _z = Z.get(str(_p.get('sym', '')).upper())
+        if s_:
+            it_by[s_.upper()] = it
+
+    def stamp(_p):
+        """Observed price (lastPrice, the intraday field), when it was observed, and its session.
+
+        A row counts as today's only once the feed has rolled it over: its prevClose then
+        equals the close we hold in the snapshot. Before that the row still carries the
+        previous session's close, turnover and change, and saying otherwise is a lie.
+        """
+        sym = str(_p.get('sym', '')).upper()
+        it = it_by.get(sym) or {}
+        px = it.get('lastPrice') or it.get('closePrice')
+        if px:
+            _p['px'] = round(float(px), 3)
+        wt = str(it.get('writeTime') or '')
+        if len(wt) >= 12:
+            _p['obs_at'] = '%s-%s-%sT%s:%s:00+02:00' % (wt[0:4], wt[4:6], wt[6:8], wt[8:10], wt[10:12])
+        sn = SNAP.get(sym) or {}
+        pc = it.get('prevClose')
+        rolled = bool(pc and sn.get('close') and abs(float(pc) - float(sn['close'])) < 1e-6)
+        _p['session'] = today if rolled else (sn.get('date') or '')
+        _z = Z.get(sym)
         if _z:
             _p['ez'] = [round(float(_z[0]), 3), round(float(_z[1]), 3)]
+
+    for _p in picks + ((top or {}).get('second') or {}).get('picks', []):
+        stamp(_p)
 
     ready = '%sT%s:00+02:00' % (today, READY_HHMM)
     out = {
@@ -308,6 +349,7 @@ def main():
         'date': today,
         'ready_at': ready,
         'built_at': now.strftime('%Y-%m-%dT%H:%M:%S+02:00'),
+        'gift_at': now.strftime('%Y-%m-%dT%H:%M:%S+02:00'),
         'market': 'open' if is_open else 'closed',
         'status': status,
         'live': bool(is_open and lag_min is not None and lag_min <= 45),
