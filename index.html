@@ -237,9 +237,48 @@ function egxRescueLine(R,sym){
    r.fl!=null?R.createElement("span",{className:"egx-watch-posline"},"وتتكسر أكتر تحت "+Ie(r.fl)+" · −"+Ie(r.dn,1)+"٪"):null);
  }catch(e){return null}
 }
+function egxZone(sym){
+ try{
+  var snap=null;try{snap=JSON.parse(localStorage.getItem(Nh)||"null")}catch(e){}
+  var v=snap&&snap.ZONES&&snap.ZONES.z&&snap.ZONES.z[String(sym||"").toUpperCase()];
+  if(!v||!(v[0]>0)||!(v[1]>v[0]))return null;
+  var px=(typeof Ht!=="undefined"&&Ht)?Ht[String(sym||"").toUpperCase()]:null;
+  var cl=(px&&px.closePrice>0)?px.closePrice:v[2];
+  if(!(cl>0))return null;
+  var lo=v[0],hi=v[1],iz=(cl>=lo*0.995&&cl<=hi*1.005);
+  return {lo:lo,hi:hi,cl:cl,inz:iz,pct:iz?0:(cl>hi?(cl/hi-1)*100:(1-cl/lo)*100)};
+ }catch(e){return null}
+}
+function egxRR(price,stop,t1,t2){
+ try{
+  if(!(stop>0)||!(price>stop)||!(t1>price))return null;
+  var rk=price-stop;
+  return {r1:(t1-price)/rk,r2:(t2!=null&&t2>t1)?(t2-price)/rk:null};
+ }catch(e){return null}
+}
+function egxZoneLine(R,M,c){
+ try{
+  var z=egxZone(M.sym);
+  if(z&&z.inz){
+   var x=egxRR(z.cl,M.stop,M.t1,M.t2);
+   if(x&&x.r1>=1.5&&(x.r2==null||x.r2>=2))return R.createElement("span",{className:"egx-sw ok"},"دخول · جوه منطقة الدخول "+Ie(z.lo)+" – "+Ie(z.hi)+" · مكسب/خسارة "+Ie(x.r1,1)+"×");
+   if(x&&x.r1!=null)return R.createElement("span",{className:"egx-sw no"},"جوه منطقة الدخول · مكسب/خسارة "+Ie(x.r1,1)+"× أقل من 1.5 · مفيش دخول");
+   return R.createElement("span",{className:"egx-sw no"},"جوه منطقة الدخول · مفيش دخول");
+  }
+  if(z)return R.createElement("span",{className:"egx-sw no"},"السعر فوق منطقة الدخول بـ "+Ie(z.pct,1)+"٪ · مفيش دخول");
+  return R.createElement("span",{className:"egx-sw no"},"السعر فوق المستوى "+Ie(c.L)+" بـ "+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
+ }catch(e){return null}
+}
 function egxSweepFix(M){
  try{
   if(!M||!M.sym)return M;
+  try{
+   var sn=JSON.parse(localStorage.getItem(Nh)||"null");
+   var pp=sn&&sn.PLANS&&sn.PLANS.plans&&sn.PLANS.plans[String(M.sym).toUpperCase()];
+   var pl=pp&&(M.bucket&&pp[M.bucket]?pp[M.bucket]:(pp.spec||pp.swing||pp.inv));
+   if(pl&&pl[0]>0&&pl[1]>0){M.entry=pl[0];M.stop=pl[1];M.t1=pl[2];M.t2=(pl[3]!=null?pl[3]:null);
+    if(M.t1>M.entry&&M.entry>M.stop)M.rr=(M.t1-M.entry)/(M.entry-M.stop);}
+  }catch(e){}
   var b=egxSwBase(M);
   M.entry=b.entry;M.stop=b.stop;M.t1=b.t1;M.rr=b.rr;M.__swNo=0;
   var plan=egxSwPlan(M),c=egxSwCalc(M.sym,plan,M.atrPct);
@@ -263,8 +302,7 @@ function egxSweepLine(R,M){
   if(c.k==="exp")return R.createElement("span",{className:"egx-sw no"},"النزلة بقالها "+Ie(c.n,0)+" جلسات · مفيش دخول");
   if(c.k==="above"){
    var b0=egxSwBase(M),rr0=(b0&&typeof b0.rr==="number")?b0.rr:null;
-   if(rr0!=null&&rr0<1.5)return R.createElement("span",{className:"egx-sw no"},"مكسب/خسارة "+Ie(rr0,1)+"× أقل من 1.5 · مفيش دخول");
-   return R.createElement("span",{className:"egx-sw no"},"السعر فوق المستوى "+Ie(c.L)+" بـ "+Ie((c.cl/c.L-1)*100,1)+"٪ · مفيش دخول");
+   return egxZoneLine(R,M,c);
   }
   var head=(c.n>=2)?"نزل من "+Ie(c.n,0)+" جلسات":"نزل وردّ";
   if(c.r1==null)return R.createElement("span",{className:"egx-sw ok"},head+" · أقل سعر "+Ie(c.lo));
@@ -305,12 +343,13 @@ function egxZfData(snap){
  try{
   let ZN=snap&&snap.ZONES,PL=snap&&snap.PLANS,px=snap&&snap.EGX_SNAPSHOT_PRICES,LD=snap&&snap.SNIPER_LAST_DATE;
   if(!ZN||!ZN.z||!PL||!PL.plans)return null;
+  let bk={};[].concat(snap.SNIPER_PICKS||[],snap.SNIPER_INV||[],snap.SNIPER_INV_NEAR||[]).forEach(function(x){if(x&&x.sym&&x.bucket)bk[String(x.sym).toUpperCase()]=x.bucket});
   let nm={};
   [].concat(snap.SNIPER_PICKS||[],snap.SNIPER_INV||[],snap.SNIPER_INV_NEAR||[],snap.TAYARI_LIST||[]).forEach(function(x){if(x&&x.sym&&x.name)nm[x.sym]=x.name});
   let out=[];
   Object.keys(ZN.z).forEach(function(k){
    let v=ZN.z[k];if(!v||!(v[0]>0)||!(v[1]>v[0]))return;
-   let p=PL.plans[k],pl=p&&(p.spec||p.swing||p.inv);if(!pl||!(pl[0]>0))return;
+   let p=PL.plans[k],pl=p&&((bk[k]&&p[bk[k]])||p.spec||p.swing||p.inv);if(!pl||!(pl[0]>0))return;
    let q=px&&px[k],price=q&&typeof q.closePrice==="number"&&q.closePrice>0?q.closePrice:v[2];
    if(!(price>0))return;
    let lo=v[0],hi=v[1],last=q&&q.lastTradeDate?String(q.lastTradeDate).slice(0,10):"";
@@ -332,11 +371,14 @@ function egxZfSort(a,b){
 }
 function egxZfTag(r,gm,passOf,whyOf,R){
  try{
-  if(passOf(r)){let g=gm[r.sym];return "دخول · أقل سعر "+R(g.lo)+" · مكسب/خسارة "+R(g.r1,1)+"× و "+R(g.r2,1)+"×"}
-  if(r.state==="in")return "لا يوجد دخول · "+whyOf(r);
+  var x=egxRR(r.price,r.stop,r.t1,r.t2);
+  if(passOf(r))return "دخول · جوه المنطقة "+R(r.lo)+" – "+R(r.hi)+" · مكسب/خسارة "+R(x.r1,1)+"×"+(x.r2!=null?" و "+R(x.r2,1)+"×":"");
   if(r.state==="stale")return "لا يوجد دخول · بيانات قديمة: آخر تداول "+r.last;
-  if(r.state==="above")return "لا يوجد دخول · السعر فوق المستوى بـ "+R(r.pct,1)+"٪";
-  return "لا يوجد دخول · السعر تحت المستوى بـ "+R(r.pct,1)+"٪";
+  if(r.state==="above")return "لا يوجد دخول · السعر فوق منطقة الدخول بـ "+R(r.pct,1)+"٪";
+  if(r.state==="below")return "لا يوجد دخول · السعر تحت منطقة الدخول بـ "+R(r.pct,1)+"٪";
+  if(x&&x.r1!=null&&x.r1>=1.5&&(x.r2==null||x.r2>=2))return "لا يوجد دخول · جوه المنطقة بس مش من فرص النهاردة";
+  if(x&&x.r1!=null)return "لا يوجد دخول · جوه المنطقة بس مكسب/خسارة "+R(x.r1,1)+"× أقل من ١.٥";
+  return "لا يوجد دخول · جوه المنطقة بس المكسب/الخسارة مش محسوب";
  }catch(e){return "لا يوجد دخول"}
 }
 function EgxZoneFilter({onPick,sharia,isHalal,picks,onType,sel,star,starred}){
@@ -351,7 +393,7 @@ function EgxZoneFilter({onPick,sharia,isHalal,picks,onType,sel,star,starred}){
  let atrM={};try{[].concat(snap.TAYARI_LIST||[],snap.SNIPER_PICKS||[],snap.SNIPER_INV||[],snap.SNIPER_INV_NEAR||[]).forEach(x=>{if(x&&x.sym&&typeof x.atrPct==="number")atrM[x.sym]=x.atrPct})}catch(e){}
  let gateOf=r=>egxSwCalc(r.sym,[r.entry,r.stop,r.t1,r.t2||null],atrM[r.sym]);
  let gm={};rows.forEach(r=>{gm[r.sym]=gateOf(r)});
- let passOf=r=>{let g=gm[r.sym];return !!(g&&g.k==="reclaim"&&g.st!=null&&g.r1!=null&&g.r1>=1.5&&g.r2!=null&&g.r2>=2)};
+ let passOf=r=>{if(r.state!=="in"||!pk[r.sym])return !1;let x=egxRR(r.price,r.stop,r.t1,r.t2);return !!(x&&x.r1>=1.5&&(x.r2==null||x.r2>=2))};
  let whyOf=r=>{let g=gm[r.sym];if(g&&g.r1!=null){return "مكسب/خسارة "+R(g.r1,1)+"× أقل من 1.5"}return "لسه ما نزلش للوقف ورجع"};
  let pk={};try{(snap.SNIPER_PICKS||[]).forEach(x=>{if(x&&x.sym)pk[x.sym]=1})}catch(e){}
  let isCard=r=>!!pk[r.sym]&&passOf(r);
