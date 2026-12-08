@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-08",
- "generated": "2026-12-08T13:52:34Z",
+ "generated": "2026-12-08T14:33:46Z",
  "market": {
   "median_chg": -0.78,
   "up": 42,
-  "down": 127,
+  "down": 126,
   "flat": 20,
-  "n": 189,
+  "n": 188,
   "weak_day": true
  },
  "risers": [
@@ -131,7 +131,6 @@
     "quiet_riser_low_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -173,7 +172,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -203,20 +201,6 @@
   }
  ],
  "fallers": [
-  {
-   "sym": "GTWL",
-   "chg": -10.02,
-   "vol_x": 1.23,
-   "rsi": 21.0,
-   "pos20": 0.04,
-   "ret5": -55.1,
-   "prev_vol_x": 3.68,
-   "tags": [
-    "oversold_at_20d_low",
-    "volume_spike_prev_day"
-   ],
-   "promoted_rule_hits": []
-  },
   {
    "sym": "COPR",
    "chg": -5.97,
@@ -376,6 +360,17 @@
     "volume_spike_prev_day"
    ],
    "promoted_rule_hits": []
+  },
+  {
+   "sym": "ASCM",
+   "chg": -3.09,
+   "vol_x": 0.63,
+   "rsi": 68.0,
+   "pos20": 0.64,
+   "ret5": 0.0,
+   "prev_vol_x": 0.94,
+   "tags": [],
+   "promoted_rule_hits": []
   }
  ],
  "contrarian_risers": [
@@ -499,7 +494,6 @@
     "quiet_riser_low_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -541,7 +535,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -574,13 +567,7 @@
   "EAST",
   "MBEG",
   "SUGR",
-  "TMGH",
-  "PHDC",
   "SNFC",
-  "MPRC",
-  "BTFH",
-  "MPCO",
-  "ACAMD",
   "ICFC",
   "HRHO",
   "ACGC",
