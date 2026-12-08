@@ -193,10 +193,10 @@ def main():
         with ThreadPoolExecutor(max_workers=8) as ex:
             stats = dict(zip([c[1] for c in cand], ex.map(lambda c: yahoo_stats(c[1]), cand)))
 
-        def build(cands, above, below):
+        def build(cands, above, below, st_map=None, sector=None):
             out = []
             for v, sym, it, chg in cands:
-                st = stats.get(sym)
+                st = (st_map or stats).get(sym)
                 if not st or not st['avg']:
                     continue
                 ratio = v / st['avg']
@@ -204,34 +204,47 @@ def main():
                     continue
                 if not not_extended(st, above, below):
                     continue
-                out.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
-                            'val': round(v), 'ratio': round(ratio, 2), 'chg': round(chg, 2)})
+                row = {'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
+                       'val': round(v), 'ratio': round(ratio, 2), 'chg': round(chg, 2)}
+                if sector:
+                    row['sector'] = sector
+                out.append(row)
             return out
 
-        picks = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH)
+        picks = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH, None, top['s'])
         if len(picks) < 2:
-            picks = build(cand, RELAX_ABOVE, RELAX_BELOW)
+            picks = build(cand, RELAX_ABOVE, RELAX_BELOW, None, top['s'])
         picks.sort(key=lambda p: -p['ratio'])
         picks = picks[:5]
-        if BOUB and not picks:
-            cand = []
+        if not picks:
+            # the top sector has no name that can carry the gift (off the list, already run,
+            # or too thin), so walk the sectors in order and take the first that can. The gift
+            # never publishes a name off the list, and never publishes nothing while a later
+            # sector still has a name that fits.
             for sec in sectors:
+                cand = []
                 for v, sym, it in sec['sym']:
-                    if sym.upper() not in BOUB or v < MIN_VALUE:
+                    if BOUB and sym.upper() not in BOUB:
+                        continue
+                    if v < MIN_VALUE:
                         continue
                     chg = it.get('chgPer')
                     if chg is None or chg > MAX_CHG or chg < MIN_CHG:
                         continue
                     cand.append((v, sym, it, chg))
-            cand.sort(key=lambda c: -c[0])
-            cand = cand[:14]
-            with ThreadPoolExecutor(max_workers=8) as ex:
-                stats = dict(zip([c[1] for c in cand], ex.map(lambda c: yahoo_stats(c[1]), cand)))
-            picks = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH)
-            if len(picks) < 2:
-                picks = build(cand, RELAX_ABOVE, RELAX_BELOW)
-            picks.sort(key=lambda p: -p['ratio'])
-            picks = picks[:5]
+                cand.sort(key=lambda c: -c[0])
+                cand = cand[:14]
+                if not cand:
+                    continue
+                with ThreadPoolExecutor(max_workers=8) as ex:
+                    st2 = dict(zip([c[1] for c in cand], ex.map(lambda c: yahoo_stats(c[1]), cand)))
+                p2 = build(cand, MAX_ABOVE_AVG, MIN_BELOW_HIGH, st2, sec['s'])
+                if len(p2) < 2:
+                    p2 = build(cand, RELAX_ABOVE, RELAX_BELOW, st2, sec['s'])
+                if p2:
+                    p2.sort(key=lambda p: -p['ratio'])
+                    picks = p2[:5]
+                    break
         # a second sector block, only if it is genuinely active too
         if len(sectors) > 1 and sectors[1]['v'] >= SECOND_SECTOR * top['v']:
             s2 = sectors[1]
@@ -251,7 +264,8 @@ def main():
                 if not not_extended(st):
                     continue
                 p2.append({'sym': sym, 'name': it.get('nameA') or it.get('name') or '',
-                           'val': round(v), 'ratio': round(r, 2), 'chg': round(it.get('chgPer') or 0, 2)})
+                           'val': round(v), 'ratio': round(r, 2), 'chg': round(it.get('chgPer') or 0, 2),
+                           'sector': s2['s']})
             p2.sort(key=lambda p: -p['ratio'])
             if p2:
                 top['second'] = {'s': s2['s'], 'share': s2['share'], 'n': s2['n'], 'tr': s2['tr'], 'picks': p2[:3]}
