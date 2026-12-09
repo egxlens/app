@@ -13,6 +13,7 @@ H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
 WATCH = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
 STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
 
+GIFTS_ENABLED = False     # Ahmed, 9 Dec 13:40: stop the gifts. The ledger file keeps the history.
 ZONE_ABOVE = 1.08        # a gift may sit at most 8% above the top of its zone (same limit the app uses)
 MIN_VALUE = 5e6          # today's turnover floor for the drop list
 MAX_CHG = 5.0            # already up more than this: excluded
@@ -499,7 +500,7 @@ def main():
         'sector_hist': hist,
         'top': top_out,
         'picks': picks if is_open else [],
-        'gift': (pick_gift() if is_open else None),
+        'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else None),
         'eod': eod,
     }
     try:
@@ -507,7 +508,7 @@ def main():
         _pg = None
         if prev_path and os.path.exists(prev_path):
             _pg = (json.load(open(prev_path, encoding='utf8')) or {}).get('gifts')
-        out['gifts'] = gifts_ledger.update(_pg, out, today)
+        out['gifts'] = gifts_ledger.update(_pg, out, today) if GIFTS_ENABLED else []
     except Exception as _e:
         print('gifts ledger skipped:', _e)
         if prev_path and os.path.exists(prev_path):
