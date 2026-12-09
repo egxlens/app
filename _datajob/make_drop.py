@@ -396,6 +396,12 @@ def main():
     _se = eod_from_snap(today)
     if _se and (eod is None or str(eod.get('date') or '') < _se['date']):
         eod = _se   # the newest full session in the snapshot wins over an older carried block
+    # After the close, the session that just finished is the newest complete one. Use the
+    # payload's own feed totals for it (the snapshot's per-row lastTradeDate lags on many
+    # names, which undercounts the day), so the closed card and the liquidity line agree.
+    _sw = str(src_write or '')
+    if (not is_open) and _sw[:8] == today.replace('-', '') and _sw[8:12] >= '1430' and top_out:
+        eod = {'date': today, 'total': round(total), 'sectors': sectors_out, 'top': top_out}
     if eod is None and not is_open and top_out:
         eod = {'date': src_write[:8] and '%s-%s-%s' % (src_write[0:4], src_write[4:6], src_write[6:8]),
                'total': round(total), 'sectors': sectors_out, 'top': top_out}
