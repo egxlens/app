@@ -131,6 +131,14 @@ try:
     print('accum:', len(_list), 'in zone', len(_in), 'entered', _entered)
 except Exception as _e:
     print('accum skipped:', repr(_e)[:160])
+# Leaders: the fixed heavy names, gated on market cap and traded value only.
+try:
+    from leaders import build_leaders
+    out['LEADERS'] = build_leaders(out.get('EGX_SNAPSHOT_PRICES'), out.get('SNIPER_LAST_DATE'),
+                                    min_value=20000000, min_mcap=50000000000)
+    print('leaders:', out['LEADERS']['stocks'], 'stocks in', len(out['LEADERS']['sectors']), 'sectors')
+except Exception as _e:
+    print('leaders skipped:', repr(_e)[:160])
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

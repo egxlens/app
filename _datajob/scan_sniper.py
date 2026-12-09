@@ -33,7 +33,7 @@ def egx_market_watch(retries=None, wait=None):
                 sym = (it.get('reuters') or '').replace('.CA', '').strip()
                 close = it.get('closePrice')
                 if sym and close is not None:
-                    out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc')}
+                    out[sym] = {k: it.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc','sectorA','nameA')}
             if out:
                 if attempt > 1:
                     print('market-watch: %d rows after %d attempts' % (len(out), attempt), file=sys.stderr)
@@ -536,7 +536,7 @@ def main():
     snapshot_prices = {}
     for sym, row in egx.items():
         try:
-            snapshot_prices[sym] = {k: float(row[k]) if k in ('closePrice','prevClose','openPrice','high','low') and row.get(k) is not None else row.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime')}
+            snapshot_prices[sym] = {k: float(row[k]) if k in ('closePrice','prevClose','openPrice','high','low') and row.get(k) is not None else row.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc','sectorA','nameA')}
             if row.get('noTrade'): snapshot_prices[sym].update(noTrade=True, asOf=row.get('asOf'))
         except (TypeError,ValueError): pass
     js += 'export const EGX_SNAPSHOT_PRICES = ' + json.dumps(snapshot_prices, ensure_ascii=False) + ';\n'
