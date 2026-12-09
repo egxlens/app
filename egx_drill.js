@@ -42,6 +42,7 @@ function egxDrillMins(){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Afr
 function egxDrillCalClosed(){var t=egxDrillToday();if(egxDrillMins()>=960)return t;var d=new Date(t+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 function egxDrillSession(){var cal=egxDrillCalClosed();try{if(typeof mt!=="undefined"&&mt&&/^\d{4}-\d{2}-\d{2}$/.test(mt)){if(mt<=cal)return ((Date.parse(cal)-Date.parse(mt))/864e5>5)?cal:mt;return cal}}catch(e){}return cal}
 function egxDrillLabel(d){try{return new Date(d+"T12:00:00Z").toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){return d}}
+function egxSessionLong(){try{var d=egxDrillSession();return new Date(d+"T12:00:00Z").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return ""}}
 var EGX_DRILL_KEY="egx_drill_v1";
 function egxDrillStore(){try{var o=JSON.parse(localStorage.getItem(EGX_DRILL_KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
 function egxDrillSave(o){try{localStorage.setItem(EGX_DRILL_KEY,JSON.stringify(o))}catch(e){}}
