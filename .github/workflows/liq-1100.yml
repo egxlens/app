@@ -1,0 +1,42 @@
+name: liq-1100
+# Rebuilds drop.json (the 11:00 liquidity card) from the EGX morning data.
+# Free GitHub Actions, no tokens. Times are UTC: 09:00 UTC = 11:00 Cairo, Sunday-Thursday.
+# It only ever writes drop.json. snap.json is left to daily-snap.yml.
+on:
+  schedule:
+    - cron: '0 9 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: liq-1100
+  cancel-in-progress: false
+jobs:
+  drop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build drop.json
+        run: |
+          python _datajob/make_drop.py "$RUNNER_TEMP/drop.json" drop.json
+          python - "$RUNNER_TEMP/drop.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          if not d.get('v') or not d.get('sectors') or not d.get('total'):
+              sys.exit('refusing to publish an empty drop')
+          print('ok drop', d.get('date'), d.get('market'), 'live', d.get('live'),
+                'sectors', len(d['sectors']), 'picks', len(d.get('picks') or []))
+          PY
+          cp "$RUNNER_TEMP/drop.json" drop.json
+      - name: Commit drop.json
+        run: |
+          git config user.name "egx-daily"
+          git config user.email "egx-daily@users.noreply.github.com"
+          git add drop.json
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "drop $(date -u +%Y%m%d-%H%M)"
+          git push
