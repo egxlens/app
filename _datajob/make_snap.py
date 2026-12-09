@@ -170,6 +170,25 @@ json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':')
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
 if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusing to publish: previous-session plans would be lost')
+
+# Pre-publish gate (Ahmed: "the numbers must come out right, 100%"). Every number this
+# snapshot would put on a screen is re-read from its source and compared; one difference
+# exits non-zero here, so the workflow stops before it commits anything.
+if os.environ.get('EGX_SKIP_GATE') == '1':
+    print('!! pre-publish gate SKIPPED by EGX_SKIP_GATE')
+else:
+    import shutil as _sh, subprocess as _sub, tempfile as _tf
+    _gd = os.path.dirname(os.path.abspath(__file__))
+    _stage = _tf.mkdtemp(prefix='egx-gate-')
+    _sh.copy(sys.argv[1], os.path.join(_stage, 'snap.json'))
+    for _f in ('drop.json', 'engine.json', 'livlog.json'):
+        _src = os.path.join(_gd, '..', _f)
+        if os.path.exists(_src):
+            _sh.copy(_src, os.path.join(_stage, _f))
+    _rc = _sub.call([sys.executable, os.path.join(_gd, 'verify_publish.py'),
+                     '--root', _stage, '--jobs', '8'])
+    if _rc != 0:
+        sys.exit('refusing to publish: the pre-publish check found a difference (see above)')
 # Research log (best effort, never blocks the snap): writes patterns.json and movers_today.json. Not read by the app.
 try:
     import subprocess as _sp, os as _os

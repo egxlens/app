@@ -550,6 +550,21 @@ def main():
     print('drop', out['date'], out['market'], 'live', out['live'], 'lag', lag_min,
           'sectors', len(sectors_out), 'picks', len(picks), 'top', top_out['s'] if top_out else None)
 
+    # Pre-publish gate: the card's total, its sector shares and every pick price are
+    # re-read from the official rows it was built from. One difference stops the job
+    # before the workflow commits, so a wrong card never reaches the site.
+    if os.environ.get('EGX_SKIP_GATE') == '1':
+        print('!! pre-publish gate SKIPPED by EGX_SKIP_GATE')
+    else:
+        import shutil as _sh, subprocess as _sub, tempfile as _tf
+        _gd = os.path.dirname(os.path.abspath(__file__))
+        _stage = _tf.mkdtemp(prefix='egx-gate-')
+        _sh.copy(out_path, os.path.join(_stage, 'drop.json'))
+        _rc = _sub.call([sys.executable, os.path.join(_gd, 'verify_publish.py'),
+                         '--root', _stage, '--only', 'drop', '--jobs', '4'])
+        if _rc != 0:
+            sys.exit('refusing to publish: the pre-publish check found a difference (see above)')
+
 
 if __name__ == '__main__':
     main()

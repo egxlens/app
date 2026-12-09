@@ -1,0 +1,732 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Pre-publish conformance check for every number the app puts on a screen.
+
+Ahmed's rule: the numbers must be right, 100%. So nothing is committed to the
+site until this script has re-read the source, recomputed every published
+number from it, and found no difference.
+
+What it does, in order:
+  1. Stamps. Every artifact that feeds a screen must carry the session it was
+     built for. No stamp, or a stamp from another session, blocks the publish.
+  2. Official prices. Every symbol in snap.json EGX_SNAPSHOT_PRICES is compared,
+     field by field, with a fresh official EGX market-watch row: close, prev
+     close, high, low, volume, traded value.
+  3. Zones and picks. For every symbol with a published zone or pick, the daily
+     bars are re-fetched and the zone, support, entry, stop, target 1 and the
+     reward/risk ratio are recomputed with the same functions the scan uses
+     (_datajob/scan_sniper.py), then compared with what the cards will show.
+  4. Stock-page plans. Every frozen plan is checked for internal sanity against
+     the published close and the published zone (entry inside the traded price,
+     stop under the support, targets above the entry, ordered).
+  5. The 11:00 liquidity card. Sector shares, the market total and each pick's
+     price and change are recomputed from the same official rows.
+  6. The live log. Every published reference must equal the official previous
+     close, and every cap must equal the reference plus the 0.5% entry ceiling.
+
+Exit 0 only when every check passes. Any difference prints one line per
+problem and exits 1, which stops the workflow before the commit, so a wrong
+number never reaches the site.
+
+Usage
+  python3 _datajob/verify_publish.py                  # full check, needs network
+  python3 _datajob/verify_publish.py --offline        # stamps + arithmetic only
+  python3 _datajob/verify_publish.py --selftest       # prove the gate catches faults
+  python3 _datajob/verify_publish.py --json out.json  # machine-readable report
+"""
+import argparse
+import copy
+import datetime
+import json
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+PRICE_FIELDS = ('closePrice', 'prevClose', 'high', 'low', 'volume', 'value')
+# A published price must equal the source to the tick. Anything else is a wrong
+# number on a screen, so the tolerance is zero for prices and half a tick for
+# derived levels (the scan rounds to 3 decimals).
+PRICE_TOL = 0.0
+LEVEL_TOL_ABS = 0.0005
+LEVEL_TOL_REL = 0.0002
+
+
+class Problems:
+    def __init__(self):
+        self.items = []
+        self.checked = 0
+
+    def add(self, area, subject, detail):
+        self.items.append({'area': area, 'subject': subject, 'detail': detail})
+
+    def tick(self, n=1):
+        self.checked += n
+
+    def __len__(self):
+        return len(self.items)
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def close_enough(pub, calc, tol_abs=LEVEL_TOL_ABS, tol_rel=LEVEL_TOL_REL):
+    if not _num(pub) or not _num(calc):
+        return False
+    if pub == calc:
+        return True
+    d = abs(pub - calc)
+    return d <= max(tol_abs, abs(calc) * tol_rel)
+
+
+def load_json(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception as e:
+        return {'__error__': str(e)}
+
+
+# --------------------------------------------------------------------------
+# 1. stamps: every screen's numbers must say which session they belong to
+# --------------------------------------------------------------------------
+
+def check_stamps(arts, session, p):
+    snap, drop, engine, livlog = (arts['snap'], arts['drop'], arts['engine'], arts['livlog'])
+
+    for name, art in (('snap', snap), ('drop', drop), ('engine', engine), ('livlog', livlog)):
+        if '__error__' in art:
+            p.add('stamp', name + '.json', 'unreadable: ' + art['__error__'])
+    if p.items:
+        return
+
+    if not session:
+        p.add('stamp', 'session', 'could not work out the session to verify against')
+        return
+
+    got = {
+        'snap SNIPER_LAST_DATE': snap.get('SNIPER_LAST_DATE'),
+        'snap ZONES.date': (snap.get('ZONES') or {}).get('date'),
+        'snap TREND.date': (snap.get('TREND') or {}).get('date'),
+        'snap PLANS.date': (snap.get('PLANS') or {}).get('date'),
+        'drop date': drop.get('date'),
+        'engine session': engine.get('session'),
+    }
+    for label, val in got.items():
+        p.tick()
+        if not val:
+            p.add('stamp', label, 'missing: a screen would show numbers with no data time')
+        elif str(val)[:10] != session:
+            p.add('stamp', label, 'is %s, session is %s' % (str(val)[:10], session))
+
+    p.tick()
+    if not str(snap.get('SNIPER_AT') or '').strip():
+        p.add('stamp', 'snap SNIPER_AT', 'missing build time')
+    p.tick()
+    if not str(drop.get('built_at') or '').strip():
+        p.add('stamp', 'drop built_at', 'missing build time')
+    p.tick()
+    if not str(drop.get('src_write') or '').strip():
+        p.add('stamp', 'drop src_write', 'missing source write time')
+
+    # live log: nothing may be dated after the session being published
+    p.tick()
+    if livlog.get('v') != 1:
+        p.add('stamp', 'livlog.v', 'expected 1, got %r' % (livlog.get('v'),))
+    for i, it in enumerate(livlog.get('items') or []):
+        p.tick()
+        d = str(it.get('d') or '')
+        if not d or not str(it.get('at') or ''):
+            p.add('stamp', 'livlog.items[%d]' % i, 'row without a date or a publish time')
+        elif d > session:
+            p.add('stamp', 'livlog.items[%d]' % i, 'dated %s, after session %s' % (d, session))
+    for i, it in enumerate(livlog.get('no_signal') or []):
+        p.tick()
+        if str(it.get('d') or '') > session:
+            p.add('stamp', 'livlog.no_signal[%d]' % i, 'dated after the session')
+
+
+# --------------------------------------------------------------------------
+# 2. official prices: every published price against the official feed
+# --------------------------------------------------------------------------
+
+def check_prices(snap, feed, p, universe=None):
+    if not feed:
+        return  # offline run: there is no source to compare against
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    if not prices:
+        p.add('prices', 'EGX_SNAPSHOT_PRICES', 'empty: the cards would have no price')
+        return
+    universe = universe or []
+    for sym, row in prices.items():
+        p.tick()
+        src = (feed or {}).get(sym)
+        if src is None:
+            if row.get('carried') or row.get('noTrade'):
+                continue  # carried from the previous session on purpose, dated by asOf
+            p.add('prices', sym, 'published but the official feed has no row for it')
+            continue
+        for f in PRICE_FIELDS:
+            pub, calc = row.get(f), src.get(f)
+            p.tick()
+            if pub is None and calc is None:
+                continue
+            if not _num(pub) or not _num(calc):
+                p.add('prices', '%s.%s' % (sym, f), 'published %r, source %r' % (pub, calc))
+                continue
+            if abs(float(pub) - float(calc)) > PRICE_TOL:
+                p.add('prices', '%s.%s' % (sym, f), 'published %s, source %s' % (pub, calc))
+    for sym in universe:
+        p.tick()
+        if sym not in prices:
+            p.add('prices', sym, 'in the scan universe but missing from the published prices')
+
+
+# --------------------------------------------------------------------------
+# 3. zones and picks: recomputed from the same bars with the same functions
+# --------------------------------------------------------------------------
+
+def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
+    zones = (snap.get('ZONES') or {}).get('z') or {}
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    picks = {x.get('sym'): x for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)}
+
+    scan = None
+    if fetch_missing:
+        try:
+            import scan_sniper as scan
+        except Exception as e:
+            p.add('levels', 'scan_sniper', 'cannot import the scan rules: %s' % e)
+
+    for sym, z in zones.items():
+        p.tick()
+        if not isinstance(z, list) or len(z) < 3 or not all(_num(x) for x in z):
+            p.add('zones', sym, 'zone is not three numbers: %r' % (z,))
+            continue
+        close = (prices.get(sym) or {}).get('closePrice')
+        if _num(close) and not close_enough(z[2], close, 0.0, 0.0):
+            p.add('zones', sym + '.close', 'zone carries close %s, official close is %s' % (z[2], close))
+        bars = bars_by_sym.get(sym)
+        if bars and scan is not None:
+            ez = scan.entry_zone(bars)
+            if not ez:
+                p.add('zones', sym, 'source bars no longer produce a zone')
+            else:
+                p.tick(2)
+                if not close_enough(z[0], ez[0]):
+                    p.add('zones', sym + '.lo', 'published %s, recomputed %s' % (z[0], ez[0]))
+                if not close_enough(z[1], ez[1]):
+                    p.add('zones', sym + '.hi', 'published %s, recomputed %s' % (z[1], ez[1]))
+        elif scan is not None and fetch_missing and (verify_set is None or sym in verify_set):
+            p.add('zones', sym, 'no source bars to verify against')
+
+    for sym, pk in picks.items():
+        p.tick()
+        for f in ('close', 'entry', 'stop', 't1'):
+            if not _num(pk.get(f)):
+                p.add('picks', '%s.%s' % (sym, f), 'missing or not a number: %r' % (pk.get(f),))
+        if not (_num(pk.get('entry')) and _num(pk.get('stop')) and _num(pk.get('t1'))):
+            continue
+        entry, stop, t1 = pk['entry'], pk['stop'], pk['t1']
+        if not (stop < entry < t1):
+            p.add('picks', sym, 'levels out of order: stop %s, entry %s, target %s' % (stop, entry, t1))
+        risk = entry - stop
+        rew = t1 - entry
+        if risk > 0:
+            calc_rr = round(rew / risk, 2)
+            if not close_enough(pk.get('rr'), calc_rr, 0.011, 0.0):
+                p.add('picks', sym + '.rr', 'published %s, arithmetic %s' % (pk.get('rr'), calc_rr))
+        close = (prices.get(sym) or {}).get('closePrice')
+        if _num(close) and not close_enough(pk.get('close'), close, 0.0, 0.0):
+            p.add('picks', sym + '.close', 'published %s, official close %s' % (pk.get('close'), close))
+        bars = bars_by_sym.get(sym)
+        if bars and scan is not None:
+            again = scan.analyze(sym, pk.get('name') or sym, bars, current_price=close if _num(close) else None)
+            if not again:
+                p.add('picks', sym, 'the published pick no longer reproduces from the source bars')
+                continue
+            p.tick(3)
+            for f in ('entry', 'stop', 't1'):
+                if not close_enough(pk.get(f), again.get(f)):
+                    p.add('picks', '%s.%s' % (sym, f), 'published %s, recomputed %s' % (pk.get(f), again.get(f)))
+            if not close_enough(pk.get('rr'), again.get('rr'), 0.011, 0.0):
+                p.add('picks', sym + '.rr', 'published %s, recomputed %s' % (pk.get('rr'), again.get('rr')))
+
+
+# --------------------------------------------------------------------------
+# 4. stock-page plans
+# --------------------------------------------------------------------------
+
+def check_plans(snap, p):
+    plans = (snap.get('PLANS') or {}).get('plans') or {}
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    zones = (snap.get('ZONES') or {}).get('z') or {}
+    if not plans:
+        p.add('plans', 'PLANS', 'empty: the stock page would have no plan')
+        return
+    for sym, plan in plans.items():
+        p.tick()
+        close = (prices.get(sym) or {}).get('closePrice')
+        zone = zones.get(sym)
+        if not isinstance(plan, dict):
+            p.add('plans', sym, 'plan is not an object: %r' % (plan,))
+            continue
+        for bucket, row in plan.items():
+            p.tick()
+            if row is None:
+                continue
+            if not isinstance(row, list) or len(row) < 3 or not all(_num(x) for x in row[:3]):
+                p.add('plans', '%s.%s' % (sym, bucket), 'not three numbers: %r' % (row,))
+                continue
+            entry, stop, t1 = row[0], row[1], row[2]
+            t2 = row[3] if len(row) > 3 else None
+            if not (stop <= entry < t1):
+                p.add('plans', '%s.%s' % (sym, bucket), 'out of order: stop %s, entry %s, target1 %s' % (stop, entry, t1))
+            if t2 is not None and _num(t2) and t2 <= t1:
+                p.add('plans', '%s.%s' % (sym, bucket), 'target 2 %s is not above target 1 %s' % (t2, t1))
+            if _num(close):
+                if abs(entry / close - 1) > 0.06:
+                    p.add('plans', '%s.%s' % (sym, bucket), 'entry %s is %.1f%% away from the official close %s' % (entry, abs(entry / close - 1) * 100, close))
+                if stop >= close:
+                    p.add('plans', '%s.%s' % (sym, bucket), 'stop %s is at or above the close %s' % (stop, close))
+            risk_pct = (entry - stop) / entry * 100 if entry else 0
+            if not (0 <= risk_pct <= 20):
+                p.add('plans', '%s.%s' % (sym, bucket), 'risk distance %.2f%% is outside the sane band' % risk_pct)
+            if zone and _num(zone[2]) and _num(close) and not close_enough(zone[2], close, 0.0, 0.0):
+                p.add('plans', '%s.%s' % (sym, bucket), 'plan close %s does not match the official close %s' % (zone[2], close))
+
+
+# --------------------------------------------------------------------------
+# 5. the 11:00 liquidity card
+# --------------------------------------------------------------------------
+
+def check_stamps_drop(drop, p, feed_write=None):
+    """The 11:00 card is its own artifact: it carries the time it was built and the
+    write time of the snapshot it was built from, and it may only show picks that
+    were observed on its own date. Nothing here is compared to a later session."""
+    if '__error__' in drop:
+        p.add('stamp', 'drop.json', 'unreadable: ' + drop['__error__'])
+        return
+    for key in ('date', 'built_at', 'src_write'):
+        p.tick()
+        if not str(drop.get(key) or '').strip():
+            p.add('stamp', 'drop ' + key, 'missing: the card would show numbers with no data time')
+    d = str(drop.get('date') or '')[:10]
+    fw = str(feed_write or '')
+    if d and len(fw) >= 8:
+        fd = fw[:4] + '-' + fw[4:6] + '-' + fw[6:8]
+        p.tick()
+        if d > fd:
+            p.add('stamp', 'drop date', 'is %s, the source is still at %s' % (d, fd))
+
+
+def check_drop(drop, feed, p, feed_write=None):
+    sectors = drop.get('sectors') or []
+    picks = drop.get('picks') or []
+    if not sectors:
+        p.add('drop', 'sectors', 'empty: the liquidity card would show nothing')
+    p.tick()
+    shares = [x.get('share') for x in sectors if _num(x.get('share'))]
+    if shares and sum(shares) > 100.5:
+        p.add('drop', 'sectors', 'shares add up to %.1f%%, more than the whole market' % sum(shares))
+    for sec in sectors:
+        p.tick()
+        if not sec.get('s') or not _num(sec.get('share')):
+            p.add('drop', 'sector', 'row without a name or a share: %r' % (sec,))
+        elif not (0 <= float(sec['share']) <= 100):
+            p.add('drop', 'sector %s' % sec.get('s'), 'share %s is out of range' % sec['share'])
+    for pick in picks:
+        p.tick()
+        if not pick.get('sym') or not _num(pick.get('px')) or not _num(pick.get('val')):
+            p.add('drop', 'pick', 'row without a symbol, a price or a traded value: %r' % (pick,))
+        elif str(pick.get('obs_at') or '')[:10] != str(drop.get('date') or '')[:10]:
+            p.add('drop', 'pick %s' % pick.get('sym'), 'observed at %s, card is dated %s' % (pick.get('obs_at'), drop.get('date')))
+
+    # The exact comparison is only honest when the card was built from the very
+    # snapshot we just read. An 11:00 card is checked against 11:00 data, not
+    # against the close.
+    if not feed or not feed_write:
+        return
+    if str(drop.get('src_write') or '')[:8] != str(feed_write)[:8]:
+        return
+    total_src = sum(float(r['value']) for r in feed.values()
+                    if _num(r.get('value')) and str(r.get('sectorA') or '').strip())
+    pub_total = drop.get('total')
+    p.tick()
+    if not _num(pub_total) or pub_total <= 0:
+        p.add('drop', 'total', 'missing traded value: %r' % (pub_total,))
+    elif total_src > 0 and abs(pub_total / total_src - 1) > 0.002:
+        p.add('drop', 'total', 'published %s, source total %s' % (pub_total, round(total_src)))
+
+    by_sector = {}
+    for row in feed.values():
+        sct, v = row.get('sectorA'), row.get('value')
+        if sct and _num(v):
+            by_sector[sct] = by_sector.get(sct, 0.0) + float(v)
+    for sec in sectors:
+        name, share = sec.get('s'), sec.get('share')
+        src = by_sector.get(name)
+        if src is None or total_src <= 0 or not _num(share):
+            continue
+        p.tick()
+        calc = src / total_src * 100
+        if abs(float(share) - calc) > 0.2:
+            p.add('drop', 'sector %s' % name, 'published %s%%, source %s%%' % (share, round(calc, 1)))
+
+    # A pick carries the time it was observed. Numbers seen at the close must
+    # equal the close; numbers seen earlier in the session are checked against
+    # the session range and the previous close, which do not move.
+    close_hm = str(feed_write)[8:12] if len(str(feed_write)) >= 12 else ''
+    for pick in picks:
+        sym, px = pick.get('sym'), pick.get('px')
+        src = (feed or {}).get(sym)
+        if src is None:
+            p.add('drop', 'pick %s' % sym, 'not in the official feed')
+            continue
+        obs = str(pick.get('obs_at') or '')
+        obs_hm = (obs[11:13] + obs[14:16]) if len(obs) >= 16 else ''
+        at_close = bool(obs_hm and close_hm and obs_hm >= close_hm)
+        c, pc = src.get('closePrice'), src.get('prevClose')
+        p.tick()
+        if _num(px) and _num(c):
+            if at_close:
+                if abs(float(px) - float(c)) > 0.0051:
+                    p.add('drop', 'pick %s px' % sym, 'observed at the close but published %s, source %s' % (px, c))
+            else:
+                lo, hi = src.get('low'), src.get('high')
+                if _num(lo) and _num(hi) and not (float(lo) * 0.995 <= float(px) <= float(hi) * 1.005):
+                    p.add('drop', 'pick %s px' % sym, 'published %s is outside the session range %s-%s' % (px, lo, hi))
+        chg = pick.get('chg')
+        if _num(chg) and _num(px) and _num(pc) and pc:
+            calc = (float(px) / float(pc) - 1) * 100
+            if abs(float(chg) - calc) > 0.11:
+                p.add('drop', 'pick %s chg' % sym, 'published %s, %s against the previous close %s is %s' % (chg, px, pc, round(calc, 2)))
+        val, v = pick.get('val'), src.get('value')
+        if _num(val) and _num(v):
+            if at_close and abs(float(val) - float(v)) > max(1.0, float(v) * 0.001):
+                p.add('drop', 'pick %s val' % sym, 'observed at the close but published %s, source %s' % (val, v))
+            elif float(val) <= 0 or float(val) > float(v) * 1.001:
+                p.add('drop', 'pick %s val' % sym, 'published %s cannot come from a session that ended at %s' % (val, v))
+
+
+# --------------------------------------------------------------------------
+# 6. the live log
+# --------------------------------------------------------------------------
+
+def check_livlog(livlog, feed, session, p):
+    items = livlog.get('items') or []
+    if not feed:
+        return
+    for i, it in enumerate(items):
+        p.tick()
+        sym, ref, cap = it.get('sym'), it.get('ref'), it.get('cap')
+        src = (feed or {}).get(sym)
+        if src is None:
+            p.add('livlog', 'items[%d] %s' % (i, sym), 'not in the official feed')
+            continue
+        want = src.get('prevClose')
+        if _num(ref) and _num(want) and abs(float(ref) - float(want)) > 0.0005:
+            p.add('livlog', 'items[%d] %s ref' % (i, sym), 'published %s, official previous close %s' % (ref, want))
+        if _num(ref) and _num(cap):
+            want_cap = round(float(ref) * 1.005, 3)
+            if abs(float(cap) - want_cap) > 0.0006:
+                p.add('livlog', 'items[%d] %s cap' % (i, sym), 'published %s, reference + 0.5%% is %s' % (cap, want_cap))
+
+
+# --------------------------------------------------------------------------
+# source reads
+# --------------------------------------------------------------------------
+
+def _feed_write(feed):
+    """The snapshot write time (yyyymmddhhmm) that most rows agree on."""
+    import collections
+    wd = collections.Counter(str(r.get('writeTime') or '') for r in (feed or {}).values())
+    if not wd:
+        return ''
+    d, n = wd.most_common(1)[0]
+    return d if (len(d) >= 8 and d[:8].isdigit() and n >= 0.6 * len(feed)) else ''
+
+
+def read_sources(snap, opts, p):
+    """Fresh official rows and fresh daily bars for everything with a number."""
+    feed = {}
+    bars = {}
+    try:
+        import scan_sniper as scan
+    except Exception as e:
+        p.add('source', 'scan_sniper', 'cannot import: %s' % e)
+        return feed, bars
+    if opts.offline:
+        return feed, bars, '', set()
+    feed = scan.egx_market_watch() or {}
+    if not feed:
+        p.add('source', 'market-watch', 'the official feed returned nothing, so no price could be verified')
+        return feed, bars, '', set()
+    syms = sorted(set(list((snap.get('ZONES') or {}).get('z') or {}) +
+                      [x.get('sym') for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)]))
+    if opts.limit:
+        syms = syms[:opts.limit]
+    import concurrent.futures
+    jobs = max(1, int(opts.jobs or 1))
+    def _fetch(sym):
+        r = scan.fetch(sym)
+        if r is None:
+            import time as _t
+            _t.sleep(1.5)
+            r = scan.fetch(sym)
+        return r
+
+    if jobs == 1:
+        results = [(sym, _fetch(sym)) for sym in syms]
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
+            results = list(zip(syms, ex.map(_fetch, syms)))
+    for sym, r in results:
+        if r:
+            bars[sym] = r[1]
+        else:
+            p.add('source', sym, 'no source bars to verify the levels against')
+    return feed, bars, _feed_write(feed), set(syms)
+
+
+def session_of(snap, feed):
+    s = str(snap.get('SNIPER_LAST_DATE') or '')[:10]
+    if s:
+        return s
+    import collections
+    wd = collections.Counter((r.get('writeTime') or '')[:8] for r in (feed or {}).values())
+    if wd:
+        d = wd.most_common(1)[0][0]
+        if len(d) == 8 and d.isdigit():
+            return d[:4] + '-' + d[4:6] + '-' + d[6:8]
+    return ''
+
+
+def run(root, opts):
+    if getattr(opts, 'only', 'all') == 'drop':
+        # the 11:00 liquidity job: this card only
+        arts = {'snap': {}, 'drop': load_json(os.path.join(root, 'drop.json')),
+                'engine': {}, 'livlog': {}}
+        p = Problems()
+        feed, bars, feed_write, _ = read_sources({'EGX_SNAPSHOT_PRICES': {}, 'SNIPER_PICKS': []}, opts, p)
+        check_stamps_drop(arts['drop'], p, feed_write)
+        check_drop(arts['drop'], feed, p, feed_write)
+        return p, str(arts['drop'].get('date') or '')[:10]
+    arts = {
+        'snap': load_json(os.path.join(root, 'snap.json')),
+        'drop': load_json(os.path.join(root, 'drop.json')),
+        'engine': load_json(os.path.join(root, 'engine.json')),
+        'livlog': load_json(os.path.join(root, 'livlog.json')),
+    }
+    p = Problems()
+    feed, bars, feed_write, verify_set = read_sources(arts['snap'], opts, p)
+    session = session_of(arts['snap'], feed)
+    check_stamps(arts, session, p)
+    if '__error__' not in arts['snap']:
+        universe = arts['snap'].get('CANDIDATES') or []
+        check_prices(arts['snap'], feed, p, universe)
+        check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
+        check_plans(arts['snap'], p)
+        check_drop(arts['drop'], feed, p, feed_write)
+        check_livlog(arts['livlog'], feed, session, p)
+    return p, session
+
+
+# --------------------------------------------------------------------------
+# selftest: prove the gate actually stops a wrong number
+# --------------------------------------------------------------------------
+
+def _trimmed(arts, syms):
+    """The real artifacts with the symbol-keyed sections cut down to a few
+    symbols, so the selftest can re-read the source for them quickly. The
+    liquidity card stays whole because its totals are market-wide."""
+    out = copy.deepcopy(arts)
+    snap = out['snap']
+    snap['EGX_SNAPSHOT_PRICES'] = {k: v for k, v in snap['EGX_SNAPSHOT_PRICES'].items() if k in syms}
+    snap['ZONES'] = {'date': snap['ZONES']['date'],
+                     'z': {k: v for k, v in snap['ZONES']['z'].items() if k in syms},
+                     't': {}}
+    snap['SNIPER_PICKS'] = [x for x in snap['SNIPER_PICKS'] if x.get('sym') in syms]
+    snap['PLANS'] = {'date': snap['PLANS']['date'], 'at': snap['PLANS'].get('at'),
+                     'plans': {k: v for k, v in snap['PLANS']['plans'].items() if k in syms}}
+    return out
+
+
+def selftest(root):
+    arts = {
+        'snap': load_json(os.path.join(root, 'snap.json')),
+        'drop': load_json(os.path.join(root, 'drop.json')),
+        'engine': load_json(os.path.join(root, 'engine.json')),
+        'livlog': load_json(os.path.join(root, 'livlog.json')),
+    }
+    picks = [x['sym'] for x in arts['snap']['SNIPER_PICKS']]
+    zone_syms = list(arts['snap']['ZONES']['z'])
+    syms = []
+    for s in picks[:2] + zone_syms[:2]:
+        if s not in syms:
+            syms.append(s)
+    base = _trimmed(arts, syms)
+
+    try:
+        import scan_sniper as scan
+    except Exception as e:
+        print('selftest needs the scan module:', e)
+        return 1
+    feed = scan.egx_market_watch() or {}
+    if not feed:
+        print('selftest needs the official feed (it returned nothing)')
+        return 1
+    bars = {}
+    for sym in syms:
+        r = scan.fetch(sym)
+        if r:
+            bars[sym] = r[1]
+
+    feed_write = _feed_write(feed)
+
+    def run_on(a):
+        p = Problems()
+        session = session_of(a['snap'], feed)
+        check_stamps(a, session, p)
+        check_prices(a['snap'], feed, p, [])
+        check_levels(a['snap'], bars, p, fetch_missing=True, verify_set=set(bars))
+        check_plans(a['snap'], p)
+        check_drop(a['drop'], feed, p, feed_write)
+        check_livlog(a['livlog'], feed, session, p)
+        return p
+
+    clean = run_on(base)
+    first_clean = 'no problems'
+    if clean:
+        it = clean.items[0]
+        first_clean = it['area'] + ': ' + it['subject'] + ' - ' + it['detail']
+    rows = [("clean copy of today's artifacts", len(clean) == 0, first_clean, True)]
+
+    def inject(label, fn):
+        a = copy.deepcopy(base)
+        fn(a)
+        p = run_on(a)
+        if p:
+            it = p.items[0]
+            first = it['area'] + ': ' + it['subject'] + ' - ' + it['detail']
+        else:
+            first = 'nothing caught'
+        rows.append((label, len(p) > 0, first, False))
+
+    sym0 = syms[0]
+
+    def _price(a):
+        a['snap']['EGX_SNAPSHOT_PRICES'][sym0]['closePrice'] += 0.01
+
+    def _prev(a):
+        a['snap']['EGX_SNAPSHOT_PRICES'][sym0]['prevClose'] *= 1.01
+
+    def _zone(a):
+        a['snap']['ZONES']['z'][sym0][0] *= 0.98
+
+    inject('last price moved by one tick', _price)
+    inject('previous close wrong by 1%', _prev)
+    inject('zone support moved 2%', _zone)
+
+    if picks:
+        ps = picks[0]
+
+        def _pick(a):
+            return [x for x in a['snap']['SNIPER_PICKS'] if x['sym'] == ps][0]
+
+        inject('pick stop moved 1%', lambda a: _pick(a).__setitem__('stop', _pick(a)['stop'] * 0.99))
+        inject('pick target moved 1%', lambda a: _pick(a).__setitem__('t1', _pick(a)['t1'] * 1.01))
+        inject('pick reward/risk set to 9.99', lambda a: _pick(a).__setitem__('rr', 9.99))
+        inject('pick entry pushed above its target', lambda a: _pick(a).__setitem__('entry', _pick(a)['t1'] * 1.02))
+
+    plan_sym = next(iter(base['snap']['PLANS']['plans']), None)
+    if plan_sym:
+        def _plan(a):
+            pl = a['snap']['PLANS']['plans'][plan_sym]
+            k = next(iter(pl))
+            row = pl[k]
+            pl[k] = [row[0], row[0] * 1.05, row[2], row[3] if len(row) > 3 else None]
+        inject('plan stop pushed above the entry', _plan)
+
+    def _old_session(a):
+        a['snap']['SNIPER_LAST_DATE'] = '2026-12-08'
+
+    def _no_session(a):
+        a['snap']['SNIPER_LAST_DATE'] = ''
+
+    def _drop_total(a):
+        a['drop']['total'] = a['drop']['total'] * 1.01
+
+    inject('snapshot stamped with another session', _old_session)
+    inject('snapshot stamp removed', _no_session)
+    inject('liquidity total off by 1%', _drop_total)
+
+    if base['drop']['picks']:
+        dp = base['drop']['picks'][0]['sym']
+
+        def _drop_px(a):
+            for x in a['drop']['picks']:
+                if x['sym'] == dp:
+                    x['px'] = x['px'] * 1.02
+
+        inject('liquidity pick price wrong', _drop_px)
+
+    def _engine(a):
+        a['engine']['session'] = '2026-12-08'
+
+    inject('engine stamped with another session', _engine)
+
+    ok = all(r[1] for r in rows)
+    width = max(len(r[0]) for r in rows)
+    print('pre-publish gate selftest  (symbols %s)' % ', '.join(syms))
+    print('-' * (width + 62))
+    for label, passed, detail, is_clean in rows:
+        if is_clean:
+            verdict = 'PASS' if passed else 'FAIL'
+        else:
+            verdict = 'CAUGHT' if passed else 'MISSED'
+        print('%-*s  %s  %s' % (width, label, verdict, detail[:110]))
+    print('-' * (width + 62))
+    print('RESULT:', 'PASS - every injected fault stopped the publish' if ok else 'FAIL - a fault went through')
+    return 0 if ok else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description='verify every published number against its source')
+    ap.add_argument('--root', default=ROOT, help='folder holding snap.json, drop.json, engine.json, livlog.json')
+    ap.add_argument('--offline', action='store_true', help='skip the network checks')
+    ap.add_argument('--limit', type=int, default=0, help='only re-fetch this many symbols (local runs)')
+    ap.add_argument('--jobs', type=int, default=6, help='parallel source fetches (default 6)')
+    ap.add_argument('--json', dest='json_out', default='', help='write the report as JSON')
+    ap.add_argument('--selftest', action='store_true', help='inject faults and prove they are caught')
+    ap.add_argument('--only', choices=('all', 'drop'), default='all',
+                    help="'drop' verifies just the 11:00 liquidity card (its own job)")
+    opts = ap.parse_args()
+
+    if opts.selftest:
+        sys.exit(selftest(opts.root))
+
+    p, session = run(opts.root, opts)
+    report = {'session': session, 'checked': p.checked, 'problems': p.items,
+              'verdict': 'pass' if not p.items else 'blocked'}
+    if opts.json_out:
+        with open(opts.json_out, 'w', encoding='utf-8') as f:
+            json.dump(report, f, ensure_ascii=False, indent=1)
+    if p.items:
+        print('PRE-PUBLISH CHECK FAILED for session %s: %d problem(s) in %d checks' % (session or '?', len(p.items), p.checked))
+        for it in p.items[:60]:
+            print('  [%s] %s: %s' % (it['area'], it['subject'], it['detail']))
+        if len(p.items) > 60:
+            print('  ... %d more' % (len(p.items) - 60))
+        print('nothing may be published until these are fixed.')
+        sys.exit(1)
+    print('PRE-PUBLISH CHECK PASSED for session %s: %d numbers matched their source' % (session, p.checked))
+    sys.exit(0)
+
+
+if __name__ == '__main__':
+    main()

@@ -646,4 +646,5 @@ def main():
     open(_tp, 'w').write(js)
     print('wrote src/sniper.ts with', len(top), 'picks +', len(inv_top), 'inv +', len(inv_near), 'inv-near')
 
-main()
+if __name__ == '__main__':  # importable: verify_publish.py reuses these rules
+    main()
