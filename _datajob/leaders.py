@@ -43,6 +43,6 @@ def build_leaders(px, date, min_value=20000000, min_mcap=50000000000, per_sector
     for name, lst in groups.items():
         lst.sort(key=lambda r: -r['mcap_bn'])
         sectors.append({'name': name, 'n': len(lst), 'top': lst[:per_sector]})
-    sectors.sort(key=lambda g: -g['top'][0]['mcap_bn'])
+    sectors.sort(key=lambda g: (-g['n'], -g['top'][0]['mcap_bn']))
     return {'date': date, 'min_mcap': min_mcap, 'min_value': min_value,
             'stocks': sum(g['n'] for g in sectors), 'sectors': sectors}
