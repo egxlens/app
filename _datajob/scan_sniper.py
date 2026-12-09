@@ -6,6 +6,9 @@ CANDIDATES = ['COMI','ETEL','SWDY','HRHO','NIPH','SEIG','TMGH','EAST','ABUK','MF
 
 EGX_HEADERS = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json', 'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
 
+# Why the last egx_market_watch() came back empty: 'empty' (feed answered with no rows) or 'error'.
+WATCH_FAIL = None
+
 def egx_market_watch(retries=None, wait=None):
     """One official EGX market-watch snapshot, keyed by Reuters symbol.
 
@@ -46,6 +49,8 @@ def egx_market_watch(retries=None, wait=None):
         if attempt < retries:
             time.sleep(wait)
     print('EGX market-watch FAILED after %d attempts: %s' % (retries, last), file=sys.stderr)
+    global WATCH_FAIL
+    WATCH_FAIL = 'empty' if isinstance(last, str) else 'error'
     return None
 
 def egx_market_status():
@@ -393,7 +398,26 @@ def snap_finalize(js):
 def main():
     egx = egx_market_watch()
     if not egx:
-        raise SystemExit('Official EGX market-watch snapshot unavailable; refusing to refresh snapshot.')
+        # The feed is empty before the session opens. That is not a failure: keep the published
+        # snapshot and exit 0. A real outage, or anything after the close, still fails.
+        import datetime as _dt
+        try:
+            from zoneinfo import ZoneInfo
+            _now = _dt.datetime.now(ZoneInfo('Africa/Cairo'))
+        except Exception:
+            _now = _dt.datetime.utcnow() + _dt.timedelta(hours=2)
+        _after_close = (_now.hour * 100 + _now.minute) >= 1500
+        if os.environ.get('EGX_REQUIRE_FRESH', '') == '1' or _after_close or WATCH_FAIL != 'empty':
+            raise SystemExit('Official EGX market-watch snapshot unavailable; refusing to refresh snapshot.')
+        _od = os.environ.get('EGX_OUT_DIR') or ''
+        if _od:
+            try:
+                os.makedirs(_od, exist_ok=True)
+                open(os.path.join(_od, 'empty.flag'), 'w').write(_now.strftime('%Y-%m-%dT%H:%M'))
+            except Exception:
+                pass
+        print('no new data before the open - nothing to publish (Cairo %s)' % _now.strftime('%Y-%m-%d %H:%M'), file=sys.stderr)
+        return
     # Session date = the date the official snapshot was written for (EGX's own lastTradeDate field lags one session).
     from collections import Counter
     wd = Counter((r.get('writeTime') or '')[:8] for r in egx.values() if (r.get('writeTime') or '')[:8].isdigit())

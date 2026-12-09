@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 """src/sniper.ts -> snap.json (the same data the app bakes). usage: make_snap.py <out.json>"""
 import json, os, re, sys
-src = open(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts'), encoding='utf-8').read()
+_ts = os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')
+# Pre-open run: the scan found no rows and left a flag instead of a sniper.ts. Publish nothing;
+# hand the already-published snapshot through so the job finishes green and the commit is a no-op.
+if os.path.exists(os.path.join(os.path.dirname(_ts), 'empty.flag')):
+    _prev = sys.argv[2] if len(sys.argv) > 2 else 'snap.json'
+    if not os.path.exists(_prev):
+        sys.exit('no fresh data and no published snapshot to keep')
+    open(sys.argv[1], 'w', encoding='utf-8').write(open(_prev, encoding='utf-8').read())
+    print('no new data before the open - keeping the published snapshot unchanged')
+    sys.exit(0)
+src = open(_ts, encoding='utf-8').read()
 names = ['SNIPER_GEN','SNIPER_AT','SNIPER_LAST_DATE','SNIPER_SOURCE_LABEL','SNIPER_TECHNICAL_DATE','EGX_SNAPSHOT_MOVERS','EGX_SNAPSHOT_PRICES',
          'SNIPER_PICKS','SNIPER_INV','SNIPER_INV_NEAR','SNIPER_UNIVERSE','TAYARI_LIST','SNIPER_EGX','OWN_HIST']
 out = {'v': 1}
