@@ -36,7 +36,12 @@ function egxDrillCss(){
     document.head.appendChild(s);
   }catch(e){}
 }
-function egxDrillDay(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}catch(e){return new Date().toISOString().slice(0,10)}}
+function egxDrillToday(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}catch(e){return new Date().toISOString().slice(0,10)}}
+function egxDrillIso(ms){try{return new Date(ms).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}catch(e){return new Date(ms).toISOString().slice(0,10)}}
+function egxDrillMins(){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");return (+p[0])*60+(+p[1])}catch(e){return 960}}
+function egxDrillCalClosed(){var t=egxDrillToday();if(egxDrillMins()>=960)return t;var d=new Date(t+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function egxDrillSession(){var cal=egxDrillCalClosed();try{if(typeof mt!=="undefined"&&mt&&/^\d{4}-\d{2}-\d{2}$/.test(mt)){if(mt<=cal)return ((Date.parse(cal)-Date.parse(mt))/864e5>5)?cal:mt;return cal}}catch(e){}return cal}
+function egxDrillLabel(d){try{return new Date(d+"T12:00:00Z").toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){return d}}
 var EGX_DRILL_KEY="egx_drill_v1";
 function egxDrillStore(){try{var o=JSON.parse(localStorage.getItem(EGX_DRILL_KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
 function egxDrillSave(o){try{localStorage.setItem(EGX_DRILL_KEY,JSON.stringify(o))}catch(e){}}
@@ -84,10 +89,10 @@ function EgxDrillChart({bars}){
     out.push(X.default.createElement("rect",{key:"b"+i,x:X0(i)-bw/2,y:y1,width:bw,height:Math.max(1,y2-y1),fill:col,rx:.6}));
   }
   out.push(X.default.createElement("line",{key:"cut",x1:X0(n-1)+bw/2+1,x2:X0(n-1)+bw/2+1,y1:pad-3,y2:H-pad+3,stroke:"#f5c842",strokeWidth:1,strokeDasharray:"3 3",opacity:.9}));
-  return X.default.createElement("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img","aria-label":"شارت سؤال اليوم"},out);
+  return X.default.createElement("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",height:H,role:"img","aria-label":"شارت سؤال الجلسة"},out);
 }
 function EgxDailyDrill(){
-  var day=egxDrillDay();
+  var day=egxDrillSession();var dLabel=egxDrillLabel(day);
   var [op,setOp]=X.default.useState(false);
   var [st,setSt]=X.default.useState(null);
   var [busy,setBusy]=X.default.useState(false);
@@ -117,9 +122,12 @@ function EgxDailyDrill(){
         p.then(function(r){
           var b=r&&r.data&&r.data.bars;
           if(!b||b.length<60){step();return}
-          var cut=b.length-4;
+          var last=-1;
+          for(var q=b.length-1;q>=0;q--){if(egxDrillIso(b[q].t)<=day){last=q;break}}
+          if(last<48){step();return}
+          var cut=last-3;
           if(s.day===day&&s.cutT){
-            for(var j=b.length-1;j>=0;j--)if(b[j].t===s.cutT){cut=j;break}
+            for(var j2=last;j2>=0;j2--)if(b[j2].t===s.cutT){cut=j2;break}
           }
           if(cut<45||cut>=b.length){step();return}
           var rec=Object.assign({},s,{day:day,sym:sym,cutT:b[cut].t});
@@ -148,7 +156,7 @@ function EgxDailyDrill(){
   var close=function(){setOp(false)};
   var card=X.default.createElement("div",{className:"egx-dr-c"},
     X.default.createElement("div",{className:"egx-dr-t"},
-      X.default.createElement("b",null,X.default.createElement(D,{n:"target"})," سؤال اليوم"),
+      X.default.createElement("b",null,X.default.createElement(D,{n:"target"})," سؤال جلسة ",dLabel),
       X.default.createElement("span",{className:"egx-dr-sc"},"صح ",sc.r," · غلط ",sc.w)
     ),
     X.default.createElement("p",{className:"egx-dr-s"},"شارت سهم من غير اسمه، واقف قبل ٣ جلسات. اختار: طالع ولا نازل؟ وبعدين نكشف اللي حصل فعلًا."),
@@ -157,18 +165,18 @@ function EgxDailyDrill(){
   if(!op)return card;
   var body=[];
   body.push(X.default.createElement("div",{key:"hd",className:"egx-dr-hd"},
-    X.default.createElement("b",null,"سؤال اليوم · ",new Date().toLocaleDateString("ar-EG",{day:"numeric",month:"long"})),
+    X.default.createElement("b",null,"سؤال جلسة ",dLabel),
     X.default.createElement("button",{type:"button",className:"egx-dr-x",onClick:close,"aria-label":"قفل"},"×")
   ));
   if(busy)body.push(X.default.createElement("p",{key:"ld",className:"egx-dr-q"},"بنجهز السؤال…"));
-  if(err&&!busy)body.push(X.default.createElement("p",{key:"er",className:"egx-dr-q"},"مقدرناش نجهز سؤال النهاردة. جرّب تاني بعد شوية."));
+  if(err&&!busy)body.push(X.default.createElement("p",{key:"er",className:"egx-dr-q"},"مقدرناش نجهز سؤال الجلسة. جرّب تاني بعد شوية."));
   if(st){
     var cut=st.cut,bars=st.bars,vis=bars.slice(Math.max(0,cut-59),cut+1);
     var fut=bars.slice(cut+1,cut+4);
     var cutDate=new Date(bars[cut].t).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
     body.push(X.default.createElement("div",{key:"ch",className:"egx-dr-ch"},X.default.createElement(EgxDrillChart,{bars:vis})));
     if(!st.guess){
-      var hid=bars.length-1-cut;
+      var hid=fut.length;
       body.push(X.default.createElement("p",{key:"q",className:"egx-dr-q"},"الشارت واقف عند إغلاق ",cutDate,". الـ",hid," جلسات اللي بعده: طالع ولا نازل؟"));
       body.push(X.default.createElement("p",{key:"qs",className:"egx-dr-qs"},"مفيش اسم سهم ولا مستويات، عشان القرار يبقى من الشارت لوحده."));
       body.push(X.default.createElement("div",{key:"bt",className:"egx-dr-btns"},
@@ -207,13 +215,13 @@ function EgxDailyDrill(){
       var sc3=(ref.current&&ref.current.score)||{r:0,w:0};
       body.push(X.default.createElement("div",{key:"sc",className:"egx-dr-res"},
         X.default.createElement("div",{className:"egx-dr-row"},"نتيجتك على الجهاز: صح ",X.default.createElement("b",null,sc3.r)," · غلط ",X.default.createElement("b",null,sc3.w)),
-        X.default.createElement("div",{key:"nx",className:"egx-dr-row"},"سؤال جديد بكرة. الأسئلة اللي فاتت مش محفوظة عشان تفضل تجرّب من غير مقارنة.")
+        X.default.createElement("div",{key:"nx",className:"egx-dr-row"},"سؤال جديد بعد ما الجلسة الجاية تقفل. الأسئلة اللي فاتت مش محفوظة عشان تفضل تجرّب من غير مقارنة.")
       ));
       body.push(X.default.createElement("div",{key:"cl",className:"egx-dr-btns"},X.default.createElement("button",{type:"button",className:"alt",onClick:close},"قفل")));
     }
   }
-  body.push(X.default.createElement("div",{key:"ft",className:"egx-dr-foot"},"تمرين قراءة شارت من دفتر الكورس. كل رقم هنا من الشارت نفسه، والسؤال بيتغير كل يوم."));
-  return X.default.createElement("div",{className:"egx-dr-ov",role:"dialog","aria-label":"سؤال اليوم"},X.default.createElement("div",{className:"egx-dr-ov-in"},body));
+  body.push(X.default.createElement("div",{key:"ft",className:"egx-dr-foot"},"تمرين قراءة شارت من دفتر الكورس. كل رقم هنا من الشارت نفسه، والسؤال بيتغير مع كل جلسة بعد ما تقفل."));
+  return X.default.createElement("div",{className:"egx-dr-ov",role:"dialog","aria-label":"سؤال الجلسة"},X.default.createElement("div",{className:"egx-dr-ov-in"},body));
 }
 function EgxScen({trade:e}){
   try{
@@ -224,9 +232,9 @@ function EgxScen({trade:e}){
     if(!(en>sp)||!(t1>en))return null;
     egxDrillCss();
     var rows=[
-      {k:"k",t:"لو كسر",c:"قفل تحت ",v:Et(sp),a:"الخطة بتخلص عند الوقف. متزوّدش، ومتحاولش تعوّض في نفس اليوم."},
-      {k:"b",t:"لو ارتد",c:"نزل قرب الوقف ورجع قفل فوق ",v:Et(en),a:"الدخول بيتفعّل من جديد، والهدف "+Et(t1)+" زي ما هو."},
-      {k:"s",t:"لو ثبت",c:"فضل بين الوقف والـ",v:Et(en),a:"مفيش صفقة. الدخول ما اتفعّلش، استنى الإغلاق."}
+      {k:"k",t:"لو كسر",c:"لو السعر قفل تحت الوقف ("+Et(sp)+")",a:"الخطة بتخلص هنا: تخرج، ومتزوّدش، ومتحاولش تعوّض في نفس اليوم."},
+      {k:"b",t:"لو ارتد",c:"لو نزل ناحية الوقف ("+Et(sp)+") ورجع قفل فوق الدخول ("+Et(en)+")",a:"الدخول بيتفعّل من جديد، والهدف ("+Et(t1)+") زي ما هو."},
+      {k:"s",t:"لو ثبت",c:"لو فضل بين الوقف ("+Et(sp)+") والدخول ("+Et(en)+")",a:"مفيش صفقة لسه: الدخول ما اتفعّلش، استنى الإغلاق."}
     ];
     var risk=(en-sp)/en*100,rew=(t1-en)/en*100;
     return X.default.createElement("div",{className:"egx-dr-scn"},
@@ -235,10 +243,10 @@ function EgxScen({trade:e}){
       rows.map(function(r){
         return X.default.createElement("div",{key:r.k,className:"egx-dr-scn-row"},
           X.default.createElement("i",{className:r.k},r.t),
-          X.default.createElement("span",null,r.c,X.default.createElement("b",{dir:"ltr"}," ",r.v)," — ",r.a)
+          X.default.createElement("span",null,r.c," — ",r.a)
         );
       }),
-      X.default.createElement("div",{className:"egx-dr-foot",style:{textAlign:"right"}},"التلات سيناريوهات من مستويات الخطة نفسها اللي فوق — كل واحد وليه قراره."),
+      X.default.createElement("div",{className:"egx-dr-foot",style:{textAlign:"right"}},"التلات حالات دي من نفس أرقام الخطة اللي فوق، وكل حالة وليها قرارها."),
       X.default.createElement("div",{className:"egx-dr-foot",style:{textAlign:"right"}},"أرقام الخطة من ",(typeof fu!=="undefined"&&fu)?fu:"آخر لقطة منشورة",".")
     );
   }catch(e2){return null}
