@@ -131,31 +131,14 @@ try:
     print('accum:', len(_list), 'in zone', len(_in), 'entered', _entered)
 except Exception as _e:
     print('accum skipped:', repr(_e)[:160])
-# Leaders: three per sector, no market-cap gate, and never a name the app itself
-# labels خطر or طياري (see leaders.py and risk.py for the rule and its reasons).
+# Leaders: the fixed heavy names, gated on market cap and traded value only.
 try:
-    import os as _os
-    import risk as _risk
-    from leaders import build_leaders as _build_leaders
-    _here = _os.path.dirname(_os.path.abspath(__file__))
-    _sharia = set()
-    try:
-        _sharia = set(x['s'] for x in json.load(open(_os.path.join(_here, '..', 'sharia.json')))['list'])
-    except Exception as _se:
-        print('leaders: sharia list unavailable', repr(_se)[:80])
-    _rows = _risk.build(out.get('EGX_SNAPSHOT_PRICES'), out.get('OWN_HIST'),
-                        [x.get('sym') for x in (out.get('TAYARI_LIST') or [])],
-                        session=out.get('SNIPER_LAST_DATE'))
-    out['LEADERS'] = _build_leaders(out.get('EGX_SNAPSHOT_PRICES'), out.get('SNIPER_LAST_DATE'),
-                                    risk=_rows, sharia=_sharia)
+    from leaders import build_leaders
+    out['LEADERS'] = build_leaders(out.get('EGX_SNAPSHOT_PRICES'), out.get('SNIPER_LAST_DATE'),
+                                    min_value=20000000, min_mcap=50000000000)
     print('leaders:', out['LEADERS']['stocks'], 'stocks in', len(out['LEADERS']['sectors']), 'sectors')
-    if not out['LEADERS']['stocks']:
-        raise RuntimeError('leaders came out empty')
 except Exception as _e:
     print('leaders skipped:', repr(_e)[:160])
-    if prev and (prev.get('LEADERS') or {}).get('sectors'):
-        out['LEADERS'] = prev['LEADERS']
-        print('leaders: carried the previous list')
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
