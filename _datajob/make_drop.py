@@ -483,6 +483,28 @@ def main():
                         'stop': round(stop, 3), 'target': round(tgt, 3), 'val': round(vv)}
         return None
 
+    # live quotes for the app's price display: symbol -> [last price, previous close].
+    # A name goes in only once the feed has rolled it over (its prevClose equals the close we hold
+    # in the snapshot) and it has actually traded, so the app never shows an old close as live.
+    # Plans, zones, levels and every calculation keep using the official close.
+    quotes = {}
+    for _s, _it in it_by.items():
+        _px = _it.get('lastPrice') or _it.get('closePrice')
+        _pc = _it.get('prevClose')
+        try:
+            _px = float(_px)
+            _pc = float(_pc)
+        except (TypeError, ValueError):
+            continue
+        _sn = SNAP.get(_s) or {}
+        if not (_px > 0 and _pc > 0):
+            continue
+        if not (_sn.get('close') and abs(_pc - float(_sn['close'])) < 1e-6):
+            continue
+        if not ((_it.get('volume') or 0) > 0):
+            continue
+        quotes[_s] = [round(_px, 3), round(_pc, 3)]
+
     ready = '%sT%s:00+02:00' % (today, READY_HHMM)
     out = {
         'v': 1,
@@ -502,6 +524,7 @@ def main():
         'picks': picks if is_open else [],
         'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else None),
         'eod': eod,
+        'q': quotes,
     }
     try:
         import gifts_ledger
