@@ -52,6 +52,42 @@ def zones():
     return {}
 
 
+def eod_from_snap(today):
+    """Last completed session, built from snap.json (official end-of-day rows), never from a first-hour reading.
+
+    Used only when every row of that session was written at or after 14:30 Cairo, i.e. the full session.
+    Returns {'date','total','sectors','top'} or None.
+    """
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for base in (os.path.join(here, '..'), here, os.getcwd()):
+            f = os.path.join(base, 'snap.json')
+            if not os.path.exists(f):
+                continue
+            j = json.load(open(f, encoding='utf8'))
+            D = str(j.get('SNIPER_LAST_DATE') or '')[:10]
+            if not D or D >= today:
+                return None
+            agg, wts = {}, []
+            for v in (j.get('EGX_SNAPSHOT_PRICES') or {}).values():
+                if not isinstance(v, dict) or str(v.get('lastTradeDate') or '')[:10] != D or not v.get('sectorA'):
+                    continue
+                a = agg.setdefault(v['sectorA'], {'s': v['sectorA'], 'v': 0.0, 'n': 0, 'tr': 0})
+                a['v'] += v.get('value') or 0
+                a['n'] += 1
+                a['tr'] += 1 if (v.get('volume') or 0) > 0 else 0
+                wts.append(str(v.get('writeTime') or ''))
+            tot = sum(a['v'] for a in agg.values())
+            if not agg or tot <= 0 or not wts or min(wts)[8:12] < '1430':
+                return None
+            secs = sorted(agg.values(), key=lambda a: -a['v'])
+            out = [{'s': a['s'], 'share': round(100 * a['v'] / tot, 1), 'n': a['n'], 'tr': a['tr']} for a in secs[:6]]
+            return {'date': D, 'total': round(tot), 'sectors': out, 'top': out[0]}
+    except Exception:
+        pass
+    return None
+
+
 def snapshot_prices():
     """Per-symbol close and session date from the snapshot shipped with the app (snap.json)."""
     try:
@@ -317,6 +353,9 @@ def main():
                 eod = prev['eod']
         except Exception:
             pass
+    _se = eod_from_snap(today)
+    if _se and (eod is None or str(eod.get('date') or '') < _se['date']):
+        eod = _se   # the newest full session in the snapshot wins over an older carried block
     if eod is None and not is_open and top_out:
         eod = {'date': src_write[:8] and '%s-%s-%s' % (src_write[0:4], src_write[4:6], src_write[6:8]),
                'total': round(total), 'sectors': sectors_out, 'top': top_out}
