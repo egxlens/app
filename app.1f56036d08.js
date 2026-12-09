@@ -386,7 +386,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
    }
   }
   }
- let gSlot=d.market!=="closed"&&d.date===today&&d.live&&now>=ready;
+ let gSlot=!1;
  let gfoot=l.default.createElement("small",{className:"egx-gl-f"},"السيولة = قيمة التداول، مش اتجاه السعر. تعليمي، مش توصية.");
  let gNear=(p)=>!!(p&&p.ez&&p.px&&p.px>=p.ez[0]&&p.px<=p.ez[1]*1.08);let gIn=gNear;
  let gSame=(p)=>!p.session||String(p.session).slice(0,10)===String(d.date||"");
@@ -403,6 +403,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
   gClosed.length?l.default.createElement("p",{className:"egx-gl-rec"},"\u0627\u062a\u0642\u0641\u0644\u062a: \u0647\u062f\u0641 "+ar(gClosed.filter(g=>g.status==="target").length)+" \u00b7 \u0648\u0642\u0641 "+ar(gClosed.filter(g=>g.status==="stop").length)):null
  ):null;
 
+ gLedEl=null;
  let gTimeOf=(a)=>{try{if(!a)return "";let t=new Date(a);if(isNaN(t.getTime()))return "";return t.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:"Africa/Cairo"})}catch(x){return ""}};let gTime=gTimeOf(d.gift_at||d.built_at);let gstamp=(p)=>{let live=!!(p.session&&gSame(p));let t=live?gTimeOf(p.obs_at||d.gift_at||d.built_at):gTime;return l.default.createElement("span",{className:"egx-gl-stamp"},(live?"\u0627\u0644\u0633\u0639\u0631 \u0648\u0642\u062A \u0627\u0644\u0646\u0632\u0648\u0644: ":"\u0622\u062E\u0631 \u0625\u063A\u0644\u0627\u0642: ")+ar(Math.round((p.px||0)*100)/100)+(t?" \u00B7 \u0646\u0632\u0644\u062A "+t:""))};let gSnap=(typeof Ht!=="undefined"&&Ht&&typeof Ht==="object")?Ht:{};let gSessOf=(p)=>{try{if(p.session){let ss=String(p.session).slice(0,10);return ss!==String(d.date||"")?ar(dlab(ss)):"";}let r=gSnap[p.sym]||{};let lt=String(r.lastTradeDate||"").slice(0,10);if(!lt)return "";let same=!!(p.px&&Math.abs((r.closePrice||0)-p.px)<1e-9);let sess=same?lt:String(d.date||"");return sess&&sess!==String(d.date||"")?ar(dlab(sess)):"";}catch(x){return ""}};let grow=(p)=>l.default.createElement(l.default.Fragment,{key:"g"+p.sym},l.default.createElement("button",{key:"g"+p.sym,type:"button",className:"egx-gl-r",onClick:()=>onOpen(p.sym)},
     l.default.createElement("span",{className:"egx-gl-sym",dir:"ltr"},p.sym),
     l.default.createElement("span",{className:"egx-gl-nm"},p.name),
@@ -435,7 +436,7 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
     t&&t.second&&t.second.picks&&t.second.picks.length?l.default.createElement("div",{className:"egx-gl-sec",style:{marginTop:"10px"}},"\u0648\u0645\u0639\u0627\u0647 \u0642\u0637\u0627\u0639 \u062A\u0627\u0646\u064A \u0646\u0634\u0637: ",l.default.createElement("b",null,t.second.s)," \u00B7 "+ar(t.second.share)+"\u066A"):null,
     t&&t.second&&t.second.picks?t.second.picks.filter(p=>gIn(p)&&gSame(p)).map(grow):null,
     null)));}
- let dimEl=(!noGift&&!gReady&&!gLedEl)?l.default.createElement("section",{className:"egx-gt-dim","aria-label":"هدية"},gSlot?"النهارده الهدية معرضة للخسارة ومش هتنزل":((d.date===today&&d.live&&now<ready)?"الهدية بتظهر ١١:٠٠":"هدية")):null;if(giftOnly)return gLedEl||dimEl;let sdEl=l.default.createElement("div",{className:"egx-sd"},kids);return (gLedEl||dimEl)?l.default.createElement(l.default.Fragment,null,gLedEl||null,dimEl,sdEl):sdEl;
+ let dimEl=(!1&&!noGift&&!gReady&&!gLedEl)?l.default.createElement("section",{className:"egx-gt-dim","aria-label":"هدية"},gSlot?"النهارده الهدية معرضة للخسارة ومش هتنزل":((d.date===today&&d.live&&now<ready)?"الهدية بتظهر ١١:٠٠":"هدية")):null;if(giftOnly)return gLedEl||dimEl;let sdEl=l.default.createElement("div",{className:"egx-sd"},kids);return (gLedEl||dimEl)?l.default.createElement(l.default.Fragment,null,gLedEl||null,dimEl,sdEl):sdEl;
 }
 function EgxLearnCard({sym:e,get:t}){
  let[o,a]=l.default.useState(!1),[per,sp]=l.default.useState(21),[st,ss]=l.default.useState("idle"),[bb,sb]=l.default.useState(null),[pk,sk]=l.default.useState(null),[an,sa]=l.default.useState(null),[nx,sn]=l.default.useState(0);
