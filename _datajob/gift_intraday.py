@@ -19,21 +19,12 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 ZONE_ABOVE = 1.08   # same limit the app uses: price may sit at most 8% above the top of the zone
 
 
-def valid(p, d):
-    try:
-        ez, px = p.get('ez'), p.get('px')
-        if not ez or not px or not (ez[0] <= px <= ez[1] * ZONE_ABOVE):
-            return False
-        if str(p.get('session') or '')[:10] != d.get('date'):
-            return False
-        return str(p.get('obs_at') or '')[:10] == d.get('date')
-    except Exception:
-        return False
-
-
-def gifts(d):
-    ps = list(d.get('picks') or []) + list(((d.get('top') or {}).get('second') or {}).get('picks') or [])
-    return [p for p in ps if valid(p, d)]
+def today_gift(x, today):
+    """The gift the drop carries for today, if it carries one."""
+    for g in (x.get('gifts') or []):
+        if isinstance(g, dict) and g.get('date') == today:
+            return g
+    return None
 
 
 def main():
@@ -66,7 +57,7 @@ def main():
     d = json.load(open(tmp, encoding='utf8'))
     if d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
         return print('SKIP feed not live or not today', d.get('date'), d.get('market'), d.get('live'))
-    held = gifts(cur) if cur.get('date') == today and cur.get('market') == 'open' else []
+    held = today_gift(cur, today) if cur.get('date') == today and cur.get('market') == 'open' else None
     if held:
         d['picks'] = cur.get('picks') or []
         sec = ((cur.get('top') or {}).get('second'))
@@ -75,13 +66,14 @@ def main():
                 d['top']['second'] = sec
             else:
                 d['top'].pop('second', None)
-    g = gifts(d)
-    for p in g:
-        print('GIFT', p['sym'], 'price', p.get('px'), 'zone', p.get('ez'), 'change today', p.get('chg'),
-              'turnover', p.get('val'), 'ratio', p.get('ratio'), 'session', p.get('session'), 'observed', p.get('obs_at'))
+    g = today_gift(d, today)
+    if g:
+        print('GIFT', g['sym'], 'entry', g.get('entry'), 'target', g.get('t1'), 'stop', g.get('stop'),
+              'zone', (d.get('gift') or {}).get('ez'), 'turnover', (d.get('gift') or {}).get('val'),
+              'session', g.get('entry_session'), 'observed', g.get('entry_at'))
     os.replace(tmp, out)
     json.dump(d, open(out, 'w', encoding='utf8'), ensure_ascii=False)
-    print('held gift:' if held else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [p['sym'] for p in g])
+    print('held gift:' if held else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [g['sym']] if g else [])
     print('PUBLISH')
 
 

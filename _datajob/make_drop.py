@@ -13,6 +13,7 @@ H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
 WATCH = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
 STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
 
+ZONE_ABOVE = 1.08        # a gift may sit at most 8% above the top of its zone (same limit the app uses)
 MIN_VALUE = 5e6          # today's turnover floor for the drop list
 MAX_CHG = 5.0            # already up more than this: excluded
 MIN_CHG = -5.0           # falling hard: excluded, this is not an entry list
@@ -177,6 +178,20 @@ def not_extended(st, above=MAX_ABOVE_AVG, below=MIN_BELOW_HIGH):
     if st['hi30'] and st['last'] > st['hi30'] * (1 - below / 100.0):
         return False
     return True
+
+
+def plans():
+    """The frozen per-stock plans from snap.json PLANS: symbol -> {spec,swing,inv}."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for base in (os.path.join(here, '..'), here, os.getcwd()):
+        f = os.path.join(base, 'snap.json')
+        if os.path.exists(f):
+            try:
+                j = json.load(open(f, encoding='utf8'))
+                return (j.get('PLANS') or {}).get('plans') or {}
+            except Exception:
+                return {}
+    return {}
 
 
 def main():
@@ -420,6 +435,53 @@ def main():
     for _p in picks + ((top or {}).get('second') or {}).get('picks', []):
         stamp(_p)
 
+    def pick_gift():
+        """The gift: walk the sectors in turnover order and take the first one that still has a
+        stock which has not moved - price inside its zone, or at most 8% above the top of it.
+        Inside the zone beats near it; within the same band the highest turnover wins."""
+        PL = plans()
+        for sec in sectors:
+            best = None
+            for v, sym, it in sec['sym']:
+                su = str(sym).upper()
+                if su in TAY or (BOUB and su not in BOUB):
+                    continue
+                z = Z.get(su)
+                px = it.get('lastPrice') or it.get('closePrice')
+                if not z or not px or not z[1]:
+                    continue
+                px = float(px)
+                if not (z[0] <= px <= z[1] * ZONE_ABOVE):
+                    continue
+                pl = PL.get(su) or {}
+                spec = pl.get('spec') or []
+                swing = pl.get('swing') or []
+                stop = float(spec[1]) if len(spec) > 1 and spec[1] else None
+                tgt = None
+                if len(spec) > 3 and spec[3]:
+                    tgt = float(spec[3])
+                elif len(swing) > 3 and swing[3]:
+                    tgt = float(swing[3])
+                elif len(swing) > 2 and swing[2]:
+                    tgt = float(swing[2])
+                if not stop or not tgt or not (stop < px < tgt):
+                    continue
+                key = (0 if px <= z[1] else 1, -float(v))
+                if best is None or key < best[0]:
+                    best = (key, su, it, px, z, stop, tgt, sec['s'], float(v))
+            if best:
+                _, su, it, px, z, stop, tgt, sname, vv = best
+                wt = str(it.get('writeTime') or '')
+                obs = ('%s-%s-%sT%s:%s:00+02:00' % (wt[0:4], wt[4:6], wt[6:8], wt[8:10], wt[10:12])) if len(wt) >= 12 else ''
+                sn_ = SNAP.get(su) or {}
+                pc = it.get('prevClose')
+                rolled = bool(pc and sn_.get('close') and abs(float(pc) - float(sn_['close'])) < 1e-6)
+                return {'sym': su, 'name': it.get('nameA') or it.get('name') or '', 'sector': sname,
+                        'px': round(px, 3), 'ez': [round(float(z[0]), 3), round(float(z[1]), 3)],
+                        'obs_at': obs, 'session': today if rolled else (sn_.get('date') or ''),
+                        'stop': round(stop, 3), 'target': round(tgt, 3), 'val': round(vv)}
+        return None
+
     ready = '%sT%s:00+02:00' % (today, READY_HHMM)
     out = {
         'v': 1,
@@ -437,6 +499,7 @@ def main():
         'sector_hist': hist,
         'top': top_out,
         'picks': picks if is_open else [],
+        'gift': (pick_gift() if is_open else None),
         'eod': eod,
     }
     try:

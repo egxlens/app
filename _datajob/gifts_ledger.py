@@ -2,8 +2,8 @@
 """Gift ledger carried inside drop.json as `gifts`. Entries are added once and never deleted.
 
 entry  = the quote observed when the gift was published (px, time, session)
-t1     = the plan's first target (PLANS plan[2], the number the app shows)
-stop   = the bottom of the entry zone (ez[0]): the support broke
+t1     = the plan's second target (spec[3], else swing[3] or swing[2]): the number the app shows
+stop   = the plan's stop (spec[1]), just below the entry
 Closing is judged on the official session CLOSE only (snap.json rows of the last full session):
   close >= t1  -> status 'target';  close <= stop -> status 'stop'.  Whichever comes first ends the gift.
 One gift per trading day, the first valid pick of the day.
@@ -32,15 +32,6 @@ def _full_session(snap, D):
     return bool(rows) and min(wts)[8:12] >= '1430'
 
 
-def valid(p, date):
-    try:
-        ez, px = p.get('ez'), p.get('px')
-        return bool(ez and px and ez[0] <= px <= ez[1] * ZONE_ABOVE and str(p.get('session') or '')[:10] == date
-                    and str(p.get('obs_at') or '')[:10] == date)
-    except Exception:
-        return False
-
-
 def update(prev_gifts, d, today, snap=None):
     snap = snap if snap is not None else _snap()
     gifts = [dict(g) for g in (prev_gifts or []) if isinstance(g, dict)]
@@ -60,16 +51,9 @@ def update(prev_gifts, d, today, snap=None):
             elif c >= g['t1']:
                 g.update(status='target', closed_session=D, closed_close=c)
     if d.get('date') == today and d.get('market') == 'open' and not any(g.get('date') == today for g in gifts):
-        picks = list(d.get('picks') or []) + list(((d.get('top') or {}).get('second') or {}).get('picks') or [])
-        for p in picks:
-            if not valid(p, today):
-                continue
-            pl = ((snap.get('PLANS') or {}).get('plans') or {}).get(p['sym']) or {}
-            plan = pl.get('spec') or pl.get('swing') or pl.get('inv')
-            if not plan or len(plan) < 3 or not plan[2] or plan[2] <= p['px'] or p['ez'][0] >= p['px']:
-                continue
-            gifts.append({'sym': p['sym'], 'name': p.get('name'), 'date': today, 'entry': p['px'],
-                          'entry_at': p.get('obs_at'), 'entry_session': p.get('session'),
-                          't1': plan[2], 'stop': p['ez'][0], 'status': 'open'})
-            break
+        g = d.get('gift') or {}
+        if g.get('sym') and g.get('px') and g.get('stop') and g.get('target') and float(g['stop']) < float(g['px']) < float(g['target']):
+            gifts.append({'sym': g['sym'], 'name': g.get('name'), 'sector': g.get('sector'), 'date': today,
+                          'entry': g['px'], 'entry_at': g.get('obs_at'), 'entry_session': g.get('session'),
+                          't1': g['target'], 'stop': g['stop'], 'status': 'open'})
     return gifts
