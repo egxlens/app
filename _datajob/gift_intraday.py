@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Intraday gift check. Runs every 15 minutes while the market is open (the workflow only schedules it).
 
-Same rules as the 11:00 drop: it calls make_drop.py unchanged. It only decides whether the result may replace drop.json:
+Runs every 5 minutes while the market is open (the scheduler only calls it). Each call is cheap:
   - outside Sun-Thu 11:15-14:30 Cairo: do nothing
-  - today's drop.json already carries a valid gift (price inside its entry zone, or at most 8% above it,
-    quote observed in today's session): do nothing, the check stops for the day
-  - otherwise build; publish only if the new build is today's, open, live, and has a valid gift
+  - read the feed's newest writeTime; if it equals the src_write of the drop already published today: do nothing
+  - otherwise build with make_drop.py unchanged; publish only if the build is today's, open and live (lag 45 min or less)
+  - if today's published drop already carries a valid gift (price inside its zone or at most 8% above, quote observed in
+    today's session), that gift stays exactly as published: its picks are carried over, only the liquidity figures refresh
 Usage: python _datajob/gift_intraday.py OUT.json   (OUT.json is written only when there is something to publish;
 the last line printed is PUBLISH or SKIP <reason>)
 """
@@ -49,8 +50,14 @@ def main():
         cur = json.load(open(cur_f, encoding='utf8'))
     except Exception:
         cur = {}
-    if cur.get('date') == today and cur.get('market') == 'open' and gifts(cur):
-        return print('SKIP a gift is already published today:', [p['sym'] for p in gifts(cur)])
+    try:
+        feed = make_drop.get(make_drop.WATCH)
+        items = feed['data']['data'] if isinstance(feed.get('data'), dict) else feed['data']
+        newest = max([str(x.get('writeTime') or '') for x in items] or [''])
+    except Exception as e:
+        return print('SKIP feed unreachable', str(e)[:100])
+    if cur.get('date') == today and cur.get('src_write') and cur.get('src_write') == newest:
+        return print('SKIP feed unchanged since the published drop', newest)
     tmp = out + '.build'
     r = subprocess.run([sys.executable, os.path.join(HERE, 'make_drop.py'), tmp, cur_f], capture_output=True, text=True)
     print(r.stdout.strip())
@@ -59,14 +66,22 @@ def main():
     d = json.load(open(tmp, encoding='utf8'))
     if d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
         return print('SKIP feed not live or not today', d.get('date'), d.get('market'), d.get('live'))
+    held = gifts(cur) if cur.get('date') == today and cur.get('market') == 'open' else []
+    if held:
+        d['picks'] = cur.get('picks') or []
+        sec = ((cur.get('top') or {}).get('second'))
+        if d.get('top') is not None:
+            if sec:
+                d['top']['second'] = sec
+            else:
+                d['top'].pop('second', None)
     g = gifts(d)
-    if not g:
-        return print('SKIP no stock inside its zone yet; picks:',
-                     [(p.get('sym'), p.get('px'), p.get('ez')) for p in d.get('picks') or []])
     for p in g:
         print('GIFT', p['sym'], 'price', p.get('px'), 'zone', p.get('ez'), 'change today', p.get('chg'),
               'turnover', p.get('val'), 'ratio', p.get('ratio'), 'session', p.get('session'), 'observed', p.get('obs_at'))
     os.replace(tmp, out)
+    json.dump(d, open(out, 'w', encoding='utf8'), ensure_ascii=False)
+    print('held gift:' if held else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [p['sym'] for p in g])
     print('PUBLISH')
 
 
