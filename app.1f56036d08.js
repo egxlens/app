@@ -391,6 +391,18 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
  let gNear=(p)=>!!(p&&p.ez&&p.px&&p.px>=p.ez[0]&&p.px<=p.ez[1]*1.08);let gIn=gNear;
  let gSame=(p)=>!p.session||String(p.session).slice(0,10)===String(d.date||"");
  let gAll=[].concat(d.picks||[],(d.top&&d.top.second&&d.top.second.picks)||[]).filter(gIn);let gPick=gAll.filter(p=>gSame(p)&&(typeof Vl!=="function"||Vl(p.sym)===!0));let gReady=gSlot&&gPick.length>0;
+ let gL=(d.gifts||[]).filter(g=>g&&g.sym&&g.status),gOpen=gL.filter(g=>g.status==="open"),gClosed=gL.filter(g=>g.status!=="open");
+ let gNum=v=>ar(Math.round(v*100)/100);
+ let gRow=g=>l.default.createElement("button",{key:g.sym+g.date,type:"button",className:"egx-gl-row",onClick:()=>onOpen(g.sym)},
+  l.default.createElement("span",{className:"egx-gl-s",dir:"ltr"},g.sym),
+  l.default.createElement("span",{className:"egx-gl-d"},ar(dlab(g.date))),
+  l.default.createElement("span",{className:"egx-gl-v",dir:"ltr"},"\u062f\u062e\u0648\u0644 "+gNum(g.entry)+" \u00b7 \u0647\u062f\u0641 "+gNum(g.t1)));
+ let gLedEl=gL.length?l.default.createElement("section",{className:"egx-gl","aria-label":"\u0647\u062f\u0627\u064a\u0627 \u0634\u063a\u0627\u0644\u0629"},
+  l.default.createElement("div",{className:"egx-gl-h"},l.default.createElement("b",null,"\u0647\u062f\u0627\u064a\u0627 \u0634\u063a\u0627\u0644\u0629"),l.default.createElement("span",null,ar(gOpen.length)+" \u0645\u0641\u062a\u0648\u062d\u0629")),
+  gOpen.length?gOpen.map(gRow):l.default.createElement("p",{className:"egx-gl-none"},"\u0645\u0641\u064a\u0634 \u0647\u062f\u064a\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u062f\u0644\u0648\u0642\u062a\u064a"),
+  gClosed.length?l.default.createElement("p",{className:"egx-gl-rec"},"\u0627\u062a\u0642\u0641\u0644\u062a: \u0647\u062f\u0641 "+ar(gClosed.filter(g=>g.status==="target").length)+" \u00b7 \u0648\u0642\u0641 "+ar(gClosed.filter(g=>g.status==="stop").length)):null
+ ):null;
+
  let gTimeOf=(a)=>{try{if(!a)return "";let t=new Date(a);if(isNaN(t.getTime()))return "";return t.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit",timeZone:"Africa/Cairo"})}catch(x){return ""}};let gTime=gTimeOf(d.gift_at||d.built_at);let gstamp=(p)=>{let live=!!(p.session&&gSame(p));let t=live?gTimeOf(p.obs_at||d.gift_at||d.built_at):gTime;return l.default.createElement("span",{className:"egx-gl-stamp"},(live?"\u0627\u0644\u0633\u0639\u0631 \u0648\u0642\u062A \u0627\u0644\u0646\u0632\u0648\u0644: ":"\u0622\u062E\u0631 \u0625\u063A\u0644\u0627\u0642: ")+ar(Math.round((p.px||0)*100)/100)+(t?" \u00B7 \u0646\u0632\u0644\u062A "+t:""))};let gSnap=(typeof Ht!=="undefined"&&Ht&&typeof Ht==="object")?Ht:{};let gSessOf=(p)=>{try{if(p.session){let ss=String(p.session).slice(0,10);return ss!==String(d.date||"")?ar(dlab(ss)):"";}let r=gSnap[p.sym]||{};let lt=String(r.lastTradeDate||"").slice(0,10);if(!lt)return "";let same=!!(p.px&&Math.abs((r.closePrice||0)-p.px)<1e-9);let sess=same?lt:String(d.date||"");return sess&&sess!==String(d.date||"")?ar(dlab(sess)):"";}catch(x){return ""}};let grow=(p)=>l.default.createElement(l.default.Fragment,{key:"g"+p.sym},l.default.createElement("button",{key:"g"+p.sym,type:"button",className:"egx-gl-r",onClick:()=>onOpen(p.sym)},
     l.default.createElement("span",{className:"egx-gl-sym",dir:"ltr"},p.sym),
     l.default.createElement("span",{className:"egx-gl-nm"},p.name),
@@ -419,11 +431,11 @@ function EgxSectorDrop({onOpen,giftOnly,noGift}){
    
    l.default.createElement("div",{className:"egx-gt-card"},l.default.createElement("div",{className:"egx-gt-det",style:{padding:"12px 14px"}},
     t&&l.default.createElement("div",{className:"egx-gl-sec"},"\u0627\u0644\u0642\u0637\u0627\u0639 \u0627\u0644\u0623\u0643\u062B\u0631 \u0633\u064A\u0648\u0644\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: ",l.default.createElement("b",null,t.s)," \u00B7 "+ar(t.share)+"\u066A \u0645\u0646 \u0633\u064A\u0648\u0644\u0629 \u0627\u0644\u0633\u0648\u0642 \u00B7 "+ar(t.n)+" \u0633\u0647\u0645 \u0645\u0646\u0647\u0645 "+ar(t.tr)+" \u0627\u062A\u062F\u0627\u0648\u0644\u0648\u0627"),
-    gPick.length?gPick.map(grow):l.default.createElement("p",{className:"egx-gt-none"},"النهارده الهدية معرضة للخسارة ومش هتنزل"),
+    gLedEl?gLedEl:gPick.length?gPick.map(grow):l.default.createElement("p",{className:"egx-gt-none"},"النهارده الهدية معرضة للخسارة ومش هتنزل"),
     t&&t.second&&t.second.picks&&t.second.picks.length?l.default.createElement("div",{className:"egx-gl-sec",style:{marginTop:"10px"}},"\u0648\u0645\u0639\u0627\u0647 \u0642\u0637\u0627\u0639 \u062A\u0627\u0646\u064A \u0646\u0634\u0637: ",l.default.createElement("b",null,t.second.s)," \u00B7 "+ar(t.second.share)+"\u066A"):null,
     t&&t.second&&t.second.picks?t.second.picks.filter(p=>gIn(p)&&gSame(p)).map(grow):null,
     null)));}
- let dimEl=(!noGift&&!gReady)?l.default.createElement("section",{className:"egx-gt-dim","aria-label":"هدية"},gSlot?"النهارده الهدية معرضة للخسارة ومش هتنزل":((d.date===today&&d.live&&now<ready)?"الهدية بتظهر ١١:٠٠":"هدية")):null;if(giftOnly)return dimEl;let sdEl=l.default.createElement("div",{className:"egx-sd"},kids);return dimEl?l.default.createElement(l.default.Fragment,null,dimEl,sdEl):sdEl;
+ let dimEl=(!noGift&&!gReady&&!gLedEl)?l.default.createElement("section",{className:"egx-gt-dim","aria-label":"هدية"},gSlot?"النهارده الهدية معرضة للخسارة ومش هتنزل":((d.date===today&&d.live&&now<ready)?"الهدية بتظهر ١١:٠٠":"هدية")):null;if(giftOnly)return gLedEl||dimEl;let sdEl=l.default.createElement("div",{className:"egx-sd"},kids);return (gLedEl||dimEl)?l.default.createElement(l.default.Fragment,null,gLedEl||null,dimEl,sdEl):sdEl;
 }
 function EgxLearnCard({sym:e,get:t}){
  let[o,a]=l.default.useState(!1),[per,sp]=l.default.useState(21),[st,ss]=l.default.useState("idle"),[bb,sb]=l.default.useState(null),[pk,sk]=l.default.useState(null),[an,sa]=l.default.useState(null),[nx,sn]=l.default.useState(0);

@@ -439,6 +439,19 @@ def main():
         'picks': picks if is_open else [],
         'eod': eod,
     }
+    try:
+        import gifts_ledger
+        _pg = None
+        if prev_path and os.path.exists(prev_path):
+            _pg = (json.load(open(prev_path, encoding='utf8')) or {}).get('gifts')
+        out['gifts'] = gifts_ledger.update(_pg, out, today)
+    except Exception as _e:
+        print('gifts ledger skipped:', _e)
+        if prev_path and os.path.exists(prev_path):
+            try:
+                out['gifts'] = (json.load(open(prev_path, encoding='utf8')) or {}).get('gifts') or []
+            except Exception:
+                pass
     json.dump(out, open(out_path, 'w'), ensure_ascii=False)
     print('tayari candidates dropped:', len(set(DROPPED_TAYARI)), sorted(set(DROPPED_TAYARI)))
     print('drop', out['date'], out['market'], 'live', out['live'], 'lag', lag_min,
