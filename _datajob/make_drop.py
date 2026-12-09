@@ -52,6 +52,23 @@ def zones():
     return {}
 
 
+def tayari():
+    """Symbols on the snapshot's TAYARI_LIST (the app's own risk and طياري classification, see risk.py).
+    A gift is an unmoved sector leader, so a name on this list is never a candidate."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for base in (os.path.join(here, '..'), here, os.getcwd()):
+            f = os.path.join(base, 'snap.json')
+            if os.path.exists(f):
+                return {str(x.get('sym')).upper() for x in (json.load(open(f, encoding='utf8')).get('TAYARI_LIST') or []) if isinstance(x, dict) and x.get('sym')}
+    except Exception:
+        pass
+    return set()
+
+
+DROPPED_TAYARI = []
+
+
 def eod_from_snap(today):
     """Last completed session, built from snap.json (official end-of-day rows), never from a first-hour reading.
 
@@ -210,12 +227,16 @@ def main():
         a['share'] = round(100 * a['v'] / total, 1)
     top = sectors[0] if sectors else None
     BOUB = boubyan()
+    TAY = tayari()
 
     # the drop list: rank by today's turnover against the stock's own 20-session average
     picks = []
     if is_open and top:
         cand = []
         for v, sym, it in top['sym']:
+            if sym.upper() in TAY:
+                DROPPED_TAYARI.append(sym)
+                continue   # a risk-flagged / tayari name is never a gift
             if BOUB and sym.upper() not in BOUB:
                 continue   # the gift only carries names on the Boubyan list
             if v < MIN_VALUE:
@@ -260,6 +281,9 @@ def main():
             for sec in sectors:
                 cand = []
                 for v, sym, it in sec['sym']:
+                    if sym.upper() in TAY:
+                        DROPPED_TAYARI.append(sym)
+                        continue
                     if BOUB and sym.upper() not in BOUB:
                         continue
                     if v < MIN_VALUE:
@@ -284,7 +308,7 @@ def main():
         # a second sector block, only if it is genuinely active too
         if len(sectors) > 1 and sectors[1]['v'] >= SECOND_SECTOR * top['v']:
             s2 = sectors[1]
-            cand2 = [(v, sym, it) for v, sym, it in s2['sym'] if v >= MIN_VALUE and (it.get('chgPer') or 0) <= MAX_CHG and (not BOUB or sym.upper() in BOUB)]
+            cand2 = [(v, sym, it) for v, sym, it in s2['sym'] if v >= MIN_VALUE and (it.get('chgPer') or 0) <= MAX_CHG and (not BOUB or sym.upper() in BOUB) and sym.upper() not in TAY]
             cand2.sort(key=lambda c: -c[0])
             cand2 = cand2[:6]
             with ThreadPoolExecutor(max_workers=6) as ex:
@@ -416,6 +440,7 @@ def main():
         'eod': eod,
     }
     json.dump(out, open(out_path, 'w'), ensure_ascii=False)
+    print('tayari candidates dropped:', len(set(DROPPED_TAYARI)), sorted(set(DROPPED_TAYARI)))
     print('drop', out['date'], out['market'], 'live', out['live'], 'lag', lag_min,
           'sectors', len(sectors_out), 'picks', len(picks), 'top', top_out['s'] if top_out else None)
 
