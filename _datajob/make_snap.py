@@ -43,8 +43,16 @@ _pj = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/p
 if os.path.exists(_pj):
     try:
         _pl = json.load(open(_pj))
-        if len(_pl) >= 50:
+        # plan_capture.mjs writes {"plans": {sym: {spec: [...]}}, "none": {sym: "<reason>"}};
+        # an older run wrote the bare {sym: {bucket: [...]}} map. Accept both.
+        _none = None
+        if isinstance(_pl, dict) and isinstance(_pl.get('plans'), dict):
+            _none = _pl.get('none') if isinstance(_pl.get('none'), dict) else None
+            _pl = _pl['plans']
+        if isinstance(_pl, dict) and (len(_pl) >= 50 or (_none and len(_pl) + len(_none) >= 50)):
             out['PLANS'] = {'date': out['SNIPER_LAST_DATE'], 'at': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'plans': _pl}
+            if _none is not None:
+                out['PLANS']['none'] = _none
     except Exception: pass
 # Same session again (retry/rerun): keep the first frozen baseline untouched; never overwrite it or rotate it.
 if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') == out['SNIPER_LAST_DATE']:
