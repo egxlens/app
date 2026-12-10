@@ -425,7 +425,10 @@ def main():
         """
         sym = str(_p.get('sym', '')).upper()
         it = it_by.get(sym) or {}
-        px = it.get('lastPrice') or it.get('closePrice')
+        # one source for the price and the change: the feed's chgPer is derived from closePrice,
+        # so the published px must come from closePrice too, or the card shows a price that does
+        # not match its own change. lastPrice is only the fallback when closePrice is missing.
+        px = it.get('closePrice') or it.get('lastPrice')
         if px:
             _p['px'] = round(float(px), 3)
         wt = str(it.get('writeTime') or '')
