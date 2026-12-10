@@ -72,17 +72,31 @@ function planOf(bars, openNow, snapClose, horizon) {
 var r3 = (n) => n == null ? null : Math.round(n * 1e3) / 1e3;
 var inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 var out = {};
+var why = [];
 for (const sym of Object.keys(inp)) {
   const { bars, snap } = inp[sym];
   try {
     const o = {};
     for (const h of ["spec", "swing", "inv"]) {
       const p = planOf(bars, false, snap, h);
-      if (p) o[h] = p.map(r3);
+      if (!p) continue;
+      const entry = p[0], stop = p[1], t1 = p[2], t2raw = p[3];
+      // A target at or below the entry is not a plan: the resistance it picked sits on
+      // the price itself (a 1.02 stock whose nearest level is 1.02). Clamping it to one
+      // tick above the entry would publish a reward the data does not support, so the
+      // horizon is dropped and the reason logged instead.
+      if (!(stop <= entry && entry < t1)) {
+        why.push(sym + "." + h + " rejected: stop " + stop + " entry " + entry + " target1 " + t1);
+        continue;
+      }
+      const t2 = t2raw != null && t2raw > t1 ? t2raw : null;
+      if (t2raw != null && t2 === null) why.push(sym + "." + h + " target2 dropped: " + t2raw + " is not above target1 " + t1);
+      o[h] = [entry, stop, t1, t2].map(r3);
     }
     if (Object.keys(o).length) out[sym] = o;
   } catch {
   }
 }
+if (why.length) console.log(why.join("\n"));
 fs.writeFileSync(process.argv[3], JSON.stringify(out));
 console.log("plans", Object.keys(out).length, "of", Object.keys(inp).length);
