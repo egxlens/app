@@ -381,6 +381,14 @@ def main():
         top_out = None
 
     sectors_out = [{'s': a['s'], 'share': a['share'], 'n': a['n'], 'tr': a['tr']} for a in sectors[:6]]
+    # today's turnover for every symbol, so the app can rank the names inside a sector from the
+    # same session as the shares above (the shipped snapshot only carries the last completed
+    # session, which made a card built from it disagree with this one during the session)
+    syms_out = {}
+    for a in sectors:
+        for v, sym, it in a['sym']:
+            if sym:
+                syms_out[str(sym).upper()] = round(float(v or 0))
 
     # last completed session, for the "data not here yet" fallback
     eod = None
@@ -528,6 +536,7 @@ def main():
         'src_lag_min': lag_min,
         'total': round(total),
         'sectors': sectors_out,
+        'syms': syms_out,
         'sector_hist': hist,
         'top': top_out,
         'picks': picks if is_open else [],
