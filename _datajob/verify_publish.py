@@ -351,7 +351,10 @@ def check_drop(drop, feed, p, feed_write=None):
     # against the close.
     if not feed or not feed_write:
         return
-    if str(drop.get('src_write') or '')[:8] != str(feed_write)[:8]:
+    # The whole 12-digit write stamp, not just the date. A card built from the 14:12
+    # feed must not be compared with the 15:35 feed: the totals and the sector mix
+    # move during the session, so a date-only match reports an error that is not one.
+    if str(drop.get('src_write') or '')[:12] != str(feed_write)[:12]:
         return
     total_src = sum(float(r['value']) for r in feed.values()
                     if _num(r.get('value')) and str(r.get('sectorA') or '').strip())
