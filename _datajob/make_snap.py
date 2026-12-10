@@ -54,6 +54,29 @@ if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') a
 elif prev and prev.get('PREV_PLANS'):
     out['PREV_PLANS'] = prev['PREV_PLANS']
 if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
+
+# Frozen trade ledger (Ahmed's rule, 2026-12-10): a trade is written once with the numbers of the
+# session it was issued on and never changes while it runs. It closes when the session's high reaches
+# target 1 or its low reaches the stop, then the next trade may open on the session after that.
+# TRADES = {'date':.., 'a': running trades, 'o': last closed trade per symbol}.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import trades as _tr
+    _base = (prev or {}).get('TRADES')
+    if not (isinstance(_base, dict) and _base.get('date')):
+        _seed = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trades_ledger_seed.json')
+        _base = json.load(open(_seed, encoding='utf-8')) if os.path.exists(_seed) else None
+    if isinstance(_base, dict) and _base.get('date') and _base['date'] >= out['SNIPER_LAST_DATE']:
+        out['TRADES'] = _base  # same session again (retry/rerun): the frozen ledger stays as it was
+    else:
+        _bk = {}
+        for _x in (out.get('SNIPER_PICKS') or []):
+            if isinstance(_x, dict) and _x.get('sym'):
+                _bk[_x['sym']] = _x.get('bucket')
+        out['TRADES'] = _tr.update(_base, (out.get('PLANS') or {}).get('plans'), out.get('EGX_SNAPSHOT_PRICES'), out['SNIPER_LAST_DATE'], _bk)
+        print('trade ledger:', len(out['TRADES'].get('a') or {}), 'running,', len(out['TRADES'].get('o') or {}), 'closed')
+except Exception as _e:
+    print('trade ledger skipped:', _e)
 # Cross-session sweep state: which swept names are still live, for how many sessions, and when they die.
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
