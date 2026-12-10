@@ -15,7 +15,7 @@ yesterday's close and says so.
 
 An empty feed is never published: the caller refuses to write the file.
 """
-import json, os, sys, urllib.request, datetime
+import json, os, sys, time, urllib.request, datetime
 
 H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
      'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
@@ -25,10 +25,20 @@ STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
 MAX_PAGES = 4
 
 
-def get(url, timeout=30):
-    req = urllib.request.Request(url, headers=H)
-    with urllib.request.urlopen(req, timeout=timeout) as f:
-        return json.loads(f.read().decode('utf-8'))
+def get(url, timeout=30, tries=3, pause=2):
+    """The feed resets connections now and then; one bad page must not ship a
+    short file, so every request gets a few tries before it is called failed."""
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=H)
+            with urllib.request.urlopen(req, timeout=timeout) as f:
+                return json.loads(f.read().decode('utf-8'))
+        except Exception as e:
+            last = e
+            if i + 1 < tries:
+                time.sleep(pause)
+    raise last
 
 
 def rows_of(payload):
@@ -96,6 +106,12 @@ def main():
 
     if not prices:
         sys.exit('market-watch rows carried no usable price: refusing to publish')
+
+    # A page that still failed after its retries leaves a short file. The
+    # session normally carries ~219 symbols, so anything under this is a
+    # partial pull: keep yesterday's file rather than a thin one.
+    if len(prices) < 150:
+        sys.exit('market-watch returned only %d prices: refusing to publish a partial live.json' % len(prices))
 
     lag = None
     at = ''
