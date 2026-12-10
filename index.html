@@ -218,10 +218,31 @@ html[data-theme=dark]{--r-gold:#8b5cf6;--r-goldline:rgba(139,92,246,.55);--r-ong
 .egx-zf-t-gain em{font-size:17px}
 .egx-zf-t-gain b{font-size:9px;line-height:1.15}
 </style>
+<style id="egx-r91">
+/* 4.7.91 - meaning-carrying colour, one meaning per colour on every page:
+   green = a price that went up, red = a stop or a warning, gold = the number
+   that needs your eye. The halo marks the one element the page exists for. */
+:root{--egx-up:#2fe08a;--egx-dn:#ff7a9a;--egx-key:#ffc226}
+.egx-glow{position:relative;border-color:rgba(255,194,38,.55)!important;
+  box-shadow:0 0 0 1px rgba(255,194,38,.20),0 0 20px rgba(255,194,38,.20),0 0 44px rgba(255,194,38,.09)}
+.egx-sd-hl{display:inline-flex;align-items:center;gap:8px}
+.egx-sd-wl{display:inline-flex;align-items:baseline;gap:7px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.egx-sd-wl em{font-style:normal}
+.egx-sd-wl em.up{color:var(--egx-up)}
+.egx-sd-wl em.dn{color:var(--egx-dn)}
+.egx-sd-wl small{font-size:9px;font-weight:600;color:var(--ink2)}
+.egx-sd-row i{color:var(--egx-key);font-weight:800}
+.egx-sd-why{margin:7px 0 0;font-size:10px;color:var(--ink2);line-height:1.55}
+html[data-theme=light] .egx-glow{border-color:rgba(148,64,0,.45)!important;
+  box-shadow:0 0 0 1px rgba(148,64,0,.16),0 0 18px rgba(148,64,0,.12)}
+html[data-theme=light] .egx-sd-row i{color:#944000}
+html[data-theme=light] .egx-sd-wl em.up{color:#1f8f4f}
+html[data-theme=light] .egx-sd-wl em.dn{color:#b01f2e}
+</style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.61a4e35a9e.js"></script>
+<script src="app.cb3b0076ff.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
