@@ -1,102 +1,128 @@
-// ../_job/plan-job.ts
+// Stock-page plan, computed with the engine rule Ahmed agreed on (2026-12-10, option B):
+//   * a plan exists only when the last session is a CONFIRMATION candle that follows a BREAKOUT
+//     candle (breakout = close above the highest high of the previous 20 sessions);
+//   * stop = lowest low of the last 5 sessions - 0.3 x ATR(14), and never closer than 1.5% to entry;
+//   * target 1 = the 20-session high when it sits between +2% and +10% from entry, otherwise +5%,
+//     and never more than +10%;
+//   * target 2 = the nearest resistance above target 1, at least 2% beyond it, never above +10%
+//     from the entry (there is no second-target rule in the course rulebook). None -> no target 2.
+// Every symbol gets an answer: either a plan, or the reason there is no entry, so the page can say
+// «لا يوجد دخول» instead of showing a plan the rule does not support.
 import fs from "fs";
 
-// ../src/plan-core.ts
-function buildLevels(bars, openNow, priceOverride, strictRes) {
+const LOOK = 20;   // breakout level: highest high of the previous 20 sessions
+const WINDOW = 5;  // how far back the breakout candle may be
+const ATR_N = 14;  // ATR window
+const FLOOR = 0.015; // stop stays at least 1.5% away from entry
+const T2_GAP = 0.02; // target 2 sits at least 2% above target 1
+const CAP = 0.10;    // nothing above +10% from the entry
+
+const r3 = (n) => (n == null ? null : Math.round(n * 1e3) / 1e3);
+
+function atr(bars) {
   const n = bars.length;
-  const base = openNow && n > 1 ? bars[n - 2] : bars[n - 1];
-  const P = (base.h + base.l + base.c) / 3;
-  const price = priceOverride ?? bars[n - 1].c;
-  const raw = [
-    { v: P + (base.h - base.l), tag: "r2", side: "res" },
-    { v: 2 * P - base.l, tag: "r1", side: "res" },
-    { v: 2 * P - base.h, tag: "s1", side: "sup" },
-    { v: P - (base.h - base.l), tag: "s2", side: "sup" }
-  ];
-  const from = Math.max(2, n - 126);
-  for (let i = from; i < n - 2; i++) {
-    const h = bars[i].h, l = bars[i].l;
-    if (h > bars[i - 1].h && h > bars[i - 2].h && h > bars[i + 1].h && h > bars[i + 2].h) raw.push({ v: h, tag: "hi", side: "res" });
-    if (l < bars[i - 1].l && l < bars[i - 2].l && l < bars[i + 1].l && l < bars[i + 2].l) raw.push({ v: l, tag: "lo", side: "sup" });
+  if (n < ATR_N + 1) return null;
+  let s = 0;
+  for (let j = n - ATR_N; j < n; j++) {
+    const b = bars[j], p = bars[j - 1];
+    s += Math.max(b.h - b.l, Math.abs(b.h - p.c), Math.abs(b.l - p.c));
   }
-  const dedupe = (lv) => {
-    const s = lv.slice().sort((a, b) => a.v - b.v);
-    const out2 = [];
-    for (const x of s) {
-      const lastO = out2[out2.length - 1];
-      if (!lastO || Math.abs(x.v - lastO.v) / price >= 0.012) out2.push(x);
-    }
-    return out2;
-  };
-  const above = dedupe(raw.filter((x) => x.side === "res" && (strictRes ? x.v > price : x.v >= price * 0.995))).slice(0, 3);
-  const belowAll = dedupe(raw.filter((x) => x.side === "sup" && x.v < price * 0.995));
-  const below = belowAll.slice(Math.max(0, belowAll.length - 3));
-  return { price, above, below };
-}
-function planOf(bars, openNow, snapClose, horizon) {
-  const n = bars.length;
-  if (!n) return null;
-  const last = bars[n - 1];
-  const price = snapClose != null && Number.isFinite(snapClose) ? snapClose : last.c;
-  const { above: aboveAll, below } = buildLevels(bars, openNow, price);
-  const above = horizon === "spec" ? buildLevels(bars, openNow, price, true).above : aboveAll;
-  if (!(below.length && above.length)) return null;
-  const sup1 = below[below.length - 1];
-  const sup2 = below.length > 1 ? below[below.length - 2] : null;
-  const res1 = above[0], res2 = above.length > 1 ? above[1] : null, res3 = above.length > 2 ? above[2] : null;
-  let entryLv = sup1, stopLv = sup1, t1Lv = res1;
-  let t2 = res2 ? res2.v : null;
-  if (horizon === "swing") {
-    if (sup2) stopLv = sup2;
-    t1Lv = res2 || res1;
-    t2 = null;
-  } else if (horizon === "inv") {
-    if (sup2) {
-      entryLv = sup2;
-      stopLv = sup2;
-    }
-    t1Lv = res3 || res2 || res1;
-    t2 = null;
-  }
-  const hasSnap = snapClose != null && Number.isFinite(snapClose);
-  const specTick = price > 2 ? 0.01 : 1e-3;
-  const entry = hasSnap ? horizon === "spec" ? Math.round((price - specTick) * 1e3) / 1e3 : price : entryLv.v;
-  if (hasSnap) {
-    stopLv = below[below.length - 1];
-  }
-  const stop = stopLv.v * 0.995;
-  return [entry, stop, t1Lv.v, t2];
+  return s / ATR_N;
 }
 
-// ../_job/plan-job.ts
-var r3 = (n) => n == null ? null : Math.round(n * 1e3) / 1e3;
-var inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-var out = {};
-var why = [];
-for (const sym of Object.keys(inp)) {
-  const { bars, snap } = inp[sym];
-  try {
-    const o = {};
-    for (const h of ["spec", "swing", "inv"]) {
-      const p = planOf(bars, false, snap, h);
-      if (!p) continue;
-      const entry = p[0], stop = p[1], t1 = p[2], t2raw = p[3];
-      // A target at or below the entry is not a plan: the resistance it picked sits on
-      // the price itself (a 1.02 stock whose nearest level is 1.02). Clamping it to one
-      // tick above the entry would publish a reward the data does not support, so the
-      // horizon is dropped and the reason logged instead.
-      if (!(stop <= entry && entry < t1)) {
-        why.push(sym + "." + h + " rejected: stop " + stop + " entry " + entry + " target1 " + t1);
-        continue;
-      }
-      const t2 = t2raw != null && t2raw > t1 ? t2raw : null;
-      if (t2raw != null && t2 === null) why.push(sym + "." + h + " target2 dropped: " + t2raw + " is not above target1 " + t1);
-      o[h] = [entry, stop, t1, t2].map(r3);
+function structure(bars) {
+  const n = bars.length;
+  const out = { breakout: null, broken_level: null, confirm: null, confirm_kind: null, confirm_is_last: false };
+  if (n < LOOK + 3) return { ...out, note: "short" };
+  let iBrk = null;
+  for (let i = n - WINDOW; i < n; i++) {
+    if (i < LOOK) continue;
+    const lvl = Math.max(...bars.slice(i - LOOK, i).map((b) => b.h));
+    const b = bars[i];
+    if (b.c > lvl && b.c > b.o) {
+      iBrk = i;
+      out.breakout = i;
+      out.broken_level = lvl;
     }
-    if (Object.keys(o).length) out[sym] = o;
-  } catch {
+  }
+  if (iBrk === null) return { ...out, note: "nobreak" };
+  if (iBrk < n - 1) {
+    const brk = bars[iBrk], nxt = bars[iBrk + 1];
+    const strong = nxt.c > brk.h;
+    const loose = nxt.c > brk.c;
+    out.confirm = iBrk + 1;
+    out.confirm_kind = strong ? "strong" : loose ? "loose" : null;
+    out.confirm_is_last = iBrk + 1 === n - 1;
+    if (out.confirm_kind === null) return { ...out, note: "noconfirm" };
+    return { ...out, note: "ok" };
+  }
+  return { ...out, note: "noconfirm_yet" };
+}
+
+// Swing highs (a high above the two bars on each side) — the resistances target 2 may use.
+function swingHighs(bars) {
+  const n = bars.length, out = [];
+  for (let i = Math.max(2, n - 126); i < n - 2; i++) {
+    const h = bars[i].h;
+    if (h > bars[i - 1].h && h > bars[i - 2].h && h > bars[i + 1].h && h > bars[i + 2].h) out.push(h);
+  }
+  return out;
+}
+
+// Returns { plan: [entry, stop, t1, t2] } or { none: "<reason for the customer>" }.
+function enginePlan(bars, snapClose) {
+  const n = bars.length;
+  if (n < LOOK + ATR_N + 2) return { none: "تاريخ السهم قصير، مش كفاية لحساب خطة" };
+  const st = structure(bars);
+  if (st.note === "nobreak") return { none: "مفيش اختراق في آخر ٥ جلسات" };
+  if (st.note === "noconfirm_yet") return { none: "اختراق على آخر جلسة، ولسه مفيش شمعة تأكيد" };
+  if (st.note === "noconfirm") return { none: "الاختراق من غير شمعة تأكيد" };
+  if (!st.confirm_is_last) return { none: "الاختراق اتأكد قبل كده، ومستني اختراق جديد" };
+  const a = atr(bars);
+  if (!(a > 0)) return { none: "مفيش تقلب كفاية لحساب الوقف" };
+  const entry = snapClose != null && Number.isFinite(snapClose) ? snapClose : bars[n - 1].c;
+  if (!(entry > 0)) return { none: "مفيش سعر إغلاق صالح" };
+  const lo5 = Math.min(...bars.slice(n - 5).map((b) => b.l));
+  let stop = lo5 - 0.3 * a;
+  const floor = entry * (1 - FLOOR);
+  if (stop > floor) stop = floor; // never closer than 1.5% to the entry
+  const hi20 = Math.max(...bars.slice(n - LOOK).map((b) => b.h));
+  let t1 = hi20;
+  if (!(t1 >= entry * 1.02 && t1 <= entry * (1 + CAP))) t1 = entry * 1.05;
+  if (t1 > entry * (1 + CAP)) t1 = entry * (1 + CAP);
+  if (!(stop < entry && entry < t1)) return { none: "الأرقام مش متماسكة، مفيش خطة" };
+  let t2 = null;
+  for (const h of swingHighs(bars)) {
+    if (!(h >= t1 * (1 + T2_GAP))) continue;
+    if (h > entry * (1 + CAP)) continue;
+    if (t2 === null || h < t2) t2 = h;
+  }
+  return { plan: [r3(entry), r3(stop), r3(t1), t2 == null ? null : r3(t2)] };
+}
+
+const inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const plans = {};
+const none = {};
+const why = [];
+for (const sym of Object.keys(inp)) {
+  const { bars, snap } = inp[sym] || {};
+  try {
+    if (!Array.isArray(bars) || !bars.length) {
+      none[sym] = "بيانات السهم مش متاحة الجلسة دي";
+      why.push(sym + " no bars");
+      continue;
+    }
+    const o = enginePlan(bars, snap);
+    if (o.plan) plans[sym] = { spec: o.plan };
+    else {
+      none[sym] = o.none;
+      why.push(sym + " none: " + o.none);
+    }
+  } catch (e) {
+    none[sym] = "تعذّر حساب الخطة";
+    why.push(sym + " error " + String(e).slice(0, 80));
   }
 }
 if (why.length) console.log(why.join("\n"));
-fs.writeFileSync(process.argv[3], JSON.stringify(out));
-console.log("plans", Object.keys(out).length, "of", Object.keys(inp).length);
+fs.writeFileSync(process.argv[3], JSON.stringify({ plans, none }));
+console.log("plans", Object.keys(plans).length, "none", Object.keys(none).length, "of", Object.keys(inp).length);
