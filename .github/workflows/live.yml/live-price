@@ -1,0 +1,30 @@
+name: live-price
+on:
+  schedule:
+    - cron: '*/10 7-13 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-price
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build live.json
+        run: python _datajob/make_live.py live.json
+      - name: Commit only when the prices moved
+        run: |
+          git config user.name "egx-daily"
+          git config user.email "egx-daily@users.noreply.github.com"
+          git add live.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "live price $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase --quiet origin main
+          git push
