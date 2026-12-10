@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Build live.json: the session's latest price per symbol, with the feed's own timestamp.
+
+usage: make_live.py <out.json>
+
+Source: the official EGX market-watch feed, the same one scan_sniper.py and
+make_drop.py already use. No key, no cost, no browser.
+
+The feed runs about 15 minutes behind the wall clock (measured: at 10:24 the rows
+carried writeTime 10:09). So this file never claims to be real time: every price
+carries `wt`, the feed's own write time, and the file carries `lag`, the minutes
+between that write time and the moment it was built. The app shows the price with
+its time, and if this file is missing or older than a session it falls back to
+yesterday's close and says so.
+
+An empty feed is never published: the caller refuses to write the file.
+"""
+import json, os, sys, urllib.request, datetime
+
+H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
+     'x-egx-bff-request': '1', 'x-egx-bff-client': 'web'}
+WATCH = ('https://beta.egx.com.eg/api/bff/egx/market-watch'
+         '?Page=%d&PageSize=200&SortBy=value&SortDescending=true')
+STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
+MAX_PAGES = 4
+
+
+def get(url, timeout=30):
+    req = urllib.request.Request(url, headers=H)
+    with urllib.request.urlopen(req, timeout=timeout) as f:
+        return json.loads(f.read().decode('utf-8'))
+
+
+def rows_of(payload):
+    d = payload.get('data')
+    if isinstance(d, dict):
+        return d.get('data') or []
+    return d or []
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else 'live.json'
+    now = datetime.datetime.now()
+
+    try:
+        st = get(STATUS).get('data') or {}
+        status = st.get('status') or ''
+    except Exception as e:
+        status = ''
+        print('status failed: %s' % e, file=sys.stderr)
+
+    items, seen = [], set()
+    for page in range(1, MAX_PAGES + 1):
+        try:
+            chunk = rows_of(get(WATCH % page))
+        except Exception as e:
+            print('market-watch page %d failed: %s' % (page, e), file=sys.stderr)
+            break
+        if not chunk:
+            break
+        new = 0
+        for x in chunk:
+            sym = str(x.get('reuters') or x.get('symbol') or x.get('code') or '').strip().upper()
+            if not sym or sym in seen:
+                continue
+            seen.add(sym)
+            items.append(x)
+            new += 1
+        if new == 0 or len(chunk) < 200:
+            break
+
+    if not items:
+        sys.exit('market-watch returned no rows: refusing to publish an empty live.json')
+
+    prices, wt_max = {}, ''
+    for x in items:
+        sym = str(x.get('reuters') or x.get('symbol') or x.get('code') or '').strip().upper()
+        last = x.get('lastPrice')
+        close = x.get('closePrice')
+        prev = x.get('prevClose')
+        wt = str(x.get('writeTime') or '')
+        p = last if isinstance(last, (int, float)) and last else close
+        if not isinstance(p, (int, float)) or not p:
+            continue
+        rec = {'p': round(float(p), 3)}
+        if isinstance(close, (int, float)) and close:
+            rec['close'] = round(float(close), 3)
+        if isinstance(prev, (int, float)) and prev:
+            rec['prev'] = round(float(prev), 3)
+            rec['chg'] = round((p - prev) / prev * 100, 2)
+        if wt:
+            rec['wt'] = wt[8:10] + ':' + wt[10:12]
+            if wt > wt_max:
+                wt_max = wt
+        prices[sym] = rec
+
+    if not prices:
+        sys.exit('market-watch rows carried no usable price: refusing to publish')
+
+    lag = None
+    at = ''
+    if len(wt_max) >= 12:
+        try:
+            w = datetime.datetime.strptime(wt_max[:12], '%Y%m%d%H%M')
+            lag = max(0, int((now - w).total_seconds() // 60))
+            at = w.strftime('%Y-%m-%dT%H:%M')
+        except Exception:
+            lag = None
+
+    q = {}
+    for sym, rec in prices.items():
+        plain = sym[:-3] if sym.endswith('.CA') else sym
+        if rec.get('p') and rec.get('prev'):
+            q[plain] = [rec['p'], rec['prev']]
+
+    data = {
+        'v': 1,
+        'live': True,
+        'src_write': wt_max[:12],
+        'q': q,
+        'at': at,                       # the feed's own write time, Cairo wall clock
+        'gen': now.strftime('%Y-%m-%dT%H:%M'),
+        'status': status,               # Open / Closed as the exchange reports it
+        'lag': lag,                     # minutes between the feed and the build
+        'n': len(prices),
+        'prices': prices,
+    }
+    with open(out, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print('ok %s at=%s lag=%s status=%s n=%d bytes=%d'
+          % (out, at, lag, status, len(prices), os.path.getsize(out)))
+
+
+if __name__ == '__main__':
+    main()
