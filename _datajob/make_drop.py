@@ -247,7 +247,10 @@ def main():
 
     # the drop list: rank by today's turnover against the stock's own 20-session average
     picks = []
-    if is_open and top:
+    # The list is built after the close too, from the session's final turnover: the card keeps
+    # its two rows in the evening instead of emptying just because the market shut. Same rule
+    # either way (turnover against the 20-session average, the zone band, the lists).
+    if top:
         cand = []
         for v, sym, it in top['sym']:
             if sym.upper() in TAY:
@@ -445,6 +448,10 @@ def main():
         sn = SNAP.get(sym) or {}
         pc = it.get('prevClose')
         rolled = bool(pc and sn.get('close') and abs(float(pc) - float(sn['close'])) < 1e-6)
+        # After the close the feed's own write stamp already belongs to the finished session,
+        # so the row is today's even though prevClose no longer matches the snapshot close.
+        if not is_open and len(wt) >= 8 and wt[:8] == today.replace('-', ''):
+            rolled = True
         _p['session'] = today if rolled else (sn.get('date') or '')
         _z = Z.get(sym)
         if _z:
@@ -539,7 +546,7 @@ def main():
         'syms': syms_out,
         'sector_hist': hist,
         'top': top_out,
-        'picks': picks if is_open else [],
+        'picks': picks,
         'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else None),
         'eod': eod,
         'q': quotes,
