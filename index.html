@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.db17cc5cde.js"></script>
+<script src="app.550b219a0e.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -897,23 +897,24 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  if(document.readyState!=="loading"){build();markLearn()}else document.addEventListener("DOMContentLoaded",function(){build();markLearn()});
 })();
 </script>
-<style id="egx-r173">.egx-watch-name{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;overflow:hidden!important;height:auto!important;max-height:none!important;line-height:1.35!important}</style>
+<style id="egx-r173">.egx-watch-name.egx-watch-name{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;overflow:hidden!important;height:auto!important;max-height:none!important;line-height:1.35!important}</style>
 <script id="egx-r173">
 (function(){
  function cleanStamp(){
   document.querySelectorAll(".egx-stamp").forEach(function(el){
-   el.childNodes.forEach(function(n){
-    if(n.nodeType===3&&/تعليمي، مش توصية/.test(n.nodeValue)){
-     var v=n.nodeValue.replace(/\s*·\s*تعليمي، مش توصية\.?/,"").replace(/تعليمي، مش توصية\.?/,"").trim();
-     if(v!==n.nodeValue)n.nodeValue=v;
-    }
-   });
+   var lead=[],n=el.firstChild;
+   while(n&&n.nodeType===3){lead.push(n);n=n.nextSibling}
+   if(!lead.length)return;
+   var txt=lead.map(function(x){return x.nodeValue}).join("");
+   if(!/تعليمي/.test(txt))return;
+   var clean=txt.split("·")[0].replace(/\s+/g," ").trim();
+   lead[0].nodeValue=clean;
+   for(var k=1;k<lead.length;k++)lead[k].nodeValue="";
   });
  }
  function addHitsTitle(){
   var ll=document.querySelector(".egx-ll"); if(!ll)return;
-  var host=ll.closest(".egx-ty"); if(!host)return;
-  if(!/طريقة الحساب/.test(host.innerText||""))return;
+  var host=ll.closest(".egx-pane"); if(!host)return;
   if(host.querySelector(".egx-al-top"))return;
   var d=document.createElement("div"); d.className="egx-al-top";
   var b=document.createElement("b"); b.textContent="السجل"; d.appendChild(b);
