@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.029643f0e8.js"></script>
+<script src="app.1157480243.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -857,18 +857,17 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  };
  function moreTile(re){var t=[].slice.call(document.querySelectorAll(".egx-bubbles-more .egx-bubble")).filter(function(e){return re.test(e.innerText||"")})[0];return t}
  function goMore(re){
-  var sk=document.querySelector(".egx-menu-skip"); if(sk)sk.click();
-  setTimeout(function(){
   var mt=document.querySelector(".egx-bubbles-6 .egx-bub-more");
   if(mt)mt.click();
   var tries=0;
   var iv=setInterval(function(){
-   tries++;
+   var mp=null;
+   try{mp=JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}").mp}catch(e){}
+   if(mp||tries>6){clearInterval(iv);return}
    var t=moreTile(re);
-   if(t){clearInterval(iv);t.click();return}
-   if(tries>14)clearInterval(iv);
-  },250);
-  },420);
+   if(t)t.click();
+   tries++;
+  },800);
  }
  function build(){
   var row=document.querySelector(".egx-bubbles-6"); if(!row)return;
