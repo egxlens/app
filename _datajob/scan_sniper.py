@@ -71,7 +71,15 @@ def fetch(sym):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            d = json.loads(r.read())
+            _raw = r.read()
+            d = json.loads(_raw)
+        # keep the raw chart so the daily job can publish app bars (make_bars.py)
+        try:
+            _bd = os.path.join(os.environ.get('EGX_OUT_DIR', '/downloads/egx-lens'), 'yahoo')
+            os.makedirs(_bd, exist_ok=True)
+            open(os.path.join(_bd, sym.upper() + '.json'), 'wb').write(_raw)
+        except Exception:
+            pass
     except Exception as e:
         return None
     res = d.get('chart', {}).get('result')
