@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.8d85f5f448.js"></script>
+<script src="app.61d4d4c8ff.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -925,6 +925,23 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  function run(){try{cleanStamp();addHitsTitle()}catch(e){}}
  setInterval(run,900);
  if(document.readyState!=="loading")run(); else document.addEventListener("DOMContentLoaded",run);
+})();
+</script>
+<style id="egx-backbtn-css">.egx-backbtn{position:fixed!important;top:calc(16px + env(safe-area-inset-top,0px))!important;right:58px!important;height:34px!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.06)!important;color:#efe9ff!important;font:inherit!important;font-size:12.5px!important;font-weight:800!important;line-height:1!important;z-index:60!important;cursor:pointer!important}.egx-backbtn:active{background:rgba(255,255,255,.12)!important}</style>
+<script id="egx-backbtn">
+(function(){
+ var btn=null;
+ function ensure(){
+  if(!btn){btn=document.createElement("button");btn.type="button";btn.className="egx-backbtn";btn.textContent="← رجوع";
+   btn.addEventListener("click",function(){try{history.back()}catch(e){}});}
+  var menu=document.querySelector(".egx-menu");
+  var gate=document.querySelector(".egx-lic,.egx-gate");
+  var show=(history.length>1)&&!menu&&!gate;
+  if(show){if(!btn.parentNode)document.body.appendChild(btn);}
+  else{if(btn.parentNode)btn.parentNode.removeChild(btn);}
+ }
+ setInterval(function(){try{ensure()}catch(e){}},700);
+ if(document.readyState!=="loading")ensure(); else document.addEventListener("DOMContentLoaded",ensure);
 })();
 </script>
 </body>
