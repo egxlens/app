@@ -415,7 +415,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.451f11c12d.js"></script>
+<script src="app.74f015062b.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -694,6 +694,38 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
   if(document.readyState!=='loading')q();else document.addEventListener('DOMContentLoaded',q);
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   setInterval(function(){try{fold();toolsToggle()}catch(e){}},1500);
+})();
+</script>
+
+<script id="egx-why2">
+(function(){
+  function wrap(el,label){
+    if(!el||el.closest('.egx-why'))return;
+    var d=document.createElement('details'); d.className='egx-why';
+    var s=document.createElement('summary'); s.textContent=label;
+    el.parentNode.insertBefore(d,el); d.appendChild(s); d.appendChild(el);
+  }
+  function fold(){
+    var menu=document.querySelector('.egx-menu');
+    if(menu&&!menu.hidden){/* menu handled by egx-simplify154 */}
+    var ll=document.querySelector('.egx-ll');
+    if(ll&&!(ll.closest('.egx-why')))wrap(ll,'طريقة الحساب · ليه؟');
+    var em=document.querySelector('.egx-empty');
+    if(em&&/محفظتك فاضية|مفيش صفقات/.test(em.innerText||'')&&!(em.closest('.egx-why')))wrap(em,'ليه؟');
+    var ls=document.querySelector('.egx-ld-sort');
+    if(ls&&!(ls.closest('.egx-why')))wrap(ls,'ليه؟');
+    var tools=document.querySelector('.egx-ty');
+    if(tools&&/النسخ الاحتياطي|من نحن وهدفنا/.test(tools.innerText||'')){
+      [].slice.call(tools.children).forEach(function(c){
+        var t=(c.innerText||'').trim();
+        if(t.length>110&&!c.querySelector('button,input,a,summary')&&!c.closest('.egx-why'))wrap(c,'ليه؟');
+      });
+    }
+  }
+  var tm=null;function q(){clearTimeout(tm);tm=setTimeout(function(){try{fold()}catch(e){}},140)}
+  if(document.readyState!=='loading')q();else document.addEventListener('DOMContentLoaded',q);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(function(){try{fold()}catch(e){}},1600);
 })();
 </script>
 </body>
