@@ -198,8 +198,16 @@ try:
     _rows = _risk.build(out.get('EGX_SNAPSHOT_PRICES'), out.get('OWN_HIST'),
                         [x.get('sym') for x in (out.get('TAYARI_LIST') or [])],
                         session=out.get('SNIPER_LAST_DATE'))
+    _plans = {}
+    for _k in ('SNIPER_PICKS', 'SNIPER_INV'):
+        for _it in (out.get(_k) or []):
+            if isinstance(_it, dict) and _it.get('sym') and _it.get('rr') is not None:
+                _plans.setdefault(_it['sym'], _it['rr'])
     out['LEADERS'] = _build_leaders(out.get('EGX_SNAPSHOT_PRICES'), out.get('SNIPER_LAST_DATE'),
-                                    risk=_rows, sharia=_sharia)
+                                    risk=_rows, sharia=_sharia,
+                                    trend=(out.get('TREND') or {}).get('t'),
+                                    zones=(out.get('ZONES') or {}).get('z'),
+                                    plans=_plans)
     print('leaders:', out['LEADERS']['stocks'], 'stocks in', len(out['LEADERS']['sectors']), 'sectors')
     if not out['LEADERS']['stocks']:
         raise RuntimeError('leaders came out empty')

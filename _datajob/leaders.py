@@ -24,6 +24,38 @@ SEC_SHORT = {
     'خدمات النقل والشحن': 'نقل وشحن',
 }
 
+def _rank_fields(sym, px_row, rk, trend, zones, plans):
+    """The numbers the leaders page sorts by, taken from data the app already has.
+
+    t      : the app's own trend code (TREND.t): 2 up, 1 sideways, 0 down.
+    dz     : distance from the entry zone in %, 0 when the price is inside it,
+             positive above the zone top and negative below the zone floor.
+    turn20 : 20-session average turnover in EGP (the app's own سيولة figure).
+    rr     : reward/risk from the app's plan for the symbol, when it has one.
+    """
+    t = trend.get(sym) if isinstance(trend, dict) else None
+    z = zones.get(sym) if isinstance(zones, dict) else None
+    dz = None
+    try:
+        p = float((px_row or {}).get('closePrice') or 0)
+    except (TypeError, ValueError):
+        p = 0
+    if isinstance(z, (list, tuple)) and len(z) >= 2 and p > 0:
+        try:
+            lo, hi = float(z[0]), float(z[1])
+        except (TypeError, ValueError):
+            lo, hi = 0, 0
+        if hi > lo > 0:
+            if lo * 0.995 <= p <= hi * 1.005:
+                dz = 0.0
+            elif p > hi:
+                dz = round((p / hi - 1) * 100, 2)
+            else:
+                dz = round((p / lo - 1) * 100, 2)
+    rr = plans.get(sym) if isinstance(plans, dict) else None
+    return {'t': t, 'dz': dz, 'turn20': (rk or {}).get('turn20'), 'rr': rr}
+
+
 MIN_VALUE = 5000000            # سيولة يومية لا تقل عن ٥ مليون جنيه
 PER_SECTOR = 3
 SECTOR_MIN_MCAP = 30000000000  # sector set: a sector needs one name this heavy...
@@ -38,7 +70,7 @@ def _norm(x):
 def build_leaders(px, date, risk=None, sharia=None, min_value=MIN_VALUE,
                   per_sector=PER_SECTOR, sector_min_mcap=SECTOR_MIN_MCAP,
                   sector_min_value=SECTOR_MIN_VALUE, sharia_filter=SHARIA_FILTER,
-                  max_dropped=12):
+                  max_dropped=12, trend=None, zones=None, plans=None):
     px = px or {}
     risk = risk or {}
     sharia = set(sharia or [])
@@ -78,15 +110,18 @@ def build_leaders(px, date, risk=None, sharia=None, min_value=MIN_VALUE,
             rec = {'sym': r['sym'], 'name': r['name'], 'mcap_bn': round(r['mc'] / 1e9, 1),
                    'liq_m': round(r['val'] / 1e6, 1), 'atr_pct': (rk or {}).get('atrPct'),
                    'risk': (rk or {}).get('risk'), 'sh': r['sym'] in sharia}
+            rec.update(_rank_fields(r['sym'], px.get(r['sym']), rk, trend, zones, plans))
             if why:
                 dropped.append({'sym': r['sym'], 'why': why, 'mcap_bn': rec['mcap_bn']})
             else:
                 keep.append(rec)
         chosen = keep[:max(per_sector, 1)]
         if chosen:
-            out.append({'name': name, 'n': len(chosen), 'top': chosen, 'list': chosen,
+            # list = every name in the sector that passes the filters; the page shows
+            # all of them and marks the first `per_sector` as the sector's leaders.
+            out.append({'name': name, 'n': len(keep), 'top': chosen, 'list': keep,
                         'short': len(keep) < per_sector,
-                        'dropped': dropped[:max_dropped]})
+                        'dropped': dropped[:max_dropped], 'dropped_n': len(dropped)})
     out.sort(key=lambda g: (-g['n'], -g['top'][0]['mcap_bn']))
     return {'date': date, 'min_value': min_value, 'sector_min_mcap': sector_min_mcap,
             'per_sector': per_sector, 'sharia_filter': sharia_filter,
