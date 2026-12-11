@@ -19,11 +19,11 @@ src = src.replace(anchor, zst + anchor, 1)
 # 2) badge text follows the row's real state
 a = ('l.default.createElement("span",{className:"egx-zf-bdg"+(bdg==="none"?" no":"")},'
      'bdg==="none"?"لا يوجد دخول":"دخول متاح")')
-assert src.count(a) == 1
+assert src.count(a) == 2
 b = ('l.default.createElement("span",{className:"egx-zf-bdg"+(bdg==="in"?"":bdg==="none"?" no":" wa")},'
      'bdg==="in"?"دخول متاح":bdg==="above"?"فوق المنطقة — استنى":bdg==="below"?"مستني ارتداد":'
      'bdg==="none"?"لا يوجد دخول":"مرشح")')
-src = src.replace(a, b, 1)
+src = src.replace(a, b, 2)
 
 # 3) split positives into "دخول متاح" and "مستنيين سعر"
 a = ('if(pos.length){out.push(l.default.createElement("div",{key:"h1",className:"egx-zf-sec"},"دخول متاح"));'
