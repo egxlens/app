@@ -35,16 +35,21 @@ function structure(bars) {
   const out = { breakout: null, broken_level: null, confirm: null, confirm_kind: null, confirm_is_last: false };
   if (n < LOOK + 3) return { ...out, note: "short" };
   let iBrk = null;
+  let iNoOpen = null;   // a close above the level, but the session's open is missing or impossible
   for (let i = n - WINDOW; i < n; i++) {
     if (i < LOOK) continue;
     const lvl = Math.max(...bars.slice(i - LOOK, i).map((b) => b.h));
     const b = bars[i];
-    if (b.c > lvl && b.c > b.o) {
+    if (!(b.c > lvl)) continue;
+    const openOk = b.o > 0 && b.o >= b.l - 1e-9 && b.o <= b.h + 1e-9;
+    if (!openOk) { iNoOpen = i; out.broken_level = lvl; continue; }
+    if (b.c > b.o) {
       iBrk = i;
       out.breakout = i;
       out.broken_level = lvl;
     }
   }
+  if (iBrk === null && iNoOpen !== null) return { ...out, note: "open_missing" };
   if (iBrk === null) return { ...out, note: "nobreak" };
   if (iBrk < n - 1) {
     const brk = bars[iBrk], nxt = bars[iBrk + 1];
@@ -74,6 +79,7 @@ function enginePlan(bars, snapClose) {
   const n = bars.length;
   if (n < LOOK + ATR_N + 2) return { none: "تاريخ السهم قصير، مش كفاية لحساب خطة" };
   const st = structure(bars);
+  if (st.note === "open_missing") return { none: "شمعة الاختراق فتحها مش متاح، فمش ممكن نتأكد إنها خضرا" };
   if (st.note === "nobreak") return { none: "مفيش اختراق في آخر ٥ جلسات" };
   if (st.note === "noconfirm_yet") return { none: "اختراق على آخر جلسة، ولسه مفيش شمعة تأكيد" };
   if (st.note === "noconfirm") return { none: "الاختراق من غير شمعة تأكيد" };
