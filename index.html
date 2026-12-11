@@ -318,10 +318,16 @@ html[data-theme=light] .egx-sd-stk{background:rgba(0,0,0,.035)}
 html[data-theme=light] .egx-sd-stk .egx-sd-sym,html[data-theme=light] .egx-sd-stk .egx-sd-p{color:#241833}
 html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-tr-wrap{margin:10px 0 0}.egx-tr-slots{display:flex;gap:8px;align-items:stretch}.egx-tr-slot{flex:1 1 0;min-width:0;gap:3px}.egx-tr-slot>b{font-size:13px}.egx-tr-slot .egx-eg-d{font-size:11.5px;line-height:1.5}.egx-tr-st{font-size:12px;font-weight:800;line-height:1.4}.egx-tr-st.tgt{color:#5fe3ba}.egx-tr-st.stp{color:#ff9aa4}.egx-tr-st.open{color:#c9b6e4}.egx-tr-slot .egx-eg-row{font-size:13px;padding:4px 0}.egx-tr-slot .egx-eg-row i{min-width:36px;font-size:12px}</style>
+<style id="egx-typ132">
+.egx-zf-typ{display:inline-flex;align-items:center;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid;font-weight:700;white-space:nowrap;flex:none}
+.egx-zf-typ.t-spec{color:#f0c25a;border-color:#f0c25a66;background:#f0c25a14}
+.egx-zf-typ.t-swing{color:#c3a9ff;border-color:#c3a9ff66;background:#c3a9ff14}
+.egx-zf-typ.t-inv{color:#7fe3bd;border-color:#7fe3bd66;background:#7fe3bd14}
+</style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.62845c2c98.js"></script>
+<script src="app.c6cd7e83dc.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -472,5 +478,30 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
  try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
  setTimeout(run,600);setTimeout(run,2500);setTimeout(run,6000);
 })();</script>
+<script id="egx-typ-deco">
+(function(){
+  var MAP={spec:["مضاربة","spec"],swing:["متوسط الأجل","swing"],inv:["استثمار","inv"]};
+  function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
+  function bucketOf(sym){try{var s=snap(),a=[].concat(s.SNIPER_PICKS||[],s.SNIPER_INV||[],s.SNIPER_INV_NEAR||[]);for(var i=0;i<a.length;i++){if(a[i]&&a[i].sym===sym)return a[i].bucket}}catch(e){}return null}
+  function symOf(c){var e=c.querySelector(".egx-symchip-s");if(e&&e.textContent.trim())return e.textContent.trim().toUpperCase();var b=c.querySelector(".egx-mrow-h b");if(b&&b.textContent.trim())return b.textContent.trim().toUpperCase();return null}
+  function deco(){
+    var cards=document.querySelectorAll(".egx-pick");
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];if(c.querySelector(".egx-zf-typ"))continue;
+      var sym=symOf(c);if(!sym)continue;
+      var m=MAP[bucketOf(sym)];if(!m)continue;
+      var s=document.createElement("span");s.className="egx-zf-typ t-"+m[1];s.textContent=m[0];
+      var host=c.querySelector(".egx-pick-top")||c.querySelector(".egx-mrow-h")||c;
+      var a=host.querySelector(".egx-zf-bdg");
+      if(a&&a.parentNode===host)host.insertBefore(s,a);else host.appendChild(s);
+    }
+  }
+  var t=null;function q(){clearTimeout(t);t=setTimeout(deco,80)}
+  if(document.readyState!=="loading")q();else document.addEventListener("DOMContentLoaded",q);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(deco,1500);
+  window.addEventListener("egx-snap",q);
+})();
+</script>
 </body>
 </html>
