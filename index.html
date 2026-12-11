@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.6fcb6c2fdd.js"></script>
+<script src="app.bd99958154.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -725,6 +725,26 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
   if(document.readyState!=='loading')q();else document.addEventListener('DOMContentLoaded',q);
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   setInterval(function(){try{fold()}catch(e){}},1600);
+})();
+</script>
+<style id="egx-more2-css">.egx-bubbles-more{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:14px 10px!important;margin-top:10px!important}.egx-bubbles-more .egx-bubble{flex:0 0 110px!important;width:110px!important;aspect-ratio:1/1!important;height:auto!important}.egx-emptymsg{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;border:1px dashed rgba(139,92,246,.35);background:rgba(255,255,255,.02);text-align:center;margin:10px 0}.egx-emptymsg b{font-size:13.5px;color:#efe9ff}.egx-emptymsg span{font-size:12px;color:rgba(203,188,242,.7);line-height:1.6}</style>
+<script id="egx-emptymsg">
+(function(){
+ function run(){
+  var ll=document.querySelector(".egx-ll"); if(!ll) return;
+  var host=ll.closest(".egx-ty")||ll.closest(".egx-pane")||ll.parentNode; if(!host) return;
+  if(!/طريقة الحساب/.test(host.innerText||"")) return;
+  var m=host.querySelector(".egx-emptymsg");
+  if(document.querySelector(".egx-hit-item")){ if(m) m.remove(); return; }
+  if(m) return;
+  var w=ll.closest(".egx-why")||ll, par=w.parentNode||host;
+  var d=document.createElement("div"); d.className="egx-emptymsg";
+  var b=document.createElement("b"); b.textContent="مفيش صفقات محفوظة لسه";
+  var s=document.createElement("span"); s.textContent="أي صفقة تحفظها هتظهر هنا.";
+  d.appendChild(b); d.appendChild(s); par.insertBefore(d,w);
+ }
+ setInterval(function(){try{run()}catch(e){}},1600);
+ if(document.readyState!=="loading")run(); else document.addEventListener("DOMContentLoaded",run);
 })();
 </script>
 </body>
