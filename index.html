@@ -324,10 +324,32 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-zf-typ.t-swing{color:#c3a9ff;border-color:#c3a9ff66;background:#c3a9ff14}
 .egx-zf-typ.t-inv{color:#7fe3bd;border-color:#7fe3bd66;background:#7fe3bd14}
 </style>
+<style id="egx-fit1">
+html,body{overflow-x:hidden}
+html.egx-fitmode,body.egx-fitmode{overflow:hidden;height:100%}
+.egx-home.fit1{height:calc(100dvh - 78px);max-height:calc(100dvh - 78px);overflow:hidden;gap:9px;padding:6px 8px 10px;justify-content:space-between}
+.egx-home.fit1:not(.det1)>.egx-home-logo,.egx-home.fit1:not(.det1)>.egx-home-t,
+.egx-home.fit1:not(.det1)>.egx-home-s,.egx-home.fit1:not(.det1)>.egx-home-start,.egx-home.fit1:not(.det1)>.egx-subs-pill,
+.egx-home.fit1:not(.det1)>.egx-home-b,.egx-home.fit1:not(.det1)>.egx-dlbtn,.egx-home.fit1:not(.det1)>.egx-home-mktsec,
+.egx-home.fit1:not(.det1)>.egx-home-f{display:none}
+.egx-home.fit1.det1{overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) .egx-sd-p,body.egx-fitmode:not(.egx-fitdet) .egx-sd-h{display:none}
+.egx-fit-in{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border-radius:14px;
+ border:1px solid rgba(47,191,143,.45);background:linear-gradient(135deg,rgba(47,191,143,.14),#ffffff05);color:#fff;font:inherit;cursor:pointer;text-align:right}
+.egx-fit-in b{font-size:15.5px;font-weight:800}
+.egx-fit-in small{font-size:12px;color:#7fe3bd;border:1px solid rgba(127,227,189,.5);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.egx-fit-det{width:100%;padding:10px;border-radius:12px;border:1px dashed rgba(190,174,208,.45);background:#ffffff08;color:#d9cfe8;font:inherit;font-size:12.5px;cursor:pointer}
+.egx-home.fit1 .egx-home-fresh{margin:2px 0 0;font-size:11.5px;white-space:normal;line-height:1.4}
+.egx-home.fit1 .egx-acc-today{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ max-height:none!important;font-size:12.5px!important;line-height:1.45!important;display:block;text-align:right;padding:10px 12px}
+.egx-tabs{gap:0}
+.egx-tabs button,.egx-tabs a{min-width:0;flex:1 1 0;padding-left:2px;padding-right:2px;font-size:10px!important;letter-spacing:0}
+.egx-tabs button span,.egx-tabs a span{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10px}
+</style>
 </head>
 <body>
 <div id="root"></div>
-<script src="app.c6cd7e83dc.js"></script>
+<script src="app.f71574c8b3.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -500,6 +522,51 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
   if(document.readyState!=="loading")q();else document.addEventListener("DOMContentLoaded",q);
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   setInterval(deco,1500);
+  window.addEventListener("egx-snap",q);
+})();
+</script>
+<script id="egx-fit1-js">
+(function(){
+  function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]})}
+  function inCount(){
+    try{var s=snap(),z=(s.ZONES||{}).z||{},px=s.EGX_SNAPSHOT_PRICES||{},h=window.__egxIsHalal,n=0;
+      (s.SNIPER_PICKS||[]).forEach(function(p){var v=z[p.sym];if(!v||!(v[1]>v[0]))return;
+        if(typeof h==="function"&&h(p.sym)!==!0)return;
+        var q=(px[p.sym]||{}).closePrice||v[2];if(q>=v[0]*0.995&&q<=v[1]*1.005)n++});return n}catch(e){return null}}
+  function goTab(){
+    try{var nav=document.querySelector(".egx-tabs");if(!nav)return;
+      var b=[].slice.call(nav.querySelectorAll("button,a")).filter(function(x){return /\u0627\u0644\u0642\u0646\u0627\u0635/.test(x.innerText||"")})[0];
+      if(b)b.click();
+      setTimeout(function(){var t=document.querySelector('.egx-zf-tile[data-k="in"]');if(t)t.click()},450);
+    }catch(e){}}
+  function build(){
+    var home=document.querySelector(".egx-home");
+    if(!home){document.body.classList.remove("egx-fitmode");document.body.classList.remove("egx-fitdet");document.documentElement.classList.remove("egx-fitmode");return;}
+    if(!home.classList.contains("fit1")){home.classList.add("fit1");document.body.classList.add("egx-fitmode");document.documentElement.classList.add("egx-fitmode")}
+    try{var top=home.getBoundingClientRect().top;home.style.maxHeight=Math.max(220,Math.round(window.innerHeight-top-84))+"px";home.style.height=home.style.maxHeight}catch(e){}
+    if(!home.querySelector(".egx-fit-in")){
+      var row=document.createElement("button");row.type="button";row.className="egx-fit-in";
+      var n=inCount();
+      row.innerHTML='<b>\u062f\u062e\u0648\u0644 \u0645\u062a\u0627\u062d: '+(n==null?"\u2014":ar(n))+' \u0633\u0647\u0645</b><small>\u0634\u0648\u0641 \u0627\u0644\u062a\u0627\u0628</small>';
+      row.onclick=goTab;
+      var det=document.createElement("button");det.type="button";det.className="egx-fit-det";
+      det.textContent="\u062a\u0641\u0627\u0635\u064a\u0644 \u0643\u0644 \u062d\u0627\u062c\u0629";
+      det.onclick=function(){var on=home.classList.toggle("det1");document.body.classList.toggle("egx-fitdet",on);
+        det.textContent=on?"\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644":"\u062a\u0641\u0627\u0635\u064a\u0644 \u0643\u0644 \u062d\u0627\u062c\u0629"};
+      var acc=home.querySelector(".egx-acc-today"),fresh=home.querySelector(".egx-home-fresh");
+      var anchor=(acc&&acc.parentNode===home)?acc:(fresh&&fresh.parentNode===home?fresh:null);
+      if(anchor){home.insertBefore(row,anchor.nextSibling);home.insertBefore(det,row.nextSibling)}
+      else{home.appendChild(row);home.appendChild(det)}
+    }else{
+      var b2=home.querySelector(".egx-fit-in b"),n2=inCount();
+      if(b2&&n2!=null){var want="\u062f\u062e\u0648\u0644 \u0645\u062a\u0627\u062d: "+ar(n2)+" \u0633\u0647\u0645";if(b2.textContent!==want)b2.textContent=want}
+    }
+  }
+  var t=null;function q(){clearTimeout(t);t=setTimeout(build,90)}
+  if(document.readyState!=="loading")q();else document.addEventListener("DOMContentLoaded",q);
+  try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(build,1800);
   window.addEventListener("egx-snap",q);
 })();
 </script>
