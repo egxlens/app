@@ -11,9 +11,9 @@ b = 'let mcard=(r,bdg)=>{try{egxSweepFix(r)}catch(e){}if(r&&r.__swNo)bdg="wait";
 src = src.replace(a, b, 1)
 
 a = 'bdg==="none"?"لا يوجد دخول":"مرشح")'
-assert src.count(a) == 1
+assert src.count(a) == 2
 b = 'bdg==="none"?"لا يوجد دخول":bdg==="wait"?"مستني سعر":"مرشح")'
-src = src.replace(a, b, 1)
+src = src.replace(a, b, 2)
 
 assert 'var B="4.7.119"' in src
 src = src.replace('var B="4.7.119"', 'var B="4.7.120"')
