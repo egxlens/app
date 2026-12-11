@@ -56,7 +56,10 @@ if SNAP and os.path.exists(SNAP):
     for sym, q in px.items():
         try:
             day = int(str(q.get('lastTradeDate') or '')[:10].replace('-', ''))
-            o, h, l, c = q.get('openPrice'), q.get('high'), q.get('low'), q.get('closePrice')
+            c = q.get('closePrice')
+            o = q.get('openPrice') or c
+            h = q.get('high') or max([x for x in (o, c) if x] or [0])
+            l = q.get('low') or min([x for x in (o, c) if x] or [0])
             v = int(q.get('volume') or 0)
             if not day or None in (o, h, l, c) or min(o, h, l, c) <= 0:
                 continue
