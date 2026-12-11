@@ -62,6 +62,17 @@ if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') a
 elif prev and prev.get('PREV_PLANS'):
     out['PREV_PLANS'] = prev['PREV_PLANS']
 if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
+# Support touches per symbol (touch.json written next to sniper.ts by the scan):
+# n = separate tests in the last 6 months with the current session excluded,
+# today = this session's range already reaches the level.
+_tj = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')), 'touch.json')
+if os.path.exists(_tj):
+    try:
+        _t = json.load(open(_tj))
+        if isinstance(_t, dict) and isinstance(_t.get('t'), dict):
+            out['TOUCH'] = {'date': _t.get('date') or out['SNIPER_LAST_DATE'], 't': _t['t']}
+    except Exception: pass
+if 'TOUCH' not in out and prev and prev.get('TOUCH'): out['TOUCH'] = prev['TOUCH']
 
 # Frozen trade ledger (Ahmed's rule, 2026-12-10): a trade is written once with the numbers of the
 # session it was issued on and never changes while it runs. It closes when the session's high reaches

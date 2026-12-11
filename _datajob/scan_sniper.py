@@ -190,14 +190,28 @@ def levels(bars, current_price=None):
     sup = sorted({round(x,3) for x in sup if x < last}, reverse=True)
     return sup, res
 
-def touch_count(bars, level, pct=0.008):
+def touch_count(bars, level, pct=0.008, exclude_last=False):
+    """How many separate times price came back to this level in the last 6 months.
+
+    exclude_last=True drops the current session from the count: a level price is
+    sitting on today is not yet a tested support, it is the live test. Callers
+    that count touches for a setup use that mode and report the current-session
+    touch separately via touched_today().
+    """
+    seq = bars[-126:-1] if (exclude_last and len(bars) > 1) else bars[-126:]
     visits, touching = 0, False
-    for b in bars[-126:]:
+    for b in seq:
         hit = abs(b['l']-level)/level <= pct or (b['l'] <= level <= b['h'])
         if hit and not touching:
             visits += 1
         touching = hit
     return visits
+
+def touched_today(bars, level, pct=0.008):
+    """True when the latest session's range already reaches this level."""
+    if not bars: return False
+    b = bars[-1]
+    return abs(b['l']-level)/level <= pct or (b['l'] <= level <= b['h'])
 
 def empirical_days(bars, entry, stop, t1):
     durs = []
@@ -288,7 +302,8 @@ def analyze_inv(sym, name, bars, current_price=None):
     dist = (close - support) / close
     if dist < -0.005 or dist > 0.06: return None
     entry = round(close, 3)  # near the major support
-    touches = touch_count(bars, support)
+    touches = touch_count(bars, support, exclude_last=True)
+    tday = touched_today(bars, support)
     if touches < 3: return None  # major = tested
     stop = round(support * 0.97, 3)  # buffer below historical support; entry is current EGX snapshot close
     hi52 = max(b['h'] for b in bars)
@@ -331,7 +346,8 @@ def analyze_inv_near(sym, name, bars, current_price=None):
     dist = (close - support) / close
     if dist <= 0.06 or dist > 0.2: return None
     entry = round(close, 3)
-    touches = touch_count(bars, support)
+    touches = touch_count(bars, support, exclude_last=True)
+    tday = touched_today(bars, support)
     if touches < 3: return None
     atr_pct, turn20 = volatility_fields(bars, close)
     return dict(sym=sym, name=name, close=round(close,3), distPct=dist*100, touches=touches,
@@ -359,7 +375,8 @@ def analyze(sym, name, bars, current_price=None):
     if stop >= entry: stop = round(min(support * 0.97, entry * 0.99), 3)
     risk = entry - stop; rew = t1 - entry
     if risk <= 0 or rew / risk < 1.2: return None
-    touches = touch_count(bars, support)
+    touches = touch_count(bars, support, exclude_last=True)
+    tday = touched_today(bars, support)
     if touches < 3: return None
     days = empirical_days(bars, entry, stop, t1)
     if days is None and atr:
@@ -378,6 +395,7 @@ def analyze(sym, name, bars, current_price=None):
     score += min(rew/risk, 3)
     # reason line
     bits = [f'الدخول التعليمي عند لقطة الإغلاق {ar(entry)}، وأقرب دعم تاريخي {ar(support)} ارتد منه حوالي {ar(touches,0)} مرات في ٦ شهور']
+    if tday: bits.append('والدعم اتلمس كمان في جلسة النهاردة — اللمسة دي مش محسوبة في العدد')
     if current_price is not None: bits.append('السعر الحالي من لقطة البورصة الرسمية؛ الدعوم والمقاومات من حركة السهم الأخيرة')
     if above50: bits.append('فوق متوسط ٥٠ يوم')
     elif above20: bits.append('فوق متوسط ٢٠ يوم')
@@ -389,7 +407,7 @@ def analyze(sym, name, bars, current_price=None):
                 rr=round(rew/risk,2), days=days, duration=duration_label(days or 99),
                 bucket=bucket_of(days), risk=risk_tier(atr, close) or 'mid',
                 atrPct=volatility_fields(bars, close)[0], turn20=volatility_fields(bars, close)[1],
-                reason=reason, score=round(score,2), touches=touches,
+                reason=reason, score=round(score,2), touches=touches, touchedToday=tday,
                 cl=egx_clus(bars),
                 last_date=time.strftime('%Y-%m-%d', time.gmtime(last['t']/1000)))
 
@@ -574,7 +592,7 @@ def main():
     js += 'export const EGX_SNAPSHOT_PRICES = ' + json.dumps(snapshot_prices, ensure_ascii=False) + ';\n'
 
     js += 'export interface SniperPick { sym: string; name: string; close: number; entry: number; stop: number; t1: number; rr: number; days: number | null; duration: string; bucket: \'spec\' | \'swing\' | \'inv\'; risk: \'low\' | \'mid\' | \'high\'; reason: string; atrPct?: number | null; turn20?: number | null }\n'
-    js += 'export const SNIPER_PICKS: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','touches','last_date')} for o in top], ensure_ascii=False, indent=1) + ';\n'
+    js += 'export const SNIPER_PICKS: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','touches','last_date','touchedToday')} for o in top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_INV: SniperPick[] = ' + json.dumps([{k: v for k, v in o.items() if k not in ('score','last_date')} for o in inv_top], ensure_ascii=False, indent=1) + ';\n'
     js += 'export type InvNear = { sym: string; name: string; close: number; note: string; atrPct?: number | null; turn20?: number | null }\n'
     js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20','distPct','cl')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
@@ -649,6 +667,17 @@ def main():
         if os.environ.get('EGX_OUT_DIR') and len(zones_out) >= 30:
             json.dump({'date': session, 'n': len(covered), 'z': zones_out, 't': trend_out}, open(OUT_DIR + '/zones.json', 'w'))
     except Exception as _e: print('zones skipped:', _e, file=sys.stderr)
+    # Touch bookkeeping for the cards: how many separate tests a support has (current
+    # session excluded) and whether this session is itself sitting on it.
+    try:
+        _td = {}
+        for _o in list(top or []) + list(inv_top or []) + list(inv_near or []):
+            _sy = _o.get('sym')
+            if not _sy: continue
+            _td[_sy] = {'n': _o.get('touches'), 'today': bool(_o.get('touchedToday'))}
+        if os.environ.get('EGX_OUT_DIR') and _td:
+            json.dump({'date': session, 't': _td}, open(OUT_DIR + '/touch.json', 'w'))
+    except Exception as _e: print('touch file skipped:', _e, file=sys.stderr)
     js = snap_finalize(js)
     _tp = (OUT_DIR + '/sniper.ts') if os.environ.get('EGX_OUT_DIR') else '/downloads/egx-lens/src/sniper.ts'
     open(_tp, 'w').write(js)
