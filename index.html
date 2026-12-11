@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.fb2ee77947.js"></script>
+<script src="app.ee3d74236d.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -776,7 +776,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  if(document.readyState!=="loading")sync(); else document.addEventListener("DOMContentLoaded",sync);
 })();
 </script>
-<style id="egx-r167">.egx-upd{position:fixed!important;left:0!important;right:0!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;top:auto!important;margin:0!important;padding:7px 14px 5px!important;text-align:center!important;font-size:11px!important;line-height:1.5!important;color:#a9a2c7!important;background:linear-gradient(180deg,rgba(22,15,30,0),rgba(22,15,30,.94) 55%)!important;z-index:40!important;pointer-events:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}</style>
+<style id="egx-r167">.egx-upd{height:auto!important;min-height:18px!important;line-height:1.45!important;position:fixed!important;left:0!important;right:0!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;top:auto!important;margin:0!important;padding:7px 14px 5px!important;text-align:center!important;font-size:11px!important;line-height:1.5!important;color:#a9a2c7!important;background:linear-gradient(180deg,rgba(22,15,30,0),rgba(22,15,30,.94) 55%)!important;z-index:40!important;pointer-events:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}</style>
 <script id="egx-upd167">
 (function(){
  function mark(){
@@ -859,7 +859,13 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  function goMore(re){
   var mt=document.querySelector(".egx-bubbles-6 .egx-bub-more");
   if(mt)mt.click();
-  setTimeout(function(){var t=moreTile(re);if(t)t.click()},750);
+  var tries=0;
+  var iv=setInterval(function(){
+   tries++;
+   var t=moreTile(re);
+   if(t){clearInterval(iv);t.click();return}
+   if(tries>14)clearInterval(iv);
+  },250);
  }
  function build(){
   var row=document.querySelector(".egx-bubbles-6"); if(!row)return;
