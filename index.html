@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.c20c62261c.js"></script>
+<script src="app.fb2ee77947.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -884,7 +884,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
    l.addEventListener("click",function(){var mt=document.querySelector(".egx-bubbles-6 .egx-bub-more");if(mt)mt.click()});
    host.insertBefore(l,box.nextSibling);}
  }
- function markLearn(){[].slice.call(document.querySelectorAll(".egx-bubbles-more .egx-bubble")).forEach(function(e){if(/أتعلّم/.test(e.innerText||""))e.classList.add("egx-learn")})}
+ function markLearn(){[].slice.call(document.querySelectorAll(".egx-bubbles-more .egx-bubble")).forEach(function(e){if(/أتعلّم|أسهم قيادية|تحت المراقبة/.test(e.innerText||""))e.classList.add("egx-learn")})}
  setInterval(function(){try{build();markLearn()}catch(e){}},900);
  if(document.readyState!=="loading"){build();markLearn()}else document.addEventListener("DOMContentLoaded",function(){build();markLearn()});
 })();
