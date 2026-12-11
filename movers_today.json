@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-10",
- "generated": "2026-12-10T14:33:49Z",
+ "generated": "2026-12-11T00:05:00Z",
  "market": {
   "median_chg": 0.0,
   "up": 85,
-  "down": 82,
+  "down": 83,
   "flat": 21,
-  "n": 188,
+  "n": 189,
   "weak_day": false
  },
  "risers": [
@@ -227,8 +227,22 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
+    "green_upper_vol1",
     "green_upper_vol15"
    ]
+  },
+  {
+   "sym": "GTWL",
+   "chg": -3.16,
+   "vol_x": 0.37,
+   "rsi": 19.0,
+   "pos20": 0.11,
+   "ret5": 30.5,
+   "prev_vol_x": 1.35,
+   "tags": [
+    "oversold_at_20d_low"
+   ],
+   "promoted_rule_hits": []
   },
   {
    "sym": "UNIP",
@@ -352,22 +366,14 @@
    "prev_vol_x": 0.79,
    "tags": [],
    "promoted_rule_hits": []
-  },
-  {
-   "sym": "SMFR",
-   "chg": -1.32,
-   "vol_x": 0.71,
-   "rsi": 56.0,
-   "pos20": 0.6,
-   "ret5": 1.8,
-   "prev_vol_x": 0.8,
-   "tags": [],
-   "promoted_rule_hits": []
   }
  ],
  "contrarian_risers": [],
  "promoted_rule_hits": [
   "CSAG",
+  "RAYA",
+  "ORWE",
+  "APSW",
   "RAKT",
   "INFI"
  ],
