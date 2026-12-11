@@ -106,9 +106,27 @@ function enginePlan(bars, snapClose) {
   return { plan: [r3(entry), r3(stop), r3(t1), t2 == null ? null : r3(t2)] };
 }
 
+// Nearest names to a breakout, for the «قائمة متابعة» list: same bars, same 20-session level.
+// state "confirm" = closed above the level with a verified green candle on the last session and is
+// only waiting for its confirmation candle; "wait" = still under the level it has to close above next.
+function watchRow(bars) {
+  const n = bars.length;
+  if (n < LOOK + 3) return null;
+  const b = bars[n - 1];
+  const prevLevel = Math.max(...bars.slice(n - 1 - LOOK, n - 1).map((x) => x.h));
+  const nextLevel = Math.max(...bars.slice(n - LOOK).map((x) => x.h));
+  if (!(prevLevel > 0) || !(nextLevel > 0) || !(b.c > 0)) return null;
+  const openOk = b.o > 0 && b.o >= b.l - 1e-9 && b.o <= b.h + 1e-9;
+  if (b.c > prevLevel && openOk && b.c > b.o) {
+    return { level: r3(prevLevel), close: r3(b.c), dist: Math.round((prevLevel / b.c - 1) * 1000) / 10, state: "confirm" };
+  }
+  return { level: r3(nextLevel), close: r3(b.c), dist: Math.round((nextLevel / b.c - 1) * 1000) / 10, state: "wait" };
+}
+
 const inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const plans = {};
 const none = {};
+const watch = [];
 const why = [];
 for (const sym of Object.keys(inp)) {
   const { bars, snap } = inp[sym] || {};
@@ -118,6 +136,8 @@ for (const sym of Object.keys(inp)) {
       why.push(sym + " no bars");
       continue;
     }
+    const wr = watchRow(bars);
+    if (wr) watch.push(Object.assign({ sym: sym }, wr));
     const o = enginePlan(bars, snap);
     if (o.plan) plans[sym] = { spec: o.plan };
     else {
@@ -130,5 +150,7 @@ for (const sym of Object.keys(inp)) {
   }
 }
 if (why.length) console.log(why.join("\n"));
-fs.writeFileSync(process.argv[3], JSON.stringify({ plans, none }));
+watch.sort((a, b) => ((a.state === "confirm" ? 0 : 1) - (b.state === "confirm" ? 0 : 1))
+  || Math.abs(a.dist) - Math.abs(b.dist) || (a.sym < b.sym ? -1 : 1));
+fs.writeFileSync(process.argv[3], JSON.stringify({ plans, none, watch: watch.slice(0, 12) }));
 console.log("plans", Object.keys(plans).length, "none", Object.keys(none).length, "of", Object.keys(inp).length);
