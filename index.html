@@ -377,6 +377,15 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-wp-empty{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:13px;background:#190b2a;border:1px dashed #3e1a67;color:#c9bfdc}
 .egx-wp-empty b{color:#efe9ff;font-size:14px}
 .egx-wp-empty span{font-size:11.5px;color:#a99bd0}
+.egx-menu .egx-msearch,.egx-menu .egx-menu-off,.egx-menu .egx-fit-in,.egx-menu .egx-fit-det,.egx-menu .egx-acc-today{display:none!important}
+.egx-why{margin:8px 2px 6px;font-size:11.5px;color:#b9a8e8}
+.egx-why summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #5a4a86;background:#241a3d;color:#d9cffa;font-size:11.5px}
+.egx-why summary::-webkit-details-marker{display:none}
+.egx-why[open] summary{margin-bottom:8px}
+.egx-why .egx-menu-info{display:block!important;margin-top:6px;padding:10px 12px;border-radius:12px;background:#190b2a;border:1px solid #3e1a67}
+.egx-pick .egx-zf-typ,.egx-pick .egx-zf-touch,.egx-pick .egx-sw,.egx-pick .egx-mrow-d{display:none!important}
+.egx-more-off{display:flex;align-items:center;gap:8px;margin:10px 2px;font-size:12px;color:#c9bfdc}
+.egx-more-off input{width:16px;height:16px}
 .egx-bdg-off{display:none!important}
 .egx-zf-typ,.egx-zf-touch{font-size:9.5px!important;padding:3px 6px!important;opacity:.92}
 .egx-zf-touch{display:inline-flex;align-items:center;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid #f0c25a66;background:#f0c25a14;color:#f0c25a;font-weight:700;white-space:nowrap;flex:none}
@@ -406,7 +415,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.2073be0846.js"></script>
+<script src="app.451f11c12d.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -653,6 +662,38 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
   try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(build,1800);
   window.addEventListener("egx-snap",q);
+})();
+</script>
+
+<script id="egx-simplify154">
+(function(){
+  function menu(){return document.querySelector('.egx-menu')}
+  function fold(){
+    var m=menu(); if(!m)return;
+    var info=m.querySelector('.egx-menu-info'); if(!info)return;
+    var det=m.querySelector('.egx-why');
+    if(!det){
+      det=document.createElement('details'); det.className='egx-why';
+      var s=document.createElement('summary'); s.textContent='آخر تحديث · ليه؟';
+      det.appendChild(s); info.parentNode.insertBefore(det,info);
+    }
+    if(info.parentNode!==det)det.appendChild(info);
+  }
+  function toolsToggle(){
+    var t=document.querySelector('.egx-tools,.egx-ty'); if(!t)return;
+    if(t.querySelector('.egx-more-off'))return;
+    if(!/اشتراكي|النسخ الاحتياطي/.test(t.innerText||''))return;
+    var lab=document.createElement('label'); lab.className='egx-more-off';
+    var cb=document.createElement('input'); cb.type='checkbox';
+    try{cb.checked=localStorage.getItem('egx_menu_off_v1')==='1'}catch(e){}
+    cb.addEventListener('change',function(){try{localStorage.setItem('egx_menu_off_v1',cb.checked?'1':'')}catch(e){}});
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(' متظهرش شاشة الدخول تاني'));
+    t.appendChild(lab);
+  }
+  var tm=null;function q(){clearTimeout(tm);tm=setTimeout(function(){try{fold();toolsToggle()}catch(e){}},120)}
+  if(document.readyState!=='loading')q();else document.addEventListener('DOMContentLoaded',q);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(function(){try{fold();toolsToggle()}catch(e){}},1500);
 })();
 </script>
 </body>
