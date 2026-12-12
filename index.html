@@ -417,7 +417,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.d9cf19da88.js"></script>
+<script src="app.a618c4581d.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -504,7 +504,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
  q();
 })();</script><script>(function(){
  var AR="٠١٢٣٤٥٦٧٨٩";
- function ar(x){return String(x).replace(/[0-9]/g,function(d){return AR[+d]});}
+ function ar(x){return String(x);}
  function txt(el){return el?(el.textContent||"").replace(/\s+/g," ").trim():"";}
  function sheet(body){
   var o=document.createElement("div");o.className="egx-hsheet";
@@ -624,7 +624,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 <script id="egx-fit1-js">
 (function(){
   function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
-  function ar(n){return String(n).replace(/[0-9]/g,function(d){return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]})}
+  function ar(n){return String(n)}
   function inCount(){
     try{var s=snap(),z=(s.ZONES||{}).z||{},px=s.EGX_SNAPSHOT_PRICES||{},h=window.__egxIsHalal,n=0;
       (s.SNIPER_PICKS||[]).forEach(function(p){var v=z[p.sym];if(!v||!(v[1]>v[0]))return;
