@@ -4,7 +4,7 @@
 const VERSION = 'egxlens-pwa-v457'; // bump every release so installed PWAs pick up the new shell on next load
 const SHELL = 'shell-' + VERSION;
 const DATA = 'data-' + VERSION;
-const PRECACHE = ['app.fdc23d3c44.js', './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
+const PRECACHE = ['app.b81544af74.js', './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 const DATA_HOSTS = ['r.jina.ai', 'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
