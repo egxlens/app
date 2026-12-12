@@ -51,6 +51,14 @@ def rows_of(payload):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else 'live.json'
     now = datetime.datetime.now()
+    # The feed stamps its rows in Cairo wall clock, so the age of a row has to
+    # be measured against Cairo too. The runner is on UTC; using its clock here
+    # made every published lag read two hours worse than it was.
+    try:
+        from zoneinfo import ZoneInfo
+        now_cairo = datetime.datetime.now(ZoneInfo('Africa/Cairo')).replace(tzinfo=None)
+    except Exception:
+        now_cairo = now + datetime.timedelta(hours=2)
 
     try:
         st = get(STATUS).get('data') or {}
@@ -118,7 +126,7 @@ def main():
     if len(wt_max) >= 12:
         try:
             w = datetime.datetime.strptime(wt_max[:12], '%Y%m%d%H%M')
-            lag = max(0, int((now - w).total_seconds() // 60))
+            lag = max(0, int((now_cairo - w).total_seconds() // 60))
             at = w.strftime('%Y-%m-%dT%H:%M')
         except Exception:
             lag = None
@@ -141,6 +149,30 @@ def main():
         'n': len(prices),
         'prices': prices,
     }
+    # The gate. Nothing is written, and so nothing is committed, unless every
+    # check in verify_live.py passes. The file already at `out` is the
+    # published one, so it is the reference for count and time order.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import verify_live
+    prev = None
+    try:
+        with open(out, encoding='utf-8') as f:
+            prev = json.load(f)
+    except Exception:
+        prev = None
+    snap = None
+    try:
+        snap = json.load(open('snap.json', encoding='utf-8'))['EGX_SNAPSHOT_PRICES']
+    except Exception as e:
+        print('gate: snapshot not readable (%s)' % e, file=sys.stderr)
+    fails, notes = verify_live.check(data, prev=prev, feed_rows=items, snap=snap)
+    for m in notes:
+        print('gate note: ' + m)
+    if fails:
+        for m in fails[:20]:
+            print('gate fail: ' + m, file=sys.stderr)
+        sys.exit('gate: refusing to write %s (%d failed checks)' % (out, len(fails)))
+
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     print('ok %s at=%s lag=%s status=%s n=%d bytes=%d'
