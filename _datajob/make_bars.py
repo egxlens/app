@@ -15,7 +15,7 @@ import json, os, sys, datetime, glob
 
 src = sys.argv[1]
 out_path = sys.argv[2]
-N = int(sys.argv[3]) if len(sys.argv) > 3 else 130
+N = int(sys.argv[3]) if len(sys.argv) > 3 else 0  # 0 = keep the full history the source returns (was 130)
 SNAP = sys.argv[4] if len(sys.argv) > 4 else None
 
 
@@ -36,7 +36,7 @@ def from_yahoo_dir(d):
                 day = datetime.datetime.utcfromtimestamp(t).strftime('%Y%m%d')
                 rows.append([int(day), round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(q['volume'][i] or 0)])
             if len(rows) >= 30:
-                out[sym] = rows[-N:]
+                out[sym] = rows[-N:] if N > 0 else rows
         except Exception:
             continue
     return out
@@ -46,7 +46,7 @@ if os.path.isdir(src):
     bars = from_yahoo_dir(src)
 else:
     j = json.load(open(src))
-    bars = {k.upper(): v[-N:] for k, v in j.items() if isinstance(v, list) and len(v) >= 30}
+    bars = {k.upper(): (v[-N:] if N > 0 else v) for k, v in j.items() if isinstance(v, list) and len(v) >= 30}
 
 if SNAP and os.path.exists(SNAP):
     try:
