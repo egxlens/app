@@ -492,11 +492,22 @@ details.egx-why:has(.egx-ll)>summary{display:none!important}
 html body .egx-sv{display:none!important}
 html body .v7savedpage .egx-sv{display:block!important}
 </style>
+<style id="egx-fit211">
+html body .egx-zf-tile{padding:5px 2px!important;gap:2px!important}
+html body .egx-zf-tile em{font-size:17px!important;line-height:1.05!important}
+html body .egx-zf-tile b{font-size:9.5px!important;line-height:1.25!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;max-width:100%!important;white-space:normal!important}
+html body .egx-pick .egx-pick-grid b{font-size:21px!important}
+html body .egx-pick .egx-pick-grid i{font-size:10.5px!important}
+html body .egx-pick-top b,html body .egx-pick-top>b{font-size:16px!important}
+html body .egx-pick .egx-symchip-s{font-size:14px!important}
+html body .v7tile.v7gift.v7off{opacity:.55!important;filter:grayscale(.55)!important}
+html body .egx-zf4{position:sticky!important;top:0!important;z-index:60!important;background:linear-gradient(180deg,#1b1330 0%,#1b1330 76%,rgba(27,19,48,.93) 100%)!important;backdrop-filter:blur(6px)!important;padding:6px 2px!important;margin:0 0 4px!important}
+</style>
 </head>
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.0a1b2c3d.js"></script>
+<script src="app.4b7dbb24fe.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -836,13 +847,14 @@ html body .v7savedpage .egx-sv{display:block!important}
  function click(k){var t=document.querySelector('.egx-zf-tiles [data-k="'+k+'"]');if(t){t.click();return 1}return 0}
  function sync(){
   var zf=document.querySelector(".egx-zf"); if(!zf) return;
+  try{ if(sessionStorage.getItem("egx_open_watch")==="1"){ var wt=document.querySelector('.egx-zf-tiles [data-k="none"]'); if(wt){ sessionStorage.removeItem("egx_open_watch"); wt.click(); return; } } }catch(e){}
   var row=zf.querySelector(".egx-zf4");
   if(!row){ row=document.createElement("div"); row.className="egx-zf4";
     var f=zf.querySelector(".egx-zf-f");
     var mk=function(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);return b};
     mk("الكل",function(){var on=document.querySelector(".egx-zf-tiles .on");if(on){on.click()}else{click("in")}});
     mk("جاهز للدخول",function(){click("in")});
-    mk("تحت المراقبة",function(){var bb=document.querySelector(".egx-brandbtn");if(bb)bb.click();setTimeout(function(){var m=[].slice.call(document.querySelectorAll(".egx-bubble,.egx-bub-more,button")).filter(function(e){return /المزيد/.test(e.innerText||"")&&e.getBoundingClientRect().height>0})[0];if(m)m.click();setTimeout(function(){var w=[].slice.call(document.querySelectorAll(".egx-bubbles-more .egx-bubble")).filter(function(e){return /تحت المراقبة/.test(e.innerText||"")})[0];if(w)w.click()},900)},700)});
+    mk("تحت المراقبة",function(){click("none")});
     mk("الأقوى",function(){var on=document.querySelector('.egx-zf-tiles [data-k="in"]');if(on&&!on.classList.contains("on"))on.click();setTimeout(function(){var host=document.querySelector(".egx-zf");if(!host)return;var cards=[].slice.call(host.querySelectorAll(".egx-pick"));if(cards.length<2)return;var rr=function(c){var t=(c.innerText||"").replace(/[^0-9.\n]/g," ").trim().split(/\s+/).map(Number).filter(function(x){return x>0});if(t.length<3)return 0;var e=t[0],tg=t[1],st=t[2];return (st>0)?(tg-e)/(e-st):0};cards.sort(function(a,b){return rr(b)-rr(a)});var par=cards[0].parentNode;cards.forEach(function(c){par.appendChild(c)})},350)});
     if(f&&f.parentNode)f.parentNode.insertBefore(row,f.nextSibling); else zf.insertBefore(row,zf.firstChild);
   }
