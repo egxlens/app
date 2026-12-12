@@ -417,7 +417,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.940e9b45cb.js"></script>
+<script src="app.8f3376a679.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1019,7 +1019,7 @@ body.egx-has-back .egx-app{padding-top:58px!important}
   var date=dstr((snap&&snap.ACCUM&&snap.ACCUM.date)||(snap&&snap.SNIPER_LAST_DATE));
   var html='<p class="egx-liq-h">السيولة راحت فين؟</p>';
   html+='<p class="egx-liq-sub">القطاعات مرتبة بأكبر سيولة في الجلسة'+(date?" · جلسة "+date:"")+'</p>';
-  html+='<p class="egx-liq-tot">إجمالي تداول الجلسة: '+fmt(R.tot)+' جنيه</p>';html+='<p class="egx-liq-tot"><b style="color:#8fd6a8;font-weight:800">رابحين '+R.up+'</b> · <s style="color:#e39aa0;text-decoration:none;font-weight:800">خاسرين '+R.dn+'</s> · ثابت '+R.fl+' · '+R.arr.reduce(function(a,b){return a+b.n},0)+' سهم</p>';
+  html+='<p class="egx-liq-tot">إجمالي تداول الجلسة: '+fmt(R.tot)+' جنيه</p>';
   R.arr.forEach(function(e,i){
    var pc=R.tot>0?(e.val/R.tot*100):0;
    var w=Math.max(2,Math.min(100,pc));
