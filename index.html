@@ -417,7 +417,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.52a03d7cc3.js"></script>
+<script src="app.d9652c8ccb.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1044,7 +1044,7 @@ body.egx-has-back .egx-app{padding-top:58px!important}
   fetch("https://egxlens.github.io/app/snap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){done(j)}).catch(function(){done(null)});
  }
  setInterval(function(){try{document.body.classList.toggle("egx-needpad",!!document.querySelector(".egx-upd"))}catch(e){}},500);
- setInterval(function(){try{[].slice.call(document.querySelectorAll(".egx-menu-bar *,.egx-al-top *,.egx-ty *")).forEach(function(e){if(e.children.length===0&&/آخر تحديث/.test(e.textContent||"")&&e.getBoundingClientRect().height>0){var t=e,txt=(e.textContent||"");var par=e.parentElement;var guard=0;while(par&&par!==document.body&&guard<4){var rest=(par.innerText||"").replace(txt,"").trim();if(rest)break;t=par;par=par.parentElement;guard++}t.style.display="none"}});}catch(e){}},700);
+ setInterval(function(){try{[].slice.call(document.querySelectorAll(".egx-menu-bar *,.egx-al-top *,.egx-ty *")).forEach(function(e){if(e.children.length===0&&/آخر تحديث/.test(e.textContent||"")&&e.getBoundingClientRect().height>0&&!(e.closest&&e.closest(".egx-upd,.egx-home-fresh"))){var t=e,txt=(e.textContent||"");var par=e.parentElement;var guard=0;while(par&&par!==document.body&&guard<4){var rest=(par.innerText||"").replace(txt,"").trim();if(rest)break;t=par;par=par.parentElement;guard++}t.style.display="none"}});}catch(e){}},700);
  document.addEventListener("click",function(e){
   var t=e.target; if(!t||!t.closest)return;
   var sd=t.closest(".egx-sd"); if(!sd)return;
