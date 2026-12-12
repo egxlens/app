@@ -559,7 +559,7 @@ html body .egx-pick .egx-pick-grid b{font-size:17px!important}
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.78ad22cba8.js"></script>
+<script src="app.1435c1027c.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -903,7 +903,7 @@ html body .egx-pick .egx-pick-grid b{font-size:17px!important}
   var row=zf.querySelector(".egx-zf4");
   if(!row){ row=document.createElement("div"); row.className="egx-zf4";
     var f=zf.querySelector(".egx-zf-f");
-    var mk=function(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);return b};
+    var mk=function(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;var last=0;var run=function(ev){var now=Date.now();if(now-last<600)return;last=now;try{ev.preventDefault()}catch(_){}try{fn()}catch(_){}};b.addEventListener("pointerdown",run);b.addEventListener("touchstart",run,{passive:false});b.addEventListener("click",run);row.appendChild(b);return b};
     mk("الكل",function(){click("all")});
     mk("جاهز للدخول",function(){click("in")});
     mk("تحت المراقبة",function(){click("none")});
