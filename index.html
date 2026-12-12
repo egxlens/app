@@ -507,7 +507,7 @@ html body .egx-zf4{position:sticky!important;top:0!important;z-index:60!importan
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.ba97d9d5ac.js"></script>
+<script src="app.cdbe06b29c.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -852,7 +852,7 @@ html body .egx-zf4{position:sticky!important;top:0!important;z-index:60!importan
   if(!row){ row=document.createElement("div"); row.className="egx-zf4";
     var f=zf.querySelector(".egx-zf-f");
     var mk=function(label,fn){var b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);row.appendChild(b);return b};
-    mk("الكل",function(){var on=document.querySelector(".egx-zf-tiles .on");if(on){on.click()}else{click("in")}});
+    mk("الكل",function(){try{localStorage.removeItem("egx_zf_tab_v1")}catch(e){}try{location.reload()}catch(e){}});
     mk("جاهز للدخول",function(){click("in")});
     mk("تحت المراقبة",function(){click("none")});
     mk("الأقوى",function(){var on=document.querySelector('.egx-zf-tiles [data-k="in"]');if(on&&!on.classList.contains("on"))on.click();setTimeout(function(){var host=document.querySelector(".egx-zf");if(!host)return;var cards=[].slice.call(host.querySelectorAll(".egx-pick"));if(cards.length<2)return;var rr=function(c){var t=(c.innerText||"").replace(/[^0-9.\n]/g," ").trim().split(/\s+/).map(Number).filter(function(x){return x>0});if(t.length<3)return 0;var e=t[0],tg=t[1],st=t[2];return (st>0)?(tg-e)/(e-st):0};cards.sort(function(a,b){return rr(b)-rr(a)});var par=cards[0].parentNode;cards.forEach(function(c){par.appendChild(c)})},350)});
