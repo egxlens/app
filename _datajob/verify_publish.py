@@ -11,7 +11,9 @@ What it does, in order:
      built for. No stamp, or a stamp from another session, blocks the publish.
   2. Official prices. Every symbol in snap.json EGX_SNAPSHOT_PRICES is compared,
      field by field, with a fresh official EGX market-watch row: close, prev
-     close, high, low, volume, traded value.
+     close, high, low, volume, traded value. In the same pass the snapshot's own
+     row set is checked: breadth may only be counted over rows whose lastTradeDate
+     is the session being published, so a mixed-session count cannot ship.
   3. Zones and picks. For every symbol with a published zone or pick, the daily
      bars are re-fetched and the zone, support, entry, stop, target 1 and the
      reward/risk ratio are recomputed with the same functions the scan uses
@@ -184,6 +186,54 @@ def check_prices(snap, feed, p, universe=None):
         p.tick()
         if sym not in prices:
             p.add('prices', sym, 'in the scan universe but missing from the published prices')
+
+
+# --------------------------------------------------------------------------
+# 2b. one session label, one row set: breadth may only count the session's rows
+# --------------------------------------------------------------------------
+
+BREADTH_KEYS = ('M', 'BREADTH', 'MARKET', 'BREADTH_TODAY', 'SESSION_BREADTH')
+
+
+def _breadth(rows):
+    up = sum(1 for r in rows if (r.get('closePrice') or 0) > (r.get('prevClose') or 0))
+    dn = sum(1 for r in rows if (r.get('closePrice') or 0) < (r.get('prevClose') or 0))
+    return {'traded': len(rows), 'up': up, 'down': dn, 'flat': len(rows) - up - dn}
+
+
+def check_breadth_rows(snap, session, p):
+    """snap.json keeps every symbol it knows about, including rows last traded in an
+    earlier session (2026-12-10: 225 rows, 37 of them stale). A breadth count taken
+    over all rows mixes sessions and is wrong by construction, so any published
+    breadth number must equal the count over the session's own rows."""
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    if not prices or not session:
+        return
+    dated = {}
+    for sym, row in prices.items():
+        p.tick()
+        d = str(row.get('lastTradeDate') or '')[:10]
+        if not d:
+            p.add('breadth', sym, 'no lastTradeDate: its session cannot be known')
+        elif d > session:
+            p.add('breadth', sym, 'dated %s, after the session %s' % (d, session))
+        dated[sym] = d
+    rows = [prices[s] for s, d in dated.items() if d == session and not prices[s].get('carried')]
+    p.tick()
+    if not rows:
+        p.add('breadth', 'session rows', 'no row carries the session %s, so no breadth count can be labelled with it' % session)
+        return
+    want = _breadth(rows)
+    for key in BREADTH_KEYS:
+        block = snap.get(key)
+        if not isinstance(block, dict):
+            continue
+        for f in ('traded', 'up', 'down', 'flat'):
+            if _num(block.get(f)):
+                p.tick()
+                if int(block[f]) != want[f]:
+                    p.add('breadth', '%s.%s' % (key, f),
+                          'published %s, the %s row set gives %s' % (block[f], session, want[f]))
 
 
 # --------------------------------------------------------------------------
@@ -462,13 +512,13 @@ def read_sources(snap, opts, p):
         import scan_sniper as scan
     except Exception as e:
         p.add('source', 'scan_sniper', 'cannot import: %s' % e)
-        return feed, bars
+        return feed, bars, '', set()
     if opts.offline:
         return feed, bars, '', set()
     feed = scan.egx_market_watch() or {}
     if not feed:
         p.add('source', 'market-watch', 'the official feed returned nothing, so no price could be verified')
-        return feed, bars, '', set()
+        return feed, bars, '', set(), '', set()
     syms = sorted(set(list((snap.get('ZONES') or {}).get('z') or {}) +
                       [x.get('sym') for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)]))
     if opts.limit:
@@ -532,6 +582,7 @@ def run(root, opts):
     if '__error__' not in arts['snap']:
         universe = arts['snap'].get('CANDIDATES') or []
         check_prices(arts['snap'], feed, p, universe)
+        check_breadth_rows(arts['snap'], session, p)
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
         check_drop(arts['drop'], feed, p, feed_write)
@@ -596,6 +647,7 @@ def selftest(root):
         session = session_of(a['snap'], feed)
         check_stamps(a, session, p)
         check_prices(a['snap'], feed, p, [])
+        check_breadth_rows(a['snap'], session, p)
         check_levels(a['snap'], bars, p, fetch_missing=True, verify_set=set(bars))
         check_plans(a['snap'], p)
         check_drop(a['drop'], feed, p, feed_write)
@@ -654,6 +706,12 @@ def selftest(root):
             row = pl[k]
             pl[k] = [row[0], row[0] * 1.05, row[2], row[3] if len(row) > 3 else None]
         inject('plan stop pushed above the entry', _plan)
+
+    def _mixed_breadth(a):
+        px = a['snap']['EGX_SNAPSHOT_PRICES']
+        a['snap']['BREADTH'] = _breadth(list(px.values()))
+
+    inject('breadth counted over every row, not the session', _mixed_breadth)
 
     def _old_session(a):
         a['snap']['SNIPER_LAST_DATE'] = '2026-12-08'

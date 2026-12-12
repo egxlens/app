@@ -25,3 +25,29 @@ every frozen stock-page plan, the card and the live log. It re-reads the officia
 market-watch snapshot and the Yahoo daily bars, so it needs network; `--offline` checks
 stamps and arithmetic only, `--selftest` injects faults and proves each one is caught,
 `--json` writes the report.
+
+## verify_breadth.py (one session label, one row set)
+snap.json keeps every symbol it knows about, including rows whose last trade was an
+earlier session (2026-12-10: 225 rows, 37 stale). Counting all of them mixes sessions:
+225 rows give 99/102/24 while the session's own 188 rows give 85/84/19. Every breadth
+number must be counted over the row set of the session it is labelled with.
+
+    python3 _datajob/verify_breadth.py snap.json                     # report both sets
+    python3 _datajob/verify_breadth.py snap.json --expect "188 85 84 19"
+    python3 _datajob/verify_breadth.py snap.json --feed              # also re-read the feed
+
+It fails when a row has no session, a row is dated after the session, the session row
+set is empty, a breadth block inside the snapshot disagrees with the session set, or
+`--expect` (a number read off a screen) disagrees with it. `verify_publish.py` runs the
+same check on every publish, so a mixed-session count cannot ship.
+
+## verify_bars.py also guards the series, not only the date
+A date-only freshness check passes a broken series: ORAS carried 130 zero-volume bars
+at 71.05 and then printed 728 in the session bar. So for every symbol carrying the
+session bar the check now also requires comparable price units (no jump past 1.5x or
+under 0.67x from the bar before it, and the bar before it must agree with snap.json's
+previous close), no run of two or more zero-volume bars immediately before the session
+bar, and the session bar's high and low equal to snap.json's. Symbols failing any of
+these are listed as not chart-eligible in the output and in bars_log.json. Nothing is
+ever rescaled, patched or deleted: a suspect series is flagged, never rewritten.
+`--strict` makes a single not chart-eligible symbol exit non-zero.
