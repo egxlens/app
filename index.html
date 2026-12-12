@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.604ec242c0.js"></script>
+<script src="app.b81544af74.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -966,7 +966,6 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 .egx-home4 .egx-h4-gift i svg{width:17px!important;height:17px!important}
 .egx-home4 .egx-h4-gift b{font-size:8.5px!important;line-height:1!important}
 .egx-sd{cursor:pointer!important;position:relative!important}
-.egx-sd::after{content:"\203A";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.07);color:#b8b1d4;font-size:15px;font-weight:800;line-height:19px;text-align:center;pointer-events:none}
 #egx-liq{position:fixed!important;inset:0!important;z-index:10050!important;display:none;direction:rtl!important;background:#140e1b!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding:calc(60px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;font-family:inherit!important;color:#f6f3f9!important}
 #egx-liq.on{display:block!important}
 #egx-liq .egx-liq-h{font-size:16.5px!important;font-weight:800!important;margin:0 0 4px!important;padding:0!important}
@@ -986,6 +985,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 body.egx-liq-open .egx-backbtn:not(.egx-liq-back){display:none!important}
 .egx-liq-back{z-index:10060!important}
 body.egx-has-back .egx-menu-bar{margin-top:44px!important}
+body.egx-needpad .egx-app{padding-bottom:126px!important}
 .egx-home-fresh{position:fixed!important;left:0!important;right:0!important;bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;top:auto!important;margin:0!important;padding:6px 14px 4px!important;text-align:center!important;font-size:10.5px!important;line-height:1.45!important;color:#a9a2c7!important;background:linear-gradient(180deg,rgba(22,15,30,0),rgba(22,15,30,.94) 55%)!important;z-index:40!important;pointer-events:none!important;white-space:normal!important;overflow:visible!important;display:block!important}
 
 </style>
@@ -1035,6 +1035,7 @@ body.egx-has-back .egx-menu-bar{margin-top:44px!important}
   if(snap&&snap.EGX_SNAPSHOT_PRICES)return done(snap);
   fetch("https://egxlens.github.io/app/snap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){done(j)}).catch(function(){done(null)});
  }
+ setInterval(function(){try{document.body.classList.toggle("egx-needpad",!!document.querySelector(".egx-upd"))}catch(e){}},500);
  document.addEventListener("click",function(e){
   var t=e.target; if(!t||!t.closest)return;
   var sd=t.closest(".egx-sd"); if(!sd)return;
