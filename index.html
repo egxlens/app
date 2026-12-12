@@ -416,7 +416,7 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 </head>
 <body>
 <div id="root"></div>
-<script src="app.f41f749109.js"></script>
+<script src="app.54c07157df.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -942,7 +942,17 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
   if(show){if(!btn.parentNode)document.body.appendChild(btn);}
   else{if(btn.parentNode)btn.parentNode.removeChild(btn);}
  }
- setInterval(function(){try{ensure()}catch(e){}},700);
+ function hideBottom(){
+  [].slice.call(document.querySelectorAll("button")).forEach(function(b){
+   if(b===btn)return;
+   var t=(b.innerText||"").trim();
+   if(t.length<14&&/رجوع/.test(t)){
+    var r=b.getBoundingClientRect();
+    if(r.height>0&&r.top>innerHeight*0.5)b.style.display="none";
+   }
+  });
+ }
+ setInterval(function(){try{ensure();hideBottom()}catch(e){}},250);
  if(document.readyState!=="loading")ensure(); else document.addEventListener("DOMContentLoaded",ensure);
 })();
 </script>
