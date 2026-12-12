@@ -546,11 +546,20 @@ html body .egx-pick .egx-symchip{min-height:26px!important;padding:3px 9px!impor
 html body .egx-pick .egx-pick-grid{margin:4px 0 2px!important;padding:5px 4px!important}
 html body .egx-pick .egx-pick-grid b{font-size:17px!important}
 </style>
+<style id="egx-fit217">
+html body .egx-zf-tile{height:44px!important;width:66px!important;min-width:66px!important;border-radius:14px!important}
+html body .egx-zf-tile em{font-size:14px!important}
+html body .egx-zf-tile b{font-size:8.5px!important}
+html body .egx-zf-tiles{padding:3px 2px!important;margin:0 0 3px!important}
+html body .egx-pick{padding:5px 10px!important;margin-bottom:4px!important}
+html body .egx-pick .egx-pick-grid{margin:3px 0 2px!important;padding:4px 4px!important}
+html body .egx-pick .egx-pick-grid b{font-size:17px!important}
+</style>
 </head>
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.ff36c9b0d6.js"></script>
+<script src="app.78ad22cba8.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1222,21 +1231,5 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 })();
 </script>
 <script>(function(){function fix(){try{var d=document.querySelectorAll("details.egx-why");for(var i=0;i<d.length;i++){if(d[i].querySelector(".egx-ll")&&!d[i].open)d[i].open=true}}catch(e){}}setInterval(fix,500);document.addEventListener("click",function(){setTimeout(fix,120)},true);})();</script>
-<script id="egx-guard213">
-(function(){
- function fix(){try{
-  var els=document.querySelectorAll("body *");
-  for(var i=0;i<els.length;i++){var e=els[i];var cs=getComputedStyle(e);
-   if(cs.position!=="fixed")continue;
-   if(e.classList.contains("egx-tabs")||e.classList.contains("egx-appbar"))continue;
-   var r=e.getBoundingClientRect();
-   if(r.width>18&&r.width<115&&r.height>90&&r.right>innerWidth-26&&r.left>innerWidth-160){e.style.display="none";}
-  }}catch(x){}}
- var t=null;function soon(){clearTimeout(t);t=setTimeout(fix,250)}
- document.addEventListener("DOMContentLoaded",soon);
- try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true})}catch(x){}
- window.addEventListener("resize",soon);setInterval(fix,2500);
-})();
-</script>
 </body>
 </html>
