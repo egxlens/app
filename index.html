@@ -559,7 +559,7 @@ html body .egx-pick .egx-pick-grid b{font-size:17px!important}
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.f38e0272e2.js"></script>
+<script src="app.760fa02e7f.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1231,5 +1231,25 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 })();
 </script>
 <script>(function(){function fix(){try{var d=document.querySelectorAll("details.egx-why");for(var i=0;i<d.length;i++){if(d[i].querySelector(".egx-ll")&&!d[i].open)d[i].open=true}}catch(e){}}setInterval(fix,500);document.addEventListener("click",function(){setTimeout(fix,120)},true);})();</script>
+<script id="egx-tap220">
+(function(){
+ var last=0, lastEl=null;
+ function tileOf(e){ var t=e.target; if(!t||!t.closest) return null; return t.closest(".egx-zf-tile"); }
+ document.addEventListener("pointerdown",function(e){
+  var t=tileOf(e); if(!t) return;
+  var now=Date.now(); if(now-last<600&&lastEl===t) return;
+  last=now; lastEl=t; try{ t.click(); }catch(_){}
+ },true);
+ document.addEventListener("touchstart",function(e){
+  var t=tileOf(e); if(!t) return;
+  var now=Date.now(); if(now-last<600&&lastEl===t) return;
+  last=now; lastEl=t; try{ t.click(); }catch(_){}
+ },{capture:true,passive:true});
+ document.addEventListener("click",function(e){
+  var t=tileOf(e); if(!t) return;
+  var now=Date.now(); if(now-last<600&&lastEl===t){ try{e.preventDefault();e.stopPropagation();}catch(_){} }
+ },true);
+})();
+</script>
 </body>
 </html>
