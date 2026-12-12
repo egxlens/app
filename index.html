@@ -413,11 +413,90 @@ body.egx-fitmode:not(.egx-fitdet) .egx-sd-eod,body.egx-fitmode:not(.egx-fitdet) 
 .egx-tabs button,.egx-tabs a{min-width:0;flex:1 1 0;padding-left:2px;padding-right:2px;font-size:10px!important;letter-spacing:0}
 .egx-tabs button span,.egx-tabs a span{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10px}
 </style>
+
+<style id="v7">
+.egx-appbar{position:fixed!important;transform:none!important;margin:0!important;top:6px!important;left:6px!important;right:6px!important;width:auto!important;height:52px!important;border-radius:15px!important;background:linear-gradient(180deg,#251B47,#1A1233)!important;border:1px solid rgba(150,120,240,.42)!important;box-shadow:0 0 26px rgba(109,79,192,.45),inset 0 1px 0 rgba(205,185,255,.16)!important;display:flex!important;align-items:center!important;padding:0 10px!important;z-index:120!important}
+.egx-appbar .egx-brandbtn{order:1;display:flex!important;align-items:center!important;gap:0!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+.egx-appbar .egx-brand{width:40px!important;height:40px!important;border-radius:50%!important}
+.egx-appbar .egx-title{position:absolute!important;left:0!important;right:0!important;text-align:center!important;font-size:15px!important;font-weight:800!important;pointer-events:none!important;margin:0!important}
+.egx-appbar .v7burger{order:9;margin:0!important;padding:4px!important;background:none!important;border:0!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.egx-appbar .v7burger img{width:26px!important;height:26px!important;display:block}
+.egx-appbar .egx-mkt{display:none!important}
+.v7keep{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;left:-9999px!important;top:-9999px!important}
+.egx-tabs{position:fixed!important;transform:none!important;margin:0!important;bottom:8px!important;left:6px!important;right:6px!important;width:auto!important;border-radius:16px!important;background:linear-gradient(180deg,#2A1F4E,#171029)!important;border:1px solid rgba(150,120,240,.45)!important;box-shadow:0 0 30px rgba(109,79,192,.4),0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(205,185,255,.14)!important;display:flex!important;justify-content:space-around!important;align-items:flex-end!important;padding:8px 4px 12px!important;z-index:120!important};gap:0!important}
+.egx-tabs>button{flex:1!important;background:none!important;border:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;color:#A79EC6!important;font-size:11px!important;font-weight:700!important;position:relative!important;padding:0!important;min-width:0!important;cursor:pointer}
+html body .egx-tabs button svg{display:none!important;width:0!important;height:0!important}
+.egx-tabs>button>span{position:relative;z-index:1}
+.egx-tabs>button::before{content:"";width:29px;height:31px;background-repeat:no-repeat;background-position:center;background-size:contain;position:relative;z-index:1}
+.egx-tabs>button:nth-child(1)::before{background-image:url(v7/nav-market.png)}
+.egx-tabs>button:nth-child(2)::before{background-image:url(v7/nav-portfolio.png)}
+.egx-tabs>button:nth-child(3)::before{background-image:url(v7/nav-home-house.png);width:34px;height:28px}
+.egx-tabs>button:nth-child(4)::before{background-image:url(v7/nav-back.png);height:26px}
+.egx-tabs>button:nth-child(5)::before{background-image:url(v7/nav-stocks.png);width:30px;height:28px}
+.egx-tabs>button:nth-child(6)::before{background-image:url(v7/nav-tools.png);width:30px;height:28px}
+html body .egx-tabs>button.on{background:linear-gradient(180deg,rgba(124,77,224,.34),rgba(76,36,150,.12))!important;border:1px solid rgba(186,148,255,.85)!important;border-radius:17px!important;box-shadow:0 0 18px rgba(140,90,245,.45),inset 0 0 12px rgba(150,100,250,.20)!important}
+html body .egx-tabs>button.egx-backnav{background:none!important;border:0!important;box-shadow:none!important}
+.egx-tabs>button.on{color:#F1E8FF!important;text-shadow:0 0 10px rgba(170,120,255,.55)}
+.egx-tabs>button:nth-child(3).on::before{filter:drop-shadow(0 0 7px rgba(170,120,255,.75))}
+.egx-tabs .egx-backnav{color:#A79EC6!important}
+.egx-pane{padding-bottom:104px!important}
+.v7scrim{position:fixed;inset:0;background:rgba(6,4,14,.62);z-index:130;opacity:0;pointer-events:none;transition:opacity .18s}
+.v7scrim.open{opacity:1;pointer-events:auto}
+.v7drawer{position:fixed;top:0;bottom:0;left:0;width:282px;box-sizing:border-box;z-index:140;background:linear-gradient(180deg,#1A1233,#0E0A1B);border-right:1px solid #3B2D66;box-shadow:14px 0 40px rgba(0,0,0,.6);padding:16px 14px;transform:translateX(-102%);transition:transform .18s ease;font-family:inherit}
+.v7drawer.open{transform:none}
+html body button.egx-backbtn{top:calc(66px + env(safe-area-inset-top,0px))!important;right:10px!important}
+html body .egx-hd{display:none!important}
+html body .egx-appbar .egx-title{display:block!important;font-size:15px!important}
+html body .egx-tabs>button{position:relative!important}
+html body .egx-fit-in{display:none!important}
+html body.egx-fitmode .egx-sd-eod,html body.egx-fitmode .egx-sd-p{display:block!important}
+html body.egx-fitmode .egx-sd-h{display:none!important}
+html body .egx-sd-eod>*:nth-child(n+3){display:none!important}
+html body.egx-fitmode,html.egx-fitmode{overflow-y:auto!important;height:auto!important}
+html body .egx-home.fit1{height:auto!important;max-height:none!important;overflow:visible!important}
+html body .egx-home.fit1>.egx-home-b,html body .egx-home.fit1>.egx-dlbtn,html body .egx-home.fit1>.egx-home-mktsec,html body .egx-home.fit1>.egx-home-f{display:block!important}
+html body .egx-fit-det,html body .egx-home-fresh{display:none!important}
+html body .egx-home-fresh{bottom:100px!important}
+html body .egx-fit-det{margin-bottom:12px!important}
+html body .egx-app{padding-bottom:104px!important}
+
+html body .egx-tabs>button.egx-backnav{display:flex!important}
+.v7savedpage{padding-top:64px}
+.v7dh{display:flex;align-items:center;gap:8px;padding:2px 2px 14px;border-bottom:1px solid rgba(124,91,208,.28);margin-bottom:14px}
+.v7dh div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.v7dh b{color:#EFE9FF;font-size:14px}
+.v7dh small{color:#9B8ACB;font-size:11px}
+.v7th,.v7x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(124,91,208,.35);background:rgba(124,91,208,.12);color:#B9A7F5;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.v7it{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px;border-radius:12px;color:#EFE9FF;font-family:inherit;font-size:15px;font-weight:700;border:1px solid rgba(124,91,208,.28);background:rgba(124,91,208,.10);margin-bottom:9px;cursor:pointer}
+.v7it.on{background:rgba(124,91,208,.24);border-color:#7C5BD0;box-shadow:0 0 16px rgba(124,91,208,.35)}
+.v7ch{color:#9B8ACB;font-size:17px}
+.v7lb{display:flex;align-items:center;gap:8px}
+.v7bd{font-style:normal;background:#E8392F;color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 10px rgba(232,57,47,.6)}
+
+
+html body .egx-duo{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:2px 0 10px!important}
+html body .egx-duo-b{flex:1!important;padding:11px 8px!important;border-radius:14px!important;font-size:13px!important;font-weight:800!important;min-height:0!important}
+html body .v7tile b.v7na{font-size:16px!important;color:#C9BCF0!important}
+html body .v7grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 10px}
+html body .v7tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px 12px;border-radius:18px;border:1px solid rgba(150,120,240,.42);background:linear-gradient(180deg,rgba(56,38,104,.55),rgba(28,18,54,.75));box-shadow:0 0 18px rgba(109,79,192,.22),inset 0 1px 0 rgba(205,185,255,.10);cursor:pointer;font-family:inherit}
+html body .v7tile img{width:84px;height:auto;display:block}
+html body .v7tile b{font-size:30px;font-weight:900;color:#fff;line-height:1}
+html body .v7tile span{font-size:14px;font-weight:800;color:#EFE9FF}
+html body .v7tile.v7gift{grid-column:1 / -1;width:168px;justify-self:center;padding:12px 8px 10px}
+html body .v7tile.v7gift img{width:64px}
+html body .egx-home-logo,html body .egx-home-t,html body .egx-home-s{display:none!important}
+html body #egx-liq{padding-top:calc(104px + env(safe-area-inset-top,0px))!important}
+html body .egx-gated{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+
+details.egx-why:has(.egx-ll)>summary{display:none!important}
+html body .egx-sv{display:none!important}
+html body .v7savedpage .egx-sv{display:block!important}
+</style>
 </head>
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.d5ffa07808.js"></script>
+<script src="app.0a1b2c3d.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -993,7 +1072,7 @@ body.egx-needpad .egx-app{padding-bottom:126px!important}
 .egx-hd{position:fixed!important;top:0!important;left:0!important;right:0!important;height:56px!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;padding:0 14px!important;box-sizing:border-box!important;background:#160f1e!important;border-bottom:1px solid rgba(255,255,255,.07)!important;z-index:9999!important;direction:rtl!important}
 .egx-hd .egx-backbtn{position:static!important;top:auto!important;right:auto!important;height:34px!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.06)!important;color:#efe9ff!important;font:inherit!important;font-size:12.5px!important;font-weight:800!important;line-height:1!important;cursor:pointer!important}
 body.egx-has-back .egx-app{padding-top:58px!important}
-.egx-pane .egx-why{display:none!important}
+.egx-pane .egx-why:not(:has(.egx-ll)){display:none!important}
 .egx-pane .egx-why.egx-why-open{display:block!important}
 #egx-whybox{position:fixed!important;inset:0!important;z-index:10070!important;display:none;align-items:center!important;justify-content:center!important;background:rgba(8,5,12,.72)!important;padding:20px!important;direction:rtl!important}
 #egx-whybox .egx-wb-in{background:#1c1526!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;padding:16px!important;max-width:330px!important;max-height:70vh!important;overflow:auto!important;color:#f1ecfa!important;font-size:12.5px!important;line-height:1.75!important}
@@ -1061,5 +1140,32 @@ body.egx-has-back .egx-app{padding-top:58px!important}
  },true);
 })();
 </script>
+
+<div id="v7scrim" class="v7scrim"></div>
+<div id="v7drawer" class="v7drawer" role="dialog" aria-label="قائمة التطبيق">
+ <div class="v7dh"><div><b>محو أمية المتداولين</b><small>قائمة التطبيق</small></div><button type="button" class="v7th" id="v7theme" aria-label="الوضع الداكن">☾</button><button type="button" class="v7x" id="v7x" aria-label="اقفل">✕</button></div>
+ <button type="button" class="v7it on" id="v7log"><span>السجل</span><span class="v7ch">‹</span></button>
+ <button type="button" class="v7it" id="v7notif"><span class="v7lb">الإشعارات<i class="v7bd" id="v7badge" hidden></i></span><span class="v7ch">‹</span></button>
+ <button type="button" class="v7it" id="v7help"><span>إزاي تستخدم التطبيق</span><span class="v7ch">‹</span></button>
+</div>
+<script>
+(function(){
+ var body=document.body;
+ var DR=document.getElementById('v7drawer'),SC=document.getElementById('v7scrim');
+ function close(){DR.classList.remove('open');SC.classList.remove('open')}
+ window.__v7menu=function(){DR.classList.toggle('open');SC.classList.toggle('open')};
+ function hit(sel){var t=document.querySelector(sel);if(t){t.click();return true}return false}
+ document.getElementById('v7x').onclick=close;
+ document.getElementById('v7scrim').onclick=close;
+ document.getElementById('v7log').onclick=function(){hit('.egx-tabs .v7logbtn');close()};
+ document.getElementById('v7notif').onclick=function(){hit('.egx-appbar .v7nbtn');close()};
+ document.getElementById('v7help').onclick=function(){hit('.egx-appbar .v7hbtn');close()};
+ document.getElementById('v7theme').onclick=function(){hit('.egx-appbar .v7tbtn')};
+ function badge(){var i=document.querySelector(".egx-appbar .v7nbtn i"),b=document.getElementById("v7badge");if(!b)return;var v=(i&&i.textContent.trim())?i.textContent.trim():"";if(b.textContent!==v)b.textContent=v;var hid=(v==="");if(b.hidden!==hid)b.hidden=hid}
+ try{new MutationObserver(badge).observe(body,{subtree:true,childList:true})}catch(e){}
+ badge();setInterval(badge,2000);
+})();
+</script>
+<script>(function(){function fix(){try{var d=document.querySelectorAll("details.egx-why");for(var i=0;i<d.length;i++){if(d[i].querySelector(".egx-ll")&&!d[i].open)d[i].open=true}}catch(e){}}setInterval(fix,500);document.addEventListener("click",function(){setTimeout(fix,120)},true);})();</script>
 </body>
 </html>
