@@ -114,7 +114,7 @@ react-dom/cjs/react-dom.production.min.js:
   function box(label,val,red){ if(val===null) return null;
     var d=document.createElement("div"); d.className="egx-opp-box"+(red?" r":"");
     var i=document.createElement("i"); i.textContent=label;
-    var b=document.createElement("b"); b.textContent=val;
+    var b=document.createElement("b"); b.setAttribute("dir","ltr"); b.style.unicodeBidi="isolate"; b.textContent=val;
     d.appendChild(i); d.appendChild(b); return d; }
   function card(sym,name,boxes,note){
     var c=document.createElement("div"); c.className="egx-opp";
