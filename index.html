@@ -271,9 +271,12 @@ react-dom/cjs/react-dom.production.min.js:
     b.style.cssText="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font-family:inherit;padding:7px 0 5px;cursor:pointer";
     b.addEventListener("click",function(){
       try{
-        var hdr=null, all=document.querySelectorAll("button");
-        for(var i=0;i<all.length;i++){ if(/\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629/.test(all[i].innerText||"") && !(all[i].closest && all[i].closest(".egx-tabs"))){ hdr=all[i]; break; } }
-        if(hdr) hdr.click();
+        var v={};
+        try{ v=JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}"); }catch(e){ v={}; }
+        if(v.tab==="home") return;
+        v.tab="home";
+        sessionStorage.setItem("egx_view_v1",JSON.stringify(v));
+        location.reload();
       }catch(e){}
     });
     nav.insertBefore(b, bs[Math.floor(bs.length/2)]);
