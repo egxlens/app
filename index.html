@@ -485,7 +485,7 @@ html body .v7tile span{font-size:14px;font-weight:800;color:#EFE9FF}
 html body .v7tile.v7gift{grid-column:1 / -1;width:168px;justify-self:center;padding:12px 8px 10px}
 html body .v7tile.v7gift img{width:64px}
 html body .egx-home-logo,html body .egx-home-t,html body .egx-home-s{display:none!important}
-html body #egx-liq{padding-top:calc(104px + env(safe-area-inset-top,0px))!important}
+html body #egx-liq{padding-top:calc(104px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
 html body .egx-gated{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
 
 details.egx-why:has(.egx-ll)>summary{display:none!important}
@@ -577,7 +577,7 @@ html body .egx-save-btn{
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.ca81fd77ad.js"></script>
+<script src="app.b5b3f8be55.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1213,6 +1213,7 @@ body.egx-has-back .egx-app{padding-top:58px!important}
   if(snap&&snap.EGX_SNAPSHOT_PRICES)return done(snap);
   fetch("https://egxlens.github.io/app/snap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){done(j)}).catch(function(){done(null)});
  }
+ try{window.__egxLiqOpen=open;}catch(e){}
  setInterval(function(){try{document.body.classList.toggle("egx-needpad",!!document.querySelector(".egx-upd"))}catch(e){}},500);
  setInterval(function(){try{var u=document.querySelector(".egx-upd");if(u&&!u.querySelector(".egx-why-btn")){var bt=document.createElement("button");bt.type="button";bt.className="egx-why-btn";bt.textContent="ليه؟";bt.addEventListener("click",function(ev){ev.stopPropagation();try{var w=document.querySelector(".egx-pane .egx-why")||document.querySelector(".egx-why");var txt="";txt=txt.split("\n").map(function(s){return s.trim()}).filter(function(s){return s&&!/^آخر تحديث/.test(s)&&s!=="ليه؟"}).join(" ");if(!txt)txt="الأرقام بتتحدّث بعد إغلاق كل جلسة تداول (الأحد للخميس). اللي بتشوفه دلوقتي من آخر جلسة مقفولة، وبيتغيّر لوحده أول ما التحديث يخلص.";var box=document.getElementById("egx-whybox");if(!box){box=document.createElement("div");box.id="egx-whybox";box.innerHTML="<div class=\"egx-wb-in\"><b>ليه آخر تحديث؟</b><p></p><button type=\"button\">تمام</button></div>";box.addEventListener("click",function(e){if(e.target===box)box.style.display="none"});box.querySelector("button").addEventListener("click",function(){box.style.display="none"});document.body.appendChild(box)}box.querySelector("p").textContent=txt;box.style.display="flex"}catch(e){}});u.appendChild(bt)}}catch(e){}},700);
  document.addEventListener("click",function(e){
@@ -1250,6 +1251,24 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 })();
 </script>
 <script>(function(){function fix(){try{var d=document.querySelectorAll("details.egx-why");for(var i=0;i<d.length;i++){if(d[i].querySelector(".egx-ll")&&!d[i].open)d[i].open=true}}catch(e){}}setInterval(fix,500);document.addEventListener("click",function(){setTimeout(fix,120)},true);})();</script>
+<script id="egx-liqroute254">
+(function(){
+ function isLiq(b){try{return /\u0627\u0644\u0633\u064a\u0648\u0644\u0629/.test((b.innerText||""))}catch(e){return false}}
+ document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest(".egx-duo-b");if(!b||!isLiq(b))return;
+  if(typeof window.__egxLiqOpen!=="function")return;
+  e.preventDefault();e.stopPropagation();
+  try{window.__egxLiqOpen()}catch(err){}
+ },true);
+ function clean(){try{
+   var g=document.querySelectorAll(".egx-duo-ov .egx-gt");
+   for(var i=0;i<g.length;i++){if(g[i].parentNode)g[i].parentNode.removeChild(g[i]);}
+ }catch(e){}}
+ setInterval(clean,600);
+ if(document.readyState!=="loading")clean();else document.addEventListener("DOMContentLoaded",clean);
+})();
+</script>
 <script id="egx-homeads225">
 (function(){
  function run(){
