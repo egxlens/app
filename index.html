@@ -514,6 +514,15 @@ html body .egx-state,html body .egx-home-b,html body .egx-sharia-line,html body 
  border:1px solid #33285a!important;border-radius:14px!important;
  box-shadow:0 2px 10px rgba(5,2,15,.35)!important;
 }
+
+html body .egx-tr-wrap,html body .egx-tr-slot,html body .egx-pick.egx-plan>div,html body .egx-eg-card{
+ background:linear-gradient(160deg,#1a1233,#120c22)!important;
+ border:1px solid #33285a!important;border-radius:14px!important;
+ box-shadow:0 2px 10px rgba(5,2,15,.35)!important;
+}
+html body .egx-pick.egx-plan b,html body .egx-tr-slot b{color:#f2c75c!important}
+html body .egx-pick.egx-plan i,html body .egx-tr-slot i,html body .egx-tr-wrap small{color:#a9a2c7!important}
+html body .egx-hero .egx-px2,html body .egx-hero b[data-keyfig]{color:#f2c75c!important}
 </style>
 </head>
 <body>
@@ -1561,5 +1570,29 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 })();
 </script>
 
+<script id="egx-cardlang-js">
+(function(){
+  function paint(){
+    try{
+      var hero=document.querySelector(".egx-hero"); if(!hero) return;
+      var best=null,bf=0;
+      var cands=hero.querySelectorAll("b,strong,span,div");
+      for(var i=0;i<cands.length;i++){
+        var el=cands[i];
+        if(el.children.length) continue;
+        var t=(el.textContent||"").trim();
+        if(!/^[0-9][0-9.,]*$/.test(t)) continue;
+        var fs=parseFloat(getComputedStyle(el).fontSize)||0;
+        if(fs>bf){bf=fs;best=el}
+      }
+      if(best&&bf>=26){best.setAttribute("data-keyfig","1");best.style.color="#f2c75c"}
+    }catch(e){}
+  }
+  var t=null;function q(){clearTimeout(t);t=setTimeout(paint,150)}
+  if(document.readyState!=="loading")q();else document.addEventListener("DOMContentLoaded",q);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(paint,1800);
+})();
+</script>
 </body>
 </html>
