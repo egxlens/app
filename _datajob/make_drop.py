@@ -13,7 +13,7 @@ H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
 WATCH = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
 STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
 
-GIFTS_ENABLED = False     # Ahmed, 9 Dec 13:40: stop the gifts. The ledger file keeps the history.
+GIFTS_ENABLED = True      # Ahmed, 13 Dec 12:23: the gift is back, computed automatically every run.
 ZONE_ABOVE = 1.08        # a gift may sit at most 8% above the top of its zone (same limit the app uses)
 MIN_VALUE = 5e6          # today's turnover floor for the drop list
 MAX_CHG = 5.0            # already up more than this: excluded
@@ -478,6 +478,9 @@ def main():
                 px = float(px)
                 if not (z[0] <= px <= z[1] * ZONE_ABOVE):
                     continue
+                chg = it.get('chgPer')
+                if chg is None or chg > MAX_CHG or chg < MIN_CHG:
+                    continue   # already up more than 5% today, or falling hard: not the gift
                 pl = PL.get(su) or {}
                 spec = pl.get('spec') or []
                 swing = pl.get('swing') or []
@@ -489,8 +492,8 @@ def main():
                     tgt = float(swing[3])
                 elif len(swing) > 2 and swing[2]:
                     tgt = float(swing[2])
-                if not stop or not tgt or not (stop < px < tgt):
-                    continue
+                if not (stop and tgt and stop < px < tgt):
+                    stop = tgt = None   # no usable plan: the gift still stands, shown without one
                 key = (0 if px <= z[1] else 1, -float(v))
                 if best is None or key < best[0]:
                     best = (key, su, it, px, z, stop, tgt, sec['s'], float(v))
@@ -504,7 +507,9 @@ def main():
                 return {'sym': su, 'name': it.get('nameA') or it.get('name') or '', 'sector': sname,
                         'px': round(px, 3), 'ez': [round(float(z[0]), 3), round(float(z[1]), 3)],
                         'obs_at': obs, 'session': today if rolled else (sn_.get('date') or ''),
-                        'stop': round(stop, 3), 'target': round(tgt, 3), 'val': round(vv)}
+                        'stop': round(stop, 3) if stop else None,
+                        'target': round(tgt, 3) if tgt else None,
+                        'chg': round(float(it.get('chgPer') or 0), 2), 'val': round(vv)}
         return None
 
     # live quotes for the app's price display: symbol -> [last price, previous close].
