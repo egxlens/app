@@ -80,7 +80,7 @@ def main():
               'session', g.get('entry_session'), 'observed', g.get('entry_at'))
     os.replace(tmp, out)
     json.dump(d, open(out, 'w', encoding='utf8'), ensure_ascii=False)
-    print('held gift:' if held else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [g['sym']] if g else [])
+    print('held gift:' if (held or held_day) else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [g['sym']] if g else [])
     print('PUBLISH')
 
 
