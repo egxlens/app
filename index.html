@@ -198,13 +198,8 @@ react-dom/cjs/react-dom.production.min.js:
     if(!secs.length) return;
     for(var i=0;i<secs.length;i++){
       var sec=secs[i];
-      if(!sec.querySelector(".egx-pick") && sec.getAttribute("data-exp")!=="1"){
-        sec.setAttribute("data-exp","1");
-        var h=sec.querySelector(".egx-sn-sech");
-        if(h){ try{ h.click(); }catch(e){} }
-      }
       var hd=sec.querySelector(".egx-sn-sech");
-      if(hd) hd.style.display="none";
+      if(hd && hd.style.display==="none") hd.style.display="";
     }
     var intro=pane.querySelector(".egx-sec-intro");
     if(intro) intro.style.display="none";
