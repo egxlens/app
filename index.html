@@ -604,7 +604,7 @@ html body .egx-save-btn{
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.8501753eb2.js"></script>
+<script src="app.a5a29ca2b0.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1278,6 +1278,49 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 })();
 </script>
 <script>(function(){function fix(){try{var d=document.querySelectorAll("details.egx-why");for(var i=0;i<d.length;i++){if(d[i].querySelector(".egx-ll")&&!d[i].open)d[i].open=true}}catch(e){}}setInterval(fix,500);document.addEventListener("click",function(){setTimeout(fix,120)},true);})();</script>
+<script id="egx-pindduo256">
+(function(){
+ var spacer=null;
+ function hdH(){try{
+  var sel=[".egx-brandbtn",".egx-hd",".egx-top",".egx-hdr","header"],best=0;
+  for(var i=0;i<sel.length;i++){var e=document.querySelector(sel[i]);if(!e)continue;
+   var r=e.getBoundingClientRect(),b=Math.round(r.bottom);
+   if(b<20){b=Math.round(r.height)}
+   if(b>best)best=b;}
+  return best>=20?best:62;
+ }catch(e){return 62}}
+ function run(){try{
+  var d=document.querySelector(".egx-pane .egx-duo");
+  if(!d){if(spacer&&spacer.parentNode)spacer.parentNode.removeChild(spacer);spacer=null;return}
+  if(d.__egxNat===undefined)d.__egxNat=d.offsetTop;
+  var nat=d.__egxNat, top=hdH();
+  if(d.style.position!=="fixed"){
+   var box=d.getBoundingClientRect();
+   if(box.top>top+1)return;
+   if(!spacer){spacer=document.createElement("div");spacer.className="egx-duo-spacer"}
+   spacer.style.height=Math.round(box.height)+"px";
+   if(!spacer.parentNode)d.parentNode.insertBefore(spacer,d);
+   d.style.position="fixed";d.style.top=top+"px";d.style.left="0";d.style.right="0";d.style.zIndex="31";
+   d.style.margin="0";d.style.borderRadius="0";d.style.boxShadow="0 8px 16px -8px #000d";
+  }else{
+   if(top>0)d.style.top=top+"px";
+   var back=false;
+   if(spacer){var sp=spacer.getBoundingClientRect();back=sp.top>top+1}
+   if(back){
+    d.style.position="";d.style.top="";d.style.left="";d.style.right="";d.style.zIndex="";d.style.margin="";d.style.borderRadius="";d.style.boxShadow="";
+    if(spacer&&spacer.parentNode)spacer.parentNode.removeChild(spacer);
+   }
+  }
+ }catch(e){}}
+ var raf=0;
+ function q(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;run()})}
+ window.addEventListener("scroll",q,{passive:true});
+ window.addEventListener("resize",q);
+ setInterval(run,900);
+ if(document.readyState!=="loading")run();else document.addEventListener("DOMContentLoaded",run);
+})();
+</script>
+
 <script id="egx-poscard255">
 (function(){
  var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
