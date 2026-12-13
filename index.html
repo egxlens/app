@@ -1455,14 +1455,20 @@ body.egx-has-back .egx-app{padding-top:58px!important}
 .egx-tips-v{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;flex:none}
 .egx-tips-v.ok{background:rgba(61,220,151,.15);border:1px solid rgba(61,220,151,.5);color:#3ddc97}
 .egx-tips-v.no{background:rgba(255,123,123,.14);border:1px solid rgba(255,123,123,.45);color:#ffb3b3}
+.egx-tips-src{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(160,140,255,.12);border:1px solid rgba(160,140,255,.4);color:#c3a9ff;flex:none}
 .egx-tips-e{font-size:11.5px;color:#8f88ab;padding:6px 2px 2px}
 </style>
 <script id="egx-tips-sec">
 (function(){
-  var SKIP_PICKS=true;
+  var SKIP_PICKS=false;
   var DATA=null, BUILT=false;
   function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
   function f2(n){return (Math.round(Number(n)*100)/100).toFixed(2)}
+  function pkOf(sym,s){
+    var arr=[].concat(s.SNIPER_PICKS||[],s.SNIPER_INV||[],s.SNIPER_INV_NEAR||[]);
+    for(var i=0;i<arr.length;i++){if(arr[i]&&arr[i].sym===sym)return arr[i]}
+    return null;
+  }
   function pickSet(s){
     var out={},arr=[].concat(s.SNIPER_PICKS||[],s.SNIPER_INV||[],s.SNIPER_INV_NEAR||[]);
     for(var i=0;i<arr.length;i++){if(arr[i]&&arr[i].sym)out[arr[i].sym]=1}
@@ -1485,8 +1491,18 @@ body.egx-has-back .egx-app{padding-top:58px!important}
     var d2=el("div");d2.appendChild(el("i",null,"آخر إغلاق"));
     var _cb=el("b","p",z?f2(z[2]):"—");_cb.setAttribute("dir","ltr");d2.appendChild(_cb);g.appendChild(d2);
     c.appendChild(g);
+    var pk=pkOf(t.sym,s);
     var r=el("div","egx-tips-r");
-    if(plans){
+    if(pk){
+      var g2=el("div","egx-tips-g");
+      var cells=[["دخول",pk.entry],["وقف",pk.stop],["هدف",pk.t1]];
+      for(var ci=0;ci<cells.length;ci++){
+        var dd=el("div");dd.appendChild(el("i",null,cells[ci][0]));
+        var bb=el("b",cells[ci][0]==="دخول"?"":"p",cells[ci][1]!=null?f2(cells[ci][1]):"—");
+        bb.setAttribute("dir","ltr");dd.appendChild(bb);g2.appendChild(dd);
+      }
+      c.appendChild(g2);
+    }else if(plans){
       var p=plans.spec||plans.swing||plans.inv||null;
       r.appendChild(el("span",null,"وقف "));
       var _sb=el("b",null,p?f2(p[1]):"—");_sb.setAttribute("dir","ltr");r.appendChild(_sb);
@@ -1495,9 +1511,10 @@ body.egx-has-back .egx-app{padding-top:58px!important}
     }else{
       r.appendChild(el("span",null,"مفيش خطة دخول النهاردة"));
     }
-    c.appendChild(r);
+    if(r.childNodes.length)c.appendChild(r);
     var v=el("div","egx-tips-r");
     var vd=(t.verdict||{});
+    if(pk)v.appendChild(el("span","egx-tips-src","من قايمة القناص"));
     v.appendChild(el("span","egx-tips-v "+(vd.pass?"ok":"no"),vd.pass?"يعدّي":"ما يعدّيش"));
     if(vd.reason)v.appendChild(el("span",null,vd.reason));
     c.appendChild(v);
@@ -1510,7 +1527,7 @@ body.egx-has-back .egx-app{padding-top:58px!important}
     if(old){panel.appendChild(old);return}
     var s=snap(), ps=SKIP_PICKS?pickSet(s):{};
     var rows=(DATA.tips||[]).filter(function(t){
-      if(!t||!t.sym||ps[t.sym])return false;
+      if(!t||!t.sym||(ps&&ps[t.sym]))return false;
       var z=((s.ZONES||{}).z||{})[t.sym];
       return !!(z&&z[1]>z[0]);
     });
