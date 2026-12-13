@@ -512,7 +512,7 @@ html body .egx-tabs>.v7keep{position:absolute!important;left:-9999px!important;w
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.d85b3db646.js"></script>
+<script src="app.2fba243427.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -666,7 +666,7 @@ html body .egx-tabs>.v7keep{position:absolute!important;left:-9999px!important;w
   function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
   function bucketOf(sym){try{var s=snap(),a=[].concat(s.SNIPER_PICKS||[],s.SNIPER_INV||[],s.SNIPER_INV_NEAR||[]);for(var i=0;i<a.length;i++){if(a[i]&&a[i].sym===sym)return a[i].bucket}}catch(e){}return null}
   function bandOf(sym){try{var s=snap(),z=(s.ZONES||{}).z||{},px=s.EGX_SNAPSHOT_PRICES||{},v=z[sym];
-    if(!v||!(v[1]>v[0]))return null;var p=(px[sym]||{}).closePrice||v[2];if(!(p>0))return null;
+    if(!v||!(v[1]>v[0]))return null;var p=(function(){try{var _q=window.__egxQ&&window.__egxQ.q&&window.__egxQ.q[sym];if(_q&&_q[0]>0&&_q[1]>0)return _q[0]}catch(_e){}return (px[sym]||{}).closePrice||v[2]})();if(!(p>0))return null;
     if(p>=v[0]*0.995&&p<=v[1]*1.005)return "in";if(p>v[1]*1.2)return "far";return p>v[1]?"above":"below"}catch(e){return null}}
   function touchOf(sym){try{var s=snap(),T=s.TOUCH&&s.TOUCH.t;if(!T)return null;var x=T[sym];return x&&x.today?x:null}catch(e){return null}}
   function symOf(c){var e=c.querySelector(".egx-symchip-s");if(e&&e.textContent.trim())return e.textContent.trim().toUpperCase();var b=c.querySelector(".egx-mrow-h b");if(b&&b.textContent.trim())return b.textContent.trim().toUpperCase();return null}
@@ -711,6 +711,7 @@ html body .egx-tabs>.v7keep{position:absolute!important;left:-9999px!important;w
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   setInterval(deco,1500);
   window.addEventListener("egx-snap",q);
+  window.addEventListener("egx-q",q);
 })();
 </script>
 <script id="egx-fit1-js">
@@ -721,7 +722,7 @@ html body .egx-tabs>.v7keep{position:absolute!important;left:-9999px!important;w
     try{var s=snap(),z=(s.ZONES||{}).z||{},px=s.EGX_SNAPSHOT_PRICES||{},h=window.__egxIsHalal,n=0;
       (s.SNIPER_PICKS||[]).forEach(function(p){var v=z[p.sym];if(!v||!(v[1]>v[0]))return;
         if(typeof h==="function"&&h(p.sym)!==!0)return;
-        var q=(px[p.sym]||{}).closePrice||v[2];if(q>=v[0]*0.995&&q<=v[1]*1.005)n++});return n}catch(e){return null}}
+        var q=(function(){try{var _l=window.__egxQ&&window.__egxQ.q&&window.__egxQ.q[p.sym];if(_l&&_l[0]>0&&_l[1]>0)return _l[0]}catch(_e){}return (px[p.sym]||{}).closePrice||v[2]})();if(q>=v[0]*0.995&&q<=v[1]*1.005)n++});return n}catch(e){return null}}
   function goTab(){
     try{var nav=document.querySelector(".egx-tabs");if(!nav)return;
       var b=[].slice.call(nav.querySelectorAll("button,a")).filter(function(x){return /\u0627\u0644\u0642\u0646\u0627\u0635/.test(x.innerText||"")})[0];
