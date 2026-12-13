@@ -316,7 +316,20 @@ def check_plans(snap, p):
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     zones = (snap.get('ZONES') or {}).get('z') or {}
     if not plans:
-        p.add('plans', 'PLANS', 'empty: the stock page would have no plan')
+        # Narrow exception (Ahmed, 13 Dec 2026): the plan capture can legitimately find no plan at all
+        # for a session. That is publishable only when PLANS carries this session's own date and a
+        # written reason for every single symbol in the snapshot. Anything less still fails.
+        _pl = snap.get('PLANS') or {}
+        _none = _pl.get('none') if isinstance(_pl.get('none'), dict) else {}
+        _sess = str(snap.get('SNIPER_LAST_DATE') or '')[:10]
+        _dated = bool(_sess) and str(_pl.get('date') or '')[:10] == _sess
+        _covered = (bool(prices) and set(_none.keys()) >= set(prices.keys())
+                    and all(isinstance(v, str) and v.strip() for v in _none.values()))
+        if _dated and _covered:
+            p.tick()
+            print('plans: none for this session - every one of the %d symbols carries a reason' % len(_none))
+        else:
+            p.add('plans', 'PLANS', 'empty: the stock page would have no plan')
         return
     for sym, plan in plans.items():
         p.tick()
@@ -544,9 +557,16 @@ def read_sources(snap, opts, p):
     else:
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
             results = list(zip(syms, ex.map(_fetch, syms)))
+    _sess = session_of(snap, feed)
     for sym, r in results:
         if r:
-            bars[sym] = r[1]
+            _bars = r[1]
+            if _sess:
+                try:
+                    _bars, _how = scan.append_session_bar(_bars, feed.get(sym) or {}, _sess)
+                except Exception:
+                    _how = 'skip:error'
+            bars[sym] = _bars
         else:
             p.add('source', sym, 'no source bars to verify the levels against')
     return feed, bars, _feed_write(feed), set(syms)

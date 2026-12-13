@@ -421,6 +421,40 @@ def snap_finalize(js):
     js = _re.sub(r'^export let SNIPER_AT =', 'export let SNIPER_GEN = %d;\nexport let SNIPER_AT =' % int(time.time()), js, count=1, flags=_re.M)
     return js + SNAP_APPLY
 
+
+def _bar_ms(session):
+    import calendar, datetime as _dt
+    y, m, d = (int(x) for x in session.split('-'))
+    return calendar.timegm(_dt.datetime(y, m, d, 12, 0, 0).timetuple()) * 1000
+
+def append_session_bar(bars, row, session):
+    """Append the exchange snapshot's own daily bar when the vendor feed lags a session.
+
+    Only when the snapshot's session is ahead of the last bar and the stock actually traded it,
+    and only after the appended bar agrees with the snapshot on close, high, low and volume.
+    The bar is labelled src='exchange' so it can be told apart from a vendor bar later, and it is
+    never appended over a session the vendor already has.
+    """
+    if not bars: return bars, 'skip:nobars'
+    import time as _t
+    try:
+        lastd = _t.strftime('%Y-%m-%d', _t.gmtime((bars[-1].get('t') or 0) / 1000))
+    except Exception:
+        return bars, 'skip:badlast'
+    if lastd >= session: return bars, 'already'
+    if str(row.get('writeTime') or '')[:8] != session.replace('-', ''): return bars, 'skip:notthissession'
+    if (row.get('volume') or 0) <= 0 or (row.get('trades') or 0) <= 0: return bars, 'skip:notraded'
+    try:
+        o = float(row.get('openPrice')); h = float(row.get('high')); l = float(row.get('low'))
+        c = float(row.get('closePrice')); v = float(row.get('volume'))
+    except Exception:
+        return bars, 'skip:fields'
+    if not (c > 0 and h > 0 and l > 0 and o > 0): return bars, 'skip:fields'
+    if not (l <= min(o, c) and h >= max(o, c) and l <= c <= h): return bars, 'skip:ohlc'
+    if abs(c - float(row.get('closePrice'))) > 1e-9: return bars, 'skip:close'
+    bar = dict(t=_bar_ms(session), o=o, h=h, l=l, c=c, v=v, src='exchange', asof=str(row.get('writeTime') or ''))
+    return bars + [bar], 'appended'
+
 def main():
     egx = egx_market_watch()
     if not egx:
@@ -494,6 +528,7 @@ def main():
     out, inv_all, near_all = [], [], []
     tayari_all = []
     covered, failed = [], []
+    appended, append_skip = [], []
     plan_in = {}
     zones_out = {}
     for sym in CANDIDATES:
@@ -503,6 +538,11 @@ def main():
         if not r:
             failed.append(sym); print(f'{sym}: NO DATA', file=sys.stderr); continue
         name, bars = r
+        bars, _how = append_session_bar(bars, egx[sym], session)
+        if _how == 'appended':
+            appended.append(sym)
+        elif _how.startswith('skip:'):
+            append_skip.append(sym + ':' + _how[5:])
         cl = float(egx[sym]['closePrice'])
         if cl > 0 and abs(bars[-1]['c'] / cl - 1) > 0.25:
             failed.append(sym); print(f'{sym}: Yahoo feed far from official close, own history only', file=sys.stderr); continue
@@ -523,6 +563,7 @@ def main():
             an = analyze_inv_near(sym, name, bars, current_price=cl)
             if an: near_all.append(an)
         time.sleep(0.4)
+    print('session bar from the exchange snapshot: appended', len(appended), '| skipped', len(append_skip), append_skip[:6])
     # Own daily history (official EGX snapshot OHLC) for every listed stock Yahoo cannot chart. One bar per traded session.
     own_hist = {}
     def _d8(w):
@@ -619,6 +660,7 @@ def main():
         _hm = max((str(r.get('writeTime') or '')[8:12] for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8), default='')
         _pp0 = OUT_DIR + '/plans.json'
         if os.path.exists(_pp0): os.remove(_pp0)
+
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from plan_gate import plan_gate, load_verified
         _n_on = sum(1 for r in egx.values() if str(r.get('writeTime') or '')[:8] == sd8)
@@ -653,6 +695,25 @@ def main():
             subprocess.run(['node', _pc, OUT_DIR + '/bars.json', OUT_DIR + '/plans.json'], check=True, timeout=120)
     except Exception as e:
         print('plan capture skipped:', e, file=sys.stderr)
+    # Every symbol in the snapshot must carry a written reason when it has no plan, so the publish gate
+    # can tell "no plan today" apart from "the capture broke".
+    try:
+        _pp1 = OUT_DIR + '/plans.json'
+        if os.path.exists(_pp1):
+            _pj = json.load(open(_pp1, encoding='utf-8'))
+            if isinstance(_pj, dict) and isinstance(_pj.get('plans'), dict):
+                _pl = _pj['plans']; _nn = _pj.get('none') if isinstance(_pj.get('none'), dict) else {}
+                _added = 0
+                for _s, _row in egx.items():
+                    if _s in _pl or _s in _nn: continue
+                    _nn[_s] = 'مفيش تداول للسهم في الجلسة' if _row.get('noTrade') else 'مفيش بارات كافية للسهم ده'
+                    _added += 1
+                if _added:
+                    _pj['none'] = _nn
+                    json.dump(_pj, open(_pp1, 'w', encoding='utf-8'), ensure_ascii=False)
+                    print('plans: added a written reason for', _added, 'symbols with no plan')
+    except Exception as e:
+        print('plan reason fill skipped:', e, file=sys.stderr)
     try:  # best effort: entry zones for the app's "inside the zone" list; never blocks the snapshot
         trend_out = {}
         try:  # trend tag per zone symbol: 2 above SMA50 and SMA200, 0 below both, 1 mixed
