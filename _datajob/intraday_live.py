@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """Refresh live.json from the feed, next to the intraday drop job.
 
-Never blocks the drop publish: any failure prints LIVE FAIL and exits 0, so the
-caller keeps whatever live.json is already published. When the feed build fails
-for any reason, the file is rebuilt from the drop.json this same run already
-published (same feed rows, same write time), so prices keep moving instead of
-freezing because one row could not be checked. Writes live.json only when the
-feed actually moved, so the repo gets one commit per real change, not one per
-run.
+This is the publisher for live.json: the same intraday job that refreshes
+drop.json runs it, every five minutes, so no scheduled workflow is needed. It
+never blocks the drop publish: any failure prints LIVE FAIL and exits 0, so the
+caller keeps whatever live.json is already published, and a failed feed build
+is retried once before that verdict. Writes live.json only when the feed
+actually moved, so the repo gets one commit per real change, not one per run.
 
 usage: intraday_live.py [live.json]
 prints: LIVE PUBLISH <src_write> n=<n> | LIVE SKIP | LIVE FAIL <reason>
 """
-import datetime, json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'live.json'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,54 +49,12 @@ def from_feed(out):
         return 'LIVE FAIL parse %s' % e
 
 
-def from_drop(out):
-    """Fallback: rebuild live.json from the drop.json this run already published."""
-    try:
-        d = json.load(open('drop.json', encoding='utf-8'))
-    except Exception as e:
-        return 'LIVE FAIL fallback: drop.json unreadable (%s)' % e
-    q = d.get('q') or {}
-    sw = str(d.get('src_write') or '')
-    if not d.get('live') or len(q) < 150 or len(sw) != 12:
-        return 'LIVE FAIL fallback: drop not live (live=%r q=%d)' % (d.get('live'), len(q))
-    prices = {}
-    for sym, pair in q.items():
-        try:
-            p, pv = float(pair[0]), float(pair[1])
-        except Exception:
-            continue
-        if p > 0 and pv > 0:
-            prices[sym + '.CA'] = {'p': p, 'prev': pv, 'chg': round((p - pv) / pv * 100.0, 2)}
-    data = {
-        'v': 1, 'live': True, 'src_write': sw, 'q': q,
-        'at': '%s-%s-%sT%s:%s' % (sw[0:4], sw[4:6], sw[6:8], sw[8:10], sw[10:12]),
-        'gen': datetime.datetime.now().strftime('%Y-%m-%dT%H:%M'),
-        'status': str(d.get('status') or 'Open'), 'lag': d.get('src_lag_min'),
-        'n': len(prices), 'prices': prices, 'gen_src': 'drop',
-    }
-    sys.path.insert(0, HERE)
-    try:
-        import verify_live
-        prev = None
-        try:
-            prev = json.load(open(out, encoding='utf-8'))
-        except Exception:
-            pass
-        fails, notes = verify_live.check(data, prev=prev, bars=verify_live.load_bars())
-        for m in notes:
-            print('fallback gate note: ' + m)
-        if fails:
-            return 'LIVE FAIL fallback gate: %s' % '; '.join(fails[:3])
-    except Exception as e:
-        return 'LIVE FAIL fallback gate %s' % e
-    return save(out, data)
-
-
 def main():
     res = from_feed(OUT)
-    print(res)
     if res.startswith('LIVE FAIL'):
-        print(from_drop(OUT))
+        print('retry after: ' + res)
+        res = from_feed(OUT)
+    print(res)
 
 
 if __name__ == '__main__':
