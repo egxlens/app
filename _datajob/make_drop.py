@@ -13,6 +13,25 @@ H = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json',
 WATCH = 'https://beta.egx.com.eg/api/bff/egx/market-watch?Page=1&PageSize=400&SortBy=value&SortDescending=true'
 STATUS = 'https://beta.egx.com.eg/api/bff/egx/market-status'
 
+def _carry_gift(prev_path, today):
+    """After the close the gift is not re-picked (it is an intraday, unmoved-leader
+    pick), so carry the gift already chosen during this same session instead of
+    dropping it: Ahmed's rule is that the stock sits inside the gift box
+    (\u00ab\u0627\u0644\u0633\u0647\u0645 \u062c\u0648 \u0639\u0644\u0628\u0647 \u0627\u0644\u0647\u062f\u064a\u0647\u00bb). The app re-checks that the
+    carried gift still sits in its entry zone before showing it, and the object keeps
+    its own session and observation time. Same session only, never yesterday's."""
+    try:
+        if not prev_path or not os.path.exists(prev_path):
+            return None
+        prev = json.load(open(prev_path, encoding='utf8')) or {}
+        g = prev.get('gift')
+        if g and g.get('sym') and str(prev.get('date') or '')[:10] == str(today)[:10]:
+            print('gift carried from this session:', g.get('sym'), g.get('px'), g.get('obs_at'))
+            return g
+    except Exception as _e:
+        print('gift carry skipped:', _e)
+    return None
+
 GIFTS_ENABLED = True      # Ahmed, 13 Dec 12:23: the gift is back, computed automatically every run.
 ZONE_ABOVE = 1.08        # a gift may sit at most 8% above the top of its zone (same limit the app uses)
 MIN_VALUE = 5e6          # today's turnover floor for the drop list
@@ -559,7 +578,7 @@ def main():
         'sector_hist': hist,
         'top': top_out,
         'picks': picks,
-        'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else None),
+        'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else _carry_gift(prev_path, today)),
         'eod': eod,
         'q': quotes,
     }
