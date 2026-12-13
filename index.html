@@ -168,25 +168,39 @@ react-dom/cjs/react-dom.production.min.js:
       }
     }
     if(!doneHome){
-      var home=document.querySelector(".egx-home");
-      if(home&&document.querySelector(".egx-tabs")&&!document.getElementById("egxOpps")){
+      var pane=document.querySelector(".egx-pane");
+      if(pane&&document.querySelector(".egx-tabs")&&!document.getElementById("egxOpps")){
         var el=build(snap);
         if(el.children.length){
-          var anchor=null;
-          for(var i=0;i<home.children.length;i++){ if(String(home.children[i].className||"").indexOf("egx-subs-pill")>=0){ anchor=home.children[i]; break; } }
-          if(anchor&&anchor.nextSibling) home.insertBefore(el,anchor.nextSibling); else home.insertBefore(el,home.firstChild);
+          el.style.margin="6px 6px 9px";
+          pane.insertBefore(el,pane.firstChild);
         }
         doneHome=true;
       }
     }
   }
   var snap=null;
-  fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j}).catch(function(){});
   var n=0, t=setInterval(function(){
     n++;
-    tryInsert(snap);
-    if((doneHome&&doneSub)||n>240) clearInterval(t);
+    try{ tryInsert(snap); }catch(e){}
+    if(n>400) clearInterval(t);
   },250);
+  try{
+    if(typeof fetch==="function"){
+      fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j; tryInsert(snap);}).catch(function(){});
+    }
+  }catch(e){}
+  try{
+    if(typeof MutationObserver==="function"){
+      var mo=new MutationObserver(function(){
+        var w=document.getElementById("egxOpps"), ws=document.getElementById("egxOppsSub");
+        if(!ws && document.querySelector(".egx-sub")){ doneSub=false; }
+        if(!w && document.querySelector(".egx-tabs")){ doneHome=false; }
+        if(!w||!ws){ try{ tryInsert(snap); }catch(e){} }
+      });
+      mo.observe(document.body,{childList:true,subtree:false});
+    }
+  }catch(e){}
 })();
 </script>
 </body>
