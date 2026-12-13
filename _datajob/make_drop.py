@@ -224,11 +224,18 @@ def main():
         except Exception:
             lag_min = None
 
-    # sector totals over every symbol the feed returns with a sector
+    # sector totals over the symbols that belong to the current session only. Rows whose
+    # lastTradeDate is older than the session carry a stale price and are counted nowhere;
+    # their number is published so the card can say they are left out.
+    _sess = max((str(x.get('lastTradeDate') or '')[:10] for x in items), default='')
+    stale_n = 0
     agg = {}
     for it in items:
         sec = it.get('sectorA')
         if not sec:
+            continue
+        if _sess and str(it.get('lastTradeDate') or '')[:10] != _sess:
+            stale_n += 1
             continue
         v = it.get('value') or 0
         a = agg.setdefault(sec, {'s': sec, 'v': 0.0, 'n': 0, 'tr': 0, 'sym': []})
@@ -368,7 +375,7 @@ def main():
                 hist = []
         hist = [h for h in hist if h.get('d') != today][-29:]
         hist.append({'d': today, 's': _shares})
-        top_out = {'s': top['s'], 'share': top['share'], 'n': top['n'], 'tr': top['tr'],
+        top_out = {'s': top['s'], 'share': top['share'], 'n': top['n'], 'tr': top['tr'], 'stale': stale_n,
                    'big': ({'sym': big[1], 'share': round(100 * big[0] / (top['v'] or 1), 1)} if big else None)}
         if 'second' in top:
             top_out['second'] = top['second']
