@@ -110,7 +110,9 @@ react-dom/cjs/react-dom.production.min.js:
   var L3="\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u062b\u0627\u0646\u064a";
   var L4="\u0648\u0642\u0641 \u0627\u0644\u062e\u0633\u0627\u0631\u0629";
   var BADGE="\u0641\u0631\u0635\u0629 \u062f\u062e\u0648\u0644";
-  var OWN={sym:"SKPC",t1:16.75,t2:19.94,stop:14.01,note:"\u062a\u062d\u0644\u064a\u0644 \u062e\u0627\u0635 \u00b7 \u0645\u0634 \u062a\u0648\u0635\u064a\u0629"};
+  var OWN={sym:"SKPC",entry:"14.77",t1:16.75,t2:19.94,stop:14.01,note:"\u062a\u062d\u0644\u064a\u0644 \u062e\u0627\u0635 \u00b7 \u0645\u0634 \u062a\u0648\u0635\u064a\u0629"};
+  var APPREAD={BTFH:{entry:"2.14",t1:2.18,stop:2.11},MCQE:{entry:"170.09",t1:172.88,stop:165.38}};
+  var APPLABEL="\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642";
   var CARD={sym:"MPCO",name:"\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 \u0644\u0644\u062f\u0648\u0627\u062c\u0646",entry:[2.24,2.25],t1:2.33,t2:2.40,stop:2.18,note:"\u0623\u0633\u062a\u0637\u0648\u0644 \u0644\u062a\u062f\u0627\u0648\u0644 \u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 \u00b7 13/12/2026 10:19 AM"};
   var SYMS=["BTFH","MCQE","SKPC","MPCO"];
   function num(v){ if(v===null||v===undefined||isNaN(v)) return null; return String(Math.round(v*1000)/1000); }
@@ -146,11 +148,17 @@ react-dom/cjs/react-dom.production.min.js:
         boxes.push(box(L3,num(CARD.t2)));
         boxes.push(box(L4,num(CARD.stop),true));
       } else if(sym==="SKPC"){
-        boxes.push(box(L1,zoneTxt||num(14.77)));
+        boxes.push(box(L1,OWN.entry));
         boxes.push(box(L2,num(OWN.t1)));
         boxes.push(box(L3,num(OWN.t2)));
         boxes.push(box(L4,num(OWN.stop),true));
         note=OWN.note;
+      } else if(APPREAD[sym]){
+        var ar=APPREAD[sym];
+        boxes.push(box(L1,ar.entry));
+        boxes.push(box(L2,num(ar.t1)));
+        boxes.push(box(L4,num(ar.stop),true));
+        note=APPLABEL;
       } else {
         boxes.push(box(L1,zoneTxt));
       }
