@@ -390,6 +390,7 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-bdg-off{display:none!important}
 .egx-pick.egx-pick-watch .egx-save-btn,.egx-pick-watch .egx-save-btn{display:none!important;visibility:hidden!important}
 .egx-pick.egx-pick-watch{height:auto!important;max-height:none!important;overflow:visible!important}
+.egx-pick.egx-pick-watch{position:relative!important;z-index:5!important}
 .egx-zf-typ,.egx-zf-touch{font-size:9.5px!important;padding:3px 6px!important;opacity:.92}
 .egx-zf-touch{display:inline-flex;align-items:center;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid #f0c25a66;background:#f0c25a14;color:#f0c25a;font-weight:700;white-space:nowrap;flex:none}
 </style>
@@ -606,7 +607,7 @@ html body .egx-save-btn{
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.e8b63cf4c2.js"></script>
+<script src="app.c85c30d63e.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
