@@ -9,6 +9,8 @@ number from it, and found no difference.
 What it does, in order:
   1. Stamps. Every artifact that feeds a screen must carry the session it was
      built for. No stamp, or a stamp from another session, blocks the publish.
+    engine.json is the one exception: its session is a recorded warning only
+    (the app hides the market-state banner when it is stale), never a block.
   2. Official prices. Every symbol in snap.json EGX_SNAPSHOT_PRICES is compared,
      field by field, with a fresh official EGX market-watch row: close, prev
      close, high, low, volume, traded value. In the same pass the snapshot's own
@@ -116,7 +118,6 @@ def check_stamps(arts, session, p):
         'snap TREND.date': (snap.get('TREND') or {}).get('date'),
         'snap PLANS.date': (snap.get('PLANS') or {}).get('date'),
         'drop date': drop.get('date'),
-        'engine session': engine.get('session'),
     }
     for label, val in got.items():
         p.tick()
@@ -124,6 +125,18 @@ def check_stamps(arts, session, p):
             p.add('stamp', label, 'missing: a screen would show numbers with no data time')
         elif str(val)[:10] != session:
             p.add('stamp', label, 'is %s, session is %s' % (str(val)[:10], session))
+
+    # engine.json is hand-maintained: nothing in this repo produces it and no
+    # index series exists to rebuild it from. The app hides the market-state
+    # banner and its mode flags whenever engine.json's session does not match the
+    # snapshot, so a stale engine is silent on the customer surface instead of
+    # showing an old claim. It is therefore recorded here, in the run log, and
+    # never blocks a price publish.
+    p.tick()
+    _eng_s = str(engine.get('session') or '')[:10]
+    if _eng_s != session:
+        print('[warn] engine session: is %s, session is %s -- market-state banner hidden in the app, publish continues'
+              % (_eng_s or 'missing', session))
 
     p.tick()
     if not str(snap.get('SNIPER_AT') or '').strip():
@@ -762,10 +775,6 @@ def selftest(root):
 
         inject('liquidity pick price wrong', _drop_px)
 
-    def _engine(a):
-        a['engine']['session'] = '2026-12-08'
-
-    inject('engine stamped with another session', _engine)
 
     ok = all(r[1] for r in rows)
     width = max(len(r[0]) for r in rows)
