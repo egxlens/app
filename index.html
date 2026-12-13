@@ -114,7 +114,7 @@ react-dom/cjs/react-dom.production.min.js:
   function box(label,val,red){ if(val===null) return null;
     var d=document.createElement("div"); d.className="egx-opp-box"+(red?" r":"");
     var i=document.createElement("i"); i.textContent=label;
-    var b=document.createElement("b"); b.textContent=val;
+    var b=document.createElement("b"); b.setAttribute("dir","ltr"); b.style.unicodeBidi="isolate"; b.textContent=val;
     d.appendChild(i); d.appendChild(b); return d; }
   function card(sym,name,boxes,note){
     var c=document.createElement("div"); c.className="egx-opp";
@@ -156,25 +156,36 @@ react-dom/cjs/react-dom.production.min.js:
     });
     return wrap;
   }
-  var done=false;
+  var doneHome=false, doneSub=false;
   function tryInsert(snap){
-    if(done) return;
-    var home=document.querySelector(".egx-home");
-    if(!home||!document.querySelector(".egx-tabs")) return;
-    if(document.getElementById("egxOpps")) { done=true; return; }
-    var el=build(snap);
-    if(!el.children.length) return;
-    var anchor=null;
-    for(var i=0;i<home.children.length;i++){ if(String(home.children[i].className||"").indexOf("egx-subs-pill")>=0){ anchor=home.children[i]; break; } }
-    if(anchor&&anchor.nextSibling) home.insertBefore(el,anchor.nextSibling); else home.insertBefore(el,home.firstChild);
-    done=true;
+    if(doneHome&&doneSub) return;
+    if(!doneSub){
+      var sub=document.querySelector(".egx-sub");
+      if(sub && !document.getElementById("egxOppsSub")){
+        var es=build(snap);
+        if(es.children.length){ es.id="egxOppsSub"; sub.insertBefore(es, sub.firstChild); }
+        doneSub=true;
+      }
+    }
+    if(!doneHome){
+      var home=document.querySelector(".egx-home");
+      if(home&&document.querySelector(".egx-tabs")&&!document.getElementById("egxOpps")){
+        var el=build(snap);
+        if(el.children.length){
+          var anchor=null;
+          for(var i=0;i<home.children.length;i++){ if(String(home.children[i].className||"").indexOf("egx-subs-pill")>=0){ anchor=home.children[i]; break; } }
+          if(anchor&&anchor.nextSibling) home.insertBefore(el,anchor.nextSibling); else home.insertBefore(el,home.firstChild);
+        }
+        doneHome=true;
+      }
+    }
   }
   var snap=null;
   fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j}).catch(function(){});
   var n=0, t=setInterval(function(){
     n++;
     tryInsert(snap);
-    if(done||n>120) clearInterval(t);
+    if((doneHome&&doneSub)||n>240) clearInterval(t);
   },250);
 })();
 </script>
