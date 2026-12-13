@@ -361,5 +361,115 @@ react-dom/cjs/react-dom.production.min.js:
   }catch(e){}
 })();
 </script>
+<script id="egx-fix3">
+(function(){
+  var T={LIQ:"\u0627\u0644\u0633\u064A\u0648\u0644\u0629 \u0631\u0627\u062D\u062A \u0641\u064A\u0646",SUB:"\u062A\u0648\u0632\u064A\u0639 \u0642\u064A\u0645\u0629 \u0627\u0644\u062A\u062F\u0627\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0642\u0637\u0627\u0639\u0627\u062A",BACK:"\u0631\u062C\u0648\u0639",NOTE:"\u0631\u062C\u0627\u0621 \u0645\u0646 \u0627\u0644\u0633\u0627\u062F\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u064A\u0646: \u0633\u064A\u062A\u0645 \u062D\u0630\u0641 \u062C\u0645\u064A\u0639 \u0627\u0644\u0623\u0633\u0647\u0645 \u063A\u064A\u0631 \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0634\u0631\u064A\u0639\u0629\u060C \u0628\u0631\u062C\u0627\u0621 \u062A\u0648\u062E\u064A \u0627\u0644\u062D\u0630\u0631.",DISC:"\u0642\u0631\u0627\u0621\u0629 \u062A\u0639\u0644\u064A\u0645\u064A\u0629\u060C \u0645\u0634 \u062A\u0648\u0635\u064A\u0629",TOT:"\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u062F\u0627\u0648\u0644",STK:"\u0633\u0647\u0645"};
+  var SHARIA="\u062A\u0646\u0628\u064A\u0647 \u0627\u0644\u0634\u0631\u064A\u0639\u0629";
+  var drop=null;
+  function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
+  function fmt(v){return String(v).replace(".",",");}
+  function loadDrop(cb){
+    try{
+      fetch("drop.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.sectors&&j.sectors.length){ drop=j; paint(); if(cb) cb(); }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function paint(){
+    var b=document.getElementById("egxLiq2"); if(!b||!drop) return;
+    var s=(drop.sectors||[])[0]; if(!s) return;
+    var t=b.querySelector("b"); if(t) t.textContent=s.s+" "+fmt(s.share)+"\u066a";
+  }
+  function bar(){
+    if(document.getElementById("egxLiq2")) return;
+    var app=document.querySelector(".egx-app"); if(!app) return;
+    var b=document.createElement("button"); b.type="button"; b.id="egxLiq2";
+    b.appendChild(el("i",null,T.LIQ+": "));
+    b.appendChild(el("b",null,"\u2014"));
+    b.appendChild(el("em",null,"\u2039"));
+    b.addEventListener("click",openPage);
+    var n=document.querySelector(".egx-notice");
+    if(n&&n.parentNode){ n.parentNode.insertBefore(b,n); }
+    else { var gg=document.querySelector(".egx-gg"); if(gg&&gg.parentNode) gg.parentNode.insertBefore(b,gg.nextSibling); else app.insertBefore(b,app.firstChild); }
+    paint();
+  }
+  function buildPage(){
+    if(document.getElementById("egxLqPage")) return;
+    var p=document.createElement("div"); p.id="egxLqPage"; p.dir="rtl";
+    var h=el("div","lqh");
+    var back=document.createElement("button"); back.type="button"; back.className="egx-lqback"; back.textContent="\u2192";
+    back.addEventListener("click",closePage);
+    var t=el("div");
+    t.appendChild(el("b",null,T.LIQ)); t.appendChild(el("small",null,T.SUB));
+    h.appendChild(back); h.appendChild(t);
+    var body=el("div","lqb"); body.id="egxLqBody";
+    p.appendChild(h); p.appendChild(body);
+    document.body.appendChild(p);
+  }
+  function openPage(){
+    if(!drop){ loadDrop(function(){ openPage(); }); return; }
+    buildPage();
+    var p=document.getElementById("egxLqPage"); if(!p) return;
+    try{ p.style.background=getComputedStyle(document.body).backgroundColor||"#0d0a14"; }catch(e){}
+    fillPage(); p.classList.add("on"); try{ p.scrollTop=0; }catch(e){}
+  }
+  function closePage(){ var p=document.getElementById("egxLqPage"); if(p) p.classList.remove("on"); }
+  function fillPage(){
+    var body=document.getElementById("egxLqBody"); if(!body||!drop) return;
+    body.innerHTML="";
+    var secs=(drop.sectors||[]).slice();
+    var mx=0; secs.forEach(function(s){ if(s.share>mx) mx=s.share; });
+    secs.forEach(function(s){
+      var r=el("div","lqr");
+      var top=el("div","lqt");
+      top.appendChild(el("div",null,s.s));
+      top.appendChild(el("span",null,fmt(s.share)+"\u066a"));
+      var bar=el("div","lqbar"); var fill=el("i");
+      fill.style.width=Math.max(3,Math.round(mx?s.share/mx*100:0))+"\u066a";
+      bar.appendChild(fill);
+      r.appendChild(top); r.appendChild(bar);
+      r.appendChild(el("div","lqn",(s.n!=null?s.n:"\u2014")+" "+T.STK));
+      body.appendChild(r);
+    });
+    var f=el("div","lqf",(drop.total?T.TOT+": "+fmt(drop.total):"")+" \u00b7 "+T.DISC);
+    body.appendChild(f);
+  }
+  function goHome(){
+    try{
+      var v={}; try{ v=JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}"); }catch(e){ v={}; }
+      if(v.tab==="home") return;
+      v.tab="home"; sessionStorage.setItem("egx_view_v1",JSON.stringify(v)); location.reload();
+    }catch(e){}
+  }
+  function backBtn(){
+    var ab=document.querySelector(".egx-appbar"); if(!ab||ab.querySelector(".egx-backbtn")) return;
+    var b=document.createElement("button"); b.type="button"; b.className="egx-backbtn"; b.textContent="\u2190 "+T.BACK;
+    b.addEventListener("click",function(){
+      var p=document.getElementById("egxLqPage");
+      if(p&&p.classList.contains("on")){ closePage(); return; }
+      goHome();
+    });
+    ab.insertBefore(b,ab.firstChild);
+  }
+  function shariaInConds(){
+    var v=""; try{ v=String((JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}").tab)||""); }catch(e){}
+    if(v!=="conds") return;
+    var pane=document.querySelector(".egx-pane"); if(!pane) return;
+    if(pane.querySelector(".egx-sharia")) return;
+    var d=document.createElement("div"); d.className="egx-sharia";
+    d.appendChild(el("b",null,SHARIA)); d.appendChild(el("div",null,T.NOTE));
+    pane.insertBefore(d,pane.firstChild);
+  }
+  try{
+    var st=document.createElement("style"); st.id="egx-fix3-css"; st.textContent="#egxLiq2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px 2px;padding:10px 12px;border-radius:14px;background:#ffd60a1f;border:1px solid rgba(255,214,10,.55);font:inherit;color:inherit;cursor:pointer;text-align:start}#egxLiq2 i{font-style:normal;font-size:13.5px;opacity:.9}#egxLiq2 b{font-size:15px;font-weight:800;color:#ffd60a;white-space:nowrap}#egxLiq2 em{font-style:normal;font-size:11px;opacity:.7}.egx-notice{display:none!important}.egx-liq{display:none!important}.egx-appbar .egx-homebtn{display:none!important}.egx-backbtn{display:flex;align-items:center;gap:5px;background:#8a6bff2e;border:1px solid rgba(138,107,255,.55);color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:99px;cursor:pointer}.egx-sharia{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:#ffd60a1f;border:1px solid rgba(255,214,10,.5);font-size:13px;line-height:1.65}.egx-sharia b{display:block;font-size:13.5px;color:#ffd60a;margin-bottom:4px}#egxLqPage{position:fixed;inset:0;z-index:9800;display:none;overflow:auto;-webkit-overflow-scrolling:touch}#egxLqPage.on{display:block}#egxLqPage .lqh{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12)}#egxLqPage .lqh b{font-size:17px}#egxLqPage .lqh small{display:block;font-size:11.5px;opacity:.7}#egxLqPage .lqb{padding:6px 12px 30px}#egxLqPage .lqr{padding:12px 0 10px;border-bottom:1px dashed rgba(255,255,255,.12)}#egxLqPage .lqt{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}#egxLqPage .lqt span{opacity:.75;font-weight:600;font-size:12.5px}#egxLqPage .lqbar{height:9px;border-radius:99px;background:#8a6bff33;margin:8px 0 6px;overflow:hidden}#egxLqPage .lqbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd60a,#8a6bff)}#egxLqPage .lqn{font-size:12px;opacity:.7}#egxLqPage .lqf{margin-top:14px;font-size:12px;opacity:.7;line-height:1.7}.egx-lqback{display:flex;align-items:center;gap:6px;background:none;border:1px solid rgba(255,255,255,.22);color:inherit;font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer}";
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+  var busy=false;
+  function tick(){ if(busy) return; busy=true; try{ bar(); backBtn(); shariaInConds(); }catch(e){} busy=false; }
+  setInterval(tick,500); tick();
+  loadDrop();
+  setTimeout(function(){ if(!drop) loadDrop(); },4000);
+})();
+</script>
 </body>
 </html>
