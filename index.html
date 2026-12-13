@@ -390,6 +390,10 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-bdg-off{display:none!important}
 .egx-pane{display:flex!important;flex-direction:column!important}
 .egx-pane>.egx-gt{order:-2}
+.egx-app{overflow:visible!important}
+html.egx-fitmode,body.egx-fitmode{overflow:visible!important;height:auto!important}
+.egx-tabs .egx-tab7{display:none!important}
+.egx-pane{overflow:visible!important}
 .egx-pane>.egx-duo{order:-1;position:sticky!important;top:0!important;z-index:9;background:#0d0918}
 .egx-gt-h{justify-content:center!important}
 .egx-gt-card .egx-g2-sym b{color:#1b1230!important}
@@ -622,7 +626,7 @@ html body .egx-save-btn{
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.ba15f0834c.js"></script>
+<script src="app.88637eb5ff.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
@@ -1866,6 +1870,35 @@ body.egx-has-back .egx-app{padding-top:58px!important}
   if(document.readyState!=="loading")q();else document.addEventListener("DOMContentLoaded",q);
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   setInterval(paint,1800);
+})();
+</script>
+<script id="egx-pin-strip">
+(function(){
+  var SEL=['.egx-duo','.egx-sd-bwn','.egx-sd-bw'];
+  function els(){return SEL.map(function(s){return document.querySelector(s)}).filter(Boolean);}
+  function tick(){
+    try{
+      var b=document.querySelector('.egx-tabs .egx-tab7');
+      if(b&&b.style.display!=='none'){b.style.display='none';}
+      var list=els(); if(!list.length) return;
+      var y=window.scrollY||document.documentElement.scrollTop||0;
+      var base=list[0];
+      if(!base.style.transform||base.__y0==null){base.__y0=base.getBoundingClientRect().top+y;}
+      var dy=y-(base.__y0-58);
+      var acc=0;
+      list.forEach(function(el,i){
+        if(i===0){acc=0;} else {acc+=list[i-1].getBoundingClientRect().height;}
+        var d=dy+acc;
+        if(d<0)d=0;
+        var t=d>0?('translateY('+d+'px)'):'';
+        if(el.style.transform!==t){el.style.transform=t; el.style.zIndex=t?'9':''; el.style.background=t?'#0d0918':'';}
+      });
+    }catch(e){}
+  }
+  window.addEventListener('scroll',tick,{passive:true});
+  document.addEventListener('touchmove',tick,{passive:true});
+  setInterval(tick,400);
+  if(document.readyState!=='loading')tick(); else document.addEventListener('DOMContentLoaded',tick);
 })();
 </script>
 </body>
