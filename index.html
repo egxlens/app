@@ -1435,5 +1435,107 @@ body.egx-has-back .egx-app{padding-top:58px!important}
  if(document.readyState!=="loading")run();else document.addEventListener("DOMContentLoaded",run);
 })();
 </script>
+<style id="egx-tips-css">
+.egx-tips{margin:12px 2px 4px}
+.egx-tips-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.egx-tips-h b{font-size:13.5px;font-weight:800;color:#efe9ff}
+.egx-tips-h small{font-size:10.5px;color:#8f88ab}
+.egx-tips-c{background:linear-gradient(160deg,#1a1233,#120c22);border:1px solid #33285a;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.egx-tips-t{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.egx-tips-t b{font-size:14px;font-weight:800;color:#efe9ff}
+.egx-tips-t span.n{font-size:11.5px;color:#b7aed4;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.egx-tips-t em{font-style:normal;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.5);color:#f2c75c;flex:none}
+.egx-tips-g{display:flex;gap:8px;margin-bottom:7px}
+.egx-tips-g>div{flex:1;background:#221a3d;border:1px solid #3a2d63;border-radius:10px;padding:6px 9px}
+.egx-tips-g i{font-style:normal;display:block;font-size:10px;color:#a9a2c7;margin-bottom:2px}
+.egx-tips-g b{font-size:15px;font-weight:800;color:#f2c75c}
+.egx-tips-g b.p{color:#efe9ff}
+.egx-tips-r{display:flex;align-items:center;gap:8px;font-size:11px;color:#b7aed4}
+.egx-tips-r b{font-size:11px;color:#efe9ff;font-weight:800}
+.egx-tips-v{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;flex:none}
+.egx-tips-v.ok{background:rgba(61,220,151,.15);border:1px solid rgba(61,220,151,.5);color:#3ddc97}
+.egx-tips-v.no{background:rgba(255,123,123,.14);border:1px solid rgba(255,123,123,.45);color:#ffb3b3}
+.egx-tips-e{font-size:11.5px;color:#8f88ab;padding:6px 2px 2px}
+</style>
+<script id="egx-tips-sec">
+(function(){
+  var SKIP_PICKS=true;
+  var DATA=null, BUILT=false;
+  function snap(){try{return window.__egxSnap||JSON.parse(localStorage.getItem("egx_snap_v1")||"null")||{}}catch(e){return {}}}
+  function f2(n){return (Math.round(Number(n)*100)/100).toFixed(2)}
+  function pickSet(s){
+    var out={},arr=[].concat(s.SNIPER_PICKS||[],s.SNIPER_INV||[],s.SNIPER_INV_NEAR||[]);
+    for(var i=0;i<arr.length;i++){if(arr[i]&&arr[i].sym)out[arr[i].sym]=1}
+    return out;
+  }
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function card(t,s){
+    var z=((s.ZONES||{}).z||{})[t.sym]||null;
+    var plans=((s.PLANS||{}).plans||{})[t.sym]||null;
+    var c=el("div","egx-tips-c");
+    var top=el("div","egx-tips-t");
+    var b=el("b",null,t.sym);b.setAttribute("dir","ltr");
+    top.appendChild(b);
+    top.appendChild(el("span","n",t.name||""));
+    top.appendChild(el("em",null,"تحليلنا"));
+    c.appendChild(top);
+    var g=el("div","egx-tips-g");
+    var d1=el("div");d1.appendChild(el("i",null,"منطقة الدخول"));
+    var z1=el("b",null,z?(f2(z[0])+" – "+f2(z[1])):"—");z1.setAttribute("dir","ltr");z1.style.direction="ltr";z1.style.unicodeBidi="isolate";d1.appendChild(z1);g.appendChild(d1);
+    var d2=el("div");d2.appendChild(el("i",null,"آخر إغلاق"));
+    var _cb=el("b","p",z?f2(z[2]):"—");_cb.setAttribute("dir","ltr");d2.appendChild(_cb);g.appendChild(d2);
+    c.appendChild(g);
+    var r=el("div","egx-tips-r");
+    if(plans){
+      var p=plans.spec||plans.swing||plans.inv||null;
+      r.appendChild(el("span",null,"وقف "));
+      var _sb=el("b",null,p?f2(p[1]):"—");_sb.setAttribute("dir","ltr");r.appendChild(_sb);
+      r.appendChild(el("span",null," · هدف "));
+      var _tb=el("b",null,p?f2(p[2]):"—");_tb.setAttribute("dir","ltr");r.appendChild(_tb);
+    }else{
+      r.appendChild(el("span",null,"مفيش خطة دخول النهاردة"));
+    }
+    c.appendChild(r);
+    var v=el("div","egx-tips-r");
+    var vd=(t.verdict||{});
+    v.appendChild(el("span","egx-tips-v "+(vd.pass?"ok":"no"),vd.pass?"يعدّي":"ما يعدّيش"));
+    if(vd.reason)v.appendChild(el("span",null,vd.reason));
+    c.appendChild(v);
+    return c;
+  }
+  function build(){
+    var panel=document.querySelector(".egx-zf");
+    if(!panel||!DATA)return;
+    var old=document.getElementById("egx-tips-sec-box");
+    if(old){panel.appendChild(old);return}
+    var s=snap(), ps=SKIP_PICKS?pickSet(s):{};
+    var rows=(DATA.tips||[]).filter(function(t){
+      if(!t||!t.sym||ps[t.sym])return false;
+      var z=((s.ZONES||{}).z||{})[t.sym];
+      return !!(z&&z[1]>z[0]);
+    });
+    var box=el("div","egx-tips");box.id="egx-tips-sec-box";
+    var h=el("div","egx-tips-h");
+    h.appendChild(el("b",null,"الأسهم اللي السوق بيتكلم عنها"));
+    h.appendChild(el("small",null,"تحليلنا · تعليمي، مش توصية"));
+    box.appendChild(h);
+    if(!rows.length){box.appendChild(el("div","egx-tips-e","مفيش أسهم جديدة من اللي السوق بيتكلم عنها النهاردة."))}
+    else{for(var i=0;i<rows.length;i++)box.appendChild(card(rows[i],s))}
+    panel.appendChild(box);
+  }
+  function load(){
+    try{
+      fetch("tips.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+        .then(function(j){if(j&&j.tips){DATA=j;BUILT=true;build()}}).catch(function(){});
+    }catch(e){}
+  }
+  var t=null;function q(){clearTimeout(t);t=setTimeout(build,120)}
+  if(document.readyState!=="loading"){load()}else{document.addEventListener("DOMContentLoaded",load)}
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(build,2000);
+  window.addEventListener("egx-snap",q);
+})();
+</script>
+
 </body>
 </html>
