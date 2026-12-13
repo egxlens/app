@@ -324,5 +324,39 @@ react-dom/cjs/react-dom.production.min.js:
   }}catch(e){}
 })();
 </script>
+<script id="egx-fix2">
+(function(){
+  try{
+    var st=document.createElement("style");
+    st.id="egx-fix2-css";
+    st.textContent=".egx-mag{display:none!important}.egx-onboard{pointer-events:none!important}.egx-onboard .egx-onb-card{pointer-events:auto!important}";
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+  var SNIPER="\u0627\u0644\u0642\u0646\u0627\u0635";
+  try{
+    document.addEventListener("click",function(ev){
+      var t=ev.target;
+      if(!t||!t.closest) return;
+      var b=t.closest("button");
+      if(!b) return;
+      if(!b.closest(".egx-home-row")) return;
+      if(!new RegExp(SNIPER).test(b.innerText||"")) return;
+      setTimeout(function(){
+        try{
+          var pane=document.querySelector(".egx-pane");
+          var f=pane&&pane.firstElementChild;
+          if(f&&/egx-opps/.test(f.className||"")) return;
+          var all=document.querySelectorAll("button");
+          for(var i=0;i<all.length;i++){
+            var n=all[i];
+            if(n.closest&&n.closest(".egx-home-row")) continue;
+            if(/^\s*\u0627\u0644\u0642\u0646\u0627\u0635\s*$/.test(n.innerText||"")){ n.click(); return; }
+          }
+        }catch(e){}
+      },400);
+    },true);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
