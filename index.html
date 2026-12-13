@@ -158,6 +158,20 @@ react-dom/cjs/react-dom.production.min.js:
     return wrap;
   }
   var snap=null;
+  var TAYARI_TITLE="\u0623\u0633\u0647\u0645 \u0627\u0644\u0637\u064a\u0627\u0631";
+  function hideToolsCopy(){
+    var pane=document.querySelector(".egx-pane");
+    if(!pane||pane.querySelector(".egx-sn-sec")) return;
+    var kids=pane.children, hiding=false;
+    for(var i=0;i<kids.length;i++){
+      var el=kids[i], cls=String(el.className||""), txt=(el.innerText||"");
+      if(cls.indexOf("egx-sec-title")>=0){
+        if(txt.indexOf(TAYARI_TITLE)>=0){ hiding=true; el.style.display="none"; continue; }
+        if(hiding) hiding=false;
+      }
+      if(hiding) el.style.display="none";
+    }
+  }
   function sniperScreen(){ return document.querySelector(".egx-sn-sec") ? document.querySelector(".egx-pane") : null; }
   function ensure(){
     var pane=sniperScreen();
@@ -167,13 +181,13 @@ react-dom/cjs/react-dom.production.min.js:
     if(!el.children.length) return;
     pane.insertBefore(el,pane.firstChild);
   }
-  var t=setInterval(function(){ try{ ensure(); }catch(e){} },300);
+  var t=setInterval(function(){ try{ ensure(); hideToolsCopy(); }catch(e){} },300);
   setTimeout(function(){ clearInterval(t); }, 600000);
   try{ if(typeof fetch==="function"){
     fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j; try{ensure()}catch(e){}}).catch(function(){});
   }}catch(e){}
   try{ if(typeof MutationObserver==="function"){
-    var mo=new MutationObserver(function(){ try{ ensure(); }catch(e){} });
+    var mo=new MutationObserver(function(){ try{ ensure(); hideToolsCopy(); }catch(e){} });
     mo.observe(document.body,{childList:true,subtree:true});
   }}catch(e){}
 })();
