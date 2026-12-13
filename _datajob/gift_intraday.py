@@ -58,6 +58,11 @@ def main():
     if d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
         return print('SKIP feed not live or not today', d.get('date'), d.get('market'), d.get('live'))
     held = today_gift(cur, today) if cur.get('date') == today and cur.get('market') == 'open' else None
+    # the day's gift is fixed once published: the first name of the session stays the name,
+    # and its price and reading time stay the ones it was published with.
+    held_day = (cur.get('gift') or {}) if (cur.get('date') == today and cur.get('market') == 'open') else {}
+    if not (isinstance(held_day, dict) and held_day.get('sym')):
+        held_day = None
     if held:
         d['picks'] = cur.get('picks') or []
         sec = ((cur.get('top') or {}).get('second'))
@@ -66,7 +71,9 @@ def main():
                 d['top']['second'] = sec
             else:
                 d['top'].pop('second', None)
-    g = today_gift(d, today)
+    if held_day:
+        d['gift'] = held_day
+    g = today_gift(d, today) or held_day
     if g:
         print('GIFT', g['sym'], 'entry', g.get('entry'), 'target', g.get('t1'), 'stop', g.get('stop'),
               'zone', (d.get('gift') or {}).get('ez'), 'turnover', (d.get('gift') or {}).get('val'),
