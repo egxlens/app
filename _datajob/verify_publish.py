@@ -406,8 +406,14 @@ def check_drop(drop, feed, p, feed_write=None):
     # move during the session, so a date-only match reports an error that is not one.
     if str(drop.get('src_write') or '')[:12] != str(feed_write)[:12]:
         return
+    # Only rows that belong to the session the card was built from count. A row whose
+    # lastTradeDate is older carries a stale price and a stale turnover, and the card
+    # leaves it out; the check has to use the same rule or it reports a phantom error.
+    _sess = max((str(r.get('lastTradeDate') or '')[:10] for r in feed.values()), default='')
+    def _cur(r):
+        return (not _sess) or str(r.get('lastTradeDate') or '')[:10] == _sess
     total_src = sum(float(r['value']) for r in feed.values()
-                    if _num(r.get('value')) and str(r.get('sectorA') or '').strip())
+                    if _num(r.get('value')) and str(r.get('sectorA') or '').strip() and _cur(r))
     pub_total = drop.get('total')
     p.tick()
     if not _num(pub_total) or pub_total <= 0:
@@ -418,7 +424,7 @@ def check_drop(drop, feed, p, feed_write=None):
     by_sector = {}
     for row in feed.values():
         sct, v = row.get('sectorA'), row.get('value')
-        if sct and _num(v):
+        if sct and _num(v) and _cur(row):
             by_sector[sct] = by_sector.get(sct, 0.0) + float(v)
     for sec in sectors:
         name, share = sec.get('s'), sec.get('share')
