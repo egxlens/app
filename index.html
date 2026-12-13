@@ -388,6 +388,19 @@ html[data-theme=light] .egx-sd-stk .egx-sd-nm{color:#5f5470}
 .egx-more-off{display:flex;align-items:center;gap:8px;margin:10px 2px;font-size:12px;color:#c9bfdc}
 .egx-more-off input{width:16px;height:16px}
 .egx-bdg-off{display:none!important}
+.egx-pane{display:flex!important;flex-direction:column!important}
+.egx-pane>.egx-gt{order:-2}
+.egx-pane>.egx-duo{order:-1;position:sticky!important;top:0!important;z-index:9;background:#0d0918}
+.egx-gt-h{justify-content:center!important}
+.egx-gt-card .egx-g2-sym b{color:#1b1230!important}
+.egx-gt-card .egx-g2-zone{color:#4a3f63!important;font-weight:700!important}
+.egx-gt-card .egx-g2-zone b{color:#1b1230!important}
+.egx-gt-card .egx-g2-why{color:#6b5f85!important}
+.egx-gt-card .egx-g2-row{border-top:1px solid rgba(27,18,48,.12)!important}
+.egx-g2-row{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.10)}
+.egx-g2-row .egx-g2-zone{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.egx-pick-watch .egx-pick-note{display:block;margin:6px 2px 0;font-size:11px;font-weight:800;color:#f0c25a;text-align:right}
+.egx-pick-watch .egx-pick-note.dim{font-weight:600;color:#b9a8e8;margin-top:2px}
 .egx-pick.egx-pick-watch .egx-save-btn,.egx-pick-watch .egx-save-btn{display:none!important;visibility:hidden!important}
 .egx-pick.egx-pick-watch{height:auto!important;max-height:none!important;overflow:visible!important}
 .egx-pick.egx-pick-watch{position:relative!important;z-index:5!important}
@@ -609,7 +622,7 @@ html body .egx-save-btn{
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.93245b004a.js"></script>
+<script src="app.ba15f0834c.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
