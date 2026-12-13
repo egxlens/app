@@ -457,6 +457,18 @@ react-dom/cjs/react-dom.production.min.js:
     var po=false; try{ var p2=document.getElementById("egxLqPage"); po=!!(p2&&p2.classList.contains("on")); }catch(e){}
     b.style.display=(v!=="home"&&!po)?"flex":"none";
   }
+  function homeCleanup(){
+    var home=document.querySelector(".egx-pane .egx-home"); if(!home) return;
+    var cards=home.querySelectorAll(".egx-home-b");
+    for(var i=0;i<cards.length;i++){
+      var t=(cards[i].innerText||"").trim();
+      if(/^(\u0627\u0644\u0634\u0631\u0648\u0637|\u0645\u062d\u0641\u0638\u062a\u064a)/.test(t)) cards[i].style.display="none";
+    }
+    var dl=home.querySelector(".egx-dlbtn");
+    if(dl&&home.lastElementChild!==dl) home.appendChild(dl);
+    var mv=home.querySelector(".egx-mv");
+    if(mv&&home.firstElementChild!==mv) home.insertBefore(mv,home.firstElementChild);
+  }
   function shariaInConds(){
     var v=""; try{ v=String((JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}").tab)||""); }catch(e){}
     if(v!=="conds") return;
@@ -471,7 +483,7 @@ react-dom/cjs/react-dom.production.min.js:
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
   var busy=false;
-  function tick(){ if(busy) return; busy=true; try{ bar(); backBtn(); shariaInConds(); }catch(e){} busy=false; }
+  function tick(){ if(busy) return; busy=true; try{ bar(); backBtn(); shariaInConds(); homeCleanup(); }catch(e){} busy=false; }
   setInterval(tick,500); tick();
   loadDrop();
   setTimeout(function(){ if(!drop) loadDrop(); },4000);
