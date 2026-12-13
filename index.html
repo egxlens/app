@@ -87,26 +87,28 @@ react-dom/cjs/react-dom.production.min.js:
 </script>
 <!-- preview build: service worker registration removed on purpose -->
 
+
 <style id="egx-opps-css">
-.egx-opps{display:flex;flex-direction:column;gap:9px;margin:2px 0 4px}
+.egx-opps{display:flex;flex-direction:column;gap:9px;margin:6px 6px 10px}
 .egx-opp{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 11px}
-.egx-opp-h{display:flex;align-items:baseline;gap:7px;margin-bottom:8px}
+.egx-opp-h{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap}
 .egx-opp-h b{font-size:13.5px;color:#f2eef6;letter-spacing:.4px}
 .egx-opp-h span{font-size:11px;color:#9c8bb0}
-.egx-opp-h em{margin-inline-start:auto;font-size:10px;color:#2fd0a5;font-style:normal}
+.egx-opp-h em{font-size:10px;color:#0d0918;background:#2fd0a5;border-radius:9px;padding:2px 7px;font-style:normal;font-weight:700}
 .egx-opp-b{display:flex;flex-direction:column;gap:6px}
 .egx-opp-box{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:7px 10px}
 .egx-opp-box i{font-size:11px;color:#9c8bb0;font-style:normal}
-.egx-opp-box b{font-size:13px;color:#ffd60a;font-weight:700;font-variant-numeric:tabular-nums}
+.egx-opp-box b{font-size:13px;color:#ffd60a;font-weight:700}
 .egx-opp-box.r b{color:#ff6b6b}
 .egx-opp-n{margin-top:7px;font-size:10px;color:#9c8bb0;line-height:1.5}
 </style>
 <script id="egx-opps">
 (function(){
-  var L1="\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644";
+  var L1="\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u062e\u0648\u0644";
   var L2="\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0648\u0644";
   var L3="\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u062b\u0627\u0646\u064a";
   var L4="\u0648\u0642\u0641 \u0627\u0644\u062e\u0633\u0627\u0631\u0629";
+  var BADGE="\u0641\u0631\u0635\u0629 \u062f\u062e\u0648\u0644";
   var OWN={sym:"SKPC",t1:16.75,t2:19.94,stop:14.01,note:"\u062a\u062d\u0644\u064a\u0644 \u062e\u0627\u0635 \u00b7 \u0645\u0634 \u062a\u0648\u0635\u064a\u0629"};
   var CARD={sym:"MPCO",name:"\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 \u0644\u0644\u062f\u0648\u0627\u062c\u0646",entry:[2.24,2.25],t1:2.33,t2:2.40,stop:2.18,note:"\u0623\u0633\u062a\u0637\u0648\u0644 \u0644\u062a\u062f\u0627\u0648\u0644 \u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 \u00b7 13/12/2026 10:19 AM"};
   var SYMS=["BTFH","MCQE","SKPC","MPCO"];
@@ -120,7 +122,8 @@ react-dom/cjs/react-dom.production.min.js:
     var c=document.createElement("div"); c.className="egx-opp";
     var h=document.createElement("div"); h.className="egx-opp-h";
     var b=document.createElement("b"); b.textContent=sym; h.appendChild(b);
-    if(name){ var s=document.createElement("span"); s.textContent=name; h.appendChild(s); }
+    if(name){ var s2=document.createElement("span"); s2.textContent=name; h.appendChild(s2); }
+    var em=document.createElement("em"); em.textContent=BADGE; h.appendChild(em);
     c.appendChild(h);
     var bd=document.createElement("div"); bd.className="egx-opp-b";
     boxes.forEach(function(x){ if(x) bd.appendChild(x); });
@@ -130,12 +133,10 @@ react-dom/cjs/react-dom.production.min.js:
   }
   function build(snap){
     var z=(snap&&snap.ZONES&&snap.ZONES.z)||{};
-    var px=(snap&&snap.EGX_SNAPSHOT_PRICES)||{};
     var wrap=document.createElement("div"); wrap.className="egx-opps"; wrap.id="egxOpps";
     SYMS.forEach(function(sym){
       var boxes=[],name="",note="";
-      var zz=z[sym], p=px[sym]&&px[sym].closePrice;
-      var zoneTxt=null;
+      var zz=z[sym], zoneTxt=null;
       if(zz&&zz[0]>0&&zz[1]>zz[0]) zoneTxt=num(zz[0])+" \u2013 "+num(zz[1]);
       if(sym==="MPCO"){
         name=CARD.name; note=CARD.note;
@@ -156,51 +157,25 @@ react-dom/cjs/react-dom.production.min.js:
     });
     return wrap;
   }
-  var doneHome=false, doneSub=false;
-  function tryInsert(snap){
-    if(doneHome&&doneSub) return;
-    if(!doneSub){
-      var sub=document.querySelector(".egx-sub");
-      if(sub && !document.getElementById("egxOppsSub")){
-        var es=build(snap);
-        if(es.children.length){ es.id="egxOppsSub"; sub.insertBefore(es, sub.firstChild); }
-        doneSub=true;
-      }
-    }
-    if(!doneHome){
-      var pane=document.querySelector(".egx-pane");
-      if(pane&&document.querySelector(".egx-tabs")&&!document.getElementById("egxOpps")){
-        var el=build(snap);
-        if(el.children.length){
-          el.style.margin="6px 6px 9px";
-          pane.insertBefore(el,pane.firstChild);
-        }
-        doneHome=true;
-      }
-    }
-  }
   var snap=null;
-  var n=0, t=setInterval(function(){
-    n++;
-    try{ tryInsert(snap); }catch(e){}
-    if(n>400) clearInterval(t);
-  },250);
-  try{
-    if(typeof fetch==="function"){
-      fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j; tryInsert(snap);}).catch(function(){});
-    }
-  }catch(e){}
-  try{
-    if(typeof MutationObserver==="function"){
-      var mo=new MutationObserver(function(){
-        var w=document.getElementById("egxOpps"), ws=document.getElementById("egxOppsSub");
-        if(!ws && document.querySelector(".egx-sub")){ doneSub=false; }
-        if(!w && document.querySelector(".egx-tabs")){ doneHome=false; }
-        if(!w||!ws){ try{ tryInsert(snap); }catch(e){} }
-      });
-      mo.observe(document.body,{childList:true,subtree:false});
-    }
-  }catch(e){}
+  function sniperScreen(){ return document.querySelector(".egx-sn-sec") ? document.querySelector(".egx-pane") : null; }
+  function ensure(){
+    var pane=sniperScreen();
+    if(!pane) return;
+    if(document.getElementById("egxOpps")) return;
+    var el=build(snap);
+    if(!el.children.length) return;
+    pane.insertBefore(el,pane.firstChild);
+  }
+  var t=setInterval(function(){ try{ ensure(); }catch(e){} },300);
+  setTimeout(function(){ clearInterval(t); }, 600000);
+  try{ if(typeof fetch==="function"){
+    fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){snap=j; try{ensure()}catch(e){}}).catch(function(){});
+  }}catch(e){}
+  try{ if(typeof MutationObserver==="function"){
+    var mo=new MutationObserver(function(){ try{ ensure(); }catch(e){} });
+    mo.observe(document.body,{childList:true,subtree:true});
+  }}catch(e){}
 })();
 </script>
 </body>
