@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-13",
- "generated": "2026-12-13T14:21:57Z",
+ "generated": "2026-12-13T14:33:42Z",
  "market": {
   "median_chg": -1.5,
   "up": 25,
-  "down": 146,
+  "down": 145,
   "flat": 17,
-  "n": 188,
+  "n": 187,
   "weak_day": true
  },
  "risers": [
@@ -31,9 +31,7 @@
    "ret5": 10.1,
    "prev_vol_x": 1.37,
    "tags": [],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "ICID",
@@ -202,19 +200,6 @@
    "promoted_rule_hits": []
   },
   {
-   "sym": "GTWL",
-   "chg": -5.06,
-   "vol_x": 0.44,
-   "rsi": 21.0,
-   "pos20": 0.1,
-   "ret5": 18.3,
-   "prev_vol_x": 0.37,
-   "tags": [
-    "oversold_at_20d_low"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
    "sym": "INFI",
    "chg": -5.02,
    "vol_x": 0.48,
@@ -365,6 +350,17 @@
    "prev_vol_x": 0.21,
    "tags": [],
    "promoted_rule_hits": []
+  },
+  {
+   "sym": "KABO",
+   "chg": -3.97,
+   "vol_x": 0.52,
+   "rsi": 55.0,
+   "pos20": 0.42,
+   "ret5": -4.3,
+   "prev_vol_x": 1.08,
+   "tags": [],
+   "promoted_rule_hits": []
   }
  ],
  "contrarian_risers": [
@@ -388,9 +384,7 @@
    "ret5": 10.1,
    "prev_vol_x": 1.37,
    "tags": [],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "ICID",
@@ -475,15 +469,11 @@
   }
  ],
  "promoted_rule_hits": [
-  "CCRS",
   "MTIE",
   "MPCO",
   "SNFC",
-  "ETRS",
-  "JUFO",
   "GIHD",
   "GBCO",
-  "MICH",
   "CSAG"
  ],
  "note": "Educational research log. Not advice. Not read by the app."
