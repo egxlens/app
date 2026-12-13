@@ -523,12 +523,22 @@ html body .egx-tr-wrap,html body .egx-tr-slot,html body .egx-pick.egx-plan>div,h
 html body .egx-pick.egx-plan b,html body .egx-tr-slot b{color:#f2c75c!important}
 html body .egx-pick.egx-plan i,html body .egx-tr-slot i,html body .egx-tr-wrap small{color:#a9a2c7!important}
 html body .egx-hero .egx-px2,html body .egx-hero b[data-keyfig]{color:#f2c75c!important}
+
+html body .egx-pick{
+ background:linear-gradient(160deg,#1a1233,#120c22)!important;
+ border:1px solid #33285a!important;border-radius:14px!important;
+ box-shadow:0 2px 10px rgba(5,2,15,.35)!important;
+}
+html body .egx-pick-grid span i{color:#a9a2c7!important;font-size:10px!important;font-weight:600!important}
+html body .egx-pick-grid span:first-child b{color:#f2c75c!important}
+html body .egx-pick-grid span b{font-size:15px!important}
+html body .egx-mrow-d,html body .egx-sw{color:#b7aed4!important;font-size:11px!important}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script id="egx-fetchmemo190">(function(){var c={};var of=window.fetch;function defer(fn){var run=function(){setTimeout(fn,250)};if(document.readyState==="complete")run();else window.addEventListener("load",run,{once:true})}window.fetch=function(i,n){try{var u=typeof i==="string"?i:(i&&i.url)||"";if(!/\.json(\?|$)/.test(u))return of.apply(this,arguments);if(n&&n.method&&String(n.method).toUpperCase()!=="GET")return of.apply(this,arguments);var k=u.split("?")[0];if(!c[k]){if(/bars\.json$/.test(k)){var self=this,args=arguments;c[k]=new Promise(function(res){defer(function(){res(of.apply(self,args))})}).catch(function(e){delete c[k];throw e});}else{c[k]=of.call(this,i,n).catch(function(e){delete c[k];throw e})}}return c[k].then(function(r){try{return r.clone()}catch(e){return r}})}catch(e){return of.apply(this,arguments)}};})();</script>
-<script src="app.669baecda3.js"></script>
+<script src="app.8ff1c918df.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update().catch(function(){});}).catch(function(){});});}</script>
 <script>(function(){
  var NS="http://www.w3.org/2000/svg";
