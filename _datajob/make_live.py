@@ -165,7 +165,8 @@ def main():
         snap = json.load(open('snap.json', encoding='utf-8'))['EGX_SNAPSHOT_PRICES']
     except Exception as e:
         print('gate: snapshot not readable (%s)' % e, file=sys.stderr)
-    fails, notes = verify_live.check(data, prev=prev, feed_rows=items, snap=snap)
+    fails, notes = verify_live.check(data, prev=prev, feed_rows=items, snap=snap,
+                                     bars=verify_live.load_bars())
     for m in notes:
         print('gate note: ' + m)
     if fails:

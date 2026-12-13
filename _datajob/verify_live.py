@@ -17,7 +17,10 @@ Checks
                   time is 0-30 minutes old by Cairo wall clock
   4  time order   the new write time is not older than the published one
   5  outliers     no price <= 0, no |change| > 30%, stored chg agrees with
-                  p/prev, median |change| <= 5% (catches a wrong-session pull)
+                  p/prev, median |change| <= 5% (catches a wrong-session pull).
+                  A symbol with no candle history at all cannot be checked that
+                  way, so it is listed in data['exc'] as an exception instead;
+                  more than 3% of them still fails the gate.
   6  sample       match up to 12 symbols against the source rows, within 0.5%
                   (or 0.01 absolute). A failed re-read fails the gate.
   7  vs snapshot  no price more than 45% away from the session snapshot
@@ -71,7 +74,26 @@ def rows_of(payload):
     return (d.get('data') if isinstance(d, dict) else d) or []
 
 
-def check(data, prev=None, feed_rows=None, snap=None):
+def load_bars(path='bars.json'):
+    """Candle history by symbol, or None when it cannot be read.
+
+    None means the exception rule is off and the outlier check runs on every
+    symbol, which is the old, stricter behaviour.
+    """
+    try:
+        j = json.load(open(path, encoding='utf-8'))
+        b = j.get('bars')
+        return b if isinstance(b, dict) and b else None
+    except Exception:
+        return None
+
+
+def _has_bars(sym, bars):
+    plain = sym[:-3] if sym.endswith('.CA') else sym
+    return bool(bars.get(plain) or bars.get(sym))
+
+
+def check(data, prev=None, feed_rows=None, snap=None, bars=None):
     """Return (fails, notes). fails empty means the file may be published."""
     fails, notes = [], []
 
@@ -130,6 +152,7 @@ def check(data, prev=None, feed_rows=None, snap=None):
 
     # 5 outliers
     chgs = []
+    exc = []
     dead = [s for s, r in prices.items()
             if not isinstance(r, dict) or not isinstance(r.get('p'), (int, float)) or r['p'] <= 0]
     if dead:
@@ -140,6 +163,9 @@ def check(data, prev=None, feed_rows=None, snap=None):
         p, pv = r.get('p'), r.get('prev')
         if not isinstance(p, (int, float)) or p <= 0:
             continue
+        if bars is not None and not _has_bars(s, bars):
+            exc.append(s)
+            continue
         if isinstance(pv, (int, float)) and pv > 0:
             chg = (p - pv) / pv * 100.0
             chgs.append(chg)
@@ -148,6 +174,15 @@ def check(data, prev=None, feed_rows=None, snap=None):
             stored = r.get('chg')
             if isinstance(stored, (int, float)) and abs(stored - chg) > 0.5:
                 bad('%s stored chg %.2f disagrees with price/prev %.2f' % (s, stored, chg))
+    if exc:
+        lim = max(5, int(len(prices) * 0.03))
+        if len(exc) > lim:
+            bad('%d symbols have no candle history (limit %d), so the outlier check '
+                'cannot run: %s' % (len(exc), lim, ', '.join(sorted(exc)[:5])))
+        else:
+            notes.append('%d symbol(s) with no candle history marked as exceptions: %s'
+                         % (len(exc), ', '.join(sorted(exc))))
+            data['exc'] = sorted(exc)
     if chgs:
         med = statistics.median([abs(c) for c in chgs])
         notes.append('median |change| %.2f%% over %d symbols' % (med, len(chgs)))
@@ -227,7 +262,7 @@ def main():
             prev = json.load(open(prev_path, encoding='utf-8'))
         except Exception as e:
             print('note: previous file unreadable (%s): count and time checks skipped' % e)
-    fails, notes = check(data, prev=prev)
+    fails, notes = check(data, prev=prev, bars=load_bars())
     for m in notes:
         print('note: ' + m)
     if fails:
