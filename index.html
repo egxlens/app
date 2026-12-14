@@ -471,7 +471,7 @@ react-dom/cjs/react-dom.production.min.js:
     list.forEach(function(it){
       var r=document.createElement("button"); r.type="button"; r.className="lq3row";
       r.appendChild(el("b",null,it.sym));
-      var i2=el("i",it.chg>=0?null:"dn",(it.chg>=0?"+":"")+fmt(Math.round(it.chg*100)/100)+"\u066a");
+      var vv=Math.round(it.chg*100)/100; var i2=el("i",vv<0?"dn":null,(vv>0?"+":"")+fmt(vv)+"\u066a");
       r.appendChild(i2);
       r.addEventListener("click",function(ev){ ev.stopPropagation(); openSym(it.sym); });
       box.appendChild(r);
