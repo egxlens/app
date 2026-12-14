@@ -450,7 +450,7 @@ react-dom/cjs/react-dom.production.min.js:
       if(/_r\d+$/i.test(String(k))) return false;
       var lt=String((q&&q.lastTradeDate)||"").slice(0,10);
       var sd=sessionDate();
-      if(sd&&lt&&lt!==sd) return false;
+      var lv=false;try{lv=!!(drop&&(drop.market==="open"||drop.live===true));}catch(e){}if(!lv&&sd&&lt&&lt!==sd) return false;
       return true;
     }catch(e){ return true; }
   }
