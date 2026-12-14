@@ -627,6 +627,17 @@ def main():
     snapshot_prices = {}
     for sym, row in egx.items():
         try:
+            # Symbols outside CANDIDATES never went through the traded/notrade pass above, so they kept the feed's own
+            # lastTradeDate, and that field lags one session (see the session-date note at the top of this block). A row
+            # whose writeTime is this session and whose volume is above zero did trade today, so date it today exactly
+            # as a candidate row would be; otherwise keep the feed date and flag it untraded like a candidate.
+            _wt8 = str(row.get('writeTime') or '')[:8]
+            if sym not in CANDIDATES:
+                if _wt8 == sd8 and (row.get('volume') or 0) > 0:
+                    row = dict(row, lastTradeDate=session + 'T00:00:00')
+                    row.pop('noTrade', None); row.pop('asOf', None)
+                else:
+                    row = dict(row, noTrade=True, asOf=str(row.get('lastTradeDate') or '')[:10])
             snapshot_prices[sym] = {k: float(row[k]) if k in ('closePrice','prevClose','openPrice','high','low') and row.get(k) is not None else row.get(k) for k in ('closePrice','prevClose','openPrice','high','low','volume','value','trades','lastTradeDate','writeTime','mc','sectorA','nameA')}
             if row.get('noTrade'): snapshot_prices[sym].update(noTrade=True, asOf=row.get('asOf'))
         except (TypeError,ValueError): pass
