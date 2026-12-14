@@ -107,6 +107,20 @@ react-dom/cjs/react-dom.production.min.js:
 .egx-liq i{font-style:normal;font-size:11.5px;color:#9c8bb0}
 .egx-liq b{font-size:13px;color:#ffd60a}
 .egx-watch-chip{display:inline-block;font-size:10px;font-style:normal;font-weight:700;color:#0d0918;background:#ffd60a;border-radius:9px;padding:2px 7px;margin:0 0 6px}
+
+.egx-opp-n+.egx-opp-n{margin-top:3px}
+.egx-stopgrp{display:flex;flex-direction:column;gap:7px;margin:8px 0 10px;padding:10px;border:1px solid rgba(255,107,107,.3);border-radius:15px;background:rgba(255,107,107,.07)}
+.egx-stophead{font-size:12px;font-weight:700;color:#ff9b9b}
+.egx-stoprow{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.egx-stop-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.egx-stop-top b{font-size:13.5px;color:#f2eef6;letter-spacing:.4px}
+.egx-stopflag{font-size:10px;font-weight:700;font-style:normal;color:#0d0918;background:#ff6b6b;border-radius:9px;padding:2px 7px}
+.egx-stop-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+.egx-stop-grid span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.egx-stop-grid i{font-size:10.5px;color:#9c8bb0;font-style:normal}
+.egx-stop-grid b{font-size:12.5px;color:#f2eef6}
+.egx-stop-grid b.r{color:#ff8f8f}
+.egx-stop-note{font-size:10px;line-height:1.55;color:#9c8bb0}
 </style>
 <script id="egx-opps">
 (function(){
@@ -119,7 +133,12 @@ react-dom/cjs/react-dom.production.min.js:
   var APPREAD={BTFH:{entry:"2.14",t1:2.18,stop:2.11},MCQE:{entry:"170.09",t1:172.88,stop:165.38}};
   var APPLABEL="\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642";
   var CARD={sym:"MPCO",name:"\u0627\u0644\u0645\u0646\u0635\u0648\u0631\u0629 \u0644\u0644\u062f\u0648\u0627\u062c\u0646",entry:[2.24,2.25],t1:2.33,t2:2.40,stop:2.18,note:"\u0623\u0633\u062a\u0637\u0648\u0644 \u0644\u062a\u062f\u0627\u0648\u0644 \u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 \u00b7 13/12/2026 10:19 AM"};
-  var SYMS=["BTFH","MCQE","SKPC","MPCO"];
+var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u0633\u0645\u0628\u0631 14.53 \u00b7 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u06401.6\u066a \u00b7 \u0644\u0633\u0647 \u0645\u0627 \u0628\u062f\u0623\u0634 \u064a\u062a\u062d\u0631\u0643 \u0644\u0644\u0647\u062f\u0641",MPCO:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u0633\u0645\u0628\u0631 2.22 \u00b7 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u06401.1\u066a \u00b7 \u0644\u0633\u0647 \u0645\u0627 \u0628\u062f\u0623\u0634 \u064a\u062a\u062d\u0631\u0643 \u0644\u0644\u0647\u062f\u0641"};
+  var STOPHEAD="\u0641\u0631\u0635 \u0661\u0664 \u062f\u064a\u0633\u0645\u0628\u0631 \u0627\u0644\u0644\u064a \u0636\u0631\u0628\u062a \u0627\u0644\u0648\u0642\u0641", STOPFLAG="\u0636\u0631\u0628 \u0627\u0644\u0648\u0642\u0641", STOPNOTE="\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062f\u064a \u0632\u064a \u0645\u0627 \u0646\u0632\u0644\u062a \u0628\u0627\u0644\u0638\u0628\u0637\u060c \u0648\u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0645\u062d\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u0633\u0645\u0628\u0631. \u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0645\u0634 \u062a\u0648\u0635\u064a\u0629.";
+  var STOPLBL={entry:"\u062f\u062e\u0648\u0644",t1:"\u0647\u062f\u0641 \u0661",stop:"\u0648\u0642\u0641",close:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u0633\u0645\u0628\u0631"};
+  var STOPPED=[{sym:"BTFH",entry:"2.14",t1:"2.18",stop:"2.11",close:"2.09"},
+               {sym:"MCQE",entry:"170.09",t1:"172.88",stop:"165.38",close:"163.37"}];
+  var SYMS=["SKPC","MPCO"];
   function num(v){ if(v===null||v===undefined||isNaN(v)) return null; return String(Math.round(v*1000)/1000); }
   function box(label,val,red){ if(val===null) return null;
     var d=document.createElement("div"); d.className="egx-opp-box"+(red?" r":"");
@@ -138,7 +157,7 @@ react-dom/cjs/react-dom.production.min.js:
     var bd=document.createElement("div"); bd.className="egx-opp-b";
     boxes.forEach(function(x){ if(x) bd.appendChild(x); });
     c.appendChild(bd);
-    if(note){ var n=document.createElement("div"); n.className="egx-opp-n"; n.textContent=note; c.appendChild(n); }
+    if(note){ var ns=(note instanceof Array)?note:[note]; ns.forEach(function(t){ if(!t) return; var n=document.createElement("div"); n.className="egx-opp-n"; n.textContent=t; c.appendChild(n); }); }
     return c;
   }
   function build(snap){
@@ -149,7 +168,7 @@ react-dom/cjs/react-dom.production.min.js:
       var zz=z[sym], zoneTxt=null;
       if(zz&&zz[0]>0&&zz[1]>zz[0]) zoneTxt=num(zz[0])+" \u2013 "+num(zz[1]);
       if(sym==="MPCO"){
-        name=CARD.name; note=CARD.note;
+        name=CARD.name; note=[CARD.note,NOTELINE.MPCO];
         boxes.push(box(L1,num(CARD.entry[0])+" \u2013 "+num(CARD.entry[1])));
         boxes.push(box(L2,num(CARD.t1)));
         boxes.push(box(L3,num(CARD.t2)));
@@ -159,7 +178,7 @@ react-dom/cjs/react-dom.production.min.js:
         boxes.push(box(L2,num(OWN.t1)));
         boxes.push(box(L3,num(OWN.t2)));
         boxes.push(box(L4,num(OWN.stop),true));
-        note=OWN.note;
+        note=[OWN.note,NOTELINE.SKPC];
       } else if(APPREAD[sym]){
         var ar=APPREAD[sym];
         boxes.push(box(L1,ar.entry));
@@ -310,7 +329,35 @@ react-dom/cjs/react-dom.production.min.js:
       }).catch(function(){});
     }catch(e){}
   }
-  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); });
+
+  function stoppedBlock(){
+    var sec=document.getElementById("egx-prevlist");
+    if(!sec || sec.querySelector(".egx-stopgrp")) return;
+    var box=document.createElement("div"); box.className="egx-stopgrp";
+    var h=document.createElement("span"); h.className="egx-stophead"; h.textContent=STOPHEAD; box.appendChild(h);
+    STOPPED.forEach(function(r){
+      var row=document.createElement("div"); row.className="egx-stoprow";
+      var top=document.createElement("span"); top.className="egx-stop-top";
+      var b=document.createElement("b"); b.textContent=r.sym; top.appendChild(b);
+      var fl=document.createElement("em"); fl.className="egx-stopflag"; fl.textContent=STOPFLAG; top.appendChild(fl);
+      row.appendChild(top);
+      var grid=document.createElement("span"); grid.className="egx-stop-grid";
+      [["entry",r.entry],["t1",r.t1],["stop",r.stop],["close",r.close]].forEach(function(pair){
+        var cell=document.createElement("span");
+        var i=document.createElement("i"); i.textContent=STOPLBL[pair[0]];
+        var v=document.createElement("b"); v.setAttribute("dir","ltr"); v.style.unicodeBidi="isolate"; v.textContent=pair[1];
+        if(pair[0]==="stop") v.className="r";
+        cell.appendChild(i); cell.appendChild(v); grid.appendChild(cell);
+      });
+      row.appendChild(grid);
+      box.appendChild(row);
+    });
+    var foot=document.createElement("span"); foot.className="egx-stop-note"; foot.textContent=STOPNOTE; box.appendChild(foot);
+    var tabs=sec.querySelector(".egx-prevtabs");
+    if(tabs && tabs.nextSibling) sec.insertBefore(box, tabs.nextSibling);
+    else sec.appendChild(box);
+  }
+  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); stoppedBlock(); });
   var t=setInterval(tick,300);
   setTimeout(function(){ clearInterval(t); }, 600000);
   try{ if(typeof fetch==="function"){
