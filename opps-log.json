@@ -1,33 +1,4 @@
 {
- "updated": "2026-12-15",
- "items": [
-  {
-   "id": "opp-20261213-btfh",
-   "sym": "BTFH",
-   "published": "2026-12-13",
-   "source": "قراءة التطبيق",
-   "entry": "2.14",
-   "t1": "2.18",
-   "t2": null,
-   "stop": "2.11",
-   "status": "stop",
-   "closed": "2026-12-14",
-   "close": "2.09",
-   "chg": -2.3
-  },
-  {
-   "id": "opp-20261213-mcqe",
-   "sym": "MCQE",
-   "published": "2026-12-13",
-   "source": "قراءة التطبيق",
-   "entry": "170.09",
-   "t1": "172.88",
-   "t2": null,
-   "stop": "165.38",
-   "status": "stop",
-   "closed": "2026-12-14",
-   "close": "163.37",
-   "chg": -3.9
-  }
- ]
+ "updated": "2026-12-16",
+ "items": []
 }
