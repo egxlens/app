@@ -32,7 +32,7 @@ def _carry_gift(prev_path, today):
         print('gift carry skipped:', _e)
     return None
 
-GIFTS_ENABLED = True      # Ahmed, 13 Dec 12:23: the gift is back, computed automatically every run.
+GIFTS_ENABLED = False     # Ahmed, 15 Dec 19:0x: no more gifts. The gift is retired from the app and the feed.
 ZONE_ABOVE = 1.08        # a gift may sit at most 8% above the top of its zone (same limit the app uses)
 MIN_VALUE = 5e6          # today's turnover floor for the drop list
 MAX_CHG = 5.0            # already up more than this: excluded
@@ -566,7 +566,6 @@ def main():
         'date': today,
         'ready_at': ready,
         'built_at': now.strftime('%Y-%m-%dT%H:%M:%S+02:00'),
-        'gift_at': now.strftime('%Y-%m-%dT%H:%M:%S+02:00'),
         'market': 'open' if is_open else 'closed',
         'status': status,
         'live': bool(is_open and lag_min is not None and lag_min <= 45),
@@ -578,7 +577,7 @@ def main():
         'sector_hist': hist,
         'top': top_out,
         'picks': picks,
-        'gift': (pick_gift() if (is_open and GIFTS_ENABLED) else _carry_gift(prev_path, today)),
+        # gift retired (Ahmed, 15 Dec): nothing is published under this name any more
         'eod': eod,
         'q': quotes,
     }
@@ -587,12 +586,13 @@ def main():
         _pg = None
         if prev_path and os.path.exists(prev_path):
             _pg = (json.load(open(prev_path, encoding='utf8')) or {}).get('gifts')
-        out['gifts'] = gifts_ledger.update(_pg, out, today) if GIFTS_ENABLED else []
+        out['gifts'] = gifts_ledger.update(_pg, out, today) if GIFTS_ENABLED else None
+        if out.get('gifts') is None: out.pop('gifts', None)
     except Exception as _e:
         print('gifts ledger skipped:', _e)
         if prev_path and os.path.exists(prev_path):
             try:
-                out['gifts'] = (json.load(open(prev_path, encoding='utf8')) or {}).get('gifts') or []
+                pass
             except Exception:
                 pass
     json.dump(out, open(out_path, 'w'), ensure_ascii=False)
