@@ -121,6 +121,10 @@ react-dom/cjs/react-dom.production.min.js:
 .egx-stop-grid b{font-size:12.5px;color:#f2eef6}
 .egx-stop-grid b.r{color:#ff8f8f}
 .egx-stop-note{font-size:10px;line-height:1.55;color:#9c8bb0}
+
+.egx-pause{margin:8px 6px 10px;padding:11px 12px;border:1px dashed rgba(255,214,10,.45);border-radius:15px;background:rgba(255,214,10,.07);text-align:right}
+.egx-pause b{display:block;font-size:13.5px;color:#ffd60a;margin-bottom:5px}
+.egx-pause p{margin:0;font-size:11.5px;line-height:1.75;color:#cfc6dd}
 </style>
 <script id="egx-opps">
 (function(){
@@ -207,6 +211,7 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u06
       if(hiding) el.style.display="none";
     }
   }
+  var PAUSE_TITLE="\u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0645\u0648\u0642\u0648\u0641\u0629 \u0645\u0624\u0642\u062a\u064b\u0627", PAUSE_BODY="\u0645\u0634 \u0628\u0646\u0646\u0634\u0631 \u0623\u0633\u0645\u0627\u0621 \u062f\u062e\u0648\u0644 \u062c\u062f\u064a\u062f\u0629 \u0644\u062d\u062f \u0645\u0627 \u0646\u062e\u0644\u0651\u0635 \u0627\u062e\u062a\u0628\u0627\u0631 \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0639\u0644\u0649 \u0625\u063a\u0644\u0627\u0642\u0627\u062a \u0633\u0646\u064a\u0646 \u0628\u062a\u0643\u0627\u0644\u064a\u0641 \u062d\u0642\u064a\u0642\u064a\u0629\u060c \u0648\u062a\u0634\u0648\u0641 \u0627\u0644\u0646\u062a\u064a\u062c\u0629. \u0627\u0644\u0633\u062c\u0644 \u062a\u062d\u062a \u0632\u064a \u0645\u0627 \u0647\u0648\u060c \u0628\u0627\u0644\u0643\u0633\u0628 \u0648\u0627\u0644\u062e\u0633\u0627\u0631\u0629.";
   var WATCH_LABEL="\u062a\u062d\u062a \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629";
   var __busy=false;
   function guarded(fn){ return function(){ if(__busy) return; __busy=true; try{ fn(); }catch(e){} finally{ __busy=false; } }; }
@@ -357,7 +362,28 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u06
     if(tabs && tabs.nextSibling) sec.insertBefore(box, tabs.nextSibling);
     else sec.appendChild(box);
   }
-  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); stoppedBlock(); });
+
+  function pauseList(){
+    var pane=document.querySelector(".egx-pane");
+    if(!pane || !(pane.querySelector(".egx-sn-sec")||pane.querySelector(".egx-pick"))) return;
+    var secs=pane.querySelectorAll(".egx-sn-sec");
+    for(var i=0;i<secs.length;i++){ if(secs[i].style.display!=="none") secs[i].style.display="none"; }
+    var rows=pane.querySelectorAll(".egx-pick");
+    for(var j=0;j<rows.length;j++){
+      var r=rows[j];
+      if(r.closest && r.closest("#egx-prevlist")) continue;
+      if(r.style.display!=="none") r.style.display="none";
+    }
+    var anchor=document.getElementById("egxOpps")||pane.firstChild;
+    if(!document.getElementById("egxPauseNote") && anchor && anchor.parentNode){
+      var box=document.createElement("div"); box.className="egx-pause"; box.id="egxPauseNote";
+      var h=document.createElement("b"); h.textContent=PAUSE_TITLE;
+      var t=document.createElement("p"); t.textContent=PAUSE_BODY;
+      box.appendChild(h); box.appendChild(t);
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+  }
+  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); stoppedBlock(); pauseList(); });
   var t=setInterval(tick,300);
   setTimeout(function(){ clearInterval(t); }, 600000);
   try{ if(typeof fetch==="function"){
