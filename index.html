@@ -125,6 +125,10 @@ react-dom/cjs/react-dom.production.min.js:
 .egx-pause{margin:8px 6px 10px;padding:11px 12px;border:1px dashed rgba(255,214,10,.45);border-radius:15px;background:rgba(255,214,10,.07);text-align:right}
 .egx-pause b{display:block;font-size:13.5px;color:#ffd60a;margin-bottom:5px}
 .egx-pause p{margin:0;font-size:11.5px;line-height:1.75;color:#cfc6dd}
+
+.egx-hnote{margin:8px 6px 10px;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.05)}
+.egx-hnote img{display:block;width:100%;height:auto}
+.egx-hnote p{margin:0;padding:10px 12px 12px;font-size:13px;line-height:1.85;color:#f2eef6;white-space:pre-line;text-align:right}
 </style>
 <script id="egx-opps">
 (function(){
@@ -383,7 +387,24 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u06
       anchor.parentNode.insertBefore(box, anchor.nextSibling);
     }
   }
-  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); stoppedBlock(); pauseList(); });
+
+  var HOME_NOTE=null, homeNoteTried=false;
+  function homeNote(){
+    var pane=document.querySelector(".egx-pane");
+    if(!pane || !pane.querySelector(".egx-home")) return;
+    if(document.getElementById("egxHomeNote")) return;
+    if(!homeNoteTried){
+      homeNoteTried=true;
+      try{ fetch("home-note.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){ HOME_NOTE=(j&&j.items&&j.items[0])||null; try{homeNote()}catch(e){} }).catch(function(){}); }catch(e){}
+      return;
+    }
+    if(!HOME_NOTE) return;
+    var box=document.createElement("div"); box.className="egx-hnote"; box.id="egxHomeNote";
+    if(HOME_NOTE.img){ var im=document.createElement("img"); im.src=HOME_NOTE.img; im.alt=""; box.appendChild(im); }
+    if(HOME_NOTE.body){ var t=document.createElement("p"); t.textContent=HOME_NOTE.body; box.appendChild(t); }
+    if(box.children.length) pane.insertBefore(box, pane.firstChild);
+  }
+  var tick=guarded(function(){ ensure(); hideToolsCopy(); singleList(); homeButton(); liquidityLine(); stoppedBlock(); pauseList(); homeNote(); });
   var t=setInterval(tick,300);
   setTimeout(function(){ clearInterval(t); }, 600000);
   try{ if(typeof fetch==="function"){
