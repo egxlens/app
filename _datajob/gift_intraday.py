@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Intraday gift check. Runs every 15 minutes while the market is open (the workflow only schedules it).
+"""Intraday liquidity refresh of drop.json. Runs every 5 minutes while the market is open
+(the scheduler only calls it). Each call is cheap:
 
-Runs every 5 minutes while the market is open (the scheduler only calls it). Each call is cheap:
   - outside Sun-Thu 11:15-14:30 Cairo: do nothing
-  - read the feed's newest writeTime; if it equals the src_write of the drop already published today: do nothing
-  - otherwise build with make_drop.py unchanged; publish only if the build is today's, open and live (lag 45 min or less)
-  - if today's published drop already carries a valid gift (price inside its zone or at most 8% above, quote observed in
-    today's session), that gift stays exactly as published: its picks are carried over, only the liquidity figures refresh
-Usage: python _datajob/gift_intraday.py OUT.json   (OUT.json is written only when there is something to publish;
-the last line printed is PUBLISH or SKIP <reason>)
+  - read the feed's newest writeTime; if it equals the src_write of the drop already published
+    today: do nothing
+  - otherwise build with make_drop.py unchanged; publish only if the build is today's, open and
+    live (lag 45 min or less)
+  - the gift was removed from the product on 15 December 2026, so nothing here reads, carries or
+    writes a gift: any gift-shaped key that ever reaches this point is dropped before publishing
+
+Usage: python _datajob/gift_intraday.py OUT.json   (OUT.json is written only when there is
+something to publish; the last line printed is PUBLISH or SKIP <reason>)
+
+The file keeps its old name because the scheduler and the workflow call it by that name.
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,15 +21,16 @@ sys.path.insert(0, HERE)
 import make_drop
 
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
-ZONE_ABOVE = 1.08   # same limit the app uses: price may sit at most 8% above the top of the zone
 
 
-def today_gift(x, today):
-    """The gift the drop carries for today, if it carries one."""
-    for g in (x.get('gifts') or []):
-        if isinstance(g, dict) and g.get('date') == today:
-            return g
-    return None
+def strip_gift(d):
+    """No gift-shaped key leaves this script: the gift was removed from the product."""
+    dropped = []
+    for k in list(d.keys()):
+        if 'gift' in k.lower():
+            d.pop(k, None)
+            dropped.append(k)
+    return dropped
 
 
 def main():
@@ -57,30 +63,12 @@ def main():
     d = json.load(open(tmp, encoding='utf8'))
     if d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
         return print('SKIP feed not live or not today', d.get('date'), d.get('market'), d.get('live'))
-    held = today_gift(cur, today) if cur.get('date') == today and cur.get('market') == 'open' else None
-    # the day's gift is fixed once published: the first name of the session stays the name,
-    # and its price and reading time stay the ones it was published with.
-    held_day = (cur.get('gift') or {}) if (cur.get('date') == today and cur.get('market') == 'open') else {}
-    if not (isinstance(held_day, dict) and held_day.get('sym')):
-        held_day = None
-    if held:
-        d['picks'] = cur.get('picks') or []
-        sec = ((cur.get('top') or {}).get('second'))
-        if d.get('top') is not None:
-            if sec:
-                d['top']['second'] = sec
-            else:
-                d['top'].pop('second', None)
-    if held_day:
-        d['gift'] = held_day
-    g = today_gift(d, today) or held_day
-    if g:
-        print('GIFT', g['sym'], 'entry', g.get('entry'), 'target', g.get('t1'), 'stop', g.get('stop'),
-              'zone', (d.get('gift') or {}).get('ez'), 'turnover', (d.get('gift') or {}).get('val'),
-              'session', g.get('entry_session'), 'observed', g.get('entry_at'))
+    dropped = strip_gift(d)
+    if dropped:
+        print('stripped gift keys:', dropped)
     os.replace(tmp, out)
     json.dump(d, open(out, 'w', encoding='utf8'), ensure_ascii=False)
-    print('held gift:' if (held or held_day) else 'new gift:' if g else 'no gift yet, liquidity refresh only;', [g['sym']] if g else [])
+    print('liquidity refresh, no gift;')
     print('PUBLISH')
 
 
