@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-16",
- "generated": "2026-12-16T17:57:59Z",
+ "generated": "2026-12-16T21:58:04Z",
  "market": {
-  "median_chg": -0.75,
+  "median_chg": -0.74,
   "up": 44,
-  "down": 124,
+  "down": 123,
   "flat": 21,
-  "n": 189,
+  "n": 188,
   "weak_day": true
  },
  "risers": [
@@ -240,19 +240,6 @@
    "promoted_rule_hits": []
   },
   {
-   "sym": "GTWL",
-   "chg": -4.0,
-   "vol_x": 0.32,
-   "rsi": 14.0,
-   "pos20": 0.06,
-   "ret5": -10.9,
-   "prev_vol_x": 0.46,
-   "tags": [
-    "oversold_at_20d_low"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
    "sym": "TMGH",
    "chg": -3.98,
    "vol_x": 0.51,
@@ -376,6 +363,17 @@
    "pos20": 0.74,
    "ret5": 10.7,
    "prev_vol_x": 0.67,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ATLC",
+   "chg": -3.23,
+   "vol_x": 0.41,
+   "rsi": 46.0,
+   "pos20": 0.11,
+   "ret5": -9.0,
+   "prev_vol_x": 0.73,
    "tags": [],
    "promoted_rule_hits": []
   }
