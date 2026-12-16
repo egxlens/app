@@ -465,7 +465,7 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u06
   var SHARIA="\u062A\u0646\u0628\u064A\u0647 \u0627\u0644\u0634\u0631\u064A\u0639\u0629";
   var drop=null;
   function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
-  function fmt(v){return String(v).replace(".",",");}
+  function fmt(v){return String(v).replace(".",",");}function fmtAr(v){return String(v).replace(".","\u066b").replace(/[0-9]/g,function(d){return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[+d];});}
   function loadDrop(cb){
     try{
       fetch("drop.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
@@ -485,7 +485,7 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0661\u0664 \u062f\u064a\u06
     var b=document.getElementById("egxLiq2"); if(!b||!drop) return;
     var s=(drop.sectors||[])[0]; if(!s) return;
     var nm=b.querySelector(".nm"), pc=b.querySelector(".pc");
-    if(nm&&pc){ pc.textContent=fmt(s.share)+"\u066a"; nm.textContent=s.s;
+    if(nm&&pc){ pc.textContent=fmtAr(s.share)+"\u066a"; nm.textContent=s.s;
     }
   }
   function bar(){
