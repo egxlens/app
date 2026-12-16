@@ -231,7 +231,15 @@ def main():
     except Exception:
         status = ''
 
-    is_open = status.lower().startswith('open')
+    # The exchange's own status lags the clock by up to a quarter of an hour, so the last build of
+    # the day still saw "Open" and left an Open card on the page all evening. The clock wins: after
+    # the 14:30 close the session is closed whatever the status endpoint still says.
+    _hm = now.strftime('%H:%M')
+    _past_close = now.weekday() not in (4, 5) and _hm >= '14:31'
+    is_open = status.lower().startswith('open') and not _past_close
+    if _past_close and status.lower().startswith('open'):
+        status = 'Closed'
+        print('status endpoint still said open at %s: treating the session as closed' % _hm)
     write_times = [str(x.get('writeTime') or '') for x in items if x.get('writeTime')]
     src_write = max(write_times) if write_times else ''
     lag_min = None

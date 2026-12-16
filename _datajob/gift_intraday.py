@@ -40,8 +40,9 @@ def main():
     hm = now.strftime('%H:%M')
     if now.weekday() in (4, 5):
         return print('SKIP weekend')
-    if hm < '11:15' or hm > '14:30':
+    if hm < '11:15' or hm > '14:45':
         return print('SKIP outside market hours', hm)
+    post_close = hm > '14:30'
     cur_f = os.path.join(ROOT, 'drop.json')
     try:
         cur = json.load(open(cur_f, encoding='utf8'))
@@ -53,7 +54,8 @@ def main():
         newest = max([str(x.get('writeTime') or '') for x in items] or [''])
     except Exception as e:
         return print('SKIP feed unreachable', str(e)[:100])
-    if cur.get('date') == today and cur.get('src_write') and cur.get('src_write') == newest:
+    if cur.get('date') == today and cur.get('src_write') and cur.get('src_write') == newest \
+            and not (post_close and cur.get('market') == 'open'):
         return print('SKIP feed unchanged since the published drop', newest)
     tmp = out + '.build'
     r = subprocess.run([sys.executable, os.path.join(HERE, 'make_drop.py'), tmp, cur_f], capture_output=True, text=True)
@@ -61,7 +63,16 @@ def main():
     if r.returncode != 0:
         return print('SKIP build failed', r.stderr.strip()[-200:])
     d = json.load(open(tmp, encoding='utf8'))
-    if d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
+    _sw = str(d.get('src_write') or '')
+    _same_day = _sw[:8] == today.replace('-', '')
+    if post_close:
+        # After the close the card must stop saying the market is open. Accept the closed build
+        # for today's session (the feed's last write of the day is the closing one).
+        ok = (d.get('date') == today and d.get('market') == 'closed' and _same_day
+              and d.get('sectors') and d.get('total'))
+        if not ok:
+            return print('SKIP closed build not usable', d.get('date'), d.get('market'), _sw)
+    elif d.get('date') != today or d.get('market') != 'open' or not d.get('live') or not d.get('sectors') or not d.get('total'):
         return print('SKIP feed not live or not today', d.get('date'), d.get('market'), d.get('live'))
     dropped = strip_gift(d)
     if dropped:
