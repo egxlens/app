@@ -48,6 +48,19 @@ def rows_of(payload):
     return d or []
 
 
+CLOSED_CHECK = 'exchange status is '
+
+
+def closed_skip(fails):
+    """A closed exchange is not a build failure: the gate is right and live.json
+    must stay untouched. That single check alone exits 0 with one clear line, so
+    a real failure is not buried under a daily red run. Any other refusal, or a
+    closed status alongside another failed check, still fails loudly."""
+    if len(fails) == 1 and str(fails[0]).startswith(CLOSED_CHECK):
+        return 'skipped: market closed, live.json untouched (%s)' % fails[0]
+    return None
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else 'live.json'
     now = datetime.datetime.now()
@@ -170,6 +183,10 @@ def main():
     for m in notes:
         print('gate note: ' + m)
     if fails:
+        skip = closed_skip(fails)
+        if skip:
+            print(skip)
+            return
         for m in fails[:20]:
             print('gate fail: ' + m, file=sys.stderr)
         sys.exit('gate: refusing to write %s (%d failed checks)' % (out, len(fails)))

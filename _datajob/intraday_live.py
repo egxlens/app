@@ -37,12 +37,20 @@ def save(out, new):
 def from_feed(out):
     tmp = os.path.join(tempfile.gettempdir(), 'live_intraday.json')
     try:
+        os.remove(tmp)          # never let an older build stand in for this one
+    except OSError:
+        pass
+    try:
         r = subprocess.run([sys.executable, os.path.join(HERE, 'make_live.py'), tmp],
                            capture_output=True, text=True, timeout=120)
     except Exception as e:
         return 'LIVE FAIL build %s' % e
     if r.returncode != 0:
         return 'LIVE FAIL build rc=%d %s' % (r.returncode, (r.stderr or '').strip()[:160])
+    if 'skipped: market closed' in (r.stdout or ''):
+        return 'LIVE SKIP market closed'
+    if not os.path.exists(tmp):
+        return 'LIVE FAIL build wrote nothing'
     try:
         return save(out, json.load(open(tmp, encoding='utf-8')))
     except Exception as e:
