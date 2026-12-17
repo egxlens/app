@@ -787,6 +787,7 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0031\u0034 \u062f\u064a\u06
 (function(){
   var data=null, ready=false;
   function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
+  function lri(x){ return '\u2066' + String(x) + '\u2069'; }
   function n(v){ var x=Number(v); if(!isFinite(x)) return '—'; var d=Math.abs(x)<2?3:2; return x.toFixed(d).replace('.',','); }
   function p(v){ var x=Number(v); return isFinite(x)?String(x).replace('.',','):'—'; }
   function css(){
@@ -837,13 +838,13 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0031\u0034 \u062f\u064a\u06
     c.appendChild(top);
     var g=el('div','ivgrid');
     function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
-    g.appendChild(cell('منطقة التجميع', r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi)),'z'));
+    g.appendChild(cell('منطقة التجميع', lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))),'z'));
     g.appendChild(cell('هدف قريب', n(r.t_near),'t'));
     g.appendChild(cell('هدف بعيد', n(r.t_far),'t'));
     g.appendChild(cell('إبطال الفكرة', '< '+n(r.invalid_under),'s'));
     c.appendChild(g);
     var ch=el('div','ivchips');
-    ch.appendChild(el('i','c','دفعة أولى '+p(r.first_lo)+'–'+p(r.first_hi)+'%'));
+    ch.appendChild(el('i','c','دفعة أولى '+lri(p(r.first_lo)+'–'+p(r.first_hi)+'%')));
     ch.appendChild(el('i',null,'سقف الوزن '+p(r.cap)+'%'));
     c.appendChild(ch);
     if(r.reason) c.appendChild(el('div','ivwhy',r.reason));
@@ -860,7 +861,7 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0031\u0034 \u062f\u064a\u06
     var g=el('div','ivgrid');
     function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
     g.appendChild(cell('السعر', n(r.price)));
-    g.appendChild(cell('منطقة التجميع', r.zone_txt || (r.zone_lo!=null? n(r.zone_lo)+' – '+n(r.zone_hi) : 'مش محسوبة'),'z'));
+    g.appendChild(cell('منطقة التجميع', (r.zone_txt || r.zone_lo!=null)? lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))) : 'مش محسوبة','z'));
     g.appendChild(cell('هدف', n(r.target),'t'));
     g.appendChild(cell('وقف', n(r.stop),'s'));
     c.appendChild(g);
