@@ -785,142 +785,132 @@ var NOTELINE={SKPC:"\u0625\u063a\u0644\u0627\u0642 \u0031\u0034 \u062f\u064a\u06
 </script>
 <script id="egx-invest">
 (function(){
-  var rows=[], cash=null, maxw=null, added='', ready=false;
-  var GOLD='#ffe066';
+  var data=null, ready=false;
   function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
-  function fmt(v){
-    var n=Number(v); if(!isFinite(n)) return String(v);
-    var d=Math.abs(n)<2?3:2;
-    return n.toFixed(d).replace('.',',');
-  }
+  function n(v){ var x=Number(v); if(!isFinite(x)) return '—'; var d=Math.abs(x)<2?3:2; return x.toFixed(d).replace('.',','); }
+  function p(v){ var x=Number(v); return isFinite(x)?String(x).replace('.',','):'—'; }
   function css(){
     if(document.getElementById('egxInvCss')) return;
     var s=document.createElement('style'); s.id='egxInvCss';
     s.textContent=[
       '#egxInvBar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(138,107,255,.45);background:linear-gradient(90deg,#241a3d,#1a1330);color:#f4efff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:start}',
-      '#egxInvBar b{color:#ffd60a}',
       '#egxInvBar em{font-style:normal;color:#cdc3e6;font-size:12px;font-weight:700}',
       '#egxInvPage{position:fixed;inset:0;z-index:9810;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff}',
       '#egxInvPage.on{display:block}',
-      '#egxInvPage .ih{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
+      '#egxInvPage .ih{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
       '#egxInvPage .ih b{font-size:17px}',
       '#egxInvPage .ih small{display:block;font-size:11.5px;opacity:.7}',
-      '#egxInvPage .ib{padding:8px 12px 34px}',
-      '.invsum{display:flex;gap:8px;margin:6px 0 12px}',
-      '.invsum div{flex:1;background:#1a1330;border:1px solid rgba(138,107,255,.3);border-radius:12px;padding:9px 8px;text-align:center}',
-      '.invsum b{display:block;font-size:15px;color:'+GOLD+'}',
-      '.invsum span{font-size:11px;color:#cdc3e6}',
-      '.invcard{background:#1a1330;border:1px solid rgba(138,107,255,.35);border-radius:14px;padding:12px;margin:10px 0}',
-      '.invcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}',
-      '.invcard .sym{font-size:15px;font-weight:800}',
-      '.invcard .nm{font-size:12px;color:#cdc3e6;margin-top:2px}',
-      '.invcard .sec{font-size:10.5px;color:#cdc3e6;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:3px 8px;white-space:nowrap}',
-      '.invnum{display:flex;gap:6px;margin:10px 0 8px}',
-      '.invnum div{flex:1;background:#120e22;border-radius:10px;padding:7px 6px;text-align:center}',
-      '.invnum span{display:block;font-size:10.5px;color:#cdc3e6}',
-      '.invnum b{font-size:13.5px;color:#f4efff}',
-      '.invnum div.t b{color:#8ef0a8}',
-      '.invnum div.s b{color:#ff9aa2}',
-      '.invchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}',
-      '.invchips i{font-style:normal;font-size:10.5px;color:#cdc3e6;background:#120e22;border-radius:99px;padding:3px 8px}',
-      '.invchips i.w{color:#0d0a14;background:'+GOLD+';font-weight:800}',
-      '.invwhy{font-size:12px;color:#cdc3e6;line-height:1.65}',
-      '.invfoot{margin-top:6px;font-size:11px;color:#8f86a8}',
-      '.invnote{font-size:11.5px;color:#cdc3e6;line-height:1.7;margin:2px 0 10px}',
-      '.invcard.closed{opacity:.62}',
-      '.invbadge{font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 8px;color:#0d0a14;background:#8ef0a8}',
-      '.invbadge.st{background:#ff9aa2}'
+      '#egxInvPage .ib{padding:10px 12px 40px}',
+      '.ivh{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:14px;font-weight:800;color:#ffe066}',
+      '.ivh:before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,#ffd60a,#8a6bff)}',
+      '.ivnote{font-size:11.5px;color:#cdc3e6;line-height:1.65;margin:0 0 8px}',
+      '.ivcard{background:#1a1330;border:1px solid rgba(138,107,255,.35);border-radius:14px;padding:12px;margin:10px 0}',
+      '.ivcard.watch{background:#161226;border-style:dashed}',
+      '.ivtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}',
+      '.ivsym{font-size:15px;font-weight:800}',
+      '.ivnm{font-size:11.5px;color:#cdc3e6;margin-top:2px}',
+      '.ivst{font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}',
+      '.ivst.go{color:#0d0a14;background:#8ef0a8}',
+      '.ivst.wait{color:#ffe066;background:#2a2140;border:1px solid rgba(255,224,102,.45)}',
+      '.ivgrid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}',
+      '.ivgrid div{flex:1 1 44%;background:#120e22;border-radius:10px;padding:7px 8px;text-align:center}',
+      '.ivgrid span{display:block;font-size:10px;color:#cdc3e6;margin-bottom:2px}',
+      '.ivgrid b{font-size:13px;color:#f4efff}',
+      '.ivgrid div.z b{color:#a9c8ff}',
+      '.ivgrid div.t b{color:#8ef0a8}',
+      '.ivgrid div.s b{color:#ff9aa2}',
+      '.ivchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}',
+      '.ivchips i{font-style:normal;font-size:10.5px;color:#cdc3e6;background:#120e22;border-radius:99px;padding:3px 8px}',
+      '.ivchips i.c{color:#0d0a14;background:#ffe066;font-weight:800}',
+      '.ivwhy{font-size:12px;color:#cdc3e6;line-height:1.6}',
+      '.ivsub{font-size:10.5px;color:#8f86a8;margin-top:5px}',
+      '.ivfoot{font-size:11.5px;color:#cdc3e6;line-height:1.75;margin:12px 0 0;padding:12px;border-radius:12px;background:#120e22;border:1px solid rgba(255,255,255,.08)}'
     ].join('');
     document.head.appendChild(s);
   }
+  function card1(r){
+    var c=el('div','ivcard');
+    var top=el('div','ivtop');
+    var l=el('div'); l.appendChild(el('div','ivsym',r.sym)); l.appendChild(el('div','ivnm',r.name));
+    top.appendChild(l);
+    var st=el('span','ivst '+(r.status==='جاهز'?'go':'wait'),r.status); top.appendChild(st);
+    c.appendChild(top);
+    var g=el('div','ivgrid');
+    function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
+    g.appendChild(cell('منطقة التجميع', n(r.zone_lo)+' – '+n(r.zone_hi),'z'));
+    g.appendChild(cell('هدف قريب', n(r.t_near),'t'));
+    g.appendChild(cell('هدف بعيد', n(r.t_far),'t'));
+    g.appendChild(cell('إبطال الفكرة', '< '+n(r.invalid_under),'s'));
+    c.appendChild(g);
+    var ch=el('div','ivchips');
+    ch.appendChild(el('i','c','دفعة أولى '+p(r.first_lo)+'–'+p(r.first_hi)+'%'));
+    ch.appendChild(el('i',null,'سقف الوزن '+p(r.cap)+'%'));
+    c.appendChild(ch);
+    if(r.reason) c.appendChild(el('div','ivwhy',r.reason));
+    if(r.status_note) c.appendChild(el('div','ivsub',r.status_note));
+    return c;
+  }
+  function card2(r){
+    var c=el('div','ivcard watch');
+    var top=el('div','ivtop');
+    var l=el('div'); l.appendChild(el('div','ivsym',r.sym)); l.appendChild(el('div','ivnm',r.name+' · '+r.sec));
+    top.appendChild(l);
+    top.appendChild(el('span','ivst wait','عرض فقط'));
+    c.appendChild(top);
+    var g=el('div','ivgrid');
+    function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
+    g.appendChild(cell('السعر', n(r.price)));
+    g.appendChild(cell('منطقة التجميع', (r.zone_lo!=null? n(r.zone_lo)+' – '+n(r.zone_hi) : 'مش محسوبة'),'z'));
+    g.appendChild(cell('هدف', n(r.target),'t'));
+    g.appendChild(cell('وقف', n(r.stop),'s'));
+    c.appendChild(g);
+    var ch=el('div','ivchips');
+    if(r.above_pct!=null) ch.appendChild(el('i',null,'السعر فوق المنطقة '+p(r.above_pct)+'%'));
+    if(r.trend) ch.appendChild(el('i',null,'الترند: '+r.trend));
+    if(ch.childNodes.length) c.appendChild(ch);
+    return c;
+  }
   function build(){
     if(document.getElementById('egxInvPage')) return;
-    var p=el('div'); p.id='egxInvPage'; p.dir='rtl';
+    var pg=el('div'); pg.id='egxInvPage'; pg.dir='rtl';
     var h=el('div','ih');
-    var back=el('button','egx-lqback','→'); back.type='button';
-    back.addEventListener('click',close);
+    var back=el('button','egx-lqback','→'); back.type='button'; back.addEventListener('click',close);
     var t=el('div');
     t.appendChild(el('b',null,'محفظة استثمارية'));
     t.appendChild(el('small',null,'أسهم مختارة للاستثمار بأفق شهور، مش جلسات'));
     h.appendChild(back); h.appendChild(t);
     var b=el('div','ib'); b.id='egxInvBody';
-    p.appendChild(h); p.appendChild(b);
-    document.body.appendChild(p);
+    pg.appendChild(h); pg.appendChild(b); document.body.appendChild(pg);
   }
   function fill(){
-    var body=document.getElementById('egxInvBody'); if(!body) return;
+    var body=document.getElementById('egxInvBody'); if(!body||!data) return;
     body.innerHTML='';
-    var live=rows.filter(function(r){return r.status==='open';});
-    var sum=el('div','invsum');
-    function cell(v,l){var d=el('div'); d.appendChild(el('b',null,v)); d.appendChild(el('span',null,l)); return d;}
-    sum.appendChild(cell(String(rows.length),'سهم في القائمة'));
-    sum.appendChild(cell(String(Math.round((100-(cash||0))*10)/10)+'%','مستثمر'));
-    sum.appendChild(cell(String(cash||0)+'%','كاش'));
-    body.appendChild(sum);
-    body.appendChild(el('div','invnote','الوزن محسوب على 80% من رأس المال والباقي كاش. سقف السهم من محاضرة 8: 10% عند دعم/مقاومة، 15% مع برايس أكشن أو ترند، 20% لكلاستر — والمجموع هنا متوزّع على السقوف دي.'));
-    rows.forEach(function(r){
-      var c=el('div','invcard'+(r.status!=='open'?' closed':''));
-      var top=el('div','top');
-      var left=el('div');
-      left.appendChild(el('div','sym',r.sym));
-      left.appendChild(el('div','nm',r.name||''));
-      top.appendChild(left);
-      if(r.status!=='open'){
-        var bd=el('span','invbadge'+(r.status==='stopped'?' st':''),r.status==='target'?'حقق الهدف':'اتوقف');
-        top.appendChild(bd);
-      } else {
-        top.appendChild(el('span','sec',r.sec||''));
-      }
-      c.appendChild(top);
-      var nums=el('div','invnum');
-      function ncell(v,l,cls){var d=el('div',cls||''); d.appendChild(el('span',null,l)); d.appendChild(el('b',null,fmt(v))); return d;}
-      nums.appendChild(ncell(r.entry,'التجميع (دعم)'));
-      nums.appendChild(ncell(r.t1,'الهدف الأول','t'));
-      nums.appendChild(ncell(r.stop,'الوقف','s'));
-      c.appendChild(nums);
-      var ch=el('div','invchips');
-      ch.appendChild(el('i','w','الوزن '+(r.weight!=null?Number(r.weight).toFixed(1).replace('.',','):'—')+'%'));
-      if(r.rr!=null) ch.appendChild(el('i',null,'عائد/مخاطرة 1:'+Number(r.rr).toFixed(2).replace('.',',')));
-      if(r.pattern) ch.appendChild(el('i',null,'النمط: '+r.pattern));
-      c.appendChild(ch);
-      if(r.reason) c.appendChild(el('div','invwhy',r.reason));
-      c.appendChild(el('div','invfoot','أُضيفت '+arDate(r.added)+(r.closed?' · اتقفلت '+arDate(r.closed):'')));
-      body.appendChild(c);
+    (data.blocks||[]).forEach(function(blk){
+      var hd=el('div','ivh',blk.title); body.appendChild(hd);
+      if(blk.note) body.appendChild(el('div','ivnote',blk.note));
+      (blk.rows||[]).forEach(function(r){ body.appendChild(blk.id==='sharia'?card1(r):card2(r)); });
     });
-    body.appendChild(el('div','invnote','المستويات من خطة صفحة السهم بأفق استثمار (جلسة '+arDate(added)+'). الصفقة بتفضل بتاريخها ومش بتتسعّر كل يوم — تتشال لما تحقق هدفها أو تتوقف. تعليمي، مش توصية.'));
+    (data.footer||[]).forEach(function(txt,i){ body.appendChild(el('div','ivfoot',txt)); });
   }
-  function arDate(iso){
-    try{
-      var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')); if(!m) return String(iso||'');
-      var mon=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      return String(+m[3])+' '+mon[+m[2]-1]+' '+String(+m[1]);
-    }catch(e){ return String(iso||''); }
-  }
-  function open(){
-    css(); build(); fill();
-    var p=document.getElementById('egxInvPage'); if(p){ p.classList.add('on'); p.scrollTop=0; }
-  }
+  function open(){ css(); build(); fill(); var p=document.getElementById('egxInvPage'); if(p){p.classList.add('on'); p.scrollTop=0;} }
   function close(){ var p=document.getElementById('egxInvPage'); if(p) p.classList.remove('on'); }
   function bar(){
     if(document.getElementById('egxInvBar')||!ready) return;
     var app=document.querySelector('.egx-app'); if(!app) return;
     var b=el('button'); b.type='button'; b.id='egxInvBar';
     b.appendChild(el('span',null,'محفظة استثمارية'));
-    var r=el('em');
-    r.appendChild(el('b',null,String(rows.filter(function(x){return x.status==='open';}).length)));
-    r.appendChild(document.createTextNode(' سهم · أفق شهور'));
-    b.appendChild(r);
+    var cnt=(data.blocks&&data.blocks[0]&&data.blocks[0].rows)?data.blocks[0].rows.length:0;
+    b.appendChild(el('em',null,cnt+' أسهم · أفق شهور'));
     b.addEventListener('click',open);
-    var n=document.querySelector('.egx-notice');
-    if(n&&n.parentNode){ n.parentNode.insertBefore(b,n); }
+    var nt=document.querySelector('.egx-notice');
+    if(nt&&nt.parentNode){ nt.parentNode.insertBefore(b,nt); }
     else { var gg=document.querySelector('.egx-gg'); if(gg&&gg.parentNode) gg.parentNode.insertBefore(b,gg.nextSibling); else app.insertBefore(b,app.firstChild); }
   }
   function load(){
     try{
       fetch('invest.json?o='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-        if(!j||!j.rows||!j.rows.length) return;
-        rows=j.rows; cash=j.cash_pct; maxw=j.max_weight; added=j.added||''; ready=true;
-        bar();
+        if(!j||!j.blocks||!j.blocks.length) return;
+        data=j; ready=true; bar();
       }).catch(function(){});
     }catch(e){}
   }
