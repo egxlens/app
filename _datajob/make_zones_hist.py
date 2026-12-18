@@ -18,8 +18,8 @@ import json, os, subprocess, sys, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-KEEP = 70          # sessions kept in the state file
-STRIP = 30         # sessions published per stock
+KEEP = 100         # sessions kept in the state file
+STRIP = 60         # sessions published per stock
 NEED = 30          # lookback for the floor
 SWING_N = 2        # candles on each side that make a swing high/low
 LEVEL_WINDOW = 30  # sessions the ladder is built from (the same 30 the strip publishes)
