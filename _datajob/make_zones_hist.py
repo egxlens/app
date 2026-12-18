@@ -21,6 +21,19 @@ ROOT = os.path.dirname(HERE)
 KEEP = 70          # sessions kept in the state file
 STRIP = 30         # sessions published per stock
 NEED = 30          # lookback for the floor
+SWING_N = 2        # candles on each side that make a swing high/low
+LEVEL_WINDOW = 60  # sessions scanned for the nearest swing high above / swing low below
+
+LEVEL_RULE = {
+    'swing_high': 'a high higher than the %d candles on each side of it' % SWING_N,
+    'swing_low': 'a low lower than the %d candles on each side of it' % SWING_N,
+    'window_sessions': LEVEL_WINDOW,
+    'resistance': 'the nearest swing high strictly above the current close',
+    'support': 'the nearest swing low strictly below the current close',
+    'note': ('a swing needs %d candles after it, so the newest detectable swing is %d sessions back; '
+             'when nothing qualifies inside the window the field is null and no wider window is used'
+             % (SWING_N, SWING_N)),
+}
 
 RULE = {
     'floor': 'min low of the 30 sessions up to and including that session',
@@ -84,6 +97,28 @@ def zone_at(days, ser, i):
         return None, len(window)
     return {'from': round(floor, 4), 'to': round(top, 4)}, len(window)
 
+def levels_for(days, ser, close):
+    """nearest swing high above / swing low below the close, inside the last LEVEL_WINDOW sessions"""
+    win = days[-LEVEL_WINDOW:]
+    last = len(days) - 1
+    hi = lo = None
+    for i in range(1, len(win) - 1):
+        gi = len(days) - len(win) + i          # index in the full series
+        if gi - SWING_N < 0 or gi + SWING_N > last:
+            continue
+        h = ser[win[i]][0]
+        l = ser[win[i]][1]
+        is_high = all(h > ser[days[k]][0] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi)
+        is_low = all(l < ser[days[k]][1] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi)
+        back = last - gi
+        if is_high and h > close and (hi is None or h < hi['price']):
+            hi = {'price': round(h, 4), 'pct': round((h / close - 1) * 100.0, 2),
+                  'sessions_back': back, 'date': win[i]}
+        if is_low and l < close and (lo is None or l > lo['price']):
+            lo = {'price': round(l, 4), 'pct': round((1 - l / close) * 100.0, 2),
+                  'sessions_back': back, 'date': win[i]}
+    return {'resistance': hi, 'support': lo, 'window_sessions': len(win)}
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--snap', default=os.path.join(ROOT, 'snap.json'))
@@ -125,8 +160,10 @@ def main():
             z, look = zone_at(days, ser, i)
             rows.append({'date': day, 'close': ser[day][2], 'high': ser[day][0],
                          'low': ser[day][1], 'zone': z, 'lookback_sessions': look})
+        close = ser[days[-1]][2] if days else None
         rec = {'symbol': sym, 'name_ar': (px.get(sym) or {}).get('nameA') or '',
-               'sessions': rows}
+               'sessions': rows,
+               'levels': levels_for(days, ser, close) if close else None}
         if len(days) < 45:
             rec['sessions_available'] = len(days)
             rec['sessions_note'] = 'stored %d sessions only, not 45' % len(days)
@@ -135,12 +172,16 @@ def main():
                                     % rows[0]['lookback_sessions'])
         stocks.append(rec)
 
-    doc = {'session': today, 'rule': RULE, 'stocks': stocks}
+    doc = {'session': today, 'rule': RULE, 'levels_rule': LEVEL_RULE, 'stocks': stocks}
     json.dump(doc, open(a.out, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     n_rows = sum(len(s['sessions']) for s in stocks)
     nulls = sum(1 for s in stocks for r in s['sessions'] if r['zone'] is None)
+    no_res = sum(1 for s in stocks if (s.get('levels') or {}).get('resistance') is None)
+    no_sup = sum(1 for s in stocks if (s.get('levels') or {}).get('support') is None)
     print('zones-hist: session %s, %d stocks, %d rows, %d rows without a zone, %d symbols without history, %d bytes'
           % (today, len(stocks), n_rows, nulls, len(nohist), os.path.getsize(a.out)))
+    print('levels: %d stocks with no swing high above, %d with no swing low below (window %d)'
+          % (no_res, no_sup, LEVEL_WINDOW))
     if nohist:
         print('no history for:', nohist[:20])
 
