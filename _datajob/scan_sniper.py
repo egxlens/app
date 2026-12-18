@@ -563,6 +563,22 @@ def main():
             an = analyze_inv_near(sym, name, bars, current_price=cl)
             if an: near_all.append(an)
         time.sleep(0.4)
+    # Lecture-3 states (Ahmed, 18 Dec 2026): one state per scanned stock, decided by the
+    # breakout / retest / reversal / false-breakdown rules, never by a score. Data only:
+    # the app keeps rendering the same cards until the next release reads STATES.
+    states_out = {}
+    try:
+        import lecture3 as _l3
+        for _s, _p in plan_in.items():
+            try:
+                _st = _l3.state_for(_p.get('bars') or [], _p.get('snap'))
+                if _st and _st.get('state'):
+                    states_out[_s] = _st
+            except Exception:
+                pass
+        print('lecture-3 states:', len(states_out))
+    except Exception as _e:
+        print('states skipped:', _e, file=sys.stderr)
     print('session bar from the exchange snapshot: appended', len(appended), '| skipped', len(append_skip), append_skip[:6])
     # Own daily history (official EGX snapshot OHLC) for every listed stock Yahoo cannot chart. One bar per traded session.
     own_hist = {}
@@ -649,6 +665,7 @@ def main():
     js += 'export type InvNear = { sym: string; name: string; close: number; note: string; atrPct?: number | null; turn20?: number | null }\n'
     js += 'export const SNIPER_INV_NEAR: InvNear[] = ' + json.dumps([{k: v for k, v in o.items() if k in ('sym','name','close','note','atrPct','turn20','distPct','cl')} for o in inv_near], ensure_ascii=False, indent=1) + ';\n'
     js += 'export const SNIPER_UNIVERSE = ' + json.dumps(len(covered)) + ';\n'
+    js += 'export const STATES = ' + json.dumps({'date': session, 's': states_out}, ensure_ascii=False) + ';\n'
     tayari_all.sort(key=lambda x: -(x['atrPct'] or 0))
     js += 'export type TayariRow = { sym: string; name: string; close: number; atrPct: number | null; turn20: number | null }\n'
     js += 'export const TAYARI_LIST: TayariRow[] = ' + json.dumps(tayari_all, ensure_ascii=False, indent=1) + ';\n'
