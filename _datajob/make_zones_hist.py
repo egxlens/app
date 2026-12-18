@@ -18,8 +18,8 @@ import json, os, subprocess, sys, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-KEEP = 60          # sessions kept in the state file
-STRIP = 10         # sessions published per stock
+KEEP = 70          # sessions kept in the state file
+STRIP = 30         # sessions published per stock
 NEED = 30          # lookback for the floor
 
 RULE = {
