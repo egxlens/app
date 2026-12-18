@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-17",
- "generated": "2026-12-17T18:40:36Z",
+ "generated": "2026-12-18T13:51:10Z",
  "market": {
   "median_chg": -0.26,
-  "up": 61,
+  "up": 60,
   "down": 107,
   "flat": 22,
-  "n": 190,
+  "n": 189,
   "weak_day": false
  },
  "risers": [
@@ -241,11 +241,11 @@
   {
    "sym": "EASB",
    "chg": -4.57,
-   "vol_x": 2.3,
-   "rsi": 20.0,
-   "pos20": 0.09,
-   "ret5": -20.6,
-   "prev_vol_x": 4.01,
+   "vol_x": 2.18,
+   "rsi": 23.0,
+   "pos20": 0.11,
+   "ret5": -0.7,
+   "prev_vol_x": 3.77,
    "tags": [
     "oversold_at_20d_low",
     "volume_spike_prev_day"
