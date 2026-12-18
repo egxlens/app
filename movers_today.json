@@ -1,7 +1,11 @@
 {
  "v": 1,
  "date": "2026-12-17",
+<<<<<<< Updated upstream
  "generated": "2026-12-18T13:51:10Z",
+=======
+ "generated": "2026-12-18T13:32:47Z",
+>>>>>>> Stashed changes
  "market": {
   "median_chg": -0.26,
   "up": 60,

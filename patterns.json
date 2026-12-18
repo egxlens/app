@@ -1,10 +1,17 @@
 {
  "v": 1,
  "date": "2026-12-17",
+<<<<<<< Updated upstream
  "generated": "2026-12-18T13:51:10Z",
  "universe": 189,
  "weak_days_used": 62,
  "learn_days": 43,
+=======
+ "generated": "2026-12-18T13:32:47Z",
+ "universe": 190,
+ "weak_days_used": 63,
+ "learn_days": 44,
+>>>>>>> Stashed changes
  "test_days": 19,
  "promotion_rule": "hit rate beats the weak-day base rate by >= 8 points in both learn and test parts, n >= 150 in each",
  "rules": [
@@ -18,10 +25,17 @@
     "lift": 0.0488
    },
    "test": {
+<<<<<<< Updated upstream
     "n": 794,
     "hit": 0.272,
     "base": 0.2044,
     "lift": 0.0676
+=======
+    "n": 798,
+    "hit": 0.2757,
+    "base": 0.2053,
+    "lift": 0.0704
+>>>>>>> Stashed changes
    },
    "promoted": false
   },
@@ -35,10 +49,17 @@
     "lift": 0.1078
    },
    "test": {
+<<<<<<< Updated upstream
     "n": 364,
     "hit": 0.2885,
     "base": 0.2044,
     "lift": 0.0841
+=======
+    "n": 368,
+    "hit": 0.2962,
+    "base": 0.2053,
+    "lift": 0.0909
+>>>>>>> Stashed changes
    },
    "promoted": true
   },
@@ -52,10 +73,17 @@
     "lift": 0.1182
    },
    "test": {
+<<<<<<< Updated upstream
     "n": 194,
     "hit": 0.3196,
     "base": 0.2044,
     "lift": 0.1152
+=======
+    "n": 197,
+    "hit": 0.3299,
+    "base": 0.2053,
+    "lift": 0.1247
+>>>>>>> Stashed changes
    },
    "promoted": true
   },
@@ -71,8 +99,13 @@
    "test": {
     "n": 636,
     "hit": 0.2374,
+<<<<<<< Updated upstream
     "base": 0.2044,
     "lift": 0.033
+=======
+    "base": 0.2053,
+    "lift": 0.0322
+>>>>>>> Stashed changes
    },
    "promoted": false
   },
@@ -88,8 +121,13 @@
    "test": {
     "n": 65,
     "hit": 0.0923,
+<<<<<<< Updated upstream
     "base": 0.2044,
     "lift": -0.1121
+=======
+    "base": 0.2053,
+    "lift": -0.113
+>>>>>>> Stashed changes
    },
    "promoted": false
   }
