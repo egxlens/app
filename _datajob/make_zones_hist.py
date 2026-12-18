@@ -22,9 +22,26 @@ KEEP = 70          # sessions kept in the state file
 STRIP = 30         # sessions published per stock
 NEED = 30          # lookback for the floor
 SWING_N = 2        # candles on each side that make a swing high/low
-LEVEL_WINDOW = 60  # sessions scanned for the nearest swing high above / swing low below
+LEVEL_WINDOW = 30  # sessions the ladder is built from (the same 30 the strip publishes)
+TOUCH_PCT = 0.3    # how close a high/low must come to a level to count as a touch (%)
+MAX_LEVELS = 5     # levels published per side
 
-LEVEL_RULE = {
+LADDER_RULE = {
+    'window_sessions': LEVEL_WINDOW,
+    'swing_high': 'a high higher than the %d candles on each side of it' % SWING_N,
+    'swing_low': 'a low lower than the %d candles on each side of it' % SWING_N,
+    'touch': ('a session whose high comes within %s%% of a resistance, or whose low comes within %s%% of a support'
+              % (TOUCH_PCT, TOUCH_PCT)),
+    'reversal': 'that same session closes back on the near side (below a resistance, above a support)',
+    'touches': 'how many sessions in the window touched the level and reversed',
+    'order': 'resistances are swing highs ranked from the nearest above the close upward; supports are swing lows ranked from the nearest below the close downward',
+    'zone_edges': 'the zone floor and top are ranked inside the same ladder and flagged kind=zone_floor / zone_top',
+    'cap': ('up to %d rows each side, fewer when the window has fewer; the zone floor and top always hold a slot on the side they fall on '
+            'and the remaining slots go to the nearest swings; nothing is invented to fill the list' % MAX_LEVELS),
+    'note': 'a swing needs %d candles after it, so the newest detectable swing is %d sessions back' % (SWING_N, SWING_N),
+}
+
+RULE = {
     'swing_high': 'a high higher than the %d candles on each side of it' % SWING_N,
     'swing_low': 'a low lower than the %d candles on each side of it' % SWING_N,
     'window_sessions': LEVEL_WINDOW,
@@ -97,27 +114,68 @@ def zone_at(days, ser, i):
         return None, len(window)
     return {'from': round(floor, 4), 'to': round(top, 4)}, len(window)
 
-def levels_for(days, ser, close):
-    """nearest swing high above / swing low below the close, inside the last LEVEL_WINDOW sessions"""
+def count_touches(days, ser, level, side):
+    """sessions in the window that touched the level and closed back on the near side"""
+    n = 0
+    for d in days[-LEVEL_WINDOW:]:
+        h, l, c = ser[d][0], ser[d][1], ser[d][2]
+        if side == 'up':
+            if h >= level * (1 - TOUCH_PCT / 100.0) and c < level:
+                n += 1
+        else:
+            if l <= level * (1 + TOUCH_PCT / 100.0) and c > level:
+                n += 1
+    return n
+
+def ladder_for(days, ser, close, zone):
+    """ranked resistances above the close and supports below it, with the zone edges placed inside the ladder"""
     win = days[-LEVEL_WINDOW:]
     last = len(days) - 1
-    hi = lo = None
-    for i in range(1, len(win) - 1):
-        gi = len(days) - len(win) + i          # index in the full series
+    cand = []
+    for i, day in enumerate(win):
+        gi = last - (len(win) - 1) + i
         if gi - SWING_N < 0 or gi + SWING_N > last:
             continue
-        h = ser[win[i]][0]
-        l = ser[win[i]][1]
-        is_high = all(h > ser[days[k]][0] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi)
-        is_low = all(l < ser[days[k]][1] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi)
-        back = last - gi
-        if is_high and h > close and (hi is None or h < hi['price']):
-            hi = {'price': round(h, 4), 'pct': round((h / close - 1) * 100.0, 2),
-                  'sessions_back': back, 'date': win[i]}
-        if is_low and l < close and (lo is None or l > lo['price']):
-            lo = {'price': round(l, 4), 'pct': round((1 - l / close) * 100.0, 2),
-                  'sessions_back': back, 'date': win[i]}
-    return {'resistance': hi, 'support': lo, 'window_sessions': len(win)}
+        h, l = ser[day][0], ser[day][1]
+        if all(h > ser[days[k]][0] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi):
+            cand.append((h, 'swing_high', day, last - gi))
+        if all(l < ser[days[k]][1] for k in range(gi - SWING_N, gi + SWING_N + 1) if k != gi):
+            cand.append((l, 'swing_low', day, last - gi))
+    edges = []
+    if isinstance(zone, list) and len(zone) >= 2:
+        edges = [(float(zone[0]), 'zone_floor', None, None), (float(zone[1]), 'zone_top', None, None)]
+
+    def build(side):
+        out = []
+        # zone edges first, so a swing that sits on one is the one dropped and the edge stays flagged
+        for price, kind, day, back in edges:
+            if side == 'up' and not price > close: continue
+            if side == 'down' and not price < close: continue
+            out.append({'price': price, 'kind': kind, 'date': None, 'sessions_back': None})
+        want = 'swing_high' if side == 'up' else 'swing_low'
+        for price, kind, day, back in cand:
+            if kind != want: continue
+            if side == 'up' and not price > close: continue
+            if side == 'down' and not price < close: continue
+            if any(abs(price - o['price']) <= price * 0.003 for o in out): continue
+            out.append({'price': price, 'kind': kind, 'date': day, 'sessions_back': back})
+        seen, keep = [], []
+        for o in sorted(out, key=lambda x: x['price'], reverse=(side == 'down')):
+            if any(abs(o['price'] - k) <= o['price'] * 0.003 for k in seen): continue
+            seen.append(o['price']); keep.append(o)
+        # the zone edges always hold their slot; the remaining slots go to the nearest swings
+        edge_rows = [o for o in keep if o['kind'].startswith('zone_')]
+        swing_rows = [o for o in keep if not o['kind'].startswith('zone_')]
+        room = max(0, MAX_LEVELS - len(edge_rows))
+        keep = sorted(edge_rows + swing_rows[:room], key=lambda x: x['price'], reverse=(side == 'down'))
+        for i, o in enumerate(keep, 1):
+            o['rank'] = i
+            o['pct'] = round((o['price'] / close - 1) * 100.0, 2) if side == 'up' else round((1 - o['price'] / close) * 100.0, 2)
+            o['touches'] = count_touches(days, ser, o['price'], side)
+            o['price'] = round(o['price'], 4)
+        return keep
+
+    return {'resistances': build('up'), 'supports': build('down'), 'window_sessions': len(win)}
 
 def main():
     ap = argparse.ArgumentParser()
@@ -163,7 +221,7 @@ def main():
         close = ser[days[-1]][2] if days else None
         rec = {'symbol': sym, 'name_ar': (px.get(sym) or {}).get('nameA') or '',
                'sessions': rows,
-               'levels': levels_for(days, ser, close) if close else None}
+               'ladder': ladder_for(days, ser, close, zz.get(sym)) if close else None}
         if len(days) < 45:
             rec['sessions_available'] = len(days)
             rec['sessions_note'] = 'stored %d sessions only, not 45' % len(days)
@@ -172,16 +230,18 @@ def main():
                                     % rows[0]['lookback_sessions'])
         stocks.append(rec)
 
-    doc = {'session': today, 'rule': RULE, 'levels_rule': LEVEL_RULE, 'stocks': stocks}
+    doc = {'session': today, 'rule': RULE, 'ladder_rule': LADDER_RULE, 'stocks': stocks}
     json.dump(doc, open(a.out, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     n_rows = sum(len(s['sessions']) for s in stocks)
     nulls = sum(1 for s in stocks for r in s['sessions'] if r['zone'] is None)
-    no_res = sum(1 for s in stocks if (s.get('levels') or {}).get('resistance') is None)
-    no_sup = sum(1 for s in stocks if (s.get('levels') or {}).get('support') is None)
+    no_res = sum(1 for s in stocks if not (s.get('ladder') or {}).get('resistances'))
+    no_sup = sum(1 for s in stocks if not (s.get('ladder') or {}).get('supports'))
     print('zones-hist: session %s, %d stocks, %d rows, %d rows without a zone, %d symbols without history, %d bytes'
           % (today, len(stocks), n_rows, nulls, len(nohist), os.path.getsize(a.out)))
-    print('levels: %d stocks with no swing high above, %d with no swing low below (window %d)'
-          % (no_res, no_sup, LEVEL_WINDOW))
+    n_res = sum(len((s.get('ladder') or {}).get('resistances') or []) for s in stocks)
+    n_sup = sum(len((s.get('ladder') or {}).get('supports') or []) for s in stocks)
+    print('ladder: %d resistance rows, %d support rows, %d stocks with no resistance in the window, %d with no support (window %d)'
+          % (n_res, n_sup, no_res, no_sup, LEVEL_WINDOW))
     if nohist:
         print('no history for:', nohist[:20])
 
