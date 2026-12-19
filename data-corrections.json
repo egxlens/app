@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-17",
+ "corrections": [
+  {
+   "date": "2026-12-17",
+   "sym": "MILS",
+   "field": "closePrice",
+   "old": 123.73,
+   "new": 122.6,
+   "source": "user screenshot of the market app + analystbro + mystocks, 17 Dec 2026 close"
+  },
+  {
+   "date": "2026-12-17",
+   "sym": "SAIB",
+   "field": "closePrice",
+   "old": 2.53,
+   "new": 3.03,
+   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+  },
+  {
+   "date": "2026-12-17",
+   "sym": "ELNA",
+   "field": "closePrice",
+   "old": 41.28,
+   "new": 39.22,
+   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+  },
+  {
+   "date": "2026-12-17",
+   "sym": "ICLE",
+   "field": "closePrice",
+   "old": 15.76,
+   "new": 18.91,
+   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+  }
+ ],
+ "note": "closePrice corrected after comparing the pipeline snapshot with analystbro.net and esthmr.com closing tables; disputed symbols are marked closeVerified=unverified"
+}
