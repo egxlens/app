@@ -193,6 +193,15 @@ function homeButton(){
         n.innerHTML='<span>\u062f\u062e\u0648\u0644 \u0639\u0644\u0649 \u0645\u0631\u0627\u062d\u0644 \u2014 \u0627\u0644\u062c\u0632\u0621 \u0627\u0644\u0648\u0627\u062d\u062f \u0644\u062d\u062f 10% \u0645\u0646 \u0627\u0644\u0645\u062d\u0641\u0638\u0629</span><span>\u0627\u0644\u0648\u0642\u0641 \u062c\u0627\u064a\u0632 \u064a\u062a\u0636\u0631\u0628 \u0648\u0627\u0644\u062e\u0633\u0627\u0631\u0629 \u0648\u0627\u0631\u062f\u0629</span>';
         cards[i].appendChild(n);
       }
+      var res=pane.querySelectorAll('.egx-prev-item .egx-prev-res');
+      for(var j=0;j<res.length;j++){
+        var el=res[j]; if(el.getAttribute('data-s')==='1')continue;
+        var c=' '+String(el.className||'')+' ', lab='\u0644\u0633\u0647 \u0645\u0641\u062a\u0648\u062d\u0629';
+        if(c.indexOf(' g ')>-1)lab='\u0648\u0635\u0644 \u0627\u0644\u0647\u062f\u0641';
+        else if(c.indexOf(' r ')>-1)lab='\u0636\u0631\u0628 \u0627\u0644\u0648\u0642\u0641';
+        else if(c.indexOf(' y ')>-1)lab='\u0644\u0645\u0633 \u0627\u0644\u0647\u062f\u0641 \u0648\u0627\u0644\u0648\u0642\u0641';
+        el.textContent=lab; el.setAttribute('data-s','1');
+      }
     }catch(e){}
   },900);
   setTimeout(function(){ clearInterval(t); }, 600000);
@@ -805,7 +814,7 @@ function homeButton(){
     '.egx-bn .bn-t{display:flex;align-items:center;gap:7px;font-size:11.5px;opacity:.8;margin-bottom:9px}'+
     '.egx-bn .bn-t b{font-size:12.5px;font-weight:900;color:#e3b95b;opacity:1}'+
     '.egx-bn .bn-x{font-size:18px;font-weight:900;line-height:1.85;color:#fdf6e3}'+
-    'body.egx-st-on .egx-sn-sec{display:none!important}'+'.egx-note{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:11px;line-height:1.75;opacity:.75}'+'.egx-pane .egx-qp,.egx-pane .egx-qp-line,.egx-pane .egx-pick-meta,.egx-pane .egx-pick-reason,.egx-pane .egx-pick .egx-tayari{display:none!important}';
+    'body.egx-st-on .egx-sn-sec{display:none!important}'+'.egx-note{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:11px;line-height:1.75;opacity:.75}'+'.egx-pane .egx-qp,.egx-pane .egx-qp-line,.egx-pane .egx-pick-meta,.egx-pane .egx-pick-reason,.egx-pane .egx-pick .egx-tayari,.egx-pane .egx-prev-note{display:none!important}';
     document.head.appendChild(s);
   }
   function go(sym){ try{ sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'chart',sym:sym})); }catch(e){} location.reload(); }
