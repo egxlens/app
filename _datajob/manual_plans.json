@@ -4,14 +4,15 @@
  "plans": {
   "HRHO": {
    "date": "2026-12-20",
-   "level": 24.477,
-   "entry": 24.477,
-   "stop": 23.301,
-   "t1": 25.263,
-   "t2": 25.671,
+   "level": 25.08,
+   "entry": 25.08,
+   "stop": 24.18,
+   "t1": 27.96,
+   "t2": 32.12,
    "method": "support_retest",
    "state": "ready",
-   "bucket": "spec"
+   "bucket": "spec",
+   "rr": 3.2
   },
   "MBSC": {
    "date": "2026-12-20",
