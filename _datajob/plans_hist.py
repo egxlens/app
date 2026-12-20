@@ -202,11 +202,7 @@ def apply(out, prev, hist_dir):
     # 3) آخر ٧ جلسات لكل سهم
     for sym in list(hist):
         rows = sorted(hist[sym], key=lambda x: x['d'])
-        if bars.get(sym):
-            days = set([r[0] for r in bars[sym]][-MAX_SESSIONS:])
-            if session:
-                days.add(session)          # جلسة النهاردة ممكن تكون لسه مش في hist
-            rows = [r for r in rows if r['d'] in days]
+        # آخر ٧ جلسات من سجل الخطط نفسه (مش من hist، عشان hist ممكن يكون متأخر جلسة)
         hist[sym] = rows[-MAX_SESSIONS:]
         if not hist[sym]:
             del hist[sym]
