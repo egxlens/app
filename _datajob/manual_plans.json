@@ -12,17 +12,6 @@
    "method": "support_retest",
    "state": "ready",
    "bucket": "spec"
-  },
-  "INFI": {
-   "date": "2026-12-20",
-   "level": 140.1,
-   "entry": 140.1,
-   "stop": 131.0,
-   "t1": 150.9,
-   "t2": 161.0,
-   "method": "pinned",
-   "state": "ready",
-   "bucket": "spec"
   }
  }
 }

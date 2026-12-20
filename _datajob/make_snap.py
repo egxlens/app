@@ -413,6 +413,16 @@ try:
 except Exception as _e:
     print('plans_hist: skipped', repr(_e)[:160])
 
+# Course rules (Ahmed's lectures): one plan per stock. Rebuilds STATES/PLANS/PLANS_HIST from hist/,
+# adds the pinned manual plans, drops the ATR scan cards from the sniper and rebuilds the watch list
+# as names only. A failure here must not block the snapshot.
+try:
+    import publish_plans
+    _st = publish_plans.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    print('publish_plans:', _st)
+except Exception as _e:
+    print('publish_plans: skipped', repr(_e)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
