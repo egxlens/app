@@ -70,6 +70,34 @@ def apply(out, root):
     out['PLANS']['date'] = today
     out['PLANS']['at'] = out.get('SNIPER_GEN') or ''
     out['PLANS']['none'] = {}
+    # each history row carries the close and how it ended, frozen. A plan starts
+    # with the session AFTER its date, so the session it was written on never
+    # counts against its own stop.
+    for sym, rows_ in hist.items():
+        seq = bars.get(sym) or []
+        dates = [b['d'] for b in seq]
+        for row_ in rows_:
+            d = row_.get('d')
+            if d not in dates:
+                continue
+            i0 = dates.index(d)
+            after = seq[i0 + 1:]
+            e, t1, stp = row_.get('e'), row_.get('t1'), row_.get('s')
+            res, close = 'ready', None
+            for b in after:
+                if t1 is not None and b['h'] >= t1:
+                    res, close = 'tgt', b['c']
+                    break
+                if stp is not None and b['l'] <= stp:
+                    res, close = 'stp', b['c']
+                    break
+                close = b['c']
+            if close is None:
+                close = seq[i0]['c']
+            row_['c'] = round(close, 4)
+            row_['st'] = res
+            if e:
+                row_['pct'] = round((close - e) / e * 100, 2)
     out['PLANS_HIST'] = hist
     out['COURSE_PLANS'] = {s: v for s, v in st.items() if v.get('method') == 'course'}
 
