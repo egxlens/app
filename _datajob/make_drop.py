@@ -400,7 +400,7 @@ def main():
                     hist = [{'d': _pv['date'], 's': {x['s']: x['share'] for x in _pv['sectors']}}]
             except Exception:
                 hist = []
-        hist = [h for h in hist if h.get('d') != today][-29:]
+        hist = [h for h in hist if h.get('d') != today][-59:]  # one row per session, last 60 only
         hist.append({'d': today, 's': _shares})
         top_out = {'s': top['s'], 'share': top['share'], 'n': top['n'], 'tr': top['tr'], 'stale': stale_n,
                    'big': ({'sym': big[1], 'share': round(100 * big[0] / (top['v'] or 1), 1)} if big else None)}
