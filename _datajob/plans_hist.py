@@ -58,8 +58,8 @@ def _resolve(entry, rows):
     return None
 
 
-def market_state(bars, session):
-    """مؤشر متساوي الأوزان من كل الأسهم، ومقارنته بمتوسطه الخمسين."""
+def market_state(bars, session, prices=None):
+    """المؤشر متساوي الأوزان مقابل متوسطيه ٥٠ و٢٠: above / recovery / below."""
     dates = sorted({r[0] for rows in bars.values() for r in rows})
     if len(dates) < 60:
         return {'date': session, 'state': 'unknown', 'n': 0}
@@ -75,13 +75,29 @@ def market_state(bars, session):
     for d in keep:
         vals = [m[d] / m[keep[0]] for m in base.values() if d in m]
         idx.append(sum(vals) / len(vals) if vals else None)
+    # جلسة النهاردة: hist ممكن يكون متأخر جلسة، فبنمدّ المؤشر بحركة النهاردة من اللقطة
+    try:
+        chg = []
+        if dates[-1] != session:
+            for sym, m in base.items():
+                q = (prices or {}).get(sym) or {}
+                c, pc = q.get('closePrice'), q.get('prevClose')
+                if c and pc and float(pc) > 0:
+                    chg.append(float(c) / float(pc) - 1)
+            if chg:
+                idx.append(idx[-1] * (1 + sum(chg) / len(chg)))
+    except Exception:
+        pass
     cur = idx[-1]
-    last50 = [v for v in idx[-50:] if v is not None]
-    if cur is None or len(last50) < 50:
+    l50 = [v for v in idx[-50:] if v is not None]
+    l20 = [v for v in idx[-20:] if v is not None]
+    if cur is None or len(l50) < 50 or len(l20) < 20:
         return {'date': session, 'state': 'unknown', 'n': len(base)}
-    ma = sum(last50) / len(last50)
-    return {'date': session, 'state': 'up' if cur > ma else 'down',
-            'ma': round(ma, 5), 'idx': round(cur, 5), 'n': len(base)}
+    m50 = sum(l50) / len(l50)
+    m20 = sum(l20) / len(l20)
+    st = 'above' if cur > m50 else ('recovery' if cur > m20 else 'below')
+    return {'date': session, 'state': st, 'ma50': round(m50, 5), 'ma20': round(m20, 5),
+            'idx': round(cur, 5), 'n': len(base)}
 
 
 def apply(out, prev, hist_dir):
@@ -207,5 +223,5 @@ def apply(out, prev, hist_dir):
         if not hist[sym]:
             del hist[sym]
     out['PLANS_HIST'] = hist
-    out['MKT_STATE'] = market_state(bars, session)
+    out['MKT_STATE'] = market_state(bars, session, out.get('EGX_SNAPSHOT_PRICES'))
     return out
