@@ -55,6 +55,29 @@ PRICE_FIELDS = ('closePrice', 'prevClose', 'high', 'low', 'volume', 'value')
 # number on a screen, so the tolerance is zero for prices and half a tick for
 # derived levels (the scan rounds to 3 decimals).
 PRICE_TOL = 0.0
+
+# A close the corrections table has already fixed is allowed to differ from the
+# source: the feed keeps handing back the old number, and the table is the
+# record of the right one (parent decision, 20 Dec 2026).
+CORR_TABLE = os.path.join(HERE, 'corrections.json')
+
+
+def _corrected_closes():
+    try:
+        t = json.load(open(CORR_TABLE, encoding='utf-8'))
+        rows = t.get('corrections') if isinstance(t, dict) else t
+        out = {}
+        for r in rows or []:
+            sym = r.get('symbol') or r.get('sym')
+            v = r.get('corrected_close', r.get('new'))
+            if sym and v is not None:
+                out[(sym, 'closePrice')] = float(v)
+        return out
+    except Exception:
+        return {}
+
+
+CORRECTED = _corrected_closes()
 LEVEL_TOL_ABS = 0.0005
 LEVEL_TOL_REL = 0.0002
 
@@ -193,6 +216,9 @@ def check_prices(snap, feed, p, universe=None):
             if not _num(pub) or not _num(calc):
                 p.add('prices', '%s.%s' % (sym, f), 'published %r, source %r' % (pub, calc))
                 continue
+            fix = CORRECTED.get((sym, f))
+            if fix is not None and _num(pub) is not None and abs(float(pub) - fix) <= 1e-9:
+                continue  # corrected by the table; the feed still carries the old number
             if abs(float(pub) - float(calc)) > PRICE_TOL:
                 p.add('prices', '%s.%s' % (sym, f), 'published %s, source %s' % (pub, calc))
     for sym in universe:
