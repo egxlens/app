@@ -187,6 +187,30 @@ if 'PLANS' in out and prev and prev.get('PLANS') and prev['PLANS'].get('date') a
 elif prev and prev.get('PREV_PLANS'):
     out['PREV_PLANS'] = prev['PREV_PLANS']
 if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS']
+
+# One source of levels. The picks ARE the plans: whatever a pick card shows (entry, stop,
+# target 1, target 2) is what the session plan and the idea log read, so the cards, the
+# ledger and the idea log can never disagree. plan_capture's own map is only kept for
+# symbols the picks do not cover - today it wrote a reason for all 229 and no plan at all.
+_pk = {}
+for _p in (out.get('SNIPER_PICKS') or []):
+    if isinstance(_p, dict) and _p.get('sym') and _p.get('entry') is not None and _p.get('stop') is not None and _p.get('t1') is not None:
+        _pk[_p['sym']] = {'spec': [_p['entry'], _p['stop'], _p['t1'], _p.get('t2')]}
+for _p in (out.get('SNIPER_INV') or []):
+    if isinstance(_p, dict) and _p.get('sym') and _p.get('entry') is not None and _p.get('stop') is not None and _p.get('t1') is not None:
+        _pk.setdefault(_p['sym'], {})['inv'] = [_p['entry'], _p['stop'], _p['t1'], _p.get('t2')]
+_old = (out.get('PLANS') or {})
+_merged = dict(_old.get('plans') or {})
+_merged.update(_pk)
+if _merged:
+    out['PLANS'] = {'date': out['SNIPER_LAST_DATE'],
+                    'at': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'),
+                    'plans': _merged}
+    if _old.get('none'):
+        out['PLANS']['none'] = _old['none']
+    print('plans: %d from the picks, %d total' % (len(_pk), len(_merged)))
+else:
+    print('plans: no picks and no captured plans')
 # Support touches per symbol (touch.json written next to sniper.ts by the scan):
 # n = separate tests in the last 6 months with the current session excluded,
 # today = this session's range already reaches the level.
