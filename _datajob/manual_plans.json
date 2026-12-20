@@ -7,8 +7,8 @@
    "level": 24.477,
    "entry": 24.477,
    "stop": 23.301,
-   "t1": 25.39,
-   "t2": 25.8,
+   "t1": 25.263,
+   "t2": 25.671,
    "method": "support_retest",
    "state": "ready",
    "bucket": "spec"
@@ -81,18 +81,6 @@
    "t1": 4.7163,
    "t2": 5.7411,
    "rr": 7.11,
-   "method": "named",
-   "state": "ready",
-   "bucket": "spec"
-  },
-  "COSG": {
-   "date": "2026-12-20",
-   "level": 1.29,
-   "entry": 1.29,
-   "stop": 1.2687,
-   "t1": 1.3034,
-   "t2": 1.3532,
-   "rr": 0.63,
    "method": "named",
    "state": "ready",
    "bucket": "spec"
