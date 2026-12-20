@@ -379,7 +379,7 @@ try:
             out['PLANS']['date'] = out['PLANS'].get('date') or _pl['date']
         _st = out.setdefault('STATES', {}).setdefault('s', {})
         _st[_sym] = {'level': _pl.get('level', _pl['entry']), 'entry': _pl['entry'], 'stop': _pl['stop'],
-                     'target': _pl['t1'], 'method': _pl.get('method', 'manual'), 'size_split': 1.0,
+                     'target': _pl['t1'], 't2': _pl.get('t2'), 'method': _pl.get('method', 'manual'), 'size_split': 1.0,
                      'rr': round((_pl['t1'] - _pl['entry']) / max(_pl['entry'] - _pl['stop'], 1e-9), 2),
                      'state': _pl.get('state', 'ready'), 'why': 'خطة بأرقامنا'}
 except Exception as _e:
