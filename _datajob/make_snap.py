@@ -385,6 +385,26 @@ try:
 except Exception as _e:
     print('manual_plans: skipped', repr(_e)[:160])
 
+# One number per stock on screen: when the card (STATES) and the plan (PLANS) disagree, the card wins.
+try:
+    _plans = (out.get('PLANS') or {}).get('plans') or {}
+    _sts = (out.get('STATES') or {}).get('s') or {}
+    _fixed = []
+    for _sym, _st in _sts.items():
+        _v = _plans.get(_sym)
+        if not _v:
+            continue
+        _arr = _v.get('spec') or _v.get('swing') or _v.get('inv')
+        if not _arr or _st.get('entry') is None or _st.get('stop') is None or _st.get('target') is None:
+            continue
+        if abs(float(_arr[0]) - float(_st['entry'])) > 1e-9:
+            _v['spec'] = [float(_st['entry']), float(_st['stop']), float(_st['target']), None]
+            _fixed.append(_sym)
+    if _fixed:
+        print('plans aligned to the card numbers:', ','.join(_fixed[:20]))
+except Exception as _e:
+    print('plan alignment: skipped', repr(_e)[:160])
+
 # Plans history + market state (one source: hist/ bars). A failure here must not block the snapshot.
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
