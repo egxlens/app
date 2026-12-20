@@ -369,6 +369,14 @@ _applied = apply_corrections(out)
 verify_corrections(out, _applied)
 scan_old_closes(out)
 
+# Plans history + market state (one source: hist/ bars). A failure here must not block the snapshot.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import plans_hist
+    plans_hist.apply(out, prev, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hist'))
+except Exception as _e:
+    print('plans_hist: skipped', repr(_e)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
