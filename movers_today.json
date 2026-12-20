@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-20",
- "generated": "2026-12-20T12:47:21Z",
+ "generated": "2026-12-20T13:52:45Z",
  "market": {
-  "median_chg": 1.62,
-  "up": 154,
+  "median_chg": 1.6,
+  "up": 153,
   "down": 18,
   "flat": 20,
-  "n": 192,
+  "n": 191,
   "weak_day": false
  },
  "risers": [
