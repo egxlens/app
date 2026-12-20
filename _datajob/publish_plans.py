@@ -106,4 +106,21 @@ def apply(out, root):
         seen.add(s0)
         rows.append({'sym': s0, 'name': ar.get(s0, ''), 'state': 'waiting'})
     out['WATCH_NOW'] = rows
+
+    # pinned blocks (e.g. the portfolio card): same level geometry, never hand numbers
+    try:
+        pins = json.load(open(os.path.join(HERE, 'pinned_symbols.json'), encoding='utf-8')).get('pinned') or []
+    except Exception:
+        pins = []
+    out['PINNED'] = []
+    for s0 in pins:
+        rows0 = bars.get(s0)
+        if not rows0:
+            continue
+        plan, _why = course_plan.build_named(rows0, s0)
+        if not plan:
+            continue
+        out['PINNED'].append({'sym': s0, 'name': ar.get(s0, ''), 'entry': plan['entry'],
+                              'stop': plan['stop'], 't1': plan['t1'], 't2': plan['t2'],
+                              'rr': plan['rr'], 'res1': plan['res1'], 'support': plan['support']})
     return {'plans': len(plans), 'rejected': sum(reasons.values()), 'reasons': reasons}

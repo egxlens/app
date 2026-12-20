@@ -25,30 +25,6 @@
    "state": "ready",
    "bucket": "spec"
   },
-  "SVCE": {
-   "date": "2026-12-20",
-   "level": 8.35,
-   "entry": 8.35,
-   "stop": 7.962,
-   "t1": 8.7361,
-   "t2": 9.1043,
-   "rr": 1.0,
-   "method": "named",
-   "state": "ready",
-   "bucket": "spec"
-  },
-  "INFI": {
-   "date": "2026-12-20",
-   "level": 142.0,
-   "entry": 142.0,
-   "stop": 130.4195,
-   "t1": 150.1455,
-   "t2": 177.3587,
-   "rr": 0.7,
-   "method": "named",
-   "state": "ready",
-   "bucket": "spec"
-  },
   "IEEC": {
    "date": "2026-12-20",
    "level": 0.642,
