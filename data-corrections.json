@@ -1,38 +1,54 @@
 {
+ "note": "Corrected closes. Applied to the snapshot after the pull, then verified: every row must end up as closePrice == corrected_close. Leftover old numbers anywhere else are reported, not published over.",
  "date": "2026-12-17",
  "corrections": [
   {
-   "date": "2026-12-17",
+   "symbol": "MILS",
    "sym": "MILS",
-   "field": "closePrice",
-   "old": 123.73,
+   "date": "2026-12-17",
+   "corrected_close": 122.6,
    "new": 122.6,
-   "source": "user screenshot of the market app + analystbro + mystocks, 17 Dec 2026 close"
+   "old_close": 123.73,
+   "old": 123.73,
+   "field": "closePrice",
+   "source": "analystbro.net + esthmr.com closing tables, cross-checked with the user's market-app screenshot",
+   "verified_at": "2026-12-20T10:40:00+02:00"
   },
   {
-   "date": "2026-12-17",
+   "symbol": "SAIB",
    "sym": "SAIB",
-   "field": "closePrice",
-   "old": 2.53,
+   "date": "2026-12-17",
+   "corrected_close": 3.03,
    "new": 3.03,
-   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+   "old_close": 2.53,
+   "old": 2.53,
+   "field": "closePrice",
+   "source": "analystbro.net and esthmr.com agree",
+   "verified_at": "2026-12-20T10:40:00+02:00"
   },
   {
-   "date": "2026-12-17",
+   "symbol": "ELNA",
    "sym": "ELNA",
-   "field": "closePrice",
-   "old": 41.28,
+   "date": "2026-12-17",
+   "corrected_close": 39.22,
    "new": 39.22,
-   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+   "old_close": 41.28,
+   "old": 41.28,
+   "field": "closePrice",
+   "source": "analystbro.net and esthmr.com agree",
+   "verified_at": "2026-12-20T10:40:00+02:00"
   },
   {
-   "date": "2026-12-17",
+   "symbol": "ICLE",
    "sym": "ICLE",
-   "field": "closePrice",
-   "old": 15.76,
+   "date": "2026-12-17",
+   "corrected_close": 18.91,
    "new": 18.91,
-   "source": "analystbro and esthmr agree, 17 Dec 2026 close"
+   "old_close": 15.76,
+   "old": 15.76,
+   "field": "closePrice",
+   "source": "analystbro.net and esthmr.com agree",
+   "verified_at": "2026-12-20T10:40:00+02:00"
   }
- ],
- "note": "closePrice corrected after comparing the pipeline snapshot with analystbro.net and esthmr.com closing tables; disputed symbols are marked closeVerified=unverified"
+ ]
 }
