@@ -149,3 +149,61 @@ def apply(out, bars=None):
     out.setdefault('PLANS', {})['plans'] = plans
     out['COURSE_PLANS'] = keep
     return stat
+
+
+def build_named(rows, sym=None):
+    """Card for a stock Ahmed named by hand.
+
+    Same course geometry as build() but without the breakout/confirm gate and
+    without the 1.5R filter: entry is the retest level of the last broken
+    resistance when price sits above it (else the close), stop under the first
+    confirmed support, targets just before the next resistances. Returns the
+    plan plus the reason it would have been rejected, so a weak card can be
+    flagged instead of hidden.
+    """
+    n = len(rows)
+    if n < PIVOT_SPAN * 2 + 2:
+        return None, 'تاريخ قليل'
+    i = n - 1
+    close = rows[i]['c']
+    res = resistances(rows, i)
+    entry = close
+    level = None
+    for j in range(max(0, i - BREAK_LOOKBACK), i + 1):
+        for r in resistances(rows, j):
+            if r < close and rows[j]['c'] > r and rows[j - 1]['c'] <= r:
+                if level is None or r > level:
+                    level = r
+    if level is not None and (close - level) / close <= 0.08:
+        entry = level
+    sup = support(rows, i) if entry == close else None
+    if sup is None:
+        cands = []
+        for p in range(max(0, i - 40) + PIVOT_SPAN, i - PIVOT_SPAN):
+            x = rows[p]['l']
+            if all(x < rows[p - k]['l'] for k in range(1, PIVOT_SPAN + 1)) and \
+               all(x < rows[p + k]['l'] for k in range(1, PIVOT_SPAN + 1)) and x < entry:
+                cands.append((x, p))
+        if cands:
+            cands.sort(key=lambda t: -t[0])
+            sup = rows[cands[0][1]]
+        else:
+            sup = min(rows[max(0, i - 10):i], key=lambda r: r['l'])
+    if not sup or sup['l'] >= entry:
+        return None, 'مفيش دعم تحت الدخول'
+    stop = sup['l'] * (1 - STOP_BUFFER)
+    risk = entry - stop
+    up = [r for r in res if r > entry]
+    if not up:
+        return None, 'مفيش مقاومة فوق الدخول'
+    t1 = up[0] * (1 - SELL_BEFORE)
+    t2 = up[1] * (1 - SELL_BEFORE) if len(up) > 1 else None
+    rr = (t1 - entry) / risk if risk > 0 else 0
+    why = ''
+    if rr < MIN_RR:
+        why = 'أقل من 1.5R'
+    return {'sym': sym, 'entry': round(entry, 4), 'stop': round(stop, 4),
+            't1': round(t1, 4), 't2': round(t2, 4) if t2 else None,
+            'rr': round(rr, 2), 'support': round(sup['l'], 4),
+            'res1': round(up[0], 4), 'res2': round(up[1], 4) if len(up) > 1 else None,
+            'close': close, 'level': level, 'date': rows[i]['d']}, why

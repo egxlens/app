@@ -12,6 +12,103 @@
    "method": "support_retest",
    "state": "ready",
    "bucket": "spec"
+  },
+  "MBSC": {
+   "date": "2026-12-20",
+   "level": 309.98,
+   "entry": 309.98,
+   "stop": 295.2545,
+   "t1": 352.23,
+   "t2": 395.9105,
+   "rr": 2.87,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "SVCE": {
+   "date": "2026-12-20",
+   "level": 8.35,
+   "entry": 8.35,
+   "stop": 7.962,
+   "t1": 8.7361,
+   "t2": 9.1043,
+   "rr": 1.0,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "INFI": {
+   "date": "2026-12-20",
+   "level": 142.0,
+   "entry": 142.0,
+   "stop": 130.4195,
+   "t1": 150.1455,
+   "t2": 177.3587,
+   "rr": 0.7,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "IEEC": {
+   "date": "2026-12-20",
+   "level": 0.642,
+   "entry": 0.642,
+   "stop": 0.6214,
+   "t1": 0.7413,
+   "t2": 0.7652,
+   "rr": 4.81,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "UEGC": {
+   "date": "2026-12-20",
+   "level": 1.36,
+   "entry": 1.36,
+   "stop": 1.2987,
+   "t1": 1.4527,
+   "t2": 1.4726,
+   "rr": 1.51,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "SIPC": {
+   "date": "2026-12-20",
+   "level": 4.26,
+   "entry": 4.26,
+   "stop": 4.1958,
+   "t1": 4.7163,
+   "t2": 5.7411,
+   "rr": 7.11,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "COSG": {
+   "date": "2026-12-20",
+   "level": 1.29,
+   "entry": 1.29,
+   "stop": 1.2687,
+   "t1": 1.3034,
+   "t2": 1.3532,
+   "rr": 0.63,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "ETRS": {
+   "date": "2026-12-20",
+   "level": null,
+   "entry": 11.55,
+   "stop": 10.83,
+   "t1": null,
+   "t2": null,
+   "rr": null,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "note": "مفيش مقاومة فوق الدخول"
   }
  }
 }

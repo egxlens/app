@@ -56,7 +56,7 @@ def apply(out, root):
         manual = {}
     for sym, p in (manual.get('plans') or {}).items():
         st[sym] = {'level': p.get('level', p['entry']), 'entry': p['entry'], 'stop': p['stop'],
-                   'target': p.get('t1'), 't2': p.get('t2'), 'rr': None,
+                   'target': p.get('t1'), 't2': p.get('t2'), 'rr': p.get('rr'),
                    'method': 'pinned', 'size_split': 1.0, 'state': p.get('state', 'ready'), 'why': ''}
         plans[sym] = {'spec': [p['entry'], p['stop'], p.get('t1'), p.get('t2')]}
         d = p.get('date')
