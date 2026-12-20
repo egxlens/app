@@ -120,6 +120,23 @@ def apply(out, prev, hist_dir):
                 hist.setdefault(sym.upper(), []).append(
                     {'d': d0, 'e': round(e, 4), 's': round(s, 4),
                      't1': round(t1, 4) if t1 is not None else None, 'st': 'open'})
+        # كمان الأفكار اللي كانت معروضة في الجلسة السابقة (بنفس أرقامها يومها)
+        pi = (prev or {}).get('PREV_IDEAS') or {}
+        d1 = pi.get('date')
+        if d1 and d1 != session:
+            for it in (pi.get('picks') or []):
+                try:
+                    sym = str(it.get('sym') or '').upper()
+                    e, s, t1 = float(it.get('entry')), float(it.get('stop')), float(it.get('t1'))
+                except Exception:
+                    continue
+                if not sym:
+                    continue
+                rows0 = hist.setdefault(sym, [])
+                if any(r.get('d') == d1 for r in rows0):
+                    continue
+                rows0.append({'d': d1, 'e': round(e, 4), 's': round(s, 4),
+                              't1': round(t1, 4) if t1 is not None else None, 'st': 'open'})
 
     # 1) تحديث حالة الخطط القديمة وشيل المحلول
     for sym in list(hist):
@@ -138,6 +155,23 @@ def apply(out, prev, hist_dir):
                 e['st'] = 'open'
                 keep.append(e)
         hist[sym] = keep
+    # 2) خطة النهاردة لكل سهم عنده خطة في STATES (كل الأسهم، مش بس القناص)
+    stt = ((out.get('STATES') or {}).get('s') or {})
+    for sym, v in stt.items():
+        try:
+            e = float(v.get('entry'))
+            s0 = float(v.get('stop'))
+            t1 = v.get('target')
+            t1 = float(t1) if t1 is not None else None
+        except Exception:
+            continue
+        if not session:
+            continue
+        rows = [r for r in (hist.get(sym.upper()) or []) if r.get('d') != session]
+        rows.append({'d': session, 'e': round(e, 4), 's': round(s0, 4),
+                     't1': round(t1, 4) if t1 is not None else None,
+                     'st': 'ready' if v.get('state') == 'ready' else 'open'})
+        hist[sym.upper()] = rows
     # 2) خطة النهاردة
     for sym, p in plans.items():
         vals = None
