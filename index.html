@@ -857,8 +857,8 @@ function homeButton(){
     if(document.getElementById('egx-mkt-css'))return;
     var st=document.createElement('style'); st.id='egx-mkt-css';
     st.textContent=
-      '.egx-mkt{font-size:12px;font-weight:800;opacity:.85;margin:6px 0 10px}'+
-      '.egx-mkt.dn{color:#ffd60a}'+
+      '.egx-mstate{font-size:12px;font-weight:800;opacity:.85;margin:6px 0 10px}'+
+      '.egx-mstate.dn{color:#ffd60a}'+
       '.egx-st.deferred{background:#ffd60a1f;color:#ffd60a;border-color:#ffd60a73}'+
       '.egx-phist{margin-top:7px;font-size:11.5px;opacity:.78;line-height:1.7}'+
       '.egx-phist b{font-weight:800}'+
@@ -1139,6 +1139,8 @@ function homeButton(){
       var L=function(x){ return '\u2066'+x+'\u2069'; };
       var rows=[].slice.call(document.querySelectorAll('.egx-strow.rd'));
       if(!rows.length) return;
+      var DEFER=!!(SNAPD&&SNAPD.MKT_STATE&&SNAPD.MKT_STATE.state==='down');
+      var DEFTXT='\u0645\u0624\u062c\u0644 \u2014 \u0627\u0644\u0633\u0648\u0642 \u062a\u062d\u062a \u0645\u062a\u0648\u0633\u0637\u0647';
       fetch('/app/live.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
         var pr=(j&&j.prices)||{};
         rows.forEach(function(row){
@@ -1153,12 +1155,12 @@ function homeButton(){
           else if(t1!=null&&t1>e){ p=(px-e)/(t1-e); state = p<=0.20 ? 'ready' : (p<=0.40 ? 'near' : 'past'); }
           else if(e>0){ var dp=(px/e-1); state = dp<=0.01 ? 'ready' : (dp<=0.03 ? 'near' : 'past'); }
           if(state==='ready'){
-            if(badge && badge.textContent!=='\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644') badge.textContent='\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644';
+            if(badge && badge.textContent!==(DEFER?DEFTXT:'\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644')) badge.textContent=(DEFER?DEFTXT:'\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644');
             if(line&&line.parentNode) line.parentNode.removeChild(line);
             return;
           }
           var txt = state==='near' ? '\u0641\u0648\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0642\u0644\u064a\u0644\u064b\u0627 \u2014 \u0644\u0633\u0647 \u0635\u0627\u0644\u062d' : (state==='past' ? '\u0633\u0628\u0642\u062a \u2014 \u0627\u0633\u062a\u0646\u0649 \u0631\u062c\u0648\u0639 \u0644\u0644\u0633\u0639\u0631' : '\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f');
-          if(badge) badge.textContent=txt;
+          if(badge) badge.textContent=(DEFER?DEFTXT:txt);
           if(!line){ line=document.createElement('div'); line.className='egx-above'; row.appendChild(line); }
           var pct = (p==null) ? null : Math.round(Math.abs(p)*100);
           line.textContent='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e);
@@ -1170,6 +1172,7 @@ function homeButton(){
           else if(_t.indexOf('\u0641\u0648\u0642 ')===0) _n.near++;
           else _n.ready++; });
         var _sec=document.querySelector('.egx-stsec'), _em=_sec&&_sec.querySelector('em');
+        if(_em&&DEFER){ var _at=L(String(rows.length))+' \u0633\u0647\u0645'; if(_em.textContent!==_at)_em.textContent=_at; return; }
         if(_em){ var _nt=L(_n.ready)+' \u0633\u0647\u0645';
           if(_n.near) _nt+=' · '+L(_n.near)+' \u0641\u0648\u0642 \u0642\u0644\u064a\u0644\u064b\u0627';
           if(_n.past) _nt+=' · '+L(_n.past)+' \u0633\u0628\u0642\u062a';
@@ -1348,7 +1351,7 @@ function homeButton(){
       var mk=(SNAPD&&SNAPD.MKT_STATE)||null;
       var mkS=(mk&&mk.state)||'unknown';
       var mkLbl = mkS==='up' ? 'السوق فوق متوسطه الخمسين' : (mkS==='down' ? 'السوق تحت متوسطه الخمسين' : 'مش محسوبة');
-      var mkd=document.createElement('div'); mkd.className='egx-mkt'+(mkS==='down'?' dn':''); mkd.textContent=mkLbl;
+      var mkd=document.createElement('div'); mkd.className='egx-mstate'+(mkS==='down'?' dn':''); mkd.textContent=mkLbl;
       box.appendChild(mkd);
       box.appendChild(planDetails());
       box.appendChild(pinned());
