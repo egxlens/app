@@ -79,6 +79,21 @@ def main():
     except Exception as e:
         status = ''
         print('status failed: %s' % e, file=sys.stderr)
+    # One rule for the whole pipeline: after the 14:31 close the session is closed whatever the
+    # status endpoint still says (it lags by up to a quarter of an hour). make_drop.py uses the
+    # same rule, so the card and this file can never disagree about whether the market is open.
+    try:
+        import datetime as _dt
+        try:
+            from zoneinfo import ZoneInfo
+            _now = _dt.datetime.now(ZoneInfo('Africa/Cairo'))
+        except Exception:
+            _now = _dt.datetime.now()
+        if _now.weekday() not in (4, 5) and _now.strftime('%H:%M') >= '14:31' and status.lower().startswith('open'):
+            status = 'Closed'
+            print('status endpoint still said open at %s: treating the session as closed' % _now.strftime('%H:%M'))
+    except Exception:
+        pass
 
     items, seen = [], set()
     for page in range(1, MAX_PAGES + 1):
