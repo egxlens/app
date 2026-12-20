@@ -201,6 +201,19 @@ def main():
         skip = closed_skip(fails)
         if skip:
             print(skip)
+            # The gate is right that these are not live prices, so nothing is republished.
+            # The one thing that must not survive the close is a file that still says the
+            # market is open: stamp the published status and leave every price alone.
+            try:
+                cur = json.load(open(out, encoding='utf-8'))
+                if str(cur.get('status') or '').lower().startswith('open'):
+                    cur['status'] = 'Closed'
+                    cur['gen'] = now.strftime('%Y-%m-%dT%H:%M')
+                    with open(out, 'w', encoding='utf-8') as f:
+                        json.dump(cur, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+                    print('closed: %s now carries status=Closed (prices untouched)' % out)
+            except Exception as e:
+                print('closed: could not stamp %s (%s)' % (out, e), file=sys.stderr)
             return
         for m in fails[:20]:
             print('gate fail: ' + m, file=sys.stderr)
