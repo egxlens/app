@@ -1183,15 +1183,17 @@ function homeButton(){
   }
   function mktWords(){
     try{
-      var all=document.querySelectorAll('span,div,b,small');
+      var all=document.querySelectorAll('*');
       for(var i=0;i<all.length;i++){
-        var el=all[i]; if(el.children&&el.children.length) continue;
-        var t=String(el.textContent||'').trim();
-        if(t.indexOf('قراءة السوق')!==0) continue;
+        var el=all[i], t=String(el.textContent||'');
+        if(t.indexOf('قراءة السوق')!==0 || t.length>90) continue;
+        var p=el.parentElement, skip=false;
+        while(p){ if(String(p.textContent||'').indexOf('قراءة السوق')===0){ skip=true; break; } p=p.parentElement; }
+        if(skip) continue;
         var tail=t.split(':').pop().replace(/^\s+/,'');
         var w=tail.split(/\s+/).pop();
         var nt='اتجاه النهارده: '+w;
-        if(el.textContent!==nt) el.textContent=nt;
+        if(String(el.textContent||'')!==nt) el.textContent=nt;
       }
     }catch(e){}
   }
