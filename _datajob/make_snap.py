@@ -1,6 +1,27 @@
 #!/usr/bin/env python3
 """src/sniper.ts -> snap.json (the same data the app bakes). usage: make_snap.py <out.json>"""
 import json, os, re, sys
+
+CORRECTED_CLOSES = {'MILS': 123.73, 'ICLE': 15.76, 'SAIB': 2.53, 'ELNA': 41.28}
+CLOSE_ALLOW = ('prevClose', 'openPrice', 'recomputedFrom')
+
+def refuse_old_closes(payload):
+    hits = []
+    def walk(o, path):
+        if isinstance(o, dict):
+            for k, v in o.items(): walk(v, path + '/' + str(k))
+        elif isinstance(o, list):
+            for i, v in enumerate(o): walk(v, path + '[%d]' % i)
+        elif isinstance(o, (int, float)):
+            for sym, old in CORRECTED_CLOSES.items():
+                if abs(o - old) < 0.005 and sym in path and not any(a in path for a in CLOSE_ALLOW):
+                    hits.append((path, o))
+    walk(payload, '')
+    if hits:
+        for pth, val in hits:
+            print('refusing to publish: corrected close still present at', pth, '=', val)
+        sys.exit('snapshot carries a corrected close - publish stopped')
+
 _ts = os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')
 # Pre-open run: the scan found no rows and left a flag instead of a sniper.ts. Publish nothing;
 # hand the already-published snapshot through so the job finishes green and the commit is a no-op.
@@ -216,6 +237,8 @@ except Exception as _e:
     if prev and (prev.get('LEADERS') or {}).get('sectors'):
         out['LEADERS'] = prev['LEADERS']
         print('leaders: carried the previous list')
+refuse_old_closes(out)
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
