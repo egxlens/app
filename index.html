@@ -1185,7 +1185,7 @@ function homeButton(){
     try{
       var tops=document.querySelectorAll('.egx-mk-top');
       for(var i=0;i<tops.length;i++){
-        var el=tops[i], t=String(el.textContent||'');
+        var el=tops[i], t=String(el.textContent||'').trim();
         if(t.indexOf('قراءة السوق')!==0) continue;
         var w=t.split(/[\s:]+/).filter(Boolean).pop();
         var nt='اتجاه النهارده: '+w;
