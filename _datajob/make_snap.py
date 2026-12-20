@@ -369,6 +369,22 @@ _applied = apply_corrections(out)
 verify_corrections(out, _applied)
 scan_old_closes(out)
 
+# Manual plans: our own numbers added on top of the scanner's (a table, like the corrections table).
+try:
+    _mp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manual_plans.json'), encoding='utf-8'))
+    for _sym, _pl in (_mp.get('plans') or {}).items():
+        _sym = _sym.upper()
+        out.setdefault('PLANS', {}).setdefault('plans', {})[_sym] = {'spec': [_pl['entry'], _pl['stop'], _pl['t1'], _pl.get('t2')]}
+        if _pl.get('date'):
+            out['PLANS']['date'] = out['PLANS'].get('date') or _pl['date']
+        _st = out.setdefault('STATES', {}).setdefault('s', {})
+        _st[_sym] = {'level': _pl.get('level', _pl['entry']), 'entry': _pl['entry'], 'stop': _pl['stop'],
+                     'target': _pl['t1'], 'method': _pl.get('method', 'manual'), 'size_split': 1.0,
+                     'rr': round((_pl['t1'] - _pl['entry']) / max(_pl['entry'] - _pl['stop'], 1e-9), 2),
+                     'state': _pl.get('state', 'ready'), 'why': 'خطة بأرقامنا'}
+except Exception as _e:
+    print('manual_plans: skipped', repr(_e)[:160])
+
 # Plans history + market state (one source: hist/ bars). A failure here must not block the snapshot.
 try:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
