@@ -29,6 +29,7 @@ def build(n=3, sectors=6):
     if not agg:
         return None
     names = _names()
+    total = sum(a['v'] for a in agg.values())
     out = []
     for a in sorted(agg.values(), key=lambda x: -x['v'])[:sectors]:
         rows = sorted(a['rows'], key=lambda r: -r[1])[:n]
@@ -41,7 +42,7 @@ def build(n=3, sectors=6):
                 for s, val in rows if val > 0
             ],
         })
-    res = {'date': D, 'sectors': out}
+    res = {'date': D, 'total': round(total), 'sectors': out}
     snap['SEC_TOP'] = res
     json.dump(snap, open(sp, 'w', encoding='utf-8'), ensure_ascii=False)
     return res

@@ -1356,7 +1356,8 @@ function homeButton(){
   function liqData(){
     var st=(SNAPD&&SNAPD.SEC_TOP)||null;
     if(!st||!st.sectors||!st.sectors.length) return null;
-    var tot=0; st.sectors.forEach(function(s){ tot+=s.v||0; });
+    var tot=(st.total!=null)?st.total:0;
+    if(!tot){ st.sectors.forEach(function(s){ tot+=s.v||0; }); }
     return {date:st.date, total:tot, sectors:st.sectors};
   }
   function secSheetOpen(){
