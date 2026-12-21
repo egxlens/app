@@ -105,6 +105,47 @@ def build(root, states):
 
 
 MIN_BARS = 30
+FLAT_RUN = 8          # identical closes in a row = stale placeholder rows
+MAX_JUMP = 0.40       # one session moving more than 40% = units / split error
+MAX_OUTSIDE = 0.02    # close this far outside its own high-low = broken row
+# symbols the old chart guard already refuses to extend: their bars are not real prices
+KNOWN_BAD = {'ORAS', 'MPRC'}
+
+
+def history_ok(rows):
+    """'' when the stored series can be trusted for levels, else the reason.
+
+    The old chart guard already refuses to extend a few symbols (ORAS among
+    them) because their bars are not real: they sit on one price with no
+    volume and then jump tenfold in a single session. Levels computed from a
+    series like that are noise, so those symbols must say so instead.
+    """
+    if not rows:
+        return 'تاريخ السهم قليل — مش كفاية لحساب خطة'
+    def g(x, *names):
+        for n in names:
+            if n in x and x[n] is not None:
+                return float(x[n])
+        return 0.0
+    tail = rows[-40:]
+    closes = [g(x, 'close', 'c') for x in tail]
+    run = best = 1
+    for i in range(1, len(closes)):
+        run = run + 1 if closes[i] == closes[i - 1] else 1
+        best = max(best, run)
+    if best >= FLAT_RUN:
+        return 'تاريخ السهم مش سليم — محتاج مراجعة'
+    for i in range(1, len(closes)):
+        if closes[i - 1] > 0 and abs(closes[i] / closes[i - 1] - 1) > MAX_JUMP:
+            return 'تاريخ السهم مش سليم — محتاج مراجعة'
+    for x in tail:
+        lo, hi, c = g(x, 'low', 'l'), g(x, 'high', 'h'), g(x, 'close', 'c')
+        if lo <= 0 or hi <= 0:
+            return 'تاريخ السهم مش سليم — محتاج مراجعة'
+        if c < lo * (1 - MAX_OUTSIDE) or c > hi * (1 + MAX_OUTSIDE):
+            return 'تاريخ السهم مش سليم — محتاج مراجعة'
+    return ''
+
 
 
 def cards(root, out):
@@ -130,8 +171,15 @@ def cards(root, out):
                         't2': st.get('t2'), 'rr': st.get('rr'), 'ok': True, 'why': '', 'src': 'card'}
             continue
         rows = bars.get(sym) or []
+        if sym in KNOWN_BAD:
+            res[sym] = {'ok': False, 'why': 'تاريخ السهم مش سليم — محتاج مراجعة'}
+            continue
         if len(rows) < MIN_BARS:
             res[sym] = {'ok': False, 'why': 'تاريخ السهم قليل — مش كفاية لحساب خطة'}
+            continue
+        bad = history_ok(rows)
+        if bad:
+            res[sym] = {'ok': False, 'why': bad}
             continue
         plan, why = cp.build_named(rows, sym)
         if not plan:
