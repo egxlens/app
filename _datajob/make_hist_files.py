@@ -87,8 +87,15 @@ def main():
     ser_all = full_series()
     os.makedirs(a.outdir, exist_ok=True)
 
+    try:  # an imported symbol stays out of the app's charts and cards until Ahmed says otherwise
+        import ext_hist as _eh
+        _ext = set(_eh.load())
+    except Exception:
+        _ext = set()
     index, written, total_rows = [], 0, 0
     for sym in sorted(zz):
+        if sym in _ext:
+            continue
         ser = ser_all.get(sym) or {}
         days = sorted(ser)
         if not days:

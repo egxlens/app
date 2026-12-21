@@ -203,10 +203,30 @@ def main():
             continue
         state.setdefault(sym, {})[today] = [q['high'], q['low'], q['closePrice']]
     state = {s: {k: v for k, v in sorted(ser.items())[-KEEP:]} for s, ser in state.items()}
+    try:  # imported daily history for symbols the app has no bars for (ext_hist.json)
+        import ext_hist as _eh
+        _ext = _eh.load()
+        try:
+            _sess0 = str((json.load(open(a.snap, encoding='utf8')) or {}).get('SNIPER_LAST_DATE') or '')
+        except Exception:
+            _sess0 = ''
+        for _s in _ext:
+            # only rows up to the session the app is on: a later candle belongs to a session
+            # the exchange has not published yet and must not be read as history
+            _r = [x for x in _eh.rows(_s) if not _sess0 or x['d'] <= _sess0]
+            if len(_r) < NEED:
+                continue
+            for _x in _r:
+                state.setdefault(_s, {})[_x['d']] = [_x['h'], _x['l'], _x['c']]
+            for _d in [d for d in list(state.get(_s) or {}) if _sess0 and d > _sess0]:
+                del state[_s][_d]
+    except Exception as _e:
+        _ext = {}
+        print('ext history skipped:', _e)
     json.dump(state, open(a.state, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
     stocks, nohist = [], []
-    for sym in sorted(zz):
+    for sym in sorted(set(zz) | set(_ext)):
         ser = state.get(sym) or {}
         days = sorted(ser)
         if not days:

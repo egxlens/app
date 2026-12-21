@@ -263,6 +263,29 @@ try:  # entry zones written by the scan next to sniper.ts; kept only when they b
         if isinstance(_z.get('t'), dict) and len(_z['t']) >= 30: out['TREND'] = {'date': _z['date'], 't': _z['t']}
 except Exception as _e: print('zones skipped:', _e)
 
+try:  # imported history: the same zone rule on a series the app has no bars for
+    import ext_hist as _eh
+    _ex = _eh.load()
+    if _ex:
+        _z = out.get('ZONES') if isinstance(out.get('ZONES'), dict) else None
+        if _z is None:
+            _z = {'date': out['SNIPER_LAST_DATE'], 'z': {}}
+        if str(_z.get('date') or '') == str(out['SNIPER_LAST_DATE']):
+            _prices = out.get('EGX_SNAPSHOT_PRICES') or {}
+            _added = []
+            for _s in sorted(_ex):
+                _zone = _eh.zone(_s)
+                _cl = (_prices.get(_s) or {}).get('closePrice')
+                if not _zone or _cl is None:
+                    continue
+                _z.setdefault('z', {})[_s] = [_zone[0], _zone[1], _cl]
+                _added.append(_s)
+            if _added:
+                _z['ext'] = _added
+                out['ZONES'] = _z
+except Exception as _e:
+    print('ext zones skipped:', _e)
+
 def _agg(d):
     # per-symbol rows (value, shares, trades) of the previous session, so the app can compare the SAME stocks
     return {'date': d['SNIPER_LAST_DATE'], 'rows': {k: [round(v['value']), v['volume'], v['trades']] for k, v in d['EGX_SNAPSHOT_PRICES'].items() if (v.get('trades') or 0) > 0}}

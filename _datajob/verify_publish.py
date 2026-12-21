@@ -280,6 +280,18 @@ def check_breadth_rows(snap, session, p):
 # --------------------------------------------------------------------------
 
 def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
+    try:  # an imported symbol is verified against the rows that were imported for it
+        import ext_hist as _eh
+        _ext = _eh.load()
+    except Exception:
+        _ext = {}
+    if _ext:
+        bars_by_sym = dict(bars_by_sym or {})
+        for _s in _ext:
+            if not bars_by_sym.get(_s):
+                _b = _eh.scan_bars(_s)
+                if _b:
+                    bars_by_sym[_s] = _b
     zones = (snap.get('ZONES') or {}).get('z') or {}
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     picks = {x.get('sym'): x for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)}
