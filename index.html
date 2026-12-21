@@ -1343,7 +1343,8 @@ function homeButton(){
       list.forEach(function(x){
         var nT=0; x.rows.forEach(function(r){ if(r.status==='target') nT++; });
         var on=(_ydOpen===x.date)?' on':'';
-        html+='<button class="yc'+on+'" data-sd="'+x.date+'"><b>\u062c\u0644\u0633\u0629 '+ydLabel(x.date)+'</b><small>'+x.rows.length+' \u0633\u0647\u0645 \u00b7 '+nT+' \u0647\u062f\u0641</small></button>';
+        var sub=''+x.rows.length+' \u0633\u0647\u0645'+(nT>0?(' \u00b7 '+nT+' \u0647\u062f\u0641'):'');
+        html+='<button class="yc'+on+'" data-sd="'+x.date+'"><b>\u062c\u0644\u0633\u0629 '+ydLabel(x.date)+'</b><small>'+sub+'</small></button>';
       });
       html+='</div>';
       var open=list.filter(function(x){return x.date===_ydOpen;})[0];
