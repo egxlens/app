@@ -420,6 +420,12 @@ try:
     import publish_plans
     _st = publish_plans.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     print('publish_plans:', _st)
+    try:
+        import sector_top
+        _sec = sector_top.build()
+        print('sector_top:', (_sec or {}).get('date'), len((_sec or {}).get('sectors') or []))
+    except Exception as _e2:
+        print('sector_top: skipped', repr(_e2)[:160])
 except Exception as _e:
     print('publish_plans: skipped', repr(_e)[:160])
 
