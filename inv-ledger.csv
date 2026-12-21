@@ -1,18 +1,25 @@
-sym,name,issued,entry,t1,stop,rr,status,closed,last_close,chg_pct
-ARCC,Arabian Cement Company S.A.E.,2026-11-29,67.3,91.72,65.087,11.03,stp,2026-12-09,59.81,-11.13
-CIRA,Cairo For Investment And Real Estate Developments-CIRA Education,2026-11-29,37.96,41.74,35.89,1.83,stp,2026-12-17,37.23,-1.92
-EMFD,Emaar Misr for Development Company (S.A.E.),2026-11-29,12.5,15.3,11.407,2.56,open,,12.2,-2.4
-TALM,Taaleem Management Services Company S.A.E.,2026-11-29,20.02,25.7,19.4,9.16,stp,2026-12-15,18.93,-5.44
-TRTO,Trans Oceans Tours,2026-11-29,0.06,0.071,0.057,3.67,stp,2026-12-16,0.059,-1.67
-ALCN,Alexandria Container&Cargo Handling Company,2026-11-30,31.82,36.18,30.846,4.48,stp,2026-12-07,29.24,-8.11
-ICID,International Co. For Investment & Development,2026-11-30,17.8,20.0,17.266,4.12,stp,2026-12-09,19.13,7.47
-MIPH,MINAPHARM Pharmaceuticals,2026-11-30,793.93,1000.0,769.21,8.34,stp,2026-12-03,741.15,-6.65
-ACGC,Arabia Cotton Ginning Company,2026-12-01,13.61,16.09,13.143,5.31,stp,2026-12-09,13.25,-2.65
-MBSC,Misr Beni Suef Cement Co. S.A.E,2026-12-01,346.0,402.28,320.1,2.17,stp,2026-12-09,324.74,-6.14
-SWDY,El Sewedy Electric Company,2026-12-01,120.0,139.7,113.432,3.0,stp,2026-12-09,112.94,-5.88
-EFIH,e-finance for Digital and Financial Investments S.A.E.,2026-12-02,23.9,26.18,22.999,2.53,open,,24.02,0.5
-ARAB,Arab Developers Holding,2026-12-06,0.264,0.289,0.248,1.56,tgt,2026-12-16,0.279,5.68
-BINV,B Investments Holding S.A.E.,2026-12-06,52.95,72.99,50.547,8.34,stp,2026-12-14,48.69,-8.05
-ETEL,Telecom Egypt Company,2026-12-14,136.0,156.0,131.484,4.43,open,,145.51,6.99
-SDTI,SHARM DREAMS Co. for Touristic Investment S.A.E,2026-12-15,84.93,97.96,80.462,2.92,open,,86.61,1.98
-MMAT,Marsa Marsa Alam For Tourism Development SAE,2026-12-16,5.29,5.97,4.85,1.55,open,,5.3,0.19
+sym,name,source,issued,recorded,zone_lo,zone_hi,entry,t1,t2,stop,rr,status,closed,last_close,last_date,chg_pct
+ARCC,Arabian Cement Company S.A.E.,sniper_inv,2026-11-29,2026-12-21,,,67.3,91.72,,65.087,11.03,stp,2026-12-09,59.81,2026-12-20,-11.13
+CIRA,Cairo For Investment And Real Estate Developments-CIRA Education,sniper_inv,2026-11-29,2026-12-21,,,37.96,41.74,,35.89,1.83,stp,2026-12-17,37.23,2026-12-20,-1.92
+EMFD,Emaar Misr for Development Company (S.A.E.),sniper_inv,2026-11-29,2026-12-21,,,12.5,15.3,,11.407,2.56,open,,12.2,2026-12-20,-2.4
+TALM,Taaleem Management Services Company S.A.E.,sniper_inv,2026-11-29,2026-12-21,,,20.02,25.7,,19.4,9.16,stp,2026-12-15,18.93,2026-12-20,-5.44
+TRTO,Trans Oceans Tours,sniper_inv,2026-11-29,2026-12-21,,,0.06,0.071,,0.057,3.67,stp,2026-12-16,0.059,2026-12-20,-1.67
+ALCN,Alexandria Container&Cargo Handling Company,sniper_inv,2026-11-30,2026-12-21,,,31.82,36.18,,30.846,4.48,stp,2026-12-07,29.24,2026-12-20,-8.11
+ICID,International Co. For Investment & Development,sniper_inv,2026-11-30,2026-12-21,,,17.8,20.0,,17.266,4.12,stp,2026-12-09,19.13,2026-12-20,7.47
+MIPH,MINAPHARM Pharmaceuticals,sniper_inv,2026-11-30,2026-12-21,,,793.93,1000.0,,769.21,8.34,stp,2026-12-03,741.15,2026-12-20,-6.65
+ACGC,Arabia Cotton Ginning Company,sniper_inv,2026-12-01,2026-12-21,,,13.61,16.09,,13.143,5.31,stp,2026-12-09,13.25,2026-12-20,-2.65
+MBSC,Misr Beni Suef Cement Co. S.A.E,sniper_inv,2026-12-01,2026-12-21,,,346.0,402.28,,320.1,2.17,stp,2026-12-09,324.74,2026-12-20,-6.14
+SWDY,El Sewedy Electric Company,sniper_inv,2026-12-01,2026-12-21,,,120.0,139.7,,113.432,3.0,stp,2026-12-09,112.94,2026-12-20,-5.88
+EFIH,e-finance for Digital and Financial Investments S.A.E.,sniper_inv,2026-12-02,2026-12-21,,,23.9,26.18,,22.999,2.53,open,,24.02,2026-12-20,0.5
+ARAB,Arab Developers Holding,sniper_inv,2026-12-06,2026-12-21,,,0.264,0.289,,0.248,1.56,tgt,2026-12-16,0.279,2026-12-20,5.68
+BINV,B Investments Holding S.A.E.,sniper_inv,2026-12-06,2026-12-21,,,52.95,72.99,,50.547,8.34,stp,2026-12-14,48.69,2026-12-20,-8.05
+ETEL,Telecom Egypt Company,sniper_inv,2026-12-14,2026-12-21,,,136.0,156.0,,131.484,4.43,open,,145.51,2026-12-20,6.99
+SDTI,SHARM DREAMS Co. for Touristic Investment S.A.E,sniper_inv,2026-12-15,2026-12-21,,,84.93,97.96,,80.462,2.92,open,,86.61,2026-12-20,1.98
+MMAT,Marsa Marsa Alam For Tourism Development SAE,sniper_inv,2026-12-16,2026-12-21,,,5.29,5.97,,4.85,1.55,open,,5.3,2026-12-20,0.19
+AMOC,الإسكندرية للزيوت المعدنية,invest_list,2026-12-17,2026-12-21,10.48,10.794,10.794,10.82,12.08,10.32,0.05,open,,10.72,2026-12-20,-0.69
+EGAL,مصر للألومنيوم,invest_list,2026-12-17,2026-12-21,265.01,272.96,272.96,301.95,306.2,265.01,3.65,open,,275.0,2026-12-20,0.75
+ETEL,المصرية للاتصالات,invest_list,2026-12-17,2026-12-21,126.0,129.78,129.78,,,,,watch,,,,
+MASR,مدينة مصر للإسكان والتعمير,invest_list,2026-12-17,2026-12-21,5.85,6.026,6.026,6.03,6.43,5.77,0.02,tgt,2026-12-20,5.97,2026-12-20,-0.93
+MBSC,مصر بني سويف للأسمنت,invest_list,2026-12-17,2026-12-21,295.55,304.42,304.42,354.0,397.9,295.55,5.59,open,,324.74,2026-12-20,6.67
+MCQE,مصر للأسمنت - قنا,invest_list,2026-12-17,2026-12-21,160.03,164.83,164.83,172.88,182.0,160.03,1.68,open,,165.19,2026-12-20,0.22
+MFPC,مصر لإنتاج الأسمدة - موبكو,invest_list,2026-12-17,2026-12-21,34.65,35.69,35.69,36.46,37.37,34.66,0.75,open,,35.61,2026-12-20,-0.22

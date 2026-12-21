@@ -6,6 +6,13 @@ for that session, plus that session's own EGX_SNAPSHOT_PRICES (high/low/close). 
 here is estimated: a symbol's issue date and levels come from the first snapshot that
 listed it, and its outcome is read off the later sessions' own highs and lows.
 
+It also folds in the app's own pinned investment list (invest.json): those rows keep
+the list's own issue date and the levels frozen with them (entry zone, targets,
+invalidation) and are never recomputed.
+
+Rows are added, never rewritten: a row already in the CSV keeps the date it was
+recorded on, so the file is a daily record that only grows.
+
 usage: inv_ledger.py <repo> <out.csv> [<out.json>]
 """
 import csv
@@ -13,6 +20,13 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
+
+try:
+    from zoneinfo import ZoneInfo
+    TODAY = datetime.now(ZoneInfo('Africa/Cairo')).strftime('%Y-%m-%d')
+except Exception:
+    TODAY = datetime.utcnow().strftime('%Y-%m-%d')
 
 repo = sys.argv[1]
 out_csv = sys.argv[2]
@@ -55,7 +69,39 @@ for date in dates:
             continue
         seen[sym] = True
         rows.append({'sym': sym, 'issued': date, 'entry': rec.get('entry'), 't1': rec.get('t1'),
-                     'stop': rec.get('stop'), 'rr': rec.get('rr'), 'name': rec.get('name', '')})
+                     'stop': rec.get('stop'), 'rr': rec.get('rr'), 'name': rec.get('name', ''),
+                     'zone_lo': '', 'zone_hi': '', 't2': '', 'source': 'sniper_inv'})
+
+# the app's own pinned investment list: frozen levels, its own issue date
+invest_path = os.path.join(repo, 'invest.json')
+if os.path.exists(invest_path):
+    try:
+        iv = json.load(open(invest_path, encoding='utf-8'))
+    except Exception:
+        iv = {}
+    iv_date = str(iv.get('added') or iv.get('session') or '')
+    seen_inv = set()
+    for block in (iv.get('blocks') or []):
+        for rec in (block.get('rows') or []):
+            sym = str(rec.get('sym') or '').upper()
+            lo, hi = rec.get('zone_lo'), rec.get('zone_hi')
+            t1, t2 = rec.get('t_near'), rec.get('t_far')
+            stop = rec.get('invalid_under')
+            if not sym or hi in (None, ''):
+                continue          # no entry zone: never invent a row
+            if sym in seen_inv:
+                continue
+            seen_inv.add(sym)
+            entry = float(hi)
+            rr = ''
+            try:
+                if stop not in (None, '') and t1 not in (None, '') and float(stop) < entry < float(t1):
+                    rr = round((float(t1) - entry) / (entry - float(stop)), 2)
+            except (TypeError, ValueError):
+                rr = ''
+            rows.append({'sym': sym, 'issued': iv_date, 'entry': entry, 't1': t1,
+                         'stop': stop, 'rr': rr, 'name': rec.get('name', ''),
+                         'zone_lo': lo, 'zone_hi': hi, 't2': t2, 'source': 'invest_list'})
 
 # outcome per idea, from the sessions that came after the issue date
 for r in rows:
@@ -63,9 +109,11 @@ for r in rows:
     e, t1, s = r['entry'], r['t1'], r['stop']
     r['status'] = 'open'
     r['closed'] = ''
+    if t1 in (None, '') and s in (None, ''):
+        r['status'] = 'watch'
     r['last_close'] = ''
     r['chg_pct'] = ''
-    if e in (None, 0):
+    if e in (None, 0) or r['status'] == 'watch':
         continue
     for date in dates:
         if date <= r['issued']:
@@ -81,24 +129,46 @@ for r in rows:
             r['closed'] = date
             break
     last = ''
+    last_date = ''
     for date in dates:
         if date <= r['issued']:
             continue
         px = sessions[date]['prices'].get(sym) or {}
         if px.get('closePrice') is not None:
             last = px['closePrice']
+            last_date = date
     r['last_close'] = last
+    r['last_date'] = last_date
     if last not in ('', None):
         r['chg_pct'] = round((float(last) / float(e) - 1) * 100, 2)
 
-fields = ['sym', 'name', 'issued', 'entry', 't1', 'stop', 'rr', 'status', 'closed', 'last_close', 'chg_pct']
+fields = ['sym', 'name', 'source', 'issued', 'recorded', 'zone_lo', 'zone_hi', 'entry', 't1', 't2',
+          'stop', 'rr', 'status', 'closed', 'last_close', 'last_date', 'chg_pct']
+
+# a row already in the file keeps the day it was first recorded
+prev = {}
+if os.path.exists(out_csv):
+    try:
+        with open(out_csv, newline='', encoding='utf-8') as f:
+            for old in csv.DictReader(f):
+                key = (old.get('sym'), old.get('issued'), old.get('source') or 'sniper_inv')
+                if old.get('recorded'):
+                    prev[key] = old['recorded']
+    except Exception:
+        prev = {}
+for r in rows:
+    r['source'] = r.get('source') or 'sniper_inv'
+    r['recorded'] = prev.get((r['sym'], r['issued'], r['source'])) or TODAY
+
 with open(out_csv, 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=fields)
     w.writeheader()
-    for r in sorted(rows, key=lambda x: (x['issued'], x['sym'])):
+    for r in sorted(rows, key=lambda x: (x['issued'], x['source'], x['sym'])):
         w.writerow({k: r.get(k) for k in fields})
 
-summary = {'sessions': dates, 'ideas': len(rows),
+summary = {'sessions': dates, 'ideas': len(rows), 'today': TODAY,
+           'recorded_today': sum(1 for r in rows if r.get('recorded') == TODAY),
+           'issued_today': sum(1 for r in rows if r.get('issued') == TODAY),
            'tgt': sum(1 for r in rows if r['status'] == 'tgt'),
            'stp': sum(1 for r in rows if r['status'] == 'stp'),
            'open': sum(1 for r in rows if r['status'] == 'open')}
