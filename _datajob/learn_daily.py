@@ -133,7 +133,13 @@ def main():
         tags = [k for k, p in TAGS.items() if p(f)]
         if chg > 0 and (r['volume'] / va if va else 9) < 0.8: tags.append('quiet_riser_low_volume')
         today.append(dict(sym=s, chg=round(chg * 100, 2), vol_x=round(r['volume'] / va, 2) if va else None, rsi=round(f['rsi14'], 0) if f['rsi14'] is not None else None, pos20=round(f['pos20'], 2), ret5=round(f['ret5'] * 100, 1), prev_vol_x=round(f['vol_ratio'], 2) if f['vol_ratio'] else None, tags=tags, promoted_rule_hits=[rid for rid in prom if RULES[rid][1](f)]))
-    chgs = [t['chg'] for t in today]; med = st.median(chgs)
+    # Breadth covers the whole session, not only the symbols that carry enough stored history
+    # for the feature rows: every snapshot row with a previous close counts, so the market card
+    # matches the session the app is showing instead of a subset of it.
+    _all = [(r['closePrice'] / r['prevClose'] - 1) * 100 for r in egx.values()
+            if isinstance(r, dict) and r.get('closePrice') and r.get('prevClose')]
+    chgs = _all if len(_all) >= len(today) else [t['chg'] for t in today]
+    med = st.median(chgs)
     today.sort(key=lambda t: -t['chg'])
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     market = dict(median_chg=round(med, 2), up=sum(1 for c in chgs if c > 0), down=sum(1 for c in chgs if c < 0), flat=sum(1 for c in chgs if c == 0), n=len(chgs), weak_day=med <= -0.3)
