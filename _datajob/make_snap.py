@@ -497,6 +497,17 @@ try:
 except Exception as _e:
     print('publish_plans: skipped', repr(_e)[:160])
 
+# one file per session: what went out for it, and how each idea ended so far.
+# Written next to the snapshot so the commit that publishes a session also archives it.
+try:
+    import session_archive
+    session_archive.write_session(out, '.')
+    session_archive.backfill('.', out)
+    session_archive.build_index('.', out)
+    print('archive: history/sessions/' + str(out.get('SNIPER_LAST_DATE') or '') + '.json')
+except Exception as _e:
+    print('archive skipped:', repr(_e)[:200])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
