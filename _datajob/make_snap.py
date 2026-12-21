@@ -426,6 +426,12 @@ try:
         print('sector_top:', (_sec or {}).get('date'), len((_sec or {}).get('sectors') or []))
     except Exception as _e2:
         print('sector_top: skipped', repr(_e2)[:160])
+    try:
+        import sessions as _sessions
+        _ys = _sessions.build()
+        print('sessions:', [(x['date'], len(x['rows'])) for x in _ys])
+    except Exception as _e3:
+        print('sessions: skipped', repr(_e3)[:160])
 except Exception as _e:
     print('publish_plans: skipped', repr(_e)[:160])
 
