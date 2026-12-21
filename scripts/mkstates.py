@@ -30,17 +30,23 @@ def merged():
     except Exception:
         ext = {}
     for sym, rec in ext.items():
-        have = {r[0] for r in rows.get(sym, [])}
+        have = {r[0]: r for r in rows.get(sym, [])}
         add = []
         for b in (rec.get('bars') or []):
             if not isinstance(b, list) or len(b) < 5: continue
             d, o, h, l, c = iso2int(b[0]), b[1], b[2], b[3], b[4]
-            if h is None or l is None or c is None or d in have: continue
+            if h is None or l is None or c is None: continue
             if o is None: o = c
-            add.append([d, round(float(o), 4), round(float(h), 4), round(float(l), 4), round(float(c), 4),
-                        int(b[5]) if len(b) > 5 and b[5] is not None else 0])
+            row = [d, round(float(o), 4), round(float(h), 4), round(float(l), 4), round(float(c), 4),
+                   int(b[5]) if len(b) > 5 and b[5] is not None else 0]
+            if d in have:
+                pub = have[d]
+                if pub[4] and abs(row[4] - pub[4]) / pub[4] > 0.02:
+                    have[d] = row          # checked source wins for the state when our row is corrupt
+                continue
+            add.append(row)
         if add:
-            rows[sym] = sorted(rows.get(sym, []) + add, key=lambda r: r[0])
+            rows[sym] = sorted([have[k] for k in have] + add, key=lambda r: r[0])
     return rows, bars.get('date')
 
 def sma(c, n): return sum(c[-n:]) / n if len(c) >= n else None
