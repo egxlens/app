@@ -3,48 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0716">
 <title>محو أمية المتداولين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-  html,body{height:100%}
-  body{font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:#0b0716;overflow-x:hidden}
-  .spec-txt{font-size:13px;color:#cbb9ee}
-
-  body{display:flex;align-items:center;justify-content:center;padding:22px;
-       background:
-         radial-gradient(100% 70% at 50% 0%, rgba(255,214,10,.10), transparent 55%),
-         radial-gradient(120% 90% at 50% 120%, rgba(138,107,255,.28), transparent 60%),
-         linear-gradient(180deg,#0e0a1d,#0b0716)}
-  .frame{position:relative;width:100%;max-width:360px;border-radius:32px;padding:34px 24px 30px;
-        background:linear-gradient(180deg,rgba(31,22,58,.95),rgba(18,12,34,.95));
-        box-shadow:0 26px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.14)}
-  .frame:before{content:"";position:absolute;inset:0;border-radius:32px;padding:1.6px;
-        background:linear-gradient(160deg,rgba(255,214,10,.95),rgba(255,214,10,.15) 35%,rgba(138,107,255,.75));
-        -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-  .brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:30px;max-width:250px}
+  :root{--bg:#0b0716;--card:#1a1330;--line:rgba(255,255,255,.10);--gold:#ffd60a;--violet:#8a6bff;--txt:#f6f1ff;--dim:#b7a9d6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}
+  body{min-height:100dvh;overflow-x:hidden;
+    background:
+      radial-gradient(120% 70% at 85% -10%, rgba(138,107,255,.34), transparent 60%),
+      radial-gradient(100% 60% at 10% 105%, rgba(255,214,10,.16), transparent 62%),
+      radial-gradient(70% 50% at 50% 40%, rgba(90,60,180,.28), transparent 70%),
+      linear-gradient(180deg,#0d0a18,#0b0716 45%,#120c22);
+    padding:max(16px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+  .scr{display:none}
+  .scr.on{display:block}
+  /* ---- doors ---- */
+  .frame{max-width:340px;margin:26px auto 0;padding:26px 18px 18px;border-radius:30px;
+    background:linear-gradient(170deg,rgba(60,44,110,.92),rgba(26,19,48,.96) 55%,rgba(18,13,34,.98));
+    box-shadow:0 0 0 1.5px rgba(255,214,10,.85),0 0 26px rgba(255,214,10,.16),0 26px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.10);
+    display:flex;flex-direction:column;gap:16px}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:6px}
   .brand img{width:96px;height:96px;border-radius:50%;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,214,10,.45)}
   .brand b{font-size:20px;font-weight:900;letter-spacing:.2px;line-height:1.35;text-align:center}
-  .brand small{font-size:11.5px;color:#a99ac9}
-  .btn{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;padding:18px 18px;margin:12px 0;
-       font:inherit;color:#fff;cursor:pointer;position:relative;overflow:hidden;
-       box-shadow:0 14px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -14px 26px rgba(0,0,0,.32)}
-  .btn:after{content:"";position:absolute;left:-20%;top:-80%;width:140%;height:120%;
-        background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
-  .btn.spec{background:linear-gradient(150deg,#5a34a8,#301c5f 65%,#1d1139)}
-  .btn.inv{background:linear-gradient(150deg,#32327e,#1b2450 65%,#101728)}
+  .btn{width:100%;display:flex;align-items:center;gap:12px;padding:16px 16px;border:0;border-radius:22px;color:#fff;font:inherit;text-align:right;cursor:pointer;position:relative;overflow:hidden}
+  .btn.spec{background:linear-gradient(150deg,#6b46c8,#4a2b93 55%,#2d1a5e);
+    box-shadow:0 14px 30px rgba(90,50,190,.45),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -14px 26px rgba(0,0,0,.32)}
+  .btn.inv{background:linear-gradient(150deg,#3d3f8f,#2a2a6b 55%,#161d3d);
+    box-shadow:0 14px 30px rgba(40,50,140,.42),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -14px 26px rgba(0,0,0,.32)}
   .btn svg{width:42px;height:42px;flex:0 0 auto}
   .btn.inv svg{width:46px;height:46px}
   .btn .tx b{display:block;font-size:21px;font-weight:900}
   .btn .tx small{display:block;font-size:12px;color:#dcd0f7;margin-top:3px}
-  .btn .go{margin-inline-start:auto;font-size:18px;color:rgba(255,255,255,.75)}
-  .foot{text-align:center;font-size:11px;color:#8f7fb8;margin-top:16px}
+  .btn .go{margin-inline-start:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);font-size:12px;line-height:1;color:rgba(255,255,255,.6)}
+  .foot{text-align:center;font-size:11px;color:#8f7fb8;margin:2px 0 0}
+  /* ---- a path page ---- */
+  .top{display:flex;align-items:center;gap:10px;margin:6px 2px 16px}
+  .top h1{margin:0;font-size:22px;font-weight:900}
+  .top p{margin:3px 0 0;font-size:12px;color:var(--dim)}
+  .links{display:flex;flex-direction:column;gap:10px}
+  .lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-radius:18px;
+    background:linear-gradient(160deg,rgba(52,38,96,.85),rgba(26,19,48,.95));border:1px solid var(--line);
+    color:var(--txt);text-decoration:none;font-size:15.5px;font-weight:800;cursor:pointer}
+  .lnk span{font-size:11.5px;font-weight:600;color:var(--dim)}
+  .lnk:active{background:#241a42}
+  /* ---- fixed bottom bar ---- */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:stretch;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(20,14,36,.96),rgba(12,8,24,.99));
+    border-top:1.5px solid rgba(255,214,10,.55);box-shadow:0 -12px 30px rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+  .bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border:0;background:none;
+    color:#a99ac9;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .bar button svg{width:22px;height:22px}
+  .bar button.on{color:var(--gold)}
+  .bar button.on svg{filter:drop-shadow(0 0 8px rgba(255,214,10,.55))}
 </style>
-
+</head>
 <body>
+
+<section class="scr on" id="doors">
   <div class="frame">
     <div class="brand">
       <img src="/app/preview/v2/c/logo-simple.png" alt="محو أمية المتداولين">
@@ -54,5 +74,62 @@
     <button class="btn inv" data-go="inv"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a2ff"/><stop offset=".5" stop-color="#8a6bff"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><linearGradient id="jc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ef0c8"/><stop offset="1" stop-color="#2fbf87"/></linearGradient><filter id="tc" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs><g filter="url(#tc)"><circle cx="32" cy="32" r="24" fill="url(#ic)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M21 40l7.5-8.5 6 5.5 8-9.5" fill="none" stroke="url(#jc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36.5 27.5h6v6" fill="none" stroke="#8ef0c8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="tx"><b>استثمار</b><small>أفق شهور · تجميع على مراحل</small></span><span class="go">‹</span></button>
     <p class="foot">تعليمي، مش توصية</p>
   </div>
+</section>
+
+<section class="scr" id="spec">
+  <div class="top"><div><h1>مضاربة</h1><p>خطط الجلسة والمراقبة والشارت</p></div></div>
+  <nav class="links">
+    <a class="lnk" href="#" data-dest="السوق">السوق <span>قراءة الجلسة وأكثر الأسهم حركة</span></a>
+    <a class="lnk" href="#" data-dest="القناص">القناص <span>خطط الجلسة</span></a>
+    <a class="lnk" href="#" data-dest="تحت المراقبة">تحت المراقبة <span>أسهم مستنية إشارة</span></a>
+    <a class="lnk" href="#" data-dest="الشارت الحي">الشارت الحي <span>شارت السهم ومستوياته</span></a>
+    <a class="lnk" href="#" data-dest="نتيجة الفرص">نتيجة الفرص <span>الفرز اليومي</span></a>
+    <a class="lnk" href="#" data-dest="السجل">السجل <span>نتائج الجلسات</span></a>
+    <a class="lnk" href="#" data-dest="الطياري">الطياري <span>الأسهم السريعة</span></a>
+    <a class="lnk" href="#" data-dest="أدوات">أدوات <span>حاسبات ومساعدات</span></a>
+  </nav>
+</section>
+
+<section class="scr" id="inv">
+  <div class="top"><div><h1>استثمار</h1><p>أسهم بأفق شهور، مش مضاربات</p></div></div>
+  <nav class="links">
+    <a class="lnk" href="#" data-dest="أسهم استثمارية">أسهم استثمارية <span>الأسهم الاستثمارية وقوائمها</span></a>
+    <a class="lnk" href="#" data-dest="محفظتي">محفظتي <span>تابع أسهمك وقيّمها</span></a>
+    <a class="lnk" href="#" data-dest="أتعلّم">أتعلّم <span>أساسيات المستويات</span></a>
+  </nav>
+</section>
+
+<div class="bar" id="bar">
+  <button data-bar="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
+  <button data-bar="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 10.5V20h12v-9.5"/></svg>الرئيسية</button>
+  <button data-bar="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="3"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.8" r="1.2"/></svg>المحفظة</button>
+  <button data-bar="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9"/><path d="M9.3 19V5"/><path d="M14.7 19v-7"/><path d="M20 19V7"/></svg>السوق</button>
+</div>
+
+<script>
+(function(){
+  var scr={doors:document.getElementById('doors'),spec:document.getElementById('spec'),inv:document.getElementById('inv')};
+  var bar=document.getElementById('bar'), cur='doors';
+  function show(n){
+    Object.keys(scr).forEach(function(k){scr[k].classList.toggle('on',k===n)});
+    cur=n; window.scrollTo(0,0);
+    Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
+      var k=b.getAttribute('data-bar');
+      b.classList.toggle('on',(k==='home'&&n==='doors')||(k==='wallet'&&n==='inv')||(k==='market'&&n==='spec'));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(b){
+    b.addEventListener('click',function(){show(b.getAttribute('data-go'))});
+  });
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var k=b.getAttribute('data-bar');
+    if(k==='back'){ show(cur==='doors'?'doors':'doors'); }
+    else if(k==='home'){ show('doors'); }
+    else if(k==='wallet'){ show('inv'); }
+    else if(k==='market'){ show('spec'); }
+  });
+})();
+</script>
 </body>
 </html>
