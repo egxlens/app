@@ -194,6 +194,10 @@ def cards(root, out):
 
 def apply(out, root):
     out['CARDS'] = cards(root, out)
+    # the chart is drawn from bars.json, a different file: name the symbols whose
+    # stored prices cannot be trusted so the app can drop the chart for them
+    out['BAD_HIST'] = sorted(s for s, c in out['CARDS'].items()
+                             if not c.get('ok') and 'مش سليم' in (c.get('why') or ''))
     states_like = {}
     for sym, c in out['CARDS'].items():
         if c.get('ok'):
