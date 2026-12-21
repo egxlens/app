@@ -1,0 +1,111 @@
+"""Three horizons per card: the card's own numbers for a few days, then two
+wider steps on the same course rules.
+
+- spec  = the card itself (entry / target / stop), i.e. the nearest resistance
+          and the nearest support.
+- swing = the first 3-bar swing high above the card target, stop under the
+          card stop at the same scale.
+- inv   = the highest peak of the year above the swing target, stop under the
+          swing stop at the 5-bar scale.
+
+A horizon that cannot be built, or whose first target is under 1.5 x the stop
+distance, is published as null so the app can say "مفيش" instead of inventing
+a plan. Everything is read from the frozen session in hist/, never recomputed
+from live prices.
+"""
+import json, os
+
+MERGE = 0.012
+SELL_BEFORE = 0.005
+STOP_BUFFER = 0.001
+MIN_RR = 1.5
+
+
+def rows_of(root, sym):
+    p = os.path.join(root, 'hist', sym + '.json')
+    if not os.path.exists(p):
+        return None
+    try:
+        j = json.load(open(p, encoding='utf-8'))
+    except Exception:
+        return None
+    out = []
+    for x in (j.get('sessions') or []):
+        try:
+            out.append({'d': str(x['date'])[:10], 'h': float(x['high']),
+                        'l': float(x['low']), 'c': float(x['close'])})
+        except Exception:
+            continue
+    out.sort(key=lambda r: r['d'])
+    return out
+
+
+def pivots(rows, k, win, field):
+    n = len(rows)
+    lo = max(0, n - win)
+    vals = []
+    for p in range(lo + k, n - k):
+        x = rows[p][field]
+        if field == 'h':
+            ok = all(x > rows[p - i][field] for i in range(1, k + 1)) and \
+                 all(x > rows[p + i][field] for i in range(1, k + 1))
+        else:
+            ok = all(x < rows[p - i][field] for i in range(1, k + 1)) and \
+                 all(x < rows[p + i][field] for i in range(1, k + 1))
+        if ok:
+            vals.append(x)
+    vals.sort()
+    merged = []
+    for v in vals:
+        if not merged or abs(v - merged[-1]) / v >= MERGE:
+            merged.append(v)
+    return merged
+
+
+def plan(entry, target, stop):
+    if target is None or stop is None:
+        return None
+    t = float(target) * (1 - SELL_BEFORE)
+    s = float(stop) * (1 - STOP_BUFFER)
+    risk = entry - s
+    if risk <= 0 or t <= entry:
+        return None
+    rr = (t - entry) / risk
+    return {'e': round(entry, 4), 't': round(t, 4), 's': round(s, 4),
+            'r': round(rr, 2), 'ok': bool(rr >= MIN_RR)}
+
+
+def build(root, states):
+    out = {}
+    for sym, st in (states or {}).items():
+        e, s0, t0 = st.get('entry'), st.get('stop'), st.get('target')
+        row = {'spec': None, 'swing': None, 'inv': None}
+        if e is not None and s0 is not None and t0 is not None:
+            # the short horizon is the card itself: same numbers, no second set
+            risk = float(e) - float(s0)
+            rr = (float(t0) - float(e)) / risk if risk > 0 else 0
+            row['spec'] = {'e': round(float(e), 4), 't': round(float(t0), 4),
+                           's': round(float(s0), 4), 'r': round(rr, 2),
+                           'ok': bool(rr >= MIN_RR)}
+        rows = rows_of(root, sym)
+        if rows and e is not None and s0 is not None and t0 is not None:
+            e = float(e)
+            h3 = [v for v in pivots(rows, 3, 120, 'h') if v > float(t0) / (1 - SELL_BEFORE)]
+            l3 = [v for v in pivots(rows, 3, 120, 'l') if v < float(s0)]
+            row['swing'] = plan(e, h3[0] if h3 else None, l3[-1] if l3 else None)
+            # the long horizon stands on its own: it only borrows the swing step
+            # when there is one, otherwise it starts from the card itself
+            base_t = row['swing']['t'] if row['swing'] else float(t0)
+            base_s = row['swing']['s'] if row['swing'] else float(s0)
+            h5 = [v for v in pivots(rows, 5, 260, 'h') if v > base_t / (1 - SELL_BEFORE)]
+            l5 = [v for v in pivots(rows, 5, 250, 'l') if v < base_s]
+            row['inv'] = plan(e, h5[-1] if h5 else None, l5[-1] if l5 else None)
+        out[sym] = row
+    return out
+
+
+def apply(out, root):
+    states = (out.get('STATES') or {}).get('s') or {}
+    out['HORIZONS'] = build(root, states)
+    return {k: sum(1 for v in out['HORIZONS'].values() if (v.get(k) or {}).get('ok'))
+            for k in ('spec', 'swing', 'inv')}

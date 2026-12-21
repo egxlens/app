@@ -432,6 +432,12 @@ try:
         print('sessions:', [(x['date'], len(x['rows'])) for x in _ys])
     except Exception as _e3:
         print('sessions: skipped', repr(_e3)[:160])
+    try:
+        import horizons as _hz
+        _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        print('horizons:', _hc)
+    except Exception as _e4:
+        print('horizons: skipped', repr(_e4)[:160])
 except Exception as _e:
     print('publish_plans: skipped', repr(_e)[:160])
 
