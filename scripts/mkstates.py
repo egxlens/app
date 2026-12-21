@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Technical state per symbol from candles only -> states.json.
+
+Series = bars.json rows plus _datajob/ext_hist.json series (bars win on the same date).
+Rule (Ahmed, 22 Dec 01:19): a stock's state comes from its candles, nothing else.
+  * under 50 sessions -> «بيانات قليلة»
+  * price off its 20-day average by more than 60% either way -> «بيانات قليلة» (history not adjusted)
+  * price below the last swing low -> سلبي «كسر دعم»
+  * above sma20 and sma50 with higher highs and higher lows -> إيجابي «صاعد»
+  * below sma20 and sma50 without an uptrend -> سلبي «ترند هابط»
+  * below sma50 -> سلبي «تحت المتوسط»
+  * otherwise -> إيجابي «فوق دعم»
+"""
+import json, os, time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def load(p):
+    with open(os.path.join(HERE, p), encoding='utf-8') as f: return json.load(f)
+
+def iso2int(s):
+    s = str(s)
+    return int(s.replace('-', '')) if '-' in s else int(s)
+
+def merged():
+    bars = load('bars.json')
+    rows = {k: list(v) for k, v in (bars.get('bars') or {}).items()}
+    try:
+        ext = load('_datajob/ext_hist.json').get('symbols') or {}
+    except Exception:
+        ext = {}
+    for sym, rec in ext.items():
+        have = {r[0] for r in rows.get(sym, [])}
+        add = []
+        for b in (rec.get('bars') or []):
+            if not isinstance(b, list) or len(b) < 5: continue
+            d, o, h, l, c = iso2int(b[0]), b[1], b[2], b[3], b[4]
+            if h is None or l is None or c is None or d in have: continue
+            if o is None: o = c
+            add.append([d, round(float(o), 4), round(float(h), 4), round(float(l), 4), round(float(c), 4),
+                        int(b[5]) if len(b) > 5 and b[5] is not None else 0])
+        if add:
+            rows[sym] = sorted(rows.get(sym, []) + add, key=lambda r: r[0])
+    return rows, bars.get('date')
+
+def sma(c, n): return sum(c[-n:]) / n if len(c) >= n else None
+
+def swings(v, w=3):
+    hs, ls = [], []
+    for i in range(w, len(v) - w):
+        seg = v[i - w:i + w + 1]
+        if v[i][2] == max(x[2] for x in seg): hs.append((i, v[i][2]))
+        if v[i][3] == min(x[3] for x in seg): ls.append((i, v[i][3]))
+    return hs, ls
+
+def main():
+    rows, date = merged()
+    out, cnt = {}, {'up': 0, 'dn': 0, 'thin': 0}
+    for sym, v in rows.items():
+        if not v: continue
+        c = [x[4] for x in v]; px = c[-1]
+        if len(v) < 50:
+            out[sym] = {'st': 'thin', 'why': 'بيانات قليلة', 'px': px, 'n': len(v)}; cnt['thin'] += 1; continue
+        s20, s50 = sma(c, 20), sma(c, 50)
+        if s20 and (px / s20 > 1.6 or px / s20 < 0.6):
+            out[sym] = {'st': 'thin', 'why': 'بيانات قليلة', 'px': px, 'n': len(v)}; cnt['thin'] += 1; continue
+        hs, ls = swings(v[-40:])
+        lastLow = ls[-1][1] if ls else None
+        uptrend = len(hs) >= 2 and len(ls) >= 2 and hs[-1][1] > hs[-2][1] and ls[-1][1] > ls[-2][1]
+        res = next((h for _, h in hs if h > px), None)
+        sup = next((l for _, l in reversed(ls) if l < px), None)
+        if lastLow is not None and px < lastLow: st, why = 'dn', 'كسر دعم'
+        elif px > s20 and px > s50 and uptrend: st, why = 'up', 'صاعد'
+        elif px < s20 and px < s50 and not uptrend: st, why = 'dn', 'ترند هابط'
+        elif px < s50: st, why = 'dn', 'تحت المتوسط'
+        else: st, why = 'up', 'فوق دعم'
+        out[sym] = {'st': st, 'why': why, 'px': px, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
+                    'sup': sup, 'res': res, 'n': len(v)}
+        cnt[st] += 1
+    doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',
+           'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}
+    with open(os.path.join(HERE, 'states.json'), 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+    print(cnt, 'total', len(out))
+
+if __name__ == '__main__':
+    main()
