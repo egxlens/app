@@ -29,6 +29,24 @@ html[data-theme=light] .egx-pl .egx-hz3 button.swing{color:#5a3fb0;border-color:
 html[data-theme=light] .egx-pl .egx-hz3 button.inv{color:#1a7f4b;border-color:rgba(26,127,75,.5)}
 html[data-theme=light] .egx-pl .egx-pl-go{color:#4a2f9e;border-color:rgba(90,63,176,.45);background:rgba(138,107,255,.08)}
 html[data-theme=light] .egx-rr-toggle button{color:#4a3a63;border-color:rgba(32,23,43,.2)}
+
+.egxd-mk{padding:2px 0 8px}
+.egxd-mk .search{width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(52,38,96,.9),rgba(26,19,48,.96));border:1px solid rgba(255,255,255,.12);margin:0 0 12px}
+.egxd-mk .search input{flex:1;background:none;border:0;outline:none;color:#f6f1ff;font:inherit;font-size:14px}
+.egxd-mk .search input::placeholder{color:#8f7fb8}
+.egxd-mk .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.egxd-tile{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:15px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(46,33,86,.92),rgba(22,16,40,.96));border:1px solid rgba(255,255,255,.09)}
+.egxd-tile:active{background:#241a42}
+.egxd-tile .sy{font-size:13px;font-weight:900;color:#ffd60a;letter-spacing:.3px}
+.egxd-tile .nm{font-size:10.5px;color:#b7a9d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.egxd-tile .pr{font-size:12.5px;font-weight:800;color:#f6f1ff}
+.egxd-tile .ch{font-size:11px;font-weight:800}
+.egxd-tile .ch.up{color:#3ddc97}
+.egxd-tile .ch.dn{color:#ff6b6b}
+.egxd-tile .ch.fl{color:#a99ac9}
+.egxd-mk .empty{font-size:12px;color:#b7a9d6;text-align:center;padding:18px 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1322">
@@ -2356,24 +2374,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
 @media (prefers-reduced-motion: reduce){.egxd-sheet .pn{animation:none}}
 .egx-tabs{display:none!important}
 body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
-
-.egxd-mk{padding:2px 0 8px}
-.egxd-mk .search{width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:16px;
-  background:linear-gradient(160deg,rgba(52,38,96,.9),rgba(26,19,48,.96));border:1px solid rgba(255,255,255,.12);margin:0 0 12px}
-.egxd-mk .search input{flex:1;background:none;border:0;outline:none;color:#f6f1ff;font:inherit;font-size:14px}
-.egxd-mk .search input::placeholder{color:#8f7fb8}
-.egxd-mk .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.egxd-tile{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:15px;cursor:pointer;
-  background:linear-gradient(160deg,rgba(46,33,86,.92),rgba(22,16,40,.96));border:1px solid rgba(255,255,255,.09)}
-.egxd-tile:active{background:#241a42}
-.egxd-tile .sy{font-size:13px;font-weight:900;color:#ffd60a;letter-spacing:.3px}
-.egxd-tile .nm{font-size:10.5px;color:#b7a9d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.egxd-tile .pr{font-size:12.5px;font-weight:800;color:#f6f1ff}
-.egxd-tile .ch{font-size:11px;font-weight:800}
-.egxd-tile .ch.up{color:#3ddc97}
-.egxd-tile .ch.dn{color:#ff6b6b}
-.egxd-tile .ch.fl{color:#a99ac9}
-.egxd-mk .empty{font-size:12px;color:#b7a9d6;text-align:center;padding:18px 0}
 </style>
 <div class="egxd-wrap" id="egxd">
   <section class="egxd-scr on" data-scr="doors">
@@ -2416,14 +2416,6 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
     <div class="cap" id="egxdCap">السيولة راحت فين</div>
   </div>
   <div class="side dn" id="egxdDn">نازل —</div>
-</div>
-<div class="egxd-sheet" id="egxdSheet">
-  <div class="pn">
-    <button class="x" id="egxdSheetX" aria-label="قفل">✕</button>
-    <h2>السيولة راحت فين</h2>
-    <p class="sub" id="egxdSheetSub">القطاعات مرتبة بالسيولة</p>
-    <div id="egxdSecs"></div>
-  </div>
 
   <section class="egxd-scr" data-scr="market">
     <div class="egxd-mk">
@@ -2432,6 +2424,14 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
       <div class="empty" id="egxdMkEmpty" style="display:none">مفيش سهم بالاسم ده</div>
     </div>
   </section>
+</div>
+<div class="egxd-sheet" id="egxdSheet">
+  <div class="pn">
+    <button class="x" id="egxdSheetX" aria-label="قفل">✕</button>
+    <h2>السيولة راحت فين</h2>
+    <p class="sub" id="egxdSheetSub">القطاعات مرتبة بالسيولة</p>
+    <div id="egxdSecs"></div>
+  </div>
 </div>
 <div class="egxd-bar" id="egxdBar">
   <button data-bar="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
@@ -2576,8 +2576,8 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
   var mkRows=null, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
   function renderMk(){
-    if(!mkRows) return;
-    var q=(mkQ.value||'').trim().toLowerCase();
+    if(!mkRows||!mkBox) return;
+    var q=(mkQ&&mkQ.value||'').trim().toLowerCase();
     var rows=mkRows.filter(function(r){ if(!q) return true; return (r.s.toLowerCase().indexOf(q)>=0)||((r.n||'').toLowerCase().indexOf(q)>=0); });
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
@@ -2585,10 +2585,11 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
       return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span></div>';
     }).join('');
-    mkEmpty.style.display=rows.length?'none':'block';
+    if(mkEmpty) mkEmpty.style.display=rows.length?'none':'block';
   }
   function loadMarket(){
-    if(mkRows) { renderMk(); return; }
+    if(!mkBox) return;
+    if(mkRows){ renderMk(); return; }
     fetch('snap.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       var p=d.EGX_SNAPSHOT_PRICES||{}; var arr=[];
       Object.keys(p).forEach(function(sym){
@@ -2598,7 +2599,7 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
       });
       arr.sort(function(a,b){ return (b.c==null?-999:b.c)-(a.c==null?-999:a.c); });
       mkRows=arr; renderMk();
-    }).catch(function(){ mkBox.innerHTML='<div class="empty">مش قادر أقرا بيانات السوق دلوقتي</div>'; });
+    }).catch(function(){ if(mkBox) mkBox.innerHTML='<div class="empty">مش قادر أقرا بيانات السوق دلوقتي</div>'; });
   }
   if(mkQ){ mkQ.addEventListener('input',renderMk); }
   if(mkBox){ mkBox.addEventListener('click',function(e){
