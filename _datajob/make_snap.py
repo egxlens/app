@@ -3,6 +3,18 @@
 import json, os, re, sys
 
 CLOSE_ALLOW = ('prevClose', 'openPrice', 'recomputedFrom')
+
+# A session that is simply not ready (a holiday, before the 14:30 close, the exchange still
+# Open) is not a failure: the scan leaves NOT_READY next to sniper.ts and this publishes
+# nothing, with a line that says why. A stale sniper.ts can never become a snapshot.
+_NOT_READY = os.path.join(os.path.dirname(os.environ.get('EGX_SNIPER_TS', '/downloads/proj/src/sniper.ts')), 'NOT_READY')
+if os.path.exists(_NOT_READY):
+    try:
+        _why = (open(_NOT_READY, encoding='utf-8').read() or '').strip()
+    except Exception:
+        _why = ''
+    print('SESSION_NOT_READY: %s -- nothing published' % (_why or 'session not ready'))
+    raise SystemExit(0)
 CORR_TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corrections.json')
 
 
@@ -274,8 +286,9 @@ try:  # imported history: the same zone rule on a series the app has no bars for
             _prices = out.get('EGX_SNAPSHOT_PRICES') or {}
             _added = []
             for _s in sorted(_ex):
-                _zone = _eh.zone(_s)
-                _cl = (_prices.get(_s) or {}).get('closePrice')
+                _row = _prices.get(_s) or {}
+                _zone = _eh.zone(_s, out['SNIPER_LAST_DATE'], _row)
+                _cl = _row.get('closePrice')
                 if not _zone or _cl is None:
                     continue
                 _z.setdefault('z', {})[_s] = [_zone[0], _zone[1], _cl]
@@ -466,6 +479,19 @@ try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         print('horizons:', _hc)
+        try:  # never carry a zone for a symbol whose stored history is not sound
+            _bad = set(out.get('BAD_HIST') or [])
+            _zz = out.get('ZONES') or {}
+            _z = _zz.get('z') or {}
+            _drop = sorted(s for s in list(_z) if s in _bad)
+            if _drop:
+                for _s in _drop:
+                    del _z[_s]
+                _zz['z'] = _z
+                out['ZONES'] = _zz
+                print('zones: dropped %d symbols whose stored history is not sound: %s' % (len(_drop), _drop))
+        except Exception as _ze:
+            print('zones bad-history filter skipped:', _ze)
     except Exception as _e4:
         print('horizons: skipped', repr(_e4)[:160])
 except Exception as _e:

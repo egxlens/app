@@ -595,12 +595,22 @@ def read_sources(snap, opts, p):
         syms = syms[:opts.limit]
     import concurrent.futures
     jobs = max(1, int(opts.jobs or 1))
+    try:  # an imported symbol has no source series: verify it against the rows that were imported
+        import ext_hist as _eh
+        _ext = _eh.load()
+    except Exception:
+        _ext = {}
+
     def _fetch(sym):
         r = scan.fetch(sym)
         if r is None:
             import time as _t
             _t.sleep(1.5)
             r = scan.fetch(sym)
+        if r is None and sym in _ext:
+            _b = _eh.scan_bars(sym)
+            if _b:
+                return (sym, _b)
         return r
 
     if jobs == 1:

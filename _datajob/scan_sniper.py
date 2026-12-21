@@ -716,6 +716,18 @@ def main():
         _ok, _why = plan_gate(sd8, _hm, _n_on, len(egx), load_verified(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verified_sessions.json')), _auto)
         print('plan gate:', _ok, _why, 'prev_close_match', _pm)
         if not _ok:
+            # "not ready yet" is not a failure: a holiday, before the close, the exchange still
+            # Open. Say so plainly and leave a marker so make_snap publishes nothing.
+            _benign = ('not a trading weekday', 'written before the 14:30 close',
+                       'session not over yet', 'official status is not Closed')
+            if _why in _benign:
+                try:
+                    with open(os.path.join(OUT_DIR, 'NOT_READY'), 'w', encoding='utf-8') as _f:
+                        _f.write(_why + '\n')
+                except Exception:
+                    pass
+                print('SESSION_NOT_READY: %s -- nothing to publish for %s, exiting clean' % (_why, sd8))
+                return
             raise RuntimeError('plans not frozen: ' + _why)
         json.dump(plan_in, open(OUT_DIR + '/bars.json', 'w'))
         _pc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan_capture.mjs')

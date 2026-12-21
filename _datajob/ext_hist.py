@@ -52,10 +52,22 @@ def scan_bars(sym):
     return [{'t': 0, 'o': r['o'], 'h': r['h'], 'l': r['l'], 'c': r['c'], 'v': r['v']} for r in rows(sym)]
 
 
-def zone(sym):
+def zone(sym, session=None, last_row=None):
     """the pipeline's entry zone, from the imported rows: min low of the last 30
-    sessions up to the lower of (20-session average close, that low + 3%)."""
+    sessions up to the lower of (20-session average close, that low + 3%).
+
+    When the import stops before the session the app is on, that session's own
+    snapshot row is appended first, so the zone always ends on the session it is
+    published for (the same bar the publish gate appends when it recomputes)."""
     r = rows(sym)
+    if session and last_row and (not r or r[-1]['d'] < str(session)[:10]):
+        try:
+            if last_row.get('high') is not None and last_row.get('low') is not None and last_row.get('closePrice') is not None:
+                r = r + [{'d': str(session)[:10], 'o': last_row.get('openPrice'),
+                          'h': float(last_row['high']), 'l': float(last_row['low']),
+                          'c': float(last_row['closePrice']), 'v': last_row.get('volume')}]
+        except (TypeError, ValueError):
+            pass
     if len(r) < NEED:
         return None
     lo = min(x['l'] for x in r[-NEED:])
