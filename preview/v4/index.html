@@ -2587,7 +2587,7 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
   }
 
 
-  var mkRows=null, mkSt={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
+  var mkRows=null, mkSt={}, mkStates={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
   function renderMk(){
     if(!mkRows||!mkBox) return;
@@ -2596,9 +2596,9 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
-      var st=mkSt[r.s]||null, bTxt='مش متابع', bCls='nu';
-      if(st&&st.state==='ready'){ bTxt='إيجابي'; bCls='up'; }
-      else if(st&&st.stop!=null&&r.p!=null&&r.p<st.stop){ bTxt='سلبي'; bCls='dn'; }
+      var tstate=mkStates[r.s]||null, bTxt='بيانات قليلة', bCls='nu';
+      if(tstate&&tstate.st==='up'){ bTxt='إيجابي · '+(tstate.why||'صاعد'); bCls='up'; }
+      else if(tstate&&tstate.st==='dn'){ bTxt='سلبي · '+(tstate.why||'ترند هابط'); bCls='dn'; }
       return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+
              '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span></div>';
@@ -2611,6 +2611,7 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
     fetch('snap.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       var p=d.EGX_SNAPSHOT_PRICES||{}; var arr=[];
       mkSt=(d.STATES&&d.STATES.s)||{};
+      fetch('states.json?t='+Date.now(),{cache:'no-store'}).then(function(x){return x.json()}).then(function(x){ mkStates=(x&&x.s)||{}; renderMk(); }).catch(function(){});
       Object.keys(p).forEach(function(sym){
         if(/_r\d+$/i.test(sym)) return;
         var r=p[sym]||{}; var cl=r.closePrice, pv=r.prevClose;
