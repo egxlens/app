@@ -104,8 +104,56 @@ def build(root, states):
     return out
 
 
-def apply(out, root):
+MIN_BARS = 30
+
+
+def cards(root, out):
+    """A plan card for every stock in the app, not only the sniper's twelve.
+
+    The sniper cards stay exactly as published (one source). Every other symbol
+    is built with the same course geometry as a hand-named stock: entry on the
+    retest level of the last broken resistance (or the close), stop under the
+    first confirmed support, two targets just before the next resistances.
+    Symbols with too little stored history, or with no level on one side, come
+    back with a reason so the page can say so instead of showing a hole.
+    """
+    import course_plan as cp
     states = (out.get('STATES') or {}).get('s') or {}
-    out['HORIZONS'] = build(root, states)
-    return {k: sum(1 for v in out['HORIZONS'].values() if (v.get(k) or {}).get('ok'))
-            for k in ('spec', 'swing', 'inv')}
+    prices = out.get('EGX_SNAPSHOT_PRICES') or {}
+    bars = cp.load(root)
+    syms = sorted(set(prices) | set(bars) | set(states))
+    res = {}
+    for sym in syms:
+        st = states.get(sym)
+        if st and st.get('state') == 'ready' and st.get('entry') is not None:
+            res[sym] = {'e': st.get('entry'), 's': st.get('stop'), 't1': st.get('target'),
+                        't2': st.get('t2'), 'rr': st.get('rr'), 'ok': True, 'why': '', 'src': 'card'}
+            continue
+        rows = bars.get(sym) or []
+        if len(rows) < MIN_BARS:
+            res[sym] = {'ok': False, 'why': 'تاريخ السهم قليل — مش كفاية لحساب خطة'}
+            continue
+        plan, why = cp.build_named(rows, sym)
+        if not plan:
+            w = 'مفيش دعم واضح تحت السعر' if 'دعم' in (why or '') else (
+                'مفيش مقاومة واضحة فوق السعر' if 'مقاومة' in (why or '') else 'مفيش خطة صالحة')
+            res[sym] = {'ok': False, 'why': w}
+            continue
+        res[sym] = {'e': plan['entry'], 's': plan['stop'], 't1': plan['t1'], 't2': plan.get('t2'),
+                    'rr': plan.get('rr'), 'ok': True, 'why': '', 'src': 'named'}
+    return res
+
+
+def apply(out, root):
+    out['CARDS'] = cards(root, out)
+    states_like = {}
+    for sym, c in out['CARDS'].items():
+        if c.get('ok'):
+            states_like[sym] = {'entry': c['e'], 'stop': c['s'], 'target': c['t1'], 't2': c.get('t2'),
+                                'rr': c.get('rr')}
+    out['HORIZONS'] = build(root, states_like)
+    stat = {'cards': sum(1 for c in out['CARDS'].values() if c.get('ok')),
+            'no_plan': sum(1 for c in out['CARDS'].values() if not c.get('ok'))}
+    stat.update({k: sum(1 for v in out['HORIZONS'].values() if (v.get(k) or {}).get('ok'))
+                 for k in ('spec', 'swing', 'inv')})
+    return stat
