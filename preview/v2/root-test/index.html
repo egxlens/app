@@ -2374,15 +2374,32 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
     if(hit){ hit.click(); return true; }
     return false;
   }
+  function target(d){
+    if(d.indexOf('id:')===0) return document.getElementById(d.slice(3));
+    var label=d.slice(7), hit=null;
+    Array.prototype.forEach.call(document.querySelectorAll('.egx-bubble'),function(b){
+      var t=b.querySelector('b'); if(t && t.textContent.trim()===label) hit=b;
+    });
+    return hit;
+  }
   function dest(d){
+    var el=target(d);
+    if(el){ hide(); setTimeout(function(){ el.click(); },40); return; }
+    try{ sessionStorage.setItem('egxd_pending', d); }catch(e){}
+    var v=view(); v.tab='home'; v.menu=true; setView(v); location.reload();
+  }
+  function runPending(){
+    var d=null; try{ d=sessionStorage.getItem('egxd_pending'); }catch(e){}
+    if(!d) return;
+    try{ sessionStorage.removeItem('egxd_pending'); }catch(e){}
     hide();
-    if(d.indexOf('id:')===0){
-      var el=document.getElementById(d.slice(3));
-      if(el){ setTimeout(function(){ el.click(); },40); return; }
-      return;
-    }
-    var label=d.slice(7);
-    setTimeout(function(){ if(!clickBubble(label)) toHome(); },40);
+    var tries=0;
+    var t=setInterval(function(){
+      tries++;
+      var el=target(d);
+      if(el){ clearInterval(t); el.click(); }
+      else if(tries>40){ clearInterval(t); show('doors'); }
+    },100);
   }
   Array.prototype.forEach.call(wrap.querySelectorAll('[data-go]'),function(b){
     b.addEventListener('click',function(){ show(b.getAttribute('data-go')); });
@@ -2400,7 +2417,10 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
     else if(k==='market'){ show('spec'); }
   });
   var v=view();
-  if(!v.tab || v.tab==='home'){ show('doors'); } else { hide(); }
+  var pend=null; try{ pend=sessionStorage.getItem('egxd_pending'); }catch(e){}
+  if(pend){ runPending(); }
+  else if(!v.tab || v.tab==='home'){ show('doors'); }
+  else { hide(); }
   window.addEventListener('pageshow',function(){ paint(); });
 })();
 </script>
