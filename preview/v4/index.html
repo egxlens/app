@@ -2627,7 +2627,7 @@ body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:
     var t=e.target.closest('.egxd-tile'); if(!t) return;
     var sym=t.getAttribute('data-sym'); if(!sym) return;
     try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'chart',sym:sym,menu:false})); }catch(err){}
-    location.href='/app/?s='+encodeURIComponent(sym)+'&t='+Date.now();
+    location.href=location.pathname.replace(/[^\/]*$/,'')+'?s='+encodeURIComponent(sym)+'&t='+Date.now();
   }); }
 
   var v=view();
