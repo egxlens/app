@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<title>ديب مصر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:#0b0716;overflow-x:hidden}
+  .spec-txt{font-size:13px;color:#cbb9ee}
+
+  body{display:flex;align-items:center;justify-content:center;padding:22px;
+       background:
+         radial-gradient(100% 70% at 50% 0%, rgba(255,214,10,.10), transparent 55%),
+         radial-gradient(120% 90% at 50% 120%, rgba(138,107,255,.28), transparent 60%),
+         linear-gradient(180deg,#0e0a1d,#0b0716)}
+  .frame{position:relative;width:100%;max-width:360px;border-radius:32px;padding:34px 24px 30px;
+        background:linear-gradient(180deg,rgba(31,22,58,.95),rgba(18,12,34,.95));
+        box-shadow:0 26px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.14)}
+  .frame:before{content:"";position:absolute;inset:0;border-radius:32px;padding:1.6px;
+        background:linear-gradient(160deg,rgba(255,214,10,.95),rgba(255,214,10,.15) 35%,rgba(138,107,255,.75));
+        -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:28px}
+  .brand img{width:74px;height:74px;border-radius:50%;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,214,10,.45)}
+  .brand b{font-size:22px;font-weight:900;letter-spacing:.6px}
+  .brand small{font-size:11.5px;color:#a99ac9}
+  .btn{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;padding:18px 18px;margin:12px 0;
+       font:inherit;color:#fff;cursor:pointer;position:relative;overflow:hidden;
+       box-shadow:0 14px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -14px 26px rgba(0,0,0,.32)}
+  .btn:after{content:"";position:absolute;left:-20%;top:-80%;width:140%;height:120%;
+        background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+  .btn.spec{background:linear-gradient(150deg,#5a34a8,#301c5f 65%,#1d1139)}
+  .btn.inv{background:linear-gradient(150deg,#32327e,#1b2450 65%,#101728)}
+  .btn svg{width:42px;height:42px;flex:0 0 auto}
+  .btn .tx b{display:block;font-size:21px;font-weight:900}
+  .btn .tx small{display:block;font-size:12px;color:#dcd0f7;margin-top:3px}
+  .btn .go{margin-inline-start:auto;font-size:18px;color:rgba(255,255,255,.75)}
+  .foot{text-align:center;font-size:11px;color:#8f7fb8;margin-top:16px}
+</style>
+
+<body>
+  <div class="frame">
+    <div class="brand">
+      <img src="/app/icon-192.png" alt="ديب مصر">
+      <b>ديب مصر</b>
+      <small>محو أمية المتداولين</small>
+    </div>
+    <button class="btn spec" data-go="spec"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffd60a"/><stop offset="1" stop-color="#e0a800"/></linearGradient><filter id="sc" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs><g filter="url(#sc)"><path d="M34 6 14 36h13l-3 22 22-32H32z" fill="url(#gc)" stroke="#7a5b00" stroke-width="1.2" stroke-linejoin="round"/></g></svg><span class="tx"><b>مضاربة</b><small>جلسة بيومها · دخول وهدف ووقف</small></span><span class="go">‹</span></button>
+    <button class="btn inv" data-go="inv"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a2ff"/><stop offset=".5" stop-color="#8a6bff"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><linearGradient id="jc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ef0c8"/><stop offset="1" stop-color="#2fbf87"/></linearGradient><filter id="tc" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs><g filter="url(#tc)"><circle cx="32" cy="32" r="24" fill="url(#ic)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M21 40l7.5-8.5 6 5.5 8-9.5" fill="none" stroke="url(#jc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36.5 27.5h6v6" fill="none" stroke="#8ef0c8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span class="tx"><b>استثمار</b><small>أفق شهور · تجميع على مراحل</small></span><span class="go">‹</span></button>
+    <p class="foot">تعليمي، مش توصية</p>
+  </div>
+</body>
+</html>

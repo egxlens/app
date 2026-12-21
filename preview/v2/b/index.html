@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<title>ديب مصر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:#0b0716;overflow-x:hidden}
+  .spec-txt{font-size:13px;color:#cbb9ee}
+
+  body{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:34px;padding:24px;
+       background:radial-gradient(120% 90% at 50% -20%, #2a1a56 0%, #150d2c 45%, #0b0716 100%)}
+  .bg{position:absolute;inset:0;pointer-events:none;opacity:.55}
+  .discs{display:flex;gap:26px;align-items:flex-start;justify-content:center;position:relative;z-index:1}
+  .disc-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer}
+  .disc{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;position:relative;
+        box-shadow:0 22px 44px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -22px 40px rgba(0,0,0,.45)}
+  .disc:before{content:"";position:absolute;inset:-3px;border-radius:50%;
+        background:conic-gradient(from 210deg, rgba(255,214,10,.9), rgba(255,255,255,.15), rgba(138,107,255,.9), rgba(255,214,10,.9));
+        filter:blur(.4px);z-index:-1}
+  .disc.spec{background:linear-gradient(160deg,#5b3aa8,#2a1a56 70%)}
+  .disc.inv{background:linear-gradient(160deg,#3a3a8c,#141d3a 70%)}
+  .disc svg{width:74px;height:74px}
+  .disc-wrap b{font-size:24px;font-weight:900;letter-spacing:.5px}
+  .disc-wrap small{font-size:12.5px;color:#cbb9ee;margin-top:-8px}
+  .foot{position:absolute;bottom:26px;font-size:11.5px;color:#8f7fb8}
+</style>
+
+<body>
+  <svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="up" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8a6bff" stop-opacity="0"/><stop offset="1" stop-color="#8a6bff" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd60a" stop-opacity=".1"/><stop offset="1" stop-color="#ffd60a" stop-opacity=".85"/></linearGradient>
+    </defs>
+    <g opacity=".5">
+      <rect x="30" y="600" width="14" height="90" rx="4" fill="#3a2a6d"/><rect x="34" y="620" width="6" height="50" rx="3" fill="#6b53b8"/>
+      <rect x="62" y="560" width="14" height="120" rx="4" fill="#3a2a6d"/><rect x="66" y="586" width="6" height="70" rx="3" fill="#6b53b8"/>
+      <rect x="94" y="520" width="14" height="150" rx="4" fill="#3a2a6d"/><rect x="98" y="548" width="6" height="96" rx="3" fill="#7d64d6"/>
+      <rect x="126" y="470" width="14" height="170" rx="4" fill="#3a2a6d"/><rect x="130" y="500" width="6" height="112" rx="3" fill="#7d64d6"/>
+      <rect x="158" y="430" width="14" height="190" rx="4" fill="#3a2a6d"/><rect x="162" y="462" width="6" height="128" rx="3" fill="#8a6bff"/>
+      <rect x="190" y="380" width="14" height="210" rx="4" fill="#3a2a6d"/><rect x="194" y="414" width="6" height="146" rx="3" fill="#8a6bff"/>
+    </g>
+    <path d="M20 700 C90 660 130 600 190 540 S300 430 372 380" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M20 700 C90 660 130 600 190 540 S300 430 372 380 L372 844 L20 844 Z" fill="url(#up)" opacity=".18"/>
+  </svg>
+  <div class="discs">
+    <div class="disc-wrap" data-go="spec">
+      <span class="disc spec"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#ffd60a"/><stop offset="1" stop-color="#e0a800"/></linearGradient><filter id="sb" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs><g filter="url(#sb)"><path d="M34 6 14 36h13l-3 22 22-32H32z" fill="url(#gb)" stroke="#7a5b00" stroke-width="1.2" stroke-linejoin="round"/></g></svg></span>
+      <b>مضاربة</b><small>جلسة بيومها</small>
+    </div>
+    <div class="disc-wrap" data-go="inv">
+      <span class="disc inv"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ib" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9a2ff"/><stop offset=".5" stop-color="#8a6bff"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><linearGradient id="jb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ef0c8"/><stop offset="1" stop-color="#2fbf87"/></linearGradient><filter id="tb" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs><g filter="url(#tb)"><circle cx="32" cy="32" r="24" fill="url(#ib)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M21 40l7.5-8.5 6 5.5 8-9.5" fill="none" stroke="url(#jb)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36.5 27.5h6v6" fill="none" stroke="#8ef0c8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
+      <b>استثمار</b><small>أفق شهور</small>
+    </div>
+  </div>
+  <p class="foot">تعليمي، مش توصية</p>
+</body>
+</html>
