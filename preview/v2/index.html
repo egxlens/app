@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ديب مصر · واجهة</title>
+<style>
+  :root{--bg:#0d0a14;--card:#1a1330;--line:rgba(255,255,255,.10);--gold:#ffd60a;--violet:#8a6bff;--txt:#f4efff;--dim:#c3b8dd}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+  body{display:flex;flex-direction:column;min-height:100dvh;padding:max(22px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
+  .scr{display:none;flex:1;flex-direction:column}
+  .scr.on{display:flex}
+  /* ---- the two doors ---- */
+  #doors{justify-content:center;gap:18px}
+  .door{position:relative;flex:0 0 auto;width:100%;border:0;border-radius:26px;padding:30px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;font:inherit;cursor:pointer;overflow:hidden}
+  .door:active{transform:scale(.99)}
+  .door .ic{width:56px;height:56px;display:grid;place-items:center;border-radius:18px;background:rgba(0,0,0,.22)}
+  .door .ic svg{width:32px;height:32px}
+  .door b{font-size:26px;font-weight:900;letter-spacing:.2px}
+  .door small{font-size:13px;opacity:.85}
+  .door.spec{background:linear-gradient(160deg,#3a2a6d,#221741 60%,#1a1330);box-shadow:0 12px 30px rgba(138,107,255,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+  .door.spec .ic{background:rgba(255,214,10,.16);color:var(--gold)}
+  .door.inv{background:linear-gradient(160deg,#2a2350,#1d2a3f 60%,#14202e);box-shadow:0 12px 30px rgba(60,180,140,.14),inset 0 1px 0 rgba(255,255,255,.08)}
+  .door.inv .ic{background:rgba(120,230,190,.16);color:#8ef0c8}
+  /* ---- a path page ---- */
+  .top{display:flex;align-items:center;gap:10px;padding:4px 2px 16px}
+  .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:18px;display:grid;place-items:center;cursor:pointer}
+  .top h1{margin:0;font-size:20px;font-weight:900}
+  .top p{margin:2px 0 0;font-size:12px;color:var(--dim)}
+  .links{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--txt);text-decoration:none;font-size:15px;font-weight:700}
+  .lnk span{font-size:12px;font-weight:500;color:var(--dim)}
+  .lnk:active{background:#221a3d}
+  .foot{margin-top:auto;padding-top:18px;font-size:11.5px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="doors">
+  <button class="door spec" data-go="spec">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg></span>
+    <b>مضاربة</b>
+    <small>جلسة بيومها · دخول وهدف ووقف</small>
+  </button>
+  <button class="door inv" data-go="inv">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.6 15l3-3.4 2.3 2.2 3.1-3.6"/><path d="M13.2 10.2h2.8v2.8"/></svg></span>
+    <b>استثمار</b>
+    <small>أفق شهور · تجميع على مراحل</small>
+  </button>
+</section>
+
+<section class="scr" id="spec">
+  <div class="top">
+    <button class="back" data-back>→</button>
+    <div><h1>مضاربة</h1><p>خطط الجلسة والمراقبة والشارت</p></div>
+  </div>
+  <nav class="links">
+    <a class="lnk" href="/app/#/sniper">القناص <span>خطط الجلسة</span></a>
+    <a class="lnk" href="/app/#/sniper">تحت المراقبة <span>أسهم مستنية إشارة</span></a>
+    <a class="lnk" href="/app/#/chart">الشارت الحي <span>شارت السهم ومستوياته</span></a>
+    <a class="lnk" href="/app/#/sniper">نتيجة الفرص <span>الفرز اليومي</span></a>
+    <a class="lnk" href="/app/#/home">السجل <span>نتائج الجلسات</span></a>
+    <a class="lnk" href="/app/#/tools">أدوات <span>حاسبات ومساعدات</span></a>
+  </nav>
+  <p class="foot">تعليمي، مش توصية.</p>
+</section>
+
+<section class="scr" id="inv">
+  <div class="top">
+    <button class="back" data-back>→</button>
+    <div><h1>استثمار</h1><p>أسهم بأفق شهور، مش مضاربات</p></div>
+  </div>
+  <nav class="links">
+    <a class="lnk" href="/app/#/home">أسهم استثمارية <span>المحفظة الاستثمارية</span></a>
+    <a class="lnk" href="/app/#/home">محفظتي <span>تابع أسهمك وقيّمها</span></a>
+    <a class="lnk" href="/app/#/home">السجل <span>نتائج الجلسات</span></a>
+    <a class="lnk" href="/app/#/learn">أتعلم <span>أساسيات المستويات</span></a>
+  </nav>
+  <p class="foot">تعليمي، مش توصية.</p>
+</section>
+
+<script>
+  var S={doors:document.getElementById('doors'),spec:document.getElementById('spec'),inv:document.getElementById('inv')};
+  function show(k){for(var n in S){S[n].classList.toggle('on',n===k);}window.scrollTo(0,0);}
+  document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-go'));});});
+  document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){show('doors');});});
+</script>
+</body>
+</html>
