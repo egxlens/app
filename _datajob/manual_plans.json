@@ -74,6 +74,18 @@
    "state": "ready",
    "bucket": "spec",
    "note": "مفيش مقاومة فوق الدخول"
+  },
+  "INFI": {
+   "date": "2026-12-20",
+   "level": 142.0,
+   "entry": 142.0,
+   "stop": 130.4195,
+   "t1": 150.1455,
+   "t2": 177.3587,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 0.7
   }
  }
 }
