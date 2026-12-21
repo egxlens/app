@@ -54,7 +54,18 @@ def apply(out, root):
         manual = json.load(open(os.path.join(HERE, 'manual_plans.json'), encoding='utf-8'))
     except Exception:
         manual = {}
+    _closes = out.get('EGX_SNAPSHOT_PRICES') or {}
+    _retired = []
     for sym, p in (manual.get('plans') or {}).items():
+        # a pinned plan is published only while it is still an idea: it needs a target,
+        # and its stop must still be below the session close
+        if p.get('t1') is None or p.get('entry') is None or p.get('stop') is None:
+            _retired.append((sym, 'no target'))
+            continue
+        _cl = (_closes.get(sym) or {}).get('closePrice')
+        if _cl is not None and float(p['stop']) >= float(_cl):
+            _retired.append((sym, 'stop already reached (close %s, stop %s)' % (_cl, p['stop'])))
+            continue
         st[sym] = {'level': p.get('level', p['entry']), 'entry': p['entry'], 'stop': p['stop'],
                    'target': p.get('t1'), 't2': p.get('t2'), 'rr': p.get('rr'),
                    'method': 'pinned', 'size_split': 1.0, 'state': p.get('state', 'ready'), 'why': ''}
@@ -65,9 +76,12 @@ def apply(out, root):
             today = max(today or '', d)
 
     out.setdefault('STATES', {})['s'] = st
-    out['STATES']['date'] = today
+    # the session the block is published for, never the newest plan's own issue date:
+    # a plan written on an earlier session stays frozen in PLANS_HIST, not in this stamp
+    _sess = str(out.get('SNIPER_LAST_DATE') or today or '')
+    out['STATES']['date'] = _sess
     out.setdefault('PLANS', {})['plans'] = plans
-    out['PLANS']['date'] = today
+    out['PLANS']['date'] = _sess
     out['PLANS']['at'] = out.get('SNIPER_GEN') or ''
     out['PLANS']['none'] = {}
     # each history row carries the close and how it ended, frozen. A plan starts
@@ -151,4 +165,6 @@ def apply(out, root):
         out['PINNED'].append({'sym': s0, 'name': ar.get(s0, ''), 'entry': plan['entry'],
                               'stop': plan['stop'], 't1': plan['t1'], 't2': plan['t2'],
                               'rr': plan['rr'], 'res1': plan['res1'], 'support': plan['support']})
+    if _retired:
+        print('pinned plans left out of this session: %s' % _retired)
     return {'plans': len(plans), 'rejected': sum(reasons.values()), 'reasons': reasons}

@@ -397,6 +397,13 @@ try:
     _mp = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manual_plans.json'), encoding='utf-8'))
     for _sym, _pl in (_mp.get('plans') or {}).items():
         _sym = _sym.upper()
+        # the same two conditions publish_plans applies: a target must exist, and the stop
+        # must still be below the session close
+        if _pl.get('t1') is None or _pl.get('entry') is None or _pl.get('stop') is None:
+            continue
+        _cl = ((out.get('EGX_SNAPSHOT_PRICES') or {}).get(_sym) or {}).get('closePrice')
+        if _cl is not None and float(_pl['stop']) >= float(_cl):
+            continue
         out.setdefault('PLANS', {}).setdefault('plans', {})[_sym] = {'spec': [_pl['entry'], _pl['stop'], _pl['t1'], _pl.get('t2')]}
         if _pl.get('date'):
             out['PLANS']['date'] = out['PLANS'].get('date') or _pl['date']
