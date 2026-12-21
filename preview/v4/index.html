@@ -1857,14 +1857,22 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         else _why='مش مستوفي شروط الدخول';
       }catch(e){ _why='مش مستوفي شروط الدخول'; }
     }
+    var _px=null;
+    try{ var _spp=(SNAPD&&SNAPD.EGX_SNAPSHOT_PRICES&&SNAPD.EGX_SNAPSHOT_PRICES[vv.sym])||null; if(_spp&&_spp.closePrice!=null&&isFinite(Number(_spp.closePrice))) _px=Number(_spp.closePrice); }catch(e){ _px=null; }
+    var _end='';
+    if(_C&&_px!=null){
+      if(_C.target!=null&&_px>_C.target) _end='السعر فوق هدف ١ — الخطة انتهت';
+      else if(_C.stop!=null&&_px<_C.stop) _end='السعر تحت الوقف — الخطة انتهت';
+    }
     var html='';
     if(_C){
       html+='<div class="h"><b>خطة القناص</b><em>'+vv.sym+'</em></div>'
+      +(_end?('<div class="ended">'+_end+'</div><div class="f">المستويات اللي تحت هي مستويات الخطة الأصلية، مش دعوة دخول دلوقتي</div>'):'')
       +'<div class="n" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 16px;margin-top:9px"><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">دخول <b>'+_C.entry+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">هدف ١ <b>'+(_C.target==null?'—':_C.target)+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">وقف <b>'+(_C.stop==null?'—':_C.stop)+'</b></span></div>'
       +'<div class="f">دخول على مراحل — الجزء الواحد لحد 10% من المحفظة</div>'
       +((_C.target!=null&&_C.stop!=null&&_C.entry>0)?('<div class="f">ربح متوقع <b>\u2066'+(((_C.target-_C.entry)/_C.entry)*100).toFixed(1)+'٪\u2069</b> · خسارة متوقعة <b>\u2066'+(((_C.entry-_C.stop)/_C.entry)*100).toFixed(1)+'٪\u2069</b></div>'):'');
     } else {
-      html='<div class="h"><b>خطة القناص</b><em>'+vv.sym+'</em></div>'
+      html='<div class="h"><b>مش متابع</b><em>'+vv.sym+'</em></div>'
       +'<div class="n"><span>مفيش خطة على السهم ده دلوقتي</span></div>'
       +'<div class="why">'+_why+'</div>';
       try{
@@ -2277,6 +2285,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     linear-gradient(180deg,#0d0a18,#0b0716 45%,#120c22)}
 .egxd-wrap.on{display:block}
 .egxd-scr{display:none}
+#egx-chartplan .ended{display:inline-block;margin:8px 0 4px;padding:6px 10px;border-radius:11px;font-size:12.5px;font-weight:900;color:#1b1226;background:linear-gradient(180deg,#ffd60a,#f0b400)}
 #egxd .egx-mstate{display:block;white-space:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.5;max-height:3em;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .egxd-scr.on{display:block}
 .egxd-scr[data-scr="doors"].on{display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 118px)}
@@ -2656,7 +2665,7 @@ body{padding-top:calc(93px + env(safe-area-inset-top))!important}
     var v=view();
     if(doorsOn || !v.tab || v.tab==='home'){ hdr.classList.add('hide'); return; }
     hdr.classList.remove('hide');
-    title.textContent=names[v.tab]||'';
+    title.textContent=(v.tab==='chart'&&v.sym)?v.sym:(names[v.tab]||'');
   }
   document.getElementById('egxdBack').addEventListener('click',function(){
     var wrap=document.getElementById('egxd');
