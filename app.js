@@ -3117,6 +3117,8 @@ function paint(){
     try{
       var sk=document.querySelector('.egx-skel');
       if(!sk){ since=0; shown=false; return; }
+      // لو الشارت ات رسم خلاص (svg أو canvas جوه بلوك الشارت) يبقى مفيش داعي لأي رسالة
+      if(document.querySelector('.egx-chart svg, .egx-chart canvas, canvas')){ since=0; return; }
       if(!since){ since=Date.now(); return; }
       if(shown || Date.now()-since < 5000) return;
       shown=true;
