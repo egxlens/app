@@ -612,6 +612,7 @@ function homeButton(){
       '.egx-cu-zone{left:10px!important;right:auto!important;width:auto!important;pointer-events:none!important;top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;height:auto!important}',
       '.egx-cu-h{padding:3px 11px!important;font-size:10.5px!important;border-radius:14px!important;box-shadow:0 4px 12px #05020f99!important}',
       '.egx-cu-zone>*{pointer-events:auto}',
+      '.egx-app::before{display:none!important}',
       '.egx-unv{font-size:11.5px;color:#ffcf6b;opacity:.9;margin-top:4px}',
       '.egx-above{margin-top:6px;font-size:12px;color:#ffcf6b;font-weight:800;min-height:16px}',
       '.egx-strow,.egx-strow .t,.egx-st,.egx-above,.egx-rev,.ivtag,.ivcard,.mv,.ivgrid b,.ivchips i{transition:none!important;animation:none!important}',
