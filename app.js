@@ -3116,12 +3116,13 @@ function paint(){
     try{
       var pane=document.querySelector('.egx-pane'); if(!pane) return;
       var chart=pane.querySelector('.egx-chart');
-      var plan=document.getElementById('egx-chartplan');
+      var hero=pane.querySelector('.egx-hero');
       var scen=document.getElementById('egx-scen2');
-      if(chart && plan && chart.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_PRECEDING){
-        pane.insertBefore(chart, plan);
+      // الترتيب: الاسم والسعر (hero) → الشارت → سيناريو الشارت المختصر
+      if(hero && chart && hero.nextElementSibling!==chart){
+        if(hero.nextSibling) pane.insertBefore(chart, hero.nextSibling); else pane.appendChild(chart);
       }
-      if(chart && scen && scen.parentNode===pane && scen.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING){
+      if(chart && scen && scen.parentNode===pane && chart.nextElementSibling!==scen){
         if(chart.nextSibling) pane.insertBefore(scen, chart.nextSibling); else pane.appendChild(scen);
       }
     }catch(e){}
