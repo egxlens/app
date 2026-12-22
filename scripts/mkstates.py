@@ -12,7 +12,8 @@ Rule (Ahmed, 22 Dec 01:19): a stock's state comes from its candles, nothing else
   * below sma50 -> سلبي «تحت المتوسط»
   * otherwise -> إيجابي «فوق دعم»
 """
-import json, os, time
+import json
+import sys, os, time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(p):
@@ -123,6 +124,12 @@ def main():
     with open(os.path.join(HERE, 'states.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     write_danger(HERE)
+    try:
+        sys.path.insert(0, os.path.join(HERE, '_datajob'))
+        import add_standing
+        print(add_standing.run(HERE))
+    except Exception as e:
+        print('standing plans skipped:', e)
     print(cnt, 'total', len(doc['s']))
 
 if __name__ == '__main__':

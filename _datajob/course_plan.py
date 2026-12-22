@@ -15,6 +15,8 @@ STOP_BUFFER = 0.001
 MIN_RR = 1.5
 BREAK_LOOKBACK = 6
 MIN_SESSIONS = 20      # shortest window a plan may be built on
+ZONE_WIDTH = 0.02      # entry zone: from the support up to +2%
+NO_SUP2_STOP = 0.03    # no second support: stop 3% under the first
 
 
 def load(repo):
@@ -165,6 +167,59 @@ def apply(out, bars=None):
     out.setdefault('PLANS', {})['plans'] = plans
     out['COURSE_PLANS'] = keep
     return stat
+
+
+def build_standing(rows):
+    """خطة دائمة لكل سهم عنده شموع — نفس هندسة الكورس من غير شرط الاختراق.
+
+    منطقة الدخول هي منطقة الدعم (مش السعر الحالي): من الدعم لأعلى بنسبة صغيرة.
+    الوقف تحت الدعم اللي تحتها. هدف ١ قبل أقرب مقاومة، هدف ٢ قبل اللي بعدها.
+    كل رقم من الشموع، والخطة بتحمل مدة النافذة اللي اتحسبت عليها.
+    """
+    n = len(rows)
+    if n < MIN_SESSIONS:
+        return None, 'تاريخ أقل من 20 جلسة'
+    i = n - 1
+    close = rows[i]['c']
+    lows, highs = [], []
+    for p in range(PIVOT_SPAN, i - PIVOT_SPAN + 1):
+        x = rows[p]['l']
+        if all(x < rows[p - k]['l'] for k in range(1, PIVOT_SPAN + 1)) and \
+           all(x < rows[p + k]['l'] for k in range(1, PIVOT_SPAN + 1)):
+            lows.append(x)
+        y = rows[p]['h']
+        if all(y > rows[p - k]['h'] for k in range(1, PIVOT_SPAN + 1)) and \
+           all(y > rows[p + k]['h'] for k in range(1, PIVOT_SPAN + 1)):
+            highs.append(y)
+    below = sorted({round(v, 4) for v in lows if v < close}, reverse=True)
+    above = sorted({round(v, 4) for v in highs if v > close})
+    res = [r for r in resistances(rows, i) if r > close]
+    above = sorted(set(above) | set(res))
+    if not below:
+        # السعر عند قاع النافذة: القاع نفسه هو الدعم
+        lo = min([r['l'] for r in rows[-MIN_SESSIONS:]] + [r['l'] for r in rows])
+        if lo < close:
+            below = [round(lo, 4)]
+        else:
+            lo5 = min(r['l'] for r in rows[-5:])
+            below = [round(min(lo5, close), 4)]
+    sup1 = below[0]
+    sup2 = below[1] if len(below) > 1 else None
+    e0 = round(sup1, 4)
+    e1 = round(sup1 * (1 + ZONE_WIDTH), 4)
+    if e1 > close:
+        e1 = round(close, 4) if close > e0 else e1
+    stop = round((sup2 * (1 - STOP_BUFFER)) if sup2 else (sup1 * (1 - NO_SUP2_STOP)), 4)
+    if stop >= e0:
+        return None, 'الوقف فوق منطقة الدخول'
+    t1 = round(above[0] * (1 - SELL_BEFORE), 4) if above else None
+    t2 = round(above[1] * (1 - SELL_BEFORE), 4) if len(above) > 1 else None
+    risk = e0 - stop
+    rr = round((t1 - e0) / risk, 2) if (t1 is not None and risk > 0) else None
+    return {'e0': e0, 'e1': e1, 'stop': stop, 't1': t1, 't2': t2, 'rr': rr,
+            'sup': round(sup1, 4), 'sup2': round(sup2, 4) if sup2 else None,
+            'res1': round(above[0], 4) if above else None,
+            'win': n, 'date': rows[i]['d']}, None
 
 
 def build_named(rows, sym=None):
