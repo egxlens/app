@@ -2122,15 +2122,35 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           card.appendChild(line); host.insertBefore(card, host.firstChild);
         }
       }
-      var sym=vv.sym, entry=st.entry;
+      var sym=vv.sym, entry=st.entry, stop=st.stop, target=st.target;
+      var _pl=st.pl||null;
+      if(stop==null&&_pl&&_pl.stop!=null) stop=_pl.stop;
+      if(target==null&&_pl&&_pl.t1!=null) target=_pl.t1;
+      if(entry==null&&_pl) entry=(_pl.e1!=null?_pl.e1:_pl.e0);
+      var _head='';
+      if(entry!=null) _head+='الدخول '+L(entry);
+      if(stop!=null) _head+=(_head?' · ':'')+'الوقف '+L(stop);
+      if(target!=null) _head+=(_head?' · ':'')+'الهدف '+L(target);
       var paint=function(pr){
         var el=document.querySelector('.egx-entryline'); if(!el) return;
         var p=pr&&pr[sym+'.CA']&&pr[sym+'.CA'].p;
-        if(p==null){ el.textContent='\u0627\u0644\u062f\u062e\u0648\u0644 '+L(entry)+' \u00b7 \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062d\u0627\u0644\u064a '+'\u0645\u0634 \u0645\u062a\u0627\u062d'; return; }
+        el.className='f egx-entryline'; el.style.color='';
+        if(p==null){ el.textContent=_head+' · السعر الحالي مش متاح'; return; }
         var d=(p/entry-1)*100; var sign=d>0?'+':'';
-        el.textContent='\u0627\u0644\u062f\u062e\u0648\u0644 '+L(entry)+' \u00b7 \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062d\u0627\u0644\u064a '+L(p)+' \u00b7 \u0627\u0644\u0641\u0631\u0642 '+L(sign+d.toFixed(1)+'%');
+        var pxTxt='السعر '+L(p)+' ('+L(sign+d.toFixed(1)+'%')+')';
+        if(target!=null&&p>=target){
+          el.textContent='الهدف اتحقق — '+pxTxt+' وصل الهدف '+L(target)+' · مفيش دخول جديد على السعر ده';
+          el.className='f egx-entryline hit'; el.style.color='#ffd84a';
+          return;
+        }
+        if(stop!=null&&p<stop){
+          el.textContent='الوقف اتضرب — '+pxTxt+' تحت الوقف '+L(stop)+' · مفيش دخول جديد على السعر ده';
+          el.className='f egx-entryline stopped'; el.style.color='#ff7b7b';
+          return;
+        }
+        el.textContent=_head+' · '+pxTxt;
       };
-      if(_LP) paint(_LP); else line.textContent='\u0627\u0644\u062f\u062e\u0648\u0644 '+L(entry)+' \u00b7 \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062d\u0627\u0644\u064a '+'\u2026';
+      if(_LP) paint(_LP); else line.textContent=_head+' · السعر الحالي …';
       getLive(paint);
     }catch(e){}
   }
