@@ -287,6 +287,7 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egx-hero>b{font-size:21px!important;line-height:1.15!important;height:auto!important;margin:0!important}
 .egx-hero>.egx-change{font-size:12.5px!important;padding:2px 8px!important;height:auto!important}
 .egx-hero>.egx-risk,.egx-hero>.egx-qt-b{display:none!important}
-.egx-pane>.egx-hz{order:3}
+.egx-pane>.egx-hz{order:2}
+.egx-pane>.egx-chart{order:3}
 .egx-pane>#egx-scen2{order:4}
 .egx-pane>#egx-chartplan{order:5}
