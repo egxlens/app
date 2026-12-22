@@ -2127,10 +2127,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(stop==null&&_pl&&_pl.stop!=null) stop=_pl.stop;
       if(target==null&&_pl&&_pl.t1!=null) target=_pl.t1;
       if(entry==null&&_pl) entry=(_pl.e1!=null?_pl.e1:_pl.e0);
+      var _fmt=function(x){ if(x==null||!isFinite(Number(x))) return '—'; var n=Number(x);
+        return String(n>=1?(Math.round(n*100)/100):(Math.round(n*1000)/1000)); };
       var _head='';
-      if(entry!=null) _head+='الدخول '+L(entry);
-      if(stop!=null) _head+=(_head?' · ':'')+'الوقف '+L(stop);
-      if(target!=null) _head+=(_head?' · ':'')+'الهدف '+L(target);
+      if(entry!=null) _head+='الدخول '+L(_fmt(entry));
+      if(stop!=null) _head+=(_head?' · ':'')+'الوقف '+L(_fmt(stop));
+      if(target!=null) _head+=(_head?' · ':'')+'الهدف '+L(_fmt(target));
       var paint=function(pr){
         var el=document.querySelector('.egx-entryline'); if(!el) return;
         var p=pr&&pr[sym+'.CA']&&pr[sym+'.CA'].p;
@@ -2138,13 +2140,13 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         if(p==null){ el.textContent=_head+' · السعر الحالي مش متاح'; return; }
         var d=(p/entry-1)*100; var sign=d>0?'+':'';
         var pxTxt='السعر '+L(p)+' ('+L(sign+d.toFixed(1)+'%')+')';
-        if(target!=null&&p>=target){
-          el.textContent='الهدف اتحقق — '+pxTxt+' وصل الهدف '+L(target)+' · مفيش دخول جديد على السعر ده';
+        if(target!=null&&p>=target-target*0.0005){
+          el.textContent='الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده';
           el.className='f egx-entryline hit'; el.style.color='#ffd84a';
           return;
         }
-        if(stop!=null&&p<stop){
-          el.textContent='الوقف اتضرب — '+pxTxt+' تحت الوقف '+L(stop)+' · مفيش دخول جديد على السعر ده';
+        if(stop!=null&&p<=stop){
+          el.textContent='الوقف اتضرب — '+pxTxt+' · الوقف '+L(_fmt(stop))+' · مفيش دخول جديد على السعر ده';
           el.className='f egx-entryline stopped'; el.style.color='#ff7b7b';
           return;
         }
