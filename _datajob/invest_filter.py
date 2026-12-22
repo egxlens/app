@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""محفظة استثمارية: القائمة بتتولد من فلتر analyze_inv نفسه، مش مثبتة بإيد.
+
+كل سهم في القائمة لازم يستوفي الشروط المكتوبة فوقها في التطبيق:
+اتجاه صاعد (السعر فوق متوسط ١٠٠ ومتوسط ٥٠ فوق ١٠٠) · دعم رئيسي متجرّب ٣ مرات
+على الأقل في ٦ شهور · السعر في حدود ٦٪ من الدعم · عائد/مخاطرة ١.٥ على الأقل.
+"""
+import json, os, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import scan_sniper as S
+
+
+def iso2ms(d):
+    try:
+        return int(time.mktime(time.strptime(str(d)[:10], '%Y-%m-%d'))) * 1000
+    except Exception:
+        return 0
+
+
+def series(snap):
+    bars = json.load(open(os.path.join(ROOT, 'bars.json'), encoding='utf-8')).get('bars') or {}
+    out = {}
+    for sym, rows in bars.items():
+        out[sym] = [{'t': iso2ms(r[0]), 'o': r[1], 'h': r[2], 'l': r[3], 'c': r[4], 'v': r[5] if len(r) > 5 else 0}
+                    for r in rows if isinstance(r, list) and len(r) >= 5]
+    for sym, rows in (snap.get('OWN_HIST') or {}).items():
+        have = {r['t'] for r in out.get(sym, [])}
+        add = []
+        for b in rows:
+            if not isinstance(b, list) or len(b) < 5:
+                continue
+            ms = iso2ms(b[0])
+            if ms in have or not b[2] or not b[3] or not b[4]:
+                continue
+            add.append({'t': ms, 'o': b[1] if b[1] is not None else b[4], 'h': b[2], 'l': b[3], 'c': b[4],
+                        'v': b[5] if len(b) > 5 and b[5] is not None else 0})
+        if add:
+            out[sym] = sorted(out.get(sym, []) + add, key=lambda x: x['t'])
+    return out
+
+
+def build(top_n=8):
+    snap = json.load(open(os.path.join(ROOT, 'snap.json'), encoding='utf-8'))
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    ser = series(snap)
+    picked, rejected = [], []
+    for sym in S.CANDIDATES:
+        if sym == 'EAST':
+            continue
+        row = prices.get(sym) or {}
+        bars = ser.get(sym) or []
+        if len(bars) < 100:
+            continue
+        px = row.get('closePrice')
+        try:
+            px = float(px)
+        except (TypeError, ValueError):
+            px = None
+        r = S.analyze_inv(sym, row.get('nameA') or sym, bars, current_price=px)
+        if not r:
+            continue
+        r['sec'] = row.get('sectorA') or ''
+        try:
+            _sup, _res = S.levels(bars, r['entry'])
+            r['t_near'] = _res[0] if _res else r['t1']
+        except Exception:
+            r['t_near'] = r['t1']
+        try:
+            r['touches'] = S.touch_count(bars, r['stop'] / 0.97, exclude_last=True)
+        except Exception:
+            r['touches'] = 0
+        r['px'] = px
+        picked.append(r)
+    picked.sort(key=lambda x: -x['score'])
+    return picked[:top_n], len(picked)
+
+
+def rows_for(picked):
+    rows = []
+    for r in picked:
+        entry, stop, t1 = r['entry'], r['stop'], r['t1']
+        cap = 15
+        rows.append({
+            'sym': r['sym'], 'name': r['name'], 'sec': r.get('sec') or '',
+            'zone_lo': round(stop / 0.97, 4), 'zone_hi': round(entry, 4),
+            'first_lo': round(cap * 0.10, 2), 'first_hi': round(cap * 0.15, 2), 'cap': cap,
+            't_near': round(r.get('t_near') or t1, 4), 't_far': round(t1, 4), 'invalid_under': round(stop, 4),
+            'status': 'جاهز',
+            'status_note': 'اتجاه صاعد · دعم متجرّب %d مرات' % r['touches'],
+            'reason': r['reason'],
+            'zone_txt': ('%g – %g' % (round(stop / 0.97, 4), round(entry, 4))).replace('.', ','),
+        })
+    return rows
+
+
+if __name__ == '__main__':
+    picked, total = build()
+    print('qualifying', total, '-> taking', len(picked))
+    for r in picked:
+        print(' ', r['sym'], 'score', r['score'], 'entry', r['entry'], 'stop', r['stop'], 't1', r['t1'], 'rr', r['rr'], 'touches', r['touches'])
