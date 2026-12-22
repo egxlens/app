@@ -3148,6 +3148,11 @@ function paint(){
     msg=t;
     sk.innerHTML='<span>'+t+'</span>';
     sk.style.opacity='1';
+    sk.style.height='auto';
+    sk.style.minHeight='0';
+    sk.style.padding='20px 14px';
+    sk.style.background='rgba(255,255,255,.045)';
+    sk.style.animation='none';
   }
   function tick(){
     try{
@@ -3163,11 +3168,11 @@ function paint(){
         return;
       }
       if(probe[s]===false){
-        say(sk,'مفيش شموع محفوظة للسهم ده — المستويات والخطة تحت متاحة عادي.');
+        say(sk,'مفيش شموع محفوظة للسهم ده — الشارت مش متاح.');
         return;
       }
       if(probe[s]==='?') return;
-      if(Date.now()-since>8000) say(sk,'الشارت بيتأخر في التحميل — المستويات والخطة تحت متاحة عادي.');
+      if(Date.now()-since>8000) say(sk,'الشارت بيتأخر في التحميل — جرّب تحديث الصفحة بعد شوية.');
     }catch(e){}
   }
   setInterval(tick, 500);
