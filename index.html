@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.157';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.158';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -8,18 +8,23 @@
     try{ if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(e){}
     return Promise.all(jobs.map(function(p){ return p.catch(function(){}); }));
   }
-  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    if(!d||!d.v||!cur||d.v===cur) return;
-    var k='egx_verchk'; var last=''; var when=0;
-    try{ var raw=sessionStorage.getItem(k)||''; if(raw){ var o=JSON.parse(raw); last=o.v||''; when=o.t||0; } }catch(e){}
-    if(last===d.v && (Date.now()-when)<60000) return;
-    try{ sessionStorage.setItem(k, JSON.stringify({v:d.v, t:Date.now()})); }catch(e){}
-    var u=new URL(location.href); if(u.searchParams.get('v')===d.v) return; u.searchParams.set('v',d.v);
-    wipe().then(function(){ location.replace(u.toString()); }, function(){ location.replace(u.toString()); });
-  }).catch(function(){});
+  var busy=false;
+  function run(){
+    if(busy||!cur) return; busy=true;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      busy=false;
+      if(!d||!d.v||d.v===cur) return;
+      var u=new URL(location.href); if(u.searchParams.get('v')===d.v) return; u.searchParams.set('v',d.v);
+      wipe().then(function(){ location.replace(u.toString()); }, function(){ location.replace(u.toString()); });
+    }).catch(function(){ busy=false; });
+  }
+  run();
+  setInterval(run, 30000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(); });
+  window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.157">
-<script defer src="app.js?v=4.7.157"></script>
+<link rel="stylesheet" href="app.css?v=4.7.158">
+<script defer src="app.js?v=4.7.158"></script>
 
 
 
