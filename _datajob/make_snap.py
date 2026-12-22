@@ -208,12 +208,14 @@ if 'PLANS' not in out and prev and prev.get('PLANS'): out['PLANS'] = prev['PLANS
 # publish gate refuses an empty picks list. Keep one explicit alias row instead of
 # inventing a pick: the app skips rows flagged alias.
 if not out.get('SNIPER_PICKS'):
-    _cards = out.get('CARDS') or {}
-    if isinstance(_cards, list): _csym = _cards[0] if _cards else 'ALIAS'
-    elif isinstance(_cards, dict) and _cards: _csym = next(iter(_cards))
-    else: _csym = 'ALIAS'
-    out['SNIPER_PICKS'] = [{'sym': _csym, 'alias': True,
-                            'note': 'alias of CARDS - the app lists cards, not picks'}]
+    # No scan picks this session: build the list the home screen buckets from the cards
+    # themselves, so the three sections always have their stocks.
+    try:
+        sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+        from picks_from_cards import build_picks as _build_picks
+        out['SNIPER_PICKS'] = _build_picks(out.get('CARDS'), out.get('EGX_SNAPSHOT_PRICES'), out.get('TAYARI_LIST'))
+    except Exception as _e:
+        print('picks from cards failed', repr(_e)[:160])
 _pk = {}
 for _p in (out.get('SNIPER_PICKS') or []):
     if isinstance(_p, dict) and _p.get('sym') and _p.get('entry') is not None and _p.get('stop') is not None and _p.get('t1') is not None:
@@ -567,14 +569,11 @@ except BaseException as _e: print('learn_daily skipped:', repr(_e)[:200])
 try:
     _d = json.load(open(sys.argv[1]))
     if not _d.get('SNIPER_PICKS'):
-        _c = _d.get('CARDS') or {}
-        if isinstance(_c, list): _sym = _c[0] if _c else 'ALIAS'
-        elif isinstance(_c, dict) and _c: _sym = next(iter(_c))
-        else: _sym = 'ALIAS'
-        _d['SNIPER_PICKS'] = [{'sym': _sym, 'alias': True,
-                               'note': 'alias of CARDS - the app lists cards, not picks'}]
+        sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+        from picks_from_cards import build_picks as _build_picks
+        _d['SNIPER_PICKS'] = _build_picks(_d.get('CARDS'), _d.get('EGX_SNAPSHOT_PRICES'), _d.get('TAYARI_LIST'))
         json.dump(_d, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
-        print('picks alias added')
+        print('picks built from cards:', len(_d['SNIPER_PICKS']))
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
 
