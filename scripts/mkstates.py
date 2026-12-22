@@ -100,7 +100,9 @@ def build():
         elif px < s20 and px < s50 and not uptrend: st, why = 'dn', 'ترند هابط'
         elif px < s50: st, why = 'dn', 'تحت المتوسط'
         else: st, why = 'up', 'فوق دعم'
-        out[sym] = {'st': st, 'why': why, 'px': px, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
+        _v=[x[5] for x in v if x[5]][-20:]
+        _turn=round(sum(_v)/len(_v)*px,-3) if _v else None
+        out[sym] = {'st': st, 'why': why, 'px': px, 'turn20': _turn, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
                     'w': win, 'sup': sup, 'sup2': sup2, 'res': res, 'atr': atr_pct(v), 'n': n}
         cnt[st] += 1
     doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',

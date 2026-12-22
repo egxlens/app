@@ -30,6 +30,17 @@ def run(root=ROOT):
             miss.append(sym)
             ent.pop('pl', None)
             continue
+        # عدد المرات اللي السعر رجع فيها للدعم في آخر ١٢٦ جلسة (سماحية ٠٫٨٪) — لسطر «ليه السهم ده»
+        try:
+            _sup=plan.get('sup')
+            _tch=0; _touch=False
+            for _r in rows[-126:]:
+                _hit = abs(_r['l']-_sup)/_sup<=0.008 or (_r['l']<=_sup<=_r['h'])
+                if _hit and not _touch: _tch+=1
+                _touch=_hit
+            plan['tch']=_tch
+        except Exception:
+            pass
         ent['pl'] = plan
         added += 1
     json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
