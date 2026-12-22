@@ -2552,6 +2552,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(!mkRows||!mkBox) return;
     var q=(mkQ&&mkQ.value||'').trim().toLowerCase();
     var rows=mkRows.filter(function(r){ if(!q) return true; return (r.s.toLowerCase().indexOf(q)>=0)||((r.n||'').toLowerCase().indexOf(q)>=0); });
+    var _sig=rows.slice(0,300).map(function(r){return r.s;}).join(',');
+    if(mkBox.getAttribute('data-sig')===_sig){ if(mkEmpty) mkEmpty.style.display=rows.length?'none':'block'; return; }
+    mkBox.setAttribute('data-sig',_sig);
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
@@ -2593,7 +2596,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       mkRows=arr; renderMk();
     }).catch(function(){ if(mkBox) mkBox.innerHTML='<div class="empty">مش قادر أقرا بيانات السوق دلوقتي</div>'; });
   }
-  if(mkQ){ mkQ.addEventListener('input',renderMk); }
+  if(mkQ){
+    var _mkT=null;
+    mkQ.addEventListener('input',function(){ if(_mkT) clearTimeout(_mkT); _mkT=setTimeout(function(){ _mkT=null; renderMk(); },180); });
+  }
   setInterval(function(){ try{ if(mkBox&&mkBox.querySelector('.egxd-tile .egxd-tile')) flattenMk(); }catch(e){} }, 1200);
   // أي صفحة بتتفتح فوق الشاشة (زي محفظة استثمارية) لازم تتقفل لما نغيّر الشاشة من الشريط السفلي
   (function(){
