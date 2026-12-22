@@ -101,10 +101,28 @@ def build():
            'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}
     return doc, cnt
 
+def write_danger(root):
+    """danger.json: the symbols the app's own طياري screen lists (snap.TAYARI_LIST).
+
+    The badge on cards and the stock page reads this list, so it stays in step with
+    the طياري screen instead of re-deriving a threshold.
+    """
+    try:
+        with open(os.path.join(root, 'snap.json'), encoding='utf-8') as f:
+            snap = json.load(f)
+    except Exception:
+        return
+    syms = sorted({x['sym'] for x in (snap.get('TAYARI_LIST') or [])
+                   if isinstance(x, dict) and x.get('sym')})
+    doc = {'at': snap.get('SNIPER_LAST_DATE') or snap.get('SNIPER_TECHNICAL_DATE') or '', 'n': len(syms), 'syms': syms}
+    with open(os.path.join(root, 'danger.json'), 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+
 def main():
     doc, cnt = build()
     with open(os.path.join(HERE, 'states.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+    write_danger(HERE)
     print(cnt, 'total', len(doc['s']))
 
 if __name__ == '__main__':
