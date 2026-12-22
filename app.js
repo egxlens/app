@@ -1958,6 +1958,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     }catch(e){}
   }
   function chartPlan(){
+    /* 4.7.165: بلوك «خطة القناص» اتشال من صفحة السهم — نفس الأرقام موجودة في اختيار المدى تحت السعر */
+    var _kill=document.getElementById('egx-chartplan'); if(_kill&&_kill.parentNode) _kill.parentNode.removeChild(_kill);
+    return;
     var vv=null; try{ vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){}
     var host=document.querySelector('.egx-pane'); if(!host) return;
     var ex=document.getElementById('egx-chartplan');
@@ -3128,22 +3131,44 @@ function paint(){
 (function(){function p(){try{if(document.getElementById('egx-ver'))return;var d=document.createElement('div');d.id='egx-ver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();})();
 ;
 ;
-/* شارت السهم (أحمد، 22 ديسمبر 9:01 م): ٣٦ سهم من ٢٢٥ مالهمش ملف شموع، فالصفحة كانت بتفضل
-   على «بنجوز شارت السهم…» للأبد. بعد ٥ ثواني بنكتب رسالة مفهومة والمستويات والخطة بتفضل زي ما هي. */
+/* 4.7.165 (أحمد، 23 ديسمبر 12:10 ص): سهم زي UEGC مالهوش ملف شموع، وبلوك الشارت كان بيقف
+   على «بنجوز شارت السهم…» للأبد. بقى بيسأل عن ملف الشموع على طول: لو مش موجود الحالة بتظهر
+   في أقل من ثانية، ولو الملف موجود والشارت بيتأخر بنقول كده — مفيش «بنجوز» بلا نهاية. */
 (function(){
-  var since=0, shown=false;
+  var probe={}, since=0, msg='';
+  function sym(){
+    try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null');
+      return (v&&v.tab==='chart'&&v.sym)?String(v.sym):null; }catch(e){ return null; }
+  }
+  function drawn(){
+    try{ return !!document.querySelector('.egx-chart svg, .egx-chart canvas'); }catch(e){ return false; }
+  }
+  function say(sk,t){
+    if(msg===t) return;
+    msg=t;
+    sk.innerHTML='<span>'+t+'</span>';
+    sk.style.opacity='1';
+  }
   function tick(){
     try{
       var sk=document.querySelector('.egx-skel');
-      if(!sk){ since=0; shown=false; return; }
-      // لو الشارت ات رسم خلاص (svg أو canvas جوه بلوك الشارت) يبقى مفيش داعي لأي رسالة
-      if(document.querySelector('.egx-chart svg, .egx-chart canvas, canvas')){ since=0; return; }
-      if(!since){ since=Date.now(); return; }
-      if(shown || Date.now()-since < 5000) return;
-      shown=true;
-      sk.innerHTML='<span>مفيش شموع محفوظة للسهم ده — المستويات والخطة تحت متاحة عادي.</span>';
-      sk.style.opacity='1';
+      if(!sk){ since=0; msg=''; return; }
+      if(drawn()){ since=0; return; }
+      var s=sym();
+      if(!since) since=Date.now();
+      if(!s) return;
+      if(probe[s]===undefined){
+        probe[s]='?';
+        fetch('hist/'+s+'.json',{cache:'force-cache'}).then(function(r){ probe[s]=!!r.ok; }).catch(function(){ probe[s]=true; });
+        return;
+      }
+      if(probe[s]===false){
+        say(sk,'مفيش شموع محفوظة للسهم ده — المستويات والخطة تحت متاحة عادي.');
+        return;
+      }
+      if(probe[s]==='?') return;
+      if(Date.now()-since>8000) say(sk,'الشارت بيتأخر في التحميل — المستويات والخطة تحت متاحة عادي.');
     }catch(e){}
   }
-  setInterval(tick, 800);
+  setInterval(tick, 500);
 })();
