@@ -10,15 +10,15 @@
   }
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.v||!cur||d.v===cur) return;
-    var k='egx_verchk'; var last='';
-    try{ last=sessionStorage.getItem(k)||''; }catch(e){}
-    if(last===d.v) return;
-    try{ sessionStorage.setItem(k,d.v); }catch(e){}
+    var k='egx_verchk'; var last=''; var when=0;
+    try{ var raw=sessionStorage.getItem(k)||''; if(raw){ var o=JSON.parse(raw); last=o.v||''; when=o.t||0; } }catch(e){}
+    if(last===d.v && (Date.now()-when)<60000) return;
+    try{ sessionStorage.setItem(k, JSON.stringify({v:d.v, t:Date.now()})); }catch(e){}
     var u=new URL(location.href); if(u.searchParams.get('v')===d.v) return; u.searchParams.set('v',d.v);
     wipe().then(function(){ location.replace(u.toString()); }, function(){ location.replace(u.toString()); });
   }).catch(function(){});
 }catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.100';</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.151">
+<link rel="stylesheet" href="app.css?v=4.7.152">
 <script defer src="app.js?v=4.7.100"></script>
 
 
