@@ -75,13 +75,15 @@ def build():
         uptrend = len(hs) >= 2 and len(ls) >= 2 and hs[-1][1] > hs[-2][1] and ls[-1][1] > ls[-2][1]
         res = next((h for _, h in hs if h > px), None)
         sup = next((l for _, l in reversed(ls) if l < px), None)
+        # second support: the next swing low below the first one (investment tranches)
+        sup2 = next((l for _, l in reversed(ls) if sup is not None and l < sup), None)
         if lastLow is not None and px < lastLow: st, why = 'dn', 'كسر دعم'
         elif px > s20 and px > s50 and uptrend: st, why = 'up', 'صاعد'
         elif px < s20 and px < s50 and not uptrend: st, why = 'dn', 'ترند هابط'
         elif px < s50: st, why = 'dn', 'تحت المتوسط'
         else: st, why = 'up', 'فوق دعم'
         out[sym] = {'st': st, 'why': why, 'px': px, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
-                    'sup': sup, 'res': res, 'n': len(v)}
+                    'sup': sup, 'sup2': sup2, 'res': res, 'n': len(v)}
         cnt[st] += 1
     doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',
            'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}
