@@ -3182,7 +3182,7 @@ function paint(){
    لا رمز ولا اسم ولا سعر. دلوقتي الهيرو بيتبني من أسعار اللقطة لأي سهم ليه سعر،
    والترتيب: هيرو → حالة الشارت → صفقتك في السهم. */
 (function(){
-  var snap=null, busy=false;
+  var snap=null, busy=false, since=0;
   function sym(){ try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); return (v&&v.tab==='chart'&&v.sym)?String(v.sym):null; }catch(e){ return null; } }
   function fmt(n){ var x=Number(n); return isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:3}):''; }
   function adate(d){ try{ var t=new Date(d+'T00:00:00'); return t.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}); }catch(e){ return d; } }
@@ -3191,9 +3191,11 @@ function paint(){
     try{
       var s=sym(); if(!s){ kill(); return; }
       var pane=document.querySelector('.egx-pane'); if(!pane) return;
-      if(pane.querySelector('.egx-hero')){ kill(); return; }
+      if(pane.querySelector('.egx-hero')){ kill(); since=0; return; }
       var ex=document.getElementById('egx-hero2');
       if(ex && ex.getAttribute('data-sym')===s && pane.contains(ex)) return;
+      if(!since) since=Date.now();
+      if(Date.now()-since<1800) return;
       kill();
       if(!snap){
         if(!busy){ busy=true;
@@ -3215,8 +3217,8 @@ function paint(){
         +'<div class="egx-hero-names"><strong>'+(p.nameA||'')+'</strong></div></div>'
         +'<div class="egx-hero-price" dir="ltr"><b>'+fmt(p.closePrice)+'</b>'
         +'<span class="egx-change '+(up?'up':'dn')+'">'+(chg==null?'':((chg>=0?'+':'')+chg.toFixed(3)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)'))+'</span></div>'
-        +'<div class="egx-delay">أسعار متأخرة ١٥ دقيقة</div>'
-        +'<div class="egx-hero-date">'+(d?('إغلاق '+adate(d)):'')+'</div>';
+        +'<div class="egx-delay" style="flex:1 1 100%">أسعار متأخرة ١٥ دقيقة</div>'
+        +'<div class="egx-hero-date" style="flex:1 1 100%;margin-top:2px">'+(d?('إغلاق '+adate(d)):'')+'</div>';
       var anchor=pane.querySelector('form.egx-search');
       var sk=pane.querySelector('.egx-skel');
       if(anchor&&anchor.parentNode===pane) pane.insertBefore(el,anchor.nextSibling);
