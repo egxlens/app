@@ -1,4 +1,26 @@
 
+/* كاش وتوحيد طلبات JSON (22 ديسمبر 16:01): نفس الملف كان بيتسحب ٣ و٤ مرات في التحميل الواحد */
+(function(){
+  try{
+    var C={}, TTL=60000, of=window.fetch;
+    window.fetch=function(u,o){
+      try{
+        var url=(typeof u==='string')?u:((u&&u.url)||'');
+        var m=(o&&o.method)||'GET';
+        if(m!=='GET'||!/\.json(\?|$)/.test(url)) return of.apply(this,arguments);
+        if(/\.json$/.test(url)){ url=url+'?v='+(window.EGX_VER||'1'); if(typeof u==='string') arguments[0]=url; }
+        var k=url.split('?')[0].replace(/^\.\//,''), now=Date.now();
+        if(C[k]&&(now-C[k].t)<TTL) return C[k].p.then(function(r){ return r.clone(); });
+        var p=of.apply(this,arguments).then(function(r){ if(!r||!r.ok) delete C[k]; return r; });
+        C[k]={t:now,p:p};
+        return p.then(function(r){ return r.clone(); });
+      }catch(e){ return of.apply(this,arguments); }
+    };
+  }catch(e){}
+})();
+
+;
+
 /* بحث الأسهم (22 ديسمبر 16:16): القايمة المنسدلة كانت مابتظهرش. بنبنيها هنا من بيانات التطبيق نفسها. */
 (function(){
   var LIST=null, ready=false;
@@ -54,29 +76,7 @@
       el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var d=box(el); var f=d.querySelector('[data-sym]'); if(f) f.click(); } });
     });
   }
-  setInterval(wire,1500); wire(); load();
-})();
-
-;
-
-/* كاش وتوحيد طلبات JSON (22 ديسمبر 16:01): نفس الملف كان بيتسحب ٣ و٤ مرات في التحميل الواحد */
-(function(){
-  try{
-    var C={}, TTL=60000, of=window.fetch;
-    window.fetch=function(u,o){
-      try{
-        var url=(typeof u==='string')?u:((u&&u.url)||'');
-        var m=(o&&o.method)||'GET';
-        if(m!=='GET'||!/\.json(\?|$)/.test(url)) return of.apply(this,arguments);
-        if(/\.json$/.test(url)){ url=url+'?v='+(window.EGX_VER||'1'); if(typeof u==='string') arguments[0]=url; }
-        var k=url.split('?')[0], now=Date.now();
-        if(C[k]&&(now-C[k].t)<TTL) return C[k].p.then(function(r){ return r.clone(); });
-        var p=of.apply(this,arguments).then(function(r){ if(!r||!r.ok) delete C[k]; return r; });
-        C[k]={t:now,p:p};
-        return p.then(function(r){ return r.clone(); });
-      }catch(e){ return of.apply(this,arguments); }
-    };
-  }catch(e){}
+  setInterval(wire,1500); wire();
 })();
 
 ;
