@@ -508,6 +508,19 @@ try:
 except Exception as _e:
     print('archive skipped:', repr(_e)[:200])
 
+# Candle states (Ahmed, 22 Dec 01:19): every stock's state comes from its candles only.
+# Carried inside the snapshot so it can never go stale; best effort, never blocks the snap.
+try:
+    import importlib.util as _iu
+    _sp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'mkstates.py')
+    _spec = _iu.spec_from_file_location('mkstates', _sp)
+    _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
+    _cd, _cc = _mk.build()
+    out['CSTATES'] = _cd
+    print('cstates', _cc, 'total', len(_cd['s']))
+except BaseException as _e:
+    print('cstates skipped:', repr(_e)[:200])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

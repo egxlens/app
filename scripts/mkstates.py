@@ -59,7 +59,7 @@ def swings(v, w=3):
         if v[i][3] == min(x[3] for x in seg): ls.append((i, v[i][3]))
     return hs, ls
 
-def main():
+def build():
     rows, date = merged()
     out, cnt = {}, {'up': 0, 'dn': 0, 'thin': 0}
     for sym, v in rows.items():
@@ -85,9 +85,13 @@ def main():
         cnt[st] += 1
     doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',
            'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}
+    return doc, cnt
+
+def main():
+    doc, cnt = build()
     with open(os.path.join(HERE, 'states.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
-    print(cnt, 'total', len(out))
+    print(cnt, 'total', len(doc['s']))
 
 if __name__ == '__main__':
     main()
