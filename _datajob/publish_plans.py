@@ -135,7 +135,11 @@ def apply(out, root):
         ar = json.load(open(os.path.join(HERE, 'ar_names.json'), encoding='utf-8'))
     except Exception:
         ar = {}
+    # إضافات «أسهم استثمارية» اليدوية مش بتتكرر في قايمة المراقبة (قاعدة أحمد: مفيش سهم في مكانين)
+    MANUAL = {'EGAL', 'ORAS', 'ETEL', 'AMOC', 'JUFO'}
     seen, rows = set(), []
+    for _m in list(MANUAL):
+        seen.add(_m)
     for w in watch:
         s0 = w.get('sym')
         if not s0 or s0 in st or s0 in seen:
