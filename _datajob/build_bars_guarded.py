@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Build the app's bars.json from a directory of Yahoo chart JSON, guarded.
 
@@ -52,6 +53,16 @@ for sym, rows in cb.items():
     assert out[sym][-len(rows):] == rows, 'published rows changed for ' + sym
 
 json.dump({'date': cur.get('date'), 'bars': out}, open(out_path, 'w'), separators=(',', ':'))
+# 4.7.170: same data, one small file per symbol, so the app draws the chart
+# from ~16 KB instead of waiting on the live feed.
+_bdir = os.path.join(os.path.dirname(out_path) or '.', 'bars')
+os.makedirs(_bdir, exist_ok=True)
+for _s, _rows in out.items():
+    if not _rows:
+        continue
+    with open(os.path.join(_bdir, _s + '.json'), 'w', encoding='utf-8') as _f:
+        json.dump({'name': _s, 'bars': _rows}, _f, ensure_ascii=False, separators=(',', ':'))
+
 n = [len(v) for v in out.values()]
 print(f'symbols {len(out)} median {sorted(n)[len(n)//2]} max {max(n)} min {min(n)} '
       f'gained {gained} rejected {rejected} no_source {nosrc}')
