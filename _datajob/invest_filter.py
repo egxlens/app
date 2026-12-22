@@ -60,9 +60,19 @@ def build(top_n=8):
             px = float(px)
         except (TypeError, ValueError):
             px = None
+        # شرطين السيولة والسعر (قرار ٢٢ ديسمبر ١٠:٠٧): مش أقل من ٧٥٠ ألف جنيه متوسط تداول ٢٠ جلسة، وسعر ≥ ١ جنيه
+        if px is None or px < 1:
+            continue
+        try:
+            _atr_pct, _turn20 = S.volatility_fields(bars, px)
+        except Exception:
+            _turn20 = None
+        if _turn20 is None or _turn20 < 750000:
+            continue
         r = S.analyze_inv(sym, row.get('nameA') or sym, bars, current_price=px)
         if not r:
             continue
+        r['turn20'] = _turn20
         r['sec'] = row.get('sectorA') or ''
         try:
             _sup, _res = S.levels(bars, r['entry'])
@@ -101,4 +111,4 @@ if __name__ == '__main__':
     picked, total = build()
     print('qualifying', total, '-> taking', len(picked))
     for r in picked:
-        print(' ', r['sym'], 'score', r['score'], 'entry', r['entry'], 'stop', r['stop'], 't1', r['t1'], 'rr', r['rr'], 'touches', r['touches'])
+        print(' ', r['sym'], 'score', r['score'], 'entry', r['entry'], 'stop', r['stop'], 't1', r['t1'], 'rr', r['rr'], 'touches', r['touches'], 'turn20', r.get('turn20'))
