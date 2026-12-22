@@ -107,8 +107,9 @@ def rows_for(picked):
                 ('منخفض' if (r.get('atrPct') or 0) < 2 else ('متوسط' if (r.get('atrPct') or 0) <= 3.5 else 'مرتفع'))),
             'zone_txt': ('%g – %g' % (round(stop / 0.97, 4), round(entry, 4))).replace('.', ','),
         })
-    # قايمة أحمد النهائية (22 ديسمبر 15:41): الإضافات اليدوية هي القايمة المعروضة
-    return list(MANUAL_ROWS)
+    # قايمة أحمد النهائية (22 ديسمبر 15:41) بترتيبه: EGAL · ORAS · ETEL · AMOC · JUFO
+    ORDER = ['EGAL', 'ORAS', 'ETEL', 'AMOC', 'JUFO']
+    return sorted(MANUAL_ROWS, key=lambda r: ORDER.index(r['sym']) if r['sym'] in ORDER else 99)
 
 
 # إضافات يدوية بطلب أحمد (22 ديسمبر 13:22). مش من الفلتر، وبيتكتب عليها «اختيار إضافي».
