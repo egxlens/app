@@ -9,7 +9,7 @@
         var m=(o&&o.method)||'GET';
         if(m!=='GET'||!/\.json(\?|$)/.test(url)) return of.apply(this,arguments);
         if(/\.json$/.test(url)){ url=url+'?v='+(window.EGX_VER||'1'); if(typeof u==='string') arguments[0]=url; }
-        var k=url.split('?')[0].replace(/^\.\//,''), now=Date.now();
+        var k=url.split('?')[0].split('/').pop().toLowerCase(), now=Date.now();
         if(C[k]&&(now-C[k].t)<TTL) return C[k].p.then(function(r){ return r.clone(); });
         var p=of.apply(this,arguments).then(function(r){ if(!r||!r.ok) delete C[k]; return r; });
         C[k]={t:now,p:p};
