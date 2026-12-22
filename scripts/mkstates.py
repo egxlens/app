@@ -78,9 +78,14 @@ def build():
     for sym, v in rows.items():
         if not v: continue
         c = [x[4] for x in v]; px = c[-1]
-        if len(v) < 50:
-            out[sym] = {'st': 'thin', 'why': 'بيانات قليلة', 'px': px, 'n': len(v)}; cnt['thin'] += 1; continue
-        s20, s50 = sma(c, 20), sma(c, 50)
+        n = len(v)
+        if n < 20:
+            out[sym] = {'st': 'thin', 'why': 'بيانات قليلة', 'px': px, 'n': n}; cnt['thin'] += 1; continue
+        # owner, 22 Dec 04:29: a stock with 20-49 sessions is read on its 20-day average
+        # instead of saying «بيانات قليلة»; the window it was read on rides with the state.
+        win = 50 if n >= 50 else 20
+        s20 = sma(c, 20)
+        s50 = sma(c, 50) if n >= 50 else s20
         if s20 and (px / s20 > 1.6 or px / s20 < 0.6):
             out[sym] = {'st': 'thin', 'why': 'بيانات قليلة', 'px': px, 'n': len(v)}; cnt['thin'] += 1; continue
         hs, ls = swings(v[-40:])
@@ -96,10 +101,10 @@ def build():
         elif px < s50: st, why = 'dn', 'تحت المتوسط'
         else: st, why = 'up', 'فوق دعم'
         out[sym] = {'st': st, 'why': why, 'px': px, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
-                    'sup': sup, 'sup2': sup2, 'res': res, 'atr': atr_pct(v), 'n': len(v)}
+                    'w': win, 'sup': sup, 'sup2': sup2, 'res': res, 'atr': atr_pct(v), 'n': n}
         cnt[st] += 1
     doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',
-           'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}
+           'rule': 'candles only: sma20 and sma50, sma20 standing in for sma50 when the stock has fewer than 50 sessions; swing highs/lows', 's': out}
     return doc, cnt
 
 def write_danger(root):
