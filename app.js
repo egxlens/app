@@ -3102,31 +3102,3 @@ function paint(){
 ;
 (function(){function p(){try{if(document.getElementById('egx-ver'))return;var d=document.createElement('div');d.id='egx-ver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();})();
 ;
-/* صفحة السهم (أحمد، 22 ديسمبر 6:40 م): شيل تحذير «سهم من المضاربات السريعة» خالص،
-   ورجّع الترتيب القديم: الاسم والكود، السعر، المستويات، الشارت، وبعده خطة القناص. */
-(function(){
-  try{
-    if(!document.getElementById('egx-spfix-css')){
-      var st=document.createElement('style'); st.id='egx-spfix-css';
-      st.textContent='.egx-tayari{display:none!important}';
-      (document.head||document.documentElement).appendChild(st);
-    }
-  }catch(e){}
-  function fix(){
-    try{
-      var pane=document.querySelector('.egx-pane'); if(!pane) return;
-      var chart=pane.querySelector('.egx-chart');
-      var hero=pane.querySelector('.egx-hero');
-      var scen=document.getElementById('egx-scen2');
-      // الترتيب: الاسم والسعر (hero) → الشارت → سيناريو الشارت المختصر
-      if(hero && chart && hero.nextElementSibling!==chart){
-        if(hero.nextSibling) pane.insertBefore(chart, hero.nextSibling); else pane.appendChild(chart);
-      }
-      if(chart && scen && scen.parentNode===pane && chart.nextElementSibling!==scen){
-        if(chart.nextSibling) pane.insertBefore(scen, chart.nextSibling); else pane.appendChild(scen);
-      }
-    }catch(e){}
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fix); else fix();
-  setTimeout(fix, 800); setTimeout(fix, 2000); setInterval(fix, 1500);
-})();

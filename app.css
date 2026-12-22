@@ -272,3 +272,11 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egx-rev{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(233,185,73,.12);border:1px solid rgba(233,185,73,.45);color:#E9B949;margin-inline-start:5px;vertical-align:middle;white-space:nowrap}
 
 #egx-appver{position:fixed;left:6px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:100003;font:700 9px/1 system-ui,Segoe UI,Arial;color:#9c8fc0;opacity:.6;pointer-events:none;direction:ltr;letter-spacing:.3px;background:rgba(12,8,28,.55);border-radius:6px;padding:3px 5px}
+/* صفحة السهم (أحمد 22 ديسمبر 6:40 م): مفيش تحذير أحمر، والترتيب القديم من أول رسم */
+.egx-tayari{display:none!important}
+.egx-pane{display:flex!important;flex-direction:column!important}
+.egx-pane>*{order:10}
+.egx-pane>.egx-hero{order:1}
+.egx-pane>.egx-chart{order:2}
+.egx-pane>#egx-scen2{order:3}
+.egx-pane>#egx-chartplan{order:4}
