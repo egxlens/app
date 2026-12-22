@@ -3131,11 +3131,11 @@ function paint(){
 (function(){function p(){try{if(document.getElementById('egx-ver'))return;var d=document.createElement('div');d.id='egx-ver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();})();
 ;
 ;
-/* 4.7.165 (أحمد، 23 ديسمبر 12:10 ص): سهم زي UEGC مالهوش ملف شموع، وبلوك الشارت كان بيقف
-   على «بنجوز شارت السهم…» للأبد. بقى بيسأل عن ملف الشموع على طول: لو مش موجود الحالة بتظهر
-   في أقل من ثانية، ولو الملف موجود والشارت بيتأخر بنقول كده — مفيش «بنجوز» بلا نهاية. */
+/* 4.7.169: الشارت مش ناقص عند الأسهم اللي مالهاش ملف hist — شموعها في bars.json وبتظهر
+   بعد ما الملف الكبير يوصل. فالرسالة بقت صادقة: تحميل بطيء، إلا لسهم فعلاً مالهوش ولا شمعة
+   (قايمة nocandles.json). */
 (function(){
-  var probe={}, since=0, msg='';
+  var list=null, busy=false, since=0, msg='';
   function sym(){
     try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null');
       return (v&&v.tab==='chart'&&v.sym)?String(v.sym):null; }catch(e){ return null; }
@@ -3161,18 +3161,19 @@ function paint(){
       if(drawn()){ since=0; return; }
       var s=sym();
       if(!since) since=Date.now();
-      if(!s) return;
-      if(probe[s]===undefined){
-        probe[s]='?';
-        fetch('hist/'+s+'.json',{cache:'force-cache'}).then(function(r){ probe[s]=!!r.ok; }).catch(function(){ probe[s]=true; });
+      if(list===null){
+        if(!busy){ busy=true;
+          fetch('nocandles.json',{cache:'force-cache'}).then(function(r){return r.json();})
+            .then(function(j){ list=(j&&j.symbols)||[]; }).catch(function(){ list=[]; })
+            .then(function(){ busy=false; });
+        }
         return;
       }
-      if(probe[s]===false){
+      if(s && list.indexOf(s)>=0){
         say(sk,'مفيش شموع محفوظة للسهم ده — الشارت مش متاح.');
         return;
       }
-      if(probe[s]==='?') return;
-      if(Date.now()-since>8000) say(sk,'الشارت بيتأخر في التحميل — جرّب تحديث الصفحة بعد شوية.');
+      if(Date.now()-since>8000) say(sk,'الشارت لسه بيحمّل — الملف تقيل على النت. استنى شوية أو حدّث الصفحة.');
     }catch(e){}
   }
   setInterval(tick, 500);
