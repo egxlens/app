@@ -280,3 +280,13 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egx-pane>.egx-chart{order:2}
 .egx-pane>#egx-scen2{order:3}
 .egx-pane>#egx-chartplan{order:4}
+
+/* صفحة السهم (أحمد 22 ديسمبر 8:46 م): السعر جنب رمز السهم في سطر واحد، والمدى (مضاربة/متوسط/استثمار) فوق */
+.egx-hero{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px!important;padding-top:6px!important;padding-bottom:6px!important}
+.egx-hero>.egx-hero-top{flex:1 1 100%}
+.egx-hero>b{font-size:21px!important;line-height:1.15!important;height:auto!important;margin:0!important}
+.egx-hero>.egx-change{font-size:12.5px!important;padding:2px 8px!important;height:auto!important}
+.egx-hero>.egx-risk,.egx-hero>.egx-qt-b{display:none!important}
+.egx-pane>.egx-hz{order:3}
+.egx-pane>#egx-scen2{order:4}
+.egx-pane>#egx-chartplan{order:5}
