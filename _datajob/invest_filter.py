@@ -107,7 +107,22 @@ def rows_for(picked):
                 ('منخفض' if (r.get('atrPct') or 0) < 2 else ('متوسط' if (r.get('atrPct') or 0) <= 3.5 else 'مرتفع'))),
             'zone_txt': ('%g – %g' % (round(stop / 0.97, 4), round(entry, 4))).replace('.', ','),
         })
+    rows.extend(MANUAL_ROWS)
     return rows
+
+
+# إضافات يدوية بطلب أحمد (22 ديسمبر 13:22). مش من الفلتر، وبيتكتب عليها «اختيار إضافي».
+# أرقامها من داتا التطبيق نفسها: EGAL دعم 265.01 ومقاومة 329 من states.json، والمقاومة اللي بعدها 358 من levels().
+MANUAL_ROWS = [
+    {
+        'sym': 'EGAL', 'name': 'مصر للألومنيوم', 'sec': '',
+        'zone_txt': '275 – 279',
+        't_near': 329.0, 't_far': 358.0, 'no_stop': True,
+        'chip_txt': 'تجميع 10% من المبلغ المخصص',
+        'status': 'تجميع', 'status_note': '', 'tag': 'اختيار إضافي',
+        'reason': 'إضافة للتجميع بطلب خاص · دعم 265,01 · مقاومة 329',
+    },
+]
 
 
 if __name__ == '__main__':
