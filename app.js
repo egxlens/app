@@ -3108,3 +3108,21 @@ function paint(){
 ;
 (function(){function p(){try{if(document.getElementById('egx-ver'))return;var d=document.createElement('div');d.id='egx-ver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();})();
 ;
+;
+/* شارت السهم (أحمد، 22 ديسمبر 9:01 م): ٣٦ سهم من ٢٢٥ مالهمش ملف شموع، فالصفحة كانت بتفضل
+   على «بنجوز شارت السهم…» للأبد. بعد ٥ ثواني بنكتب رسالة مفهومة والمستويات والخطة بتفضل زي ما هي. */
+(function(){
+  var since=0, shown=false;
+  function tick(){
+    try{
+      var sk=document.querySelector('.egx-skel');
+      if(!sk){ since=0; shown=false; return; }
+      if(!since){ since=Date.now(); return; }
+      if(shown || Date.now()-since < 5000) return;
+      shown=true;
+      sk.innerHTML='<span>مفيش شموع محفوظة للسهم ده — المستويات والخطة تحت متاحة عادي.</span>';
+      sk.style.opacity='1';
+    }catch(e){}
+  }
+  setInterval(tick, 800);
+})();
