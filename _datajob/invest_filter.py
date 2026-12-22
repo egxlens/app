@@ -100,8 +100,11 @@ def rows_for(picked):
             'first_lo': round(cap * 0.10, 2), 'first_hi': round(cap * 0.15, 2), 'cap': cap,
             't_near': round(r.get('t_near') or t1, 4), 't_far': round(t1, 4), 'invalid_under': round(stop, 4),
             'status': 'جاهز',
-            'status_note': 'اتجاه صاعد · دعم متجرّب %d مرات' % r['touches'],
-            'reason': r['reason'],
+            'status_note': '',
+            'reason': 'اتجاه صاعد · دعم متجرّب %d %s · سيولة %s مليون · تذبذب %s' % (
+                r['touches'], ('مرة' if r['touches'] >= 11 else 'مرات'),
+                ('%g' % (round((r.get('turn20') or 0) / 1e5) / 10)),
+                ('منخفض' if (r.get('atrPct') or 0) < 2 else ('متوسط' if (r.get('atrPct') or 0) <= 3.5 else 'مرتفع'))),
             'zone_txt': ('%g – %g' % (round(stop / 0.97, 4), round(entry, 4))).replace('.', ','),
         })
     return rows
