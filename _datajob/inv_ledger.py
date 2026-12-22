@@ -85,6 +85,13 @@ if os.path.exists(invest_path):
         for rec in (block.get('rows') or []):
             sym = str(rec.get('sym') or '').upper()
             lo, hi = rec.get('zone_lo'), rec.get('zone_hi')
+            if hi in (None, '') and rec.get('zone_txt'):
+                # الإضافات اليدوية بتحمل المنطقة كنص «275 – 279»
+                try:
+                    _z = str(rec.get('zone_txt')).replace('\u2066','').replace('\u2069','').replace(',', '.').split('–')
+                    lo = float(_z[0].strip()); hi = float((_z[1] if len(_z) > 1 else _z[0]).strip())
+                except Exception:
+                    lo = hi = None
             t1, t2 = rec.get('t_near'), rec.get('t_far')
             stop = rec.get('invalid_under')
             if not sym or hi in (None, ''):
@@ -109,8 +116,21 @@ for r in rows:
     e, t1, s = r['entry'], r['t1'], r['stop']
     r['status'] = 'open'
     r['closed'] = ''
+    r['close_px'] = ''
     if t1 in (None, '') and s in (None, ''):
         r['status'] = 'watch'
+    # مستويات مقلوبة أو هدف تحت الدخول = صف مش صالح، يفضل مفتوح وميتقفلش غلط
+    try:
+        if e not in (None, 0) and t1 not in (None, '') and float(t1) <= float(e):
+            r['status'] = 'open'
+            r['note'] = 'target not above entry'
+            continue
+        if e not in (None, 0) and s not in (None, '') and float(s) >= float(e):
+            r['status'] = 'open'
+            r['note'] = 'stop not below entry'
+            continue
+    except (TypeError, ValueError):
+        pass
     r['last_close'] = ''
     r['chg_pct'] = ''
     if e in (None, 0) or r['status'] == 'watch':
@@ -123,10 +143,12 @@ for r in rows:
         if hi is not None and t1 is not None and float(hi) >= float(t1):
             r['status'] = 'tgt'
             r['closed'] = date
+            r['close_px'] = float(t1)
             break
         if lo is not None and s is not None and float(lo) <= float(s):
             r['status'] = 'stp'
             r['closed'] = date
+            r['close_px'] = float(s)
             break
     last = ''
     last_date = ''
@@ -139,11 +161,13 @@ for r in rows:
             last_date = date
     r['last_close'] = last
     r['last_date'] = last_date
-    if last not in ('', None):
-        r['chg_pct'] = round((float(last) / float(e) - 1) * 100, 2)
+    # الصف المقفول بيتقاس بسعر الإقفال نفسه (الهدف أو الوقف)، والمفتوح بآخر إغلاق
+    ref = r.get('close_px') if r['status'] in ('tgt', 'stp') else last
+    if ref not in ('', None):
+        r['chg_pct'] = round((float(ref) / float(e) - 1) * 100, 2)
 
 fields = ['sym', 'name', 'source', 'issued', 'recorded', 'zone_lo', 'zone_hi', 'entry', 't1', 't2',
-          'stop', 'rr', 'status', 'closed', 'last_close', 'last_date', 'chg_pct']
+          'stop', 'rr', 'status', 'closed', 'close_px', 'last_close', 'last_date', 'chg_pct']
 
 # a row already in the file keeps the day it was first recorded
 prev = {}
@@ -158,6 +182,41 @@ if os.path.exists(out_csv):
         prev = {}
 for r in rows:
     r['source'] = r.get('source') or 'sniper_inv'
+
+# فكرة اتسجلت قبل كده مابتتشالش من السجل لما تخرج من القايمة الحالية
+try:
+    if os.path.exists(out_csv):
+        have = {(r['sym'], r['issued'], r['source']) for r in rows}
+        with open(out_csv, newline='', encoding='utf-8') as f:
+            for old in csv.DictReader(f):
+                key = (old.get('sym'), old.get('issued'), old.get('source') or 'sniper_inv')
+                if key in have:
+                    continue
+                def _f(v):
+                    try:
+                        return float(v)
+                    except (TypeError, ValueError):
+                        return ''
+                rows.append({'sym': old.get('sym'), 'name': old.get('name', ''),
+                             'source': old.get('source') or 'sniper_inv', 'issued': old.get('issued'),
+                             'recorded': old.get('recorded'), 'zone_lo': _f(old.get('zone_lo')),
+                             'zone_hi': _f(old.get('zone_hi')), 'entry': _f(old.get('entry')),
+                             't1': _f(old.get('t1')), 't2': _f(old.get('t2')), 'stop': _f(old.get('stop')),
+                             'rr': old.get('rr'), 'status': old.get('status') or 'open',
+                             'closed': old.get('closed'), 'close_px': _f(old.get('close_px')),
+                             'last_close': _f(old.get('last_close')), 'last_date': old.get('last_date'),
+                             'chg_pct': _f(old.get('chg_pct'))})
+                _row = rows[-1]
+                if _row['status'] in ('tgt', 'stp') and _row.get('close_px') in ('', None):
+                    _row['close_px'] = _row['t1'] if _row['status'] == 'tgt' else _row['stop']
+                if _row['status'] in ('tgt', 'stp') and _row.get('close_px') not in ('', None) and _row.get('entry') not in ('', None, 0):
+                    try:
+                        _row['chg_pct'] = round((float(_row['close_px']) / float(_row['entry']) - 1) * 100, 2)
+                    except (TypeError, ValueError):
+                        pass
+                have.add(key)
+except Exception:
+    pass
     r['recorded'] = prev.get((r['sym'], r['issued'], r['source'])) or TODAY
 
 with open(out_csv, 'w', newline='', encoding='utf-8') as f:
