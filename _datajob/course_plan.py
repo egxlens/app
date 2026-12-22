@@ -14,6 +14,7 @@ SELL_BEFORE = 0.005
 STOP_BUFFER = 0.001
 MIN_RR = 1.5
 BREAK_LOOKBACK = 6
+MIN_SESSIONS = 20      # shortest window a plan may be built on
 
 
 def load(repo):
@@ -34,8 +35,23 @@ def load(repo):
             except Exception:
                 continue
         rows.sort(key=lambda r: r['d'])
-        if len(rows) >= 80:
+        if len(rows) >= MIN_SESSIONS:
             out[fn[:-5].upper()] = rows
+    # a stock the app has no series for still gets its checked imported history:
+    # the shortest sufficient window beats an empty card
+    try:
+        import ext_hist
+        for sym in ext_hist.load():
+            u = sym.upper()
+            if u in out:
+                continue
+            rows = [{'d': r['d'], 'h': r['h'], 'l': r['l'], 'c': r['c']}
+                    for r in ext_hist.rows(sym) if r.get('h') and r.get('l') and r.get('c')]
+            rows.sort(key=lambda r: r['d'])
+            if len(rows) >= MIN_SESSIONS:
+                out[u] = rows
+    except Exception:
+        pass
     return out
 
 
