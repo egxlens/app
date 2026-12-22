@@ -577,3 +577,30 @@ try:
         print('picks alias added')
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
+
+# Session archive (Ahmed, 22 Dec 18:03): every session keeps its own copy of the files it
+# published, and only the newest 7 sessions are kept. The live files stay on the same paths.
+try:
+    import glob as _glob, shutil as _shut
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _date = str(out.get('SNIPER_LAST_DATE') or '')
+    if _date:
+        _adir = os.path.join(_root, 'archive', _date)
+        os.makedirs(_adir, exist_ok=True)
+        _shut.copy(sys.argv[1], os.path.join(_adir, 'snap.json'))
+        for _f, _probe in (('states.json', lambda d: d.get('date')), ('drop.json', lambda d: (d.get('eod') or {}).get('date'))):
+            _src = os.path.join(_root, _f)
+            try:
+                _d = json.load(open(_src, encoding='utf-8'))
+                if str(_probe(_d) or '') == _date:
+                    _shut.copy(_src, os.path.join(_adir, _f))
+                else:
+                    print('archive: skipped', _f, '(still', _probe(_d), ')')
+            except Exception:
+                pass
+        _dirs = sorted([d for d in _glob.glob(os.path.join(_root, 'archive', '*')) if os.path.isdir(d)])
+        for _old in _dirs[:-7]:
+            _shut.rmtree(_old, ignore_errors=True)
+        print('archive', _date, 'sessions kept', min(len(_dirs), 7))
+except Exception as _e:
+    print('archive failed', repr(_e)[:120])
