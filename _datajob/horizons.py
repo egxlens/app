@@ -109,7 +109,7 @@ FLAT_RUN = 8          # identical closes in a row = stale placeholder rows
 MAX_JUMP = 0.40       # one session moving more than 40% = units / split error
 MAX_OUTSIDE = 0.02    # close this far outside its own high-low = broken row
 # symbols the old chart guard already refuses to extend: their bars are not real prices
-KNOWN_BAD = {'ORAS', 'MPRC'}
+KNOWN_BAD = {'MPRC'}  # ORAS's series was replaced with real sessions on 2026-12-22
 
 
 def history_ok(rows):
