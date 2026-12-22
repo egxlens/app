@@ -51,6 +51,18 @@ def merged():
 
 def sma(c, n): return sum(c[-n:]) / n if len(c) >= n else None
 
+def atr_pct(v, n=14):
+    """Average true range over the last n sessions, as a percent of the last close."""
+    if len(v) < n + 1: return None
+    trs = []
+    for i in range(len(v) - n, len(v)):
+        h, l, pc = v[i][2], v[i][3], v[i - 1][4]
+        if h is None or l is None or not pc: continue
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    if not trs: return None
+    px = v[-1][4]
+    return round(sum(trs) / len(trs) / px * 100, 2) if px else None
+
 def swings(v, w=3):
     hs, ls = [], []
     for i in range(w, len(v) - w):
@@ -83,7 +95,7 @@ def build():
         elif px < s50: st, why = 'dn', 'تحت المتوسط'
         else: st, why = 'up', 'فوق دعم'
         out[sym] = {'st': st, 'why': why, 'px': px, 'sma20': round(s20, 4), 'sma50': round(s50, 4),
-                    'sup': sup, 'sup2': sup2, 'res': res, 'n': len(v)}
+                    'sup': sup, 'sup2': sup2, 'res': res, 'atr': atr_pct(v), 'n': len(v)}
         cnt[st] += 1
     doc = {'date': date, 'at': int(time.time()), 'src': 'bars.json + _datajob/ext_hist.json',
            'rule': 'candles only: sma20/sma50 + swing highs/lows', 's': out}

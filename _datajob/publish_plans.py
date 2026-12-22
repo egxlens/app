@@ -147,7 +147,54 @@ def apply(out, root):
             continue
         seen.add(s0)
         rows.append({'sym': s0, 'name': ar.get(s0, ''), 'state': 'waiting'})
-    out['WATCH_NOW'] = rows
+    # Watch list (owner, 22 Dec 02:49): only names qualified to rise — a positive candle
+    # state, above its support, within 5% of its resistance, and with real liquidity.
+    # Ordered by distance to the resistance, closest first. No falling stock gets in just
+    # for sitting near a support.
+    try:
+        import importlib.util as _iu
+        _sp = os.path.join(HERE, 'scripts', 'mkstates.py')
+        _spec = _iu.spec_from_file_location('mkstates_watch', _sp)
+        _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
+        _cstates = (_mk.build()[0] or {}).get('s') or {}
+    except BaseException as _e:
+        print('watch filter skipped (states):', repr(_e)[:160])
+        _cstates = {}
+    NEAR_RES = 5.0        # percent to the resistance
+    MIN_VALUE = 2_000_000  # EGP traded in the session
+    kept, dropped = [], []
+    for r0 in rows:
+        s0 = r0['sym']
+        cs = _cstates.get(s0) or {}
+        pr = (out.get('EGX_SNAPSHOT_PRICES') or {}).get(s0) or {}
+        px = cs.get('px') or pr.get('closePrice')
+        res = cs.get('res')
+        val = pr.get('value') or 0
+        why = ''
+        if not cs:
+            why = 'no candles'
+        elif cs.get('st') != 'up':
+            why = 'state ' + str(cs.get('why'))
+        elif cs.get('sup') is not None and px is not None and px < cs['sup']:
+            why = 'below support'
+        elif not res or not px:
+            why = 'no resistance'
+        elif (res - px) / px * 100 > NEAR_RES:
+            why = 'far from resistance'
+        elif val < MIN_VALUE:
+            why = 'thin liquidity'
+        if why:
+            dropped.append((s0, why))
+            continue
+        r0['px'] = round(px, 4)
+        r0['res'] = round(res, 4)
+        r0['dist'] = round((res - px) / px * 100, 2)
+        r0['state'] = 'qualified'
+        kept.append(r0)
+    kept.sort(key=lambda r0: r0['dist'])
+    print('watch: kept', len(kept), 'dropped', len(dropped))
+    out['WATCH_NOW'] = kept
+    out['WATCH_DROPPED'] = [{'sym': a, 'why': b} for a, b in dropped]
 
     # pinned blocks (e.g. the portfolio card): same level geometry, never hand numbers
     try:
