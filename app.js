@@ -2596,9 +2596,28 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       mkRows=arr; renderMk();
     }).catch(function(){ if(mkBox) mkBox.innerHTML='<div class="empty">مش قادر أقرا بيانات السوق دلوقتي</div>'; });
   }
+  // البحث بيخفي الكروت اللي مش مطابقة بدل ما يعيد بناء القايمة كلها:
+  // إعادة البناء كانت بتخلي نص السعر يختفي ويظهر مع كل حرف (شكوى أحمد 22 ديسمبر 9:19 م)
+  function filterMk(){
+    try{
+      if(!mkBox) return;
+      var q=(mkQ&&mkQ.value||'').trim().toLowerCase();
+      var tiles=mkBox.querySelectorAll('.egxd-tile'); var shown=0;
+      for(var i=0;i<tiles.length;i++){
+        var t=tiles[i];
+        var sym=(t.getAttribute('data-sym')||'').toLowerCase();
+        var nm=((t.querySelector('.nm')||{}).textContent||'').toLowerCase();
+        var hit=!q||sym.indexOf(q)>=0||nm.indexOf(q)>=0;
+        var want=hit?'':'none';
+        if(t.style.display!==want) t.style.display=want;
+        if(hit) shown++;
+      }
+      if(mkEmpty) mkEmpty.style.display=shown?'none':'block';
+    }catch(e){}
+  }
   if(mkQ){
     var _mkT=null;
-    mkQ.addEventListener('input',function(){ if(_mkT) clearTimeout(_mkT); _mkT=setTimeout(function(){ _mkT=null; renderMk(); },180); });
+    mkQ.addEventListener('input',function(){ if(_mkT) clearTimeout(_mkT); _mkT=setTimeout(function(){ _mkT=null; filterMk(); },80); });
   }
   setInterval(function(){ try{ if(mkBox&&mkBox.querySelector('.egxd-tile .egxd-tile')) flattenMk(); }catch(e){} }, 1200);
   // أي صفحة بتتفتح فوق الشاشة (زي محفظة استثمارية) لازم تتقفل لما نغيّر الشاشة من الشريط السفلي
