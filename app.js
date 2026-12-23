@@ -2256,7 +2256,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       list.sort(function(a,b){ return (DATA[b].rr||0)-(DATA[a].rr||0); });
       var DEF=(mkS==='below'); var REC=(mkS==='recovery');
       var h=document.createElement('div');h.className='egx-stsec';
-      h.innerHTML='<b>فرص النهاردة</b><em>'+list.length+' سهم</em>';
+      var _sl=String((SNAPD&&SNAPD.SNIPER_SOURCE_LABEL)||''),_sd=String((SNAPD&&SNAPD.SNIPER_LAST_DATE)||''),_td=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()),_lb=((_sd&&_sd!==_td)?('فرص آخر لقطة — '+(_sl.replace(/^.*لقطة\s*/,'')||_sd)):'فرص النهاردة');h.innerHTML='<b>'+_lb+'</b><em>'+list.length+' سهم</em>';
       box.appendChild(mkd);
       box.appendChild(h);
       list.forEach(function(sym){box.appendChild(row(sym,'ready',DEF,REC));});
