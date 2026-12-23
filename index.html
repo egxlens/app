@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.185';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.186';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.185"></script>
+<script defer src="app.js?v=4.7.186"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -173,7 +173,7 @@ function num(v){return v==null?'—':String(v);}
 function paint(g){
   if(document.getElementById('egx-gift-btn'))return;
   var wrap=document.createElement('div');wrap.id='egx-gift-btn';
-  wrap.style.cssText='position:fixed;left:10px;right:10px;bottom:66px;z-index:80;direction:rtl';
+  wrap.style.cssText='position:fixed;left:10px;right:10px;bottom:66px;z-index:2147483000;direction:rtl';
   var btn=document.createElement('button');btn.type='button';
   btn.style.cssText='all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,#3a2a05,#1a1403);border:1px solid rgba(255,209,102,.35);cursor:pointer;color:#f2eef6;box-shadow:0 6px 18px rgba(0,0,0,.35)';
   btn.innerHTML='<span style="font-size:20px">\ud83c\udf81</span><span style="display:flex;flex-direction:column;gap:2px;flex:1"><b style="font-size:14px">\u0647\u062f\u064a\u0629 \u00b7 '+ar(g.date)+'</b><small style="font-size:12px;opacity:.75">'+esc(g.name||g.sym)+' \u2014 \u0627\u0636\u063a\u0637 \u062a\u0634\u0648\u0641 \u0627\u0644\u0623\u0631\u0642\u0627\u0645</small></span><i style="font-style:normal;color:#ffd166">\u2039</i>';
@@ -184,7 +184,7 @@ function pct(v,g){try{if(v==null||g.e0==null||g.e1==null)return '';var mid=(Numb
 function sheet(g){
   if(document.getElementById('egx-gift-sheet'))return;
   var bg=document.createElement('div');bg.id='egx-gift-sheet';
-  bg.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  bg.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
   var box=document.createElement('div');
   box.style.cssText='direction:rtl;width:100%;max-width:500px;max-height:86vh;overflow:auto;background:#14101c;color:#f2eef6;border-radius:18px 18px 0 0;padding:18px 16px 26px;box-sizing:border-box;font-family:inherit';
   var row=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.7;font-size:13px">'+k+'</span><b style="font-size:15px">'+v+'</b></div>';};
