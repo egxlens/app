@@ -152,6 +152,7 @@
       if (!c.length) c = list.filter(function (x) { return !used[x]; });
       if (c.length) { s.sym = c[0]; used[c[0]] = 1; }
     });
+    slots.forEach(function (s) { if (s.sym) s.typeShown = typeOf(s.sym); });
     var filled = slots.filter(function (s) { return s.sym; });
     var extra = list.filter(function (s) { return !used[s]; });
     if (!filled.length) {
@@ -511,7 +512,7 @@
       var c = el('div', 'egxpf-card');
       var t = el('div', 't');
       var nm = el('div');
-      nm.appendChild(el('div', 's', 'خانة ' + (i + 1) + ' · ' + TNAME[s.type]));
+      nm.appendChild(el('div', 's', 'خانة ' + (i + 1) + ' · ' + TNAME[s.typeShown || s.type]));
       var nmx = nameOf(s.sym);
       if (nmx) nm.appendChild(el('div', 'egxpf-note', nmx));
       t.appendChild(nm);
