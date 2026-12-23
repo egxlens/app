@@ -56,8 +56,16 @@ def closed_skip(fails):
     must stay untouched. That single check alone exits 0 with one clear line, so
     a real failure is not buried under a daily red run. Any other refusal, or a
     closed status alongside another failed check, still fails loudly."""
-    if len(fails) == 1 and str(fails[0]).startswith(CLOSED_CHECK):
-        return 'skipped: market closed, live.json untouched (%s)' % fails[0]
+    fs = [str(f) for f in fails]
+    if not fs or not fs[0].startswith(CLOSED_CHECK):
+        return None
+    # after the close the feed's last write keeps ageing, so the staleness check
+    # fires alongside the closed check every evening; that pair is still just
+    # "market closed", not a broken build.
+    def _stale(m):
+        return ' is ' in m and ' minutes old (limit ' in m
+    if all(_stale(m) for m in fs[1:]):
+        return 'skipped: market closed, live.json untouched (%s)' % '; '.join(fs)
     return None
 
 
