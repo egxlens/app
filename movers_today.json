@@ -1,7 +1,7 @@
 {
  "v": 1,
  "date": "2026-12-23",
- "generated": "2026-12-23T14:34:05Z",
+ "generated": "2026-12-23T14:53:51Z",
  "market": {
   "median_chg": -0.07,
   "up": 88,
@@ -72,6 +72,7 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
+    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -99,6 +100,7 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
+    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -115,6 +117,7 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
+    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -271,7 +274,9 @@
    "ret5": 3.5,
    "prev_vol_x": 1.17,
    "tags": [],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol1"
+   ]
   },
   {
    "sym": "LCSW",
@@ -321,8 +326,20 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
+    "green_upper_vol1",
     "green_upper_vol15"
    ]
+  },
+  {
+   "sym": "GTWL",
+   "chg": -2.44,
+   "vol_x": 0.27,
+   "rsi": 53.0,
+   "pos20": 0.04,
+   "ret5": -5.9,
+   "prev_vol_x": 0.44,
+   "tags": [],
+   "promoted_rule_hits": []
   },
   {
    "sym": "MPCI",
@@ -367,21 +384,6 @@
    "prev_vol_x": 0.63,
    "tags": [],
    "promoted_rule_hits": []
-  },
-  {
-   "sym": "GMCI",
-   "chg": -1.95,
-   "vol_x": 4.2,
-   "rsi": 36.0,
-   "pos20": 0.46,
-   "ret5": 3.4,
-   "prev_vol_x": 1.82,
-   "tags": [
-    "green_upper_close_volume"
-   ],
-   "promoted_rule_hits": [
-    "green_upper_vol15"
-   ]
   }
  ],
  "contrarian_risers": [],
@@ -390,16 +392,20 @@
   "MMAT",
   "KABO",
   "COMI",
+  "OIH",
   "MIPH",
   "EDFM",
+  "NINH",
   "SUGR",
   "UNIP",
   "PRDC",
   "UEGC",
   "NCCW",
+  "MPCO",
   "CNFN",
   "GMCI",
-  "EASB"
+  "EASB",
+  "GGCC"
  ],
  "note": "Educational research log. Not advice. Not read by the app."
 }
