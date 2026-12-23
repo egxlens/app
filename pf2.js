@@ -200,7 +200,7 @@
       '.egxpf-btn.go{background:#ffe066;border-color:#ffe066;color:#141022}',
       '.egxpf-btn.del{background:rgba(255,123,123,.12);border-color:rgba(255,123,123,.5);color:#ffb3b3}',
       '.egxpf-note{font-size:11px;color:#cdc3e6;line-height:1.6;margin-top:6px}',
-      '#egxpfSheet{position:fixed;inset:0;z-index:9990;display:none;align-items:flex-end;justify-content:center;background:rgba(6,4,12,.72)}',
+      '#egxpfSheet{position:fixed;inset:0;z-index:200200;display:none;align-items:flex-end;justify-content:center;background:rgba(6,4,12,.72)}',
       '#egxpfSheet.on{display:flex}',
       '#egxpfSheet .box{width:100%;max-width:460px;max-height:88vh;overflow:auto;background:#171029;border-radius:18px 18px 0 0;border-top:1px solid rgba(138,107,255,.5);padding:16px 14px 20px;color:#f4efff;direction:rtl}',
       '#egxpfSheet h3{margin:0 0 4px;font-size:16px}',
@@ -210,7 +210,7 @@
       '.egxpf-actions{display:flex;gap:8px;margin-top:14px}',
       '.egxpf-actions button{flex:1;padding:11px;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}',
       '#egxpfCap{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px;border-radius:11px;border:1px solid rgba(138,107,255,.5);background:#0e0b1a;color:#f4efff;font-family:inherit;font-weight:800;font-size:14px;direction:ltr;text-align:center}',
-      '#egxpfAlloc{position:fixed;inset:0;z-index:9815;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff;direction:rtl}',
+      '#egxpfAlloc{position:fixed;inset:0;z-index:200100;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff;direction:rtl}',
       '#egxpfAlloc.on{display:block}',
       '#egxpfAlloc .h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:13px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
       '#egxpfAlloc .h b{font-size:16px}',
@@ -437,7 +437,7 @@
     if (t && t.parentNode) t.parentNode.removeChild(t);
     t = el('div', null, txt);
     t.id = 'egxpfToast';
-    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:99999;background:#12321f;color:#7ff0b0;border:1px solid rgba(61,220,132,.55);padding:10px 16px;border-radius:12px;font:800 13px Cairo,sans-serif;direction:rtl';
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:200300;background:#12321f;color:#7ff0b0;border:1px solid rgba(61,220,132,.55);padding:10px 16px;border-radius:12px;font:800 13px Cairo,sans-serif;direction:rtl';
     document.body.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
   }
