@@ -589,6 +589,15 @@ def main():
         'eod': eod,
         'q': quotes,
     }
+    # The gift lane is retired, but a gift Ahmed names by hand (one-off card) must survive
+    # a rebuild until its own hideFrom date. Carry it forward untouched; nothing generates one.
+    try:
+        if prev_path and os.path.exists(prev_path):
+            _hg = (json.load(open(prev_path, encoding='utf8')) or {}).get('gift')
+            if isinstance(_hg, dict) and str(_hg.get('hideFrom') or '') > str(out.get('date') or ''):
+                out['gift'] = _hg
+    except Exception as _he:
+        print('gift carry skipped:', _he)
     try:
         import gifts_ledger
         _pg = None
