@@ -2236,14 +2236,19 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var _inZone=(typeof _px!=='undefined'&&_px>0&&isFinite(_px)&&_px>=row.e*0.995&&_px<=row.e*1.02);
         var _bp=_inZone?_px:row.e;
         var _sfx=_inZone?'':' \u0645\u0646 \u0627\u0644\u062F\u062E\u0648\u0644';
+        // expected money on a clear size: a tenth of the saved capital when the user has one,
+        // otherwise 10,000 EGP. Read on every render so a changed amount shows immediately.
+        var _cap=0; try{ _cap=parseFloat(String(localStorage.getItem('egx_capital_v1')||'').replace(/[^0-9.]/g,''))||0; }catch(e){}
+        var _size=_cap>0?_cap*0.1:10000;
+        var _egp=function(v){ try{ var _d=(Number(v)-row.e)/row.e*_size; return (_d>=0?'+':'\u2212')+Math.abs(Math.round(_d)).toLocaleString('en-US'); }catch(e){ return ''; } };
         var _cb='';
         try{ var _ccb=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null; if(_ccb&&_ccb.basis==='range'){ _cb='<span>\u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u062F\u0649 \u0627\u0644\u062C\u0644\u0633\u0629</span>'; } }catch(e){}
         html='<span class="hzl">'+HZ_LBL[sel]+'</span>'+
              '<span>\u062f\u062e\u0648\u0644 <b>'+hzNum(row.e)+'</b></span>'+_band+_cb+
-             '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,_bp)+_sfx+'\u2069</em></span>'+
+             '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,_bp)+_sfx+' \u00b7 '+_egp(row.t)+' \u062c\u2069</em></span>'+
              (_ct2!=null?'<span>\u0647\u062f\u0641 2 <b>'+hzNum(_ct2)+'</b> <em>\u2066'+hzPct(_ct2,_bp)+_sfx+'\u2069</em></span>':'')+
              (_ct3!=null?'<span>\u0647\u062f\u0641 3 <b>'+hzNum(_ct3)+'</b> <em>\u2066'+hzPct(_ct3,_bp)+_sfx+'\u2069</em></span>':'')+
-             '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,_bp)+_sfx+'\u2069</em></span>';
+             '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,_bp)+_sfx+' \u00b7 '+_egp(row.s)+' \u062c\u2069</em></span>';
       }
       var el=old;
       if(!el){ el=document.createElement('div'); el.id='egx-hzplan'; }
