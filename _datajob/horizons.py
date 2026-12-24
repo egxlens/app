@@ -221,6 +221,18 @@ def cards(root, out):
             res[sym] = {'ok': False, 'state': 'wait', 'why': 'السيولة ضعيفة'}
             continue
         atr = atr_pct_of(out, sym)
+        if not ((out.get('CSTATES') or {}).get('s') or {}).get(sym):
+            # the scan's own atr map may not exist yet when the cards are built:
+            # measure the same 15-session true range from the bars instead of
+            # falling back to a flat default
+            _tr = []
+            for _i in range(max(1, len(rows) - 15), len(rows)):
+                _b, _pc = rows[_i], rows[_i - 1].get('c')
+                if _pc is None:
+                    continue
+                _tr.append(max(_b['h'] - _b['l'], abs(_b['h'] - _pc), abs(_b['l'] - _pc)))
+            if _tr and px:
+                atr = round(sum(_tr) / len(_tr) / float(px) * 100, 2)
         if bad or not isinstance(atr, (int, float)) or atr <= 0:
             # no usable history: one simple plan on the session's own range
             hi = (prices.get(sym) or {}).get('high')

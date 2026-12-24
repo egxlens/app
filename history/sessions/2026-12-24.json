@@ -5,6 +5,16 @@
  "source": "sniper",
  "ideas": [
   {
+   "sym": "AFDI",
+   "entry": 48.1,
+   "stop": 45.4645,
+   "t1": 54.6155,
+   "t2": null,
+   "rr": 2.47,
+   "method": "course",
+   "state": "ready"
+  },
+  {
    "sym": "ETEL",
    "entry": 142.5,
    "stop": 133.966,
@@ -55,12 +65,22 @@
    "state": "ready"
   },
   {
+   "sym": "MHOT",
+   "entry": 15.46,
+   "stop": 15.3346,
+   "t1": 15.6713,
+   "t2": 16.3081,
+   "rr": 1.69,
+   "method": "course",
+   "state": "ready"
+  },
+  {
    "sym": "PRMH",
-   "entry": 2.02,
+   "entry": 2.04,
    "stop": 1.988,
    "t1": 2.1393,
    "t2": 2.388,
-   "rr": 3.73,
+   "rr": 1.91,
    "method": "course",
    "state": "ready"
   },

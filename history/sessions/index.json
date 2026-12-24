@@ -7,9 +7,9 @@
    "source": "sniper_backfill",
    "counts": {
     "target": 1,
-    "stop": 0,
+    "stop": 1,
     "both": 0,
-    "open": 8,
+    "open": 7,
     "nodata": 0
    },
    "ideas": [
@@ -101,10 +101,10 @@
      "t2": 5.7411,
      "rr": null,
      "method": "course",
-     "outcome": "open",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
+     "outcome": "stop",
+     "outcome_date": "2026-12-21",
+     "close": 4.2,
+     "pct": -1.41,
      "last_close": 4.26,
      "last_date": "2026-12-24",
      "last_pct": 0.0
@@ -150,9 +150,9 @@
      "rr": null,
      "method": "course",
      "outcome": "target",
-     "outcome_date": "2026-12-24",
-     "close": 144.85,
-     "pct": 1.65,
+     "outcome_date": "2026-12-21",
+     "close": 145.85,
+     "pct": 2.35,
      "last_close": 144.85,
      "last_date": "2026-12-24",
      "last_pct": 1.65
@@ -164,11 +164,11 @@
    "published_at": 1797865319,
    "source": "sniper",
    "counts": {
-    "target": 0,
-    "stop": 0,
+    "target": 1,
+    "stop": 1,
     "both": 0,
-    "open": 0,
-    "nodata": 9
+    "open": 7,
+    "nodata": 0
    },
    "ideas": [
     {
@@ -179,13 +179,13 @@
      "t2": 148.056,
      "rr": 0.44,
      "method": "pinned",
-     "outcome": "nodata",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "outcome": "target",
+     "outcome_date": "2026-12-22",
+     "close": 146.22,
+     "pct": 2.61,
+     "last_close": 144.85,
+     "last_date": "2026-12-24",
+     "last_pct": 1.65
     },
     {
      "sym": "HRHO",
@@ -195,13 +195,13 @@
      "t2": 32.12,
      "rr": 3.2,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 25.51,
+     "last_date": "2026-12-24",
+     "last_pct": 1.71
     },
     {
      "sym": "INFI",
@@ -211,13 +211,13 @@
      "t2": 177.3587,
      "rr": 0.7,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 141.12,
+     "last_date": "2026-12-24",
+     "last_pct": -0.62
     },
     {
      "sym": "MBSC",
@@ -227,13 +227,13 @@
      "t2": 395.9105,
      "rr": 2.87,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 315.0,
+     "last_date": "2026-12-24",
+     "last_pct": 1.62
     },
     {
      "sym": "PRMH",
@@ -243,13 +243,13 @@
      "t2": 2.388,
      "rr": 3.73,
      "method": "course",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 2.02,
+     "last_date": "2026-12-24",
+     "last_pct": 0.0
     },
     {
      "sym": "SIPC",
@@ -259,13 +259,13 @@
      "t2": 5.7411,
      "rr": 7.11,
      "method": "pinned",
-     "outcome": "nodata",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "outcome": "stop",
+     "outcome_date": "2026-12-22",
+     "close": 4.27,
+     "pct": 0.23,
+     "last_close": 4.26,
+     "last_date": "2026-12-24",
+     "last_pct": 0.0
     },
     {
      "sym": "SVCE",
@@ -275,13 +275,13 @@
      "t2": 9.1043,
      "rr": 1.0,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 8.48,
+     "last_date": "2026-12-24",
+     "last_pct": 1.56
     },
     {
      "sym": "UEGC",
@@ -291,13 +291,13 @@
      "t2": 1.4726,
      "rr": 1.51,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 1.41,
+     "last_date": "2026-12-24",
+     "last_pct": 3.68
     },
     {
      "sym": "UNIP",
@@ -307,13 +307,13 @@
      "t2": 0.3284,
      "rr": 1.53,
      "method": "course",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 0.31,
+     "last_date": "2026-12-24",
+     "last_pct": 3.33
     }
    ]
   },
@@ -322,11 +322,11 @@
    "published_at": 1797954212,
    "source": "sniper",
    "counts": {
-    "target": 0,
+    "target": 1,
     "stop": 0,
     "both": 0,
-    "open": 0,
-    "nodata": 9
+    "open": 8,
+    "nodata": 0
    },
    "ideas": [
     {
@@ -337,13 +337,13 @@
      "t2": 148.056,
      "rr": 0.44,
      "method": "pinned",
-     "outcome": "nodata",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "outcome": "target",
+     "outcome_date": "2026-12-23",
+     "close": 145.5,
+     "pct": 2.11,
+     "last_close": 144.85,
+     "last_date": "2026-12-24",
+     "last_pct": 1.65
     },
     {
      "sym": "HRHO",
@@ -353,13 +353,13 @@
      "t2": 32.12,
      "rr": 3.2,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 25.51,
+     "last_date": "2026-12-24",
+     "last_pct": 1.71
     },
     {
      "sym": "INFI",
@@ -369,13 +369,13 @@
      "t2": 177.3587,
      "rr": 0.7,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 141.12,
+     "last_date": "2026-12-24",
+     "last_pct": -0.62
     },
     {
      "sym": "MBSC",
@@ -385,13 +385,13 @@
      "t2": 395.9105,
      "rr": 2.87,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 315.0,
+     "last_date": "2026-12-24",
+     "last_pct": 1.62
     },
     {
      "sym": "PRMH",
@@ -401,13 +401,13 @@
      "t2": 2.388,
      "rr": 3.73,
      "method": "course",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 2.02,
+     "last_date": "2026-12-24",
+     "last_pct": 0.0
     },
     {
      "sym": "SIPC",
@@ -417,13 +417,13 @@
      "t2": 5.7411,
      "rr": 7.11,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 4.26,
+     "last_date": "2026-12-24",
+     "last_pct": 0.0
     },
     {
      "sym": "SVCE",
@@ -433,13 +433,13 @@
      "t2": 9.1043,
      "rr": 1.0,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 8.48,
+     "last_date": "2026-12-24",
+     "last_pct": 1.56
     },
     {
      "sym": "UEGC",
@@ -449,13 +449,13 @@
      "t2": 1.4726,
      "rr": 1.51,
      "method": "pinned",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 1.41,
+     "last_date": "2026-12-24",
+     "last_pct": 3.68
     },
     {
      "sym": "UNIP",
@@ -465,13 +465,13 @@
      "t2": 0.3284,
      "rr": 1.53,
      "method": "course",
-     "outcome": "nodata",
+     "outcome": "open",
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": null,
-     "last_date": null,
-     "last_pct": null
+     "last_close": 0.31,
+     "last_date": "2026-12-24",
+     "last_pct": 3.33
     }
    ]
   },
@@ -483,10 +483,26 @@
     "target": 0,
     "stop": 0,
     "both": 0,
-    "open": 10,
+    "open": 12,
     "nodata": 0
    },
    "ideas": [
+    {
+     "sym": "AFDI",
+     "entry": 48.1,
+     "stop": 45.4645,
+     "t1": 54.6155,
+     "t2": null,
+     "rr": 2.47,
+     "method": "course",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 47.77,
+     "last_date": "2026-12-24",
+     "last_pct": -0.69
+    },
     {
      "sym": "ETEL",
      "entry": 142.5,
@@ -568,12 +584,28 @@
      "last_pct": 1.62
     },
     {
+     "sym": "MHOT",
+     "entry": 15.46,
+     "stop": 15.3346,
+     "t1": 15.6713,
+     "t2": 16.3081,
+     "rr": 1.69,
+     "method": "course",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 15.27,
+     "last_date": "2026-12-24",
+     "last_pct": -1.23
+    },
+    {
      "sym": "PRMH",
-     "entry": 2.02,
+     "entry": 2.04,
      "stop": 1.988,
      "t1": 2.1393,
      "t2": 2.388,
-     "rr": 3.73,
+     "rr": 1.91,
      "method": "course",
      "outcome": "open",
      "outcome_date": null,
@@ -581,7 +613,7 @@
      "pct": null,
      "last_close": 2.02,
      "last_date": "2026-12-24",
-     "last_pct": 0.0
+     "last_pct": -0.98
     },
     {
      "sym": "SIPC",
