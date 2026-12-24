@@ -218,7 +218,7 @@ def cards(root, out):
         c = cst.get(sym) or {}
         turn = c.get('turn20')
         if isinstance(turn, (int, float)) and not isinstance(turn, bool) and turn < MIN_TURN:
-            res[sym] = {'ok': False, 'state': 'wait', 'why': 'السيولة ضعيفة — مستني دخول أوضح'}
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'السيولة ضعيفة'}
             continue
         atr = atr_pct_of(out, sym)
         if bad or not isinstance(atr, (int, float)) or atr <= 0:
@@ -226,7 +226,7 @@ def cards(root, out):
             hi = (prices.get(sym) or {}).get('high')
             lo = (prices.get(sym) or {}).get('low')
             if not isinstance(hi, (int, float)) or not isinstance(lo, (int, float)) or hi <= lo or lo <= 0:
-                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة — مستني كسر واضح'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة'}
                 continue
             e = float(px)
             rng = float(hi) - float(lo)
@@ -234,7 +234,7 @@ def cards(root, out):
             t1 = e + 2 * rng
             t2 = e + 3 * rng
             if not (s_ < e < t1):
-                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة — مستني كسر واضح'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة'}
                 continue
             res[sym] = {'e': round(e, 4), 's': round(s_, 4), 't1': round(t1, 4),
                         't2': round(t2, 4), 'rr': round((t1 - e) / (e - s_), 2),
