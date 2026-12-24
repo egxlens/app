@@ -210,7 +210,7 @@ def cards(root, out):
     for sym in syms:
         px = (prices.get(sym) or {}).get('closePrice')
         if not isinstance(px, (int, float)) or isinstance(px, bool) or px <= 0:
-            res[sym] = {'ok': False, 'why': 'مفيش سعر إغلاق للسهم'}
+            res[sym] = {'ok': False, 'state': 'nodata', 'why': 'مفيش سعر إغلاق للسهم'}
             continue
         rows = bars.get(sym) or []
         bad = 'تاريخ السهم مش سليم' if sym in KNOWN_BAD else (
@@ -218,7 +218,7 @@ def cards(root, out):
         c = cst.get(sym) or {}
         turn = c.get('turn20')
         if isinstance(turn, (int, float)) and not isinstance(turn, bool) and turn < MIN_TURN:
-            res[sym] = {'ok': False, 'why': 'سيولة السهم ضعيفة — مش كفاية لخطة'}
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'السيولة ضعيفة — مستني دخول أوضح'}
             continue
         atr = atr_pct_of(out, sym)
         if bad or not isinstance(atr, (int, float)) or atr <= 0:
@@ -226,7 +226,7 @@ def cards(root, out):
             hi = (prices.get(sym) or {}).get('high')
             lo = (prices.get(sym) or {}).get('low')
             if not isinstance(hi, (int, float)) or not isinstance(lo, (int, float)) or hi <= lo or lo <= 0:
-                res[sym] = {'ok': False, 'why': 'مفيش مدى جلسة يحمل خطة'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة — مستني كسر واضح'}
                 continue
             e = float(px)
             rng = float(hi) - float(lo)
@@ -234,7 +234,7 @@ def cards(root, out):
             t1 = e + 2 * rng
             t2 = e + 3 * rng
             if not (s_ < e < t1):
-                res[sym] = {'ok': False, 'why': 'مفيش مدى جلسة يحمل خطة'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة — مستني كسر واضح'}
                 continue
             res[sym] = {'e': round(e, 4), 's': round(s_, 4), 't1': round(t1, 4),
                         't2': round(t2, 4), 'rr': round((t1 - e) / (e - s_), 2),

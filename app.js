@@ -2217,7 +2217,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(old&&old.getAttribute('data-k')===key) return;
       var html;
       if(!row||!row.ok){
-        html='<span class="none">\u0645\u0641\u064a\u0634 \u062e\u0637\u0629 \u0635\u0627\u0644\u062d\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062f\u0649 \u062f\u0647</span>';
+        var _cw='';
+        try{ var _cc3=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null;
+          if(_cc3&&_cc3.state==='wait'){ _cw='<span class="none">\u0645\u0633\u062A\u0646\u064A \u062F\u062E\u0648\u0644'+(_cc3.why?' \u2014 '+_cc3.why:'')+'</span>'; }
+          else if(_cc3&&_cc3.state==='nodata'){ _cw='<span class="none">\u0628\u064A\u0627\u0646\u0627\u062A \u0642\u0644\u064A\u0644\u0629 \u2014 \u0645\u0641\u064A\u0634 \u0633\u0639\u0631 \u0644\u0644\u0633\u0647\u0645</span>'; }
+        }catch(e){}
+        html=_cw||'<span class="none">\u0645\u0641\u064a\u0634 \u062e\u0637\u0629 \u0635\u0627\u0644\u062d\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062f\u0649 \u062f\u0647</span>';
       }else{
         var _ct2=null;
         try{ var _cc=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null; if(sel==='spec'&&_cc&&_cc.ok&&_cc.t2!=null&&isFinite(Number(_cc.t2))&&Number(_cc.t2)>Number(row.t)) _ct2=Number(_cc.t2); }catch(e){}
@@ -2588,7 +2593,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
 
 
-  var mkRows=null, mkSt={}, mkStates={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
+  var mkRows=null, mkSt={}, mkStates={}, mkCards={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
   function renderMk(){
     if(!mkRows||!mkBox) return;
@@ -2601,6 +2606,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
       var tstate=mkStates[r.s]||null, bTxt='بيانات قليلة', bCls='nu', wTxt='';
+      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':((_mc.state==='wait')?'مستني دخول':'خطة جاهزة'); } }
       if(tstate&&tstate.st==='up'){ bTxt='إيجابي · '+(tstate.why||'صاعد'); bCls='up'; }
       else if(tstate&&tstate.st==='dn'){ bTxt='سلبي · '+(tstate.why||'ترند هابط'); bCls='dn'; }
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
@@ -2626,6 +2632,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     fetch('snap.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       var p=d.EGX_SNAPSHOT_PRICES||{}; var arr=[];
       mkSt=(d.STATES&&d.STATES.s)||{};
+      mkCards=(d.CARDS)||{};
       fetch('states.json?t='+Date.now(),{cache:'no-store'}).then(function(x){return x.json()}).then(function(x){ mkStates=(x&&x.s)||{}; renderMk(); }).catch(function(){});
       Object.keys(p).forEach(function(sym){
         if(/_r\d+$/i.test(sym)) return;
@@ -2768,6 +2775,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     var w=(t.w===20)?'<i class="egx-cstw">متوسط ٢٠ جلسة</i>':'';
     if(t.st==='up') return '<span class="egx-cst up">إيجابي · '+(t.why||'صاعد')+'</span>'+w;
     if(t.st==='dn') return '<span class="egx-cst dn">سلبي · '+(t.why||'ترند هابط')+'</span>'+w;
+    var _cd=null; try{ _cd=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[sym])||null; }catch(e){}
+    if(_cd&&_cd.state!=='nodata') return '<span class="egx-cst nu">'+((_cd.state==='wait')?'مستني دخول':'خطة جاهزة')+'</span>'+w;
     return '<span class="egx-cst nu">بيانات قليلة</span>';
   }
   // A stock whose 14-day average range is above 3.5% of its price is a dangerous
