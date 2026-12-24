@@ -636,6 +636,16 @@ try:
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
 
+# Sector history: one compact row per sector per session, written down every build so
+# the history accumulates (Ahmed, 24 Dec). Best effort: never blocks the snapshot.
+try:
+    import subprocess as _sp3
+    _r3 = _sp3.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_sector_hist.py'), sys.argv[1]],
+                   env=_env, timeout=90, check=False, capture_output=True)
+    print((_r3.stdout or b'').decode('utf8', 'replace').strip()[:200])
+except BaseException as _e:
+    print('sector_hist skipped:', repr(_e)[:160])
+
 # Market-reading banner file: the index level of this session and, once 50 sessions
 # have been recorded, the 50-session average. Best effort: never blocks the snapshot.
 try:
