@@ -2216,9 +2216,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(!row||!row.ok){
         html='<span class="none">\u0645\u0641\u064a\u0634 \u062e\u0637\u0629 \u0635\u0627\u0644\u062d\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062f\u0649 \u062f\u0647</span>';
       }else{
+        var _ct2=null;
+        try{ var _cc=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null; if(sel==='spec'&&_cc&&_cc.ok&&_cc.t2!=null&&isFinite(Number(_cc.t2))&&Number(_cc.t2)>Number(row.t)) _ct2=Number(_cc.t2); }catch(e){}
         html='<span class="hzl">'+HZ_LBL[sel]+'</span>'+
              '<span>\u062f\u062e\u0648\u0644 <b>'+hzNum(row.e)+'</b></span>'+
-             '<span>\u0647\u062f\u0641 <b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,row.e)+'\u2069</em></span>'+
+             '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,row.e)+'\u2069</em></span>'+
+             (_ct2!=null?'<span>\u0647\u062f\u0641 2 <b>'+hzNum(_ct2)+'</b> <em>\u2066'+hzPct(_ct2,row.e)+'\u2069</em></span>':'')+
              '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,row.e)+'\u2069</em></span>';
       }
       var el=old;
