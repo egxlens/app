@@ -84,9 +84,11 @@ def build(root, states):
             # the short horizon is the card itself: same numbers, no second set
             risk = float(e) - float(s0)
             rr = (float(t0) - float(e)) / risk if risk > 0 else 0
+            # الكارت هو المصدر الوحيد: المضاربة بتاخد أرقام الكارت زي ما هي،
+            # ومفيش شرط 1.5R على الصفحة (اتشال بقرار المالك)
             row['spec'] = {'e': round(float(e), 4), 't': round(float(t0), 4),
                            's': round(float(s0), 4), 'r': round(rr, 2),
-                           'ok': bool(rr >= MIN_RR)}
+                           'ok': True}
         rows = rows_of(root, sym)
         if rows and e is not None and s0 is not None and t0 is not None:
             e = float(e)
