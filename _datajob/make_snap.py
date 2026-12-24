@@ -287,6 +287,25 @@ try:  # entry zones written by the scan next to sniper.ts; kept only when they b
         if isinstance(_z.get('t'), dict) and len(_z['t']) >= 30: out['TREND'] = {'date': _z['date'], 't': _z['t']}
 except Exception as _e: print('zones skipped:', _e)
 
+try:  # a zone that is not in the same price space as the session close is a broken row (ORAS 23 Dec: 71.05 vs 710.01)
+    _zz = (out.get('ZONES') or {}).get('z') or {}
+    _pxz = out.get('EGX_SNAPSHOT_PRICES') or {}
+    _zdr = []
+    for _s2 in list(_zz.keys()):
+        _v2 = _zz.get(_s2); _p2 = (_pxz.get(_s2) or {}).get('closePrice')
+        if not isinstance(_v2, (list, tuple)) or len(_v2) < 3 or not _p2:
+            continue
+        try:
+            _l2, _h2 = float(_v2[0]), float(_v2[1])
+        except Exception:
+            _zz.pop(_s2, None); _zdr.append(_s2); continue
+        if _l2 <= 0 or _h2 <= 0 or _l2 >= _h2 or _l2 < _p2 * 0.5 or _l2 > _p2 * 1.2:
+            _zz.pop(_s2, None); _zdr.append(_s2)
+    if _zdr:
+        print('zones dropped as implausible against the close:', _zdr)
+except Exception as _e:
+    print('zone sanity skipped:', _e)
+
 try:  # imported history: the same zone rule on a series the app has no bars for
     import ext_hist as _eh
     _ex = _eh.load()
