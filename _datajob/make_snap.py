@@ -596,6 +596,16 @@ try:
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
 
+# Market-reading banner file: the index level of this session and, once 50 sessions
+# have been recorded, the 50-session average. Best effort: never blocks the snapshot.
+try:
+    import subprocess as _sp2, os as _os2
+    _rc2 = _sp2.run([sys.executable, _os2.path.join(_os2.path.dirname(_os2.path.abspath(__file__)), 'make_engine.py'),
+                     str(out.get('SNIPER_LAST_DATE') or '')], capture_output=True, text=True, timeout=60)
+    print((_rc2.stdout or _rc2.stderr or '').strip()[:160])
+except BaseException as _e:
+    print('engine skipped:', repr(_e)[:160])
+
 # Session archive (Ahmed, 22 Dec 18:03): every session keeps its own copy of the files it
 # published, and only the newest 7 sessions are kept. The live files stay on the same paths.
 try:
