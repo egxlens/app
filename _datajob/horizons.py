@@ -27,6 +27,8 @@ MIN_RR = 1.5
 ATR_MULT = 1.0
 MIN_ATR_RISK = 0.5   # risk must also be at least half an ATR: a stop inside noise is hit by the first candle
 MIN_TURN = 250000.0  # average daily traded value under this (EGP) cannot carry a plan
+MAX_T1_PCT = 0.15    # target 1 never sits more than 15% above the entry (Ahmed, 24 Dec)
+MAX_RR = 6.0         # a card above this reward/risk falls back to a nearer target (Ahmed, 24 Dec)
 DEFAULT_ATR_PCT = 2.5
 
 
@@ -243,8 +245,15 @@ def cards(root, out):
             e = float(px)
             rng = float(hi) - float(lo)
             s_ = float(lo) * (1 - STOP_BUFFER)
-            t1 = e + 2 * rng
-            t2 = e + 3 * rng
+            t1 = e + min(2 * rng, MAX_T1_PCT * e)
+            t2 = e + min(3 * rng, 0.22 * e)
+            if t2 <= t1:
+                t2 = t1 + rng
+            _rk = e - s_
+            if _rk > 0 and (t1 - e) / _rk > MAX_RR:
+                t1 = e + min(MAX_T1_PCT * e, MAX_RR * _rk)
+                if t2 <= t1:
+                    t2 = t1 + rng
             if not (s_ < e < t1):
                 res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة'}
                 continue
@@ -275,13 +284,28 @@ def cards(root, out):
             s0 = sup if (isinstance(sup, (int, float)) and 0 < sup < e) else e - 0.5 * step
         risk = min(max(e - float(s0), 0.5 * step), step)
         s = e - risk
-        if not isinstance(t10, (int, float)) or isinstance(t10, bool) or t10 <= e:
-            t10 = lvl_res if (isinstance(lvl_res, (int, float)) and lvl_res > e) else e + step
-        t1 = e + max(float(t10) - e, step)
-        if not isinstance(t20, (int, float)) or isinstance(t20, bool) or float(t20) <= t1:
-            t2 = e + 2 * step
+        # target 1 stays inside a band (Ahmed, 24 Dec): at least one ATR above the entry,
+        # at most two ATR or 15% whichever is nearer. A resistance further out does not
+        # stretch target 1 - it becomes target 2, and target 1 sits at the top of the band.
+        lo_t = e + step
+        hi_t = e + min(2 * step, MAX_T1_PCT * e)
+        cand = None
+        if isinstance(t10, (int, float)) and not isinstance(t10, bool) and t10 > e:
+            cand = float(t10)
+        elif isinstance(lvl_res, (int, float)) and lvl_res > e:
+            cand = float(lvl_res)
+        if cand is not None and cand <= hi_t:
+            t1 = max(cand, lo_t)
         else:
-            t2 = float(t20)
+            t1 = hi_t
+        if (t1 - e) / (e - s) > MAX_RR:
+            t1 = min(hi_t, max(lo_t, e + MAX_RR * (e - s)))
+        t2c = None
+        if isinstance(t20, (int, float)) and not isinstance(t20, bool) and float(t20) > t1:
+            t2c = float(t20)
+        elif cand is not None and cand > t1:
+            t2c = cand
+        t2 = t2c if t2c is not None else e + 2 * step
         rr = (t1 - e) / (e - s)
         res[sym] = {'e': round(e, 4), 's': round(s, 4), 't1': round(t1, 4),
                     't2': round(t2, 4), 'rr': round(rr, 2), 'ok': True, 'why': '',

@@ -380,6 +380,42 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
 # 4. stock-page plans
 # --------------------------------------------------------------------------
 
+def check_cards_targets(snap, p):
+    """Target 1 band and the reward/risk cap on the published cards (Ahmed, 24 Dec):
+    target 1 sits between one ATR and two ATR (or 15%, whichever is nearer) above the
+    entry, and no card carries a reward/risk above the cap."""
+    cards = snap.get('CARDS') or {}
+    cst = (snap.get('CSTATES') or {}).get('s') or {}
+    MAX_T1_PCT, MAX_RR = 0.15, 6.0
+    for sym, c in cards.items():
+        if not isinstance(c, dict) or not c.get('ok'):
+            continue
+        e, s, t1 = c.get('e'), c.get('s'), c.get('t1')
+        if not all(_num(x) for x in (e, s, t1)) or not (s < e < t1):
+            continue
+        p.tick()
+        risk = e - s
+        rr = (t1 - e) / risk if risk > 0 else None
+        if rr is not None and rr > MAX_RR + 0.02:
+            p.add('cards', sym + '.rr', 'reward/risk %.2f is above the cap %.1f' % (rr, MAX_RR))
+        if c.get('basis') == 'range':
+            if t1 > e * (1 + MAX_T1_PCT) * 1.0005:
+                p.add('cards', sym + '.t1', 'target1 %s is more than 15%% above the entry %s' % (t1, e))
+            continue
+        atr = (cst.get(sym) or {}).get('atr')
+        if not _num(atr) or atr <= 0:
+            continue
+        step = atr / 100.0 * e
+        hi = e + min(2 * step, MAX_T1_PCT * e)
+        lo = e + step
+        if t1 > hi * 1.002 + 1e-9:
+            p.add('cards', sym + '.t1', 'target1 %s is beyond the band (entry %s, atr %s%%, max %s)'
+                  % (t1, e, atr, round(hi, 4)))
+        if t1 < lo * 0.998 - 1e-9:
+            p.add('cards', sym + '.t1', 'target1 %s is closer than one ATR above the entry %s'
+                  % (t1, e))
+
+
 def check_plans(snap, p):
     plans = (snap.get('PLANS') or {}).get('plans') or {}
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
@@ -781,6 +817,7 @@ def run(root, opts):
         check_breadth_rows(arts['snap'], session, p)
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
+        check_cards_targets(arts['snap'], p)
         check_drop(arts['drop'], feed, p, feed_write)
         check_livlog(arts['livlog'], feed, session, p)
     return p, session
