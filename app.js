@@ -2226,11 +2226,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           if(_px>0&&isFinite(_px)){ var _bl=row.e*0.995,_bh=row.e*1.02,_pl=(_bl/_px-1)*100,_ph=(_bh/_px-1)*100;
             _band='<span>\u0646\u0637\u0627\u0642 \u0627\u0644\u062F\u062E\u0648\u0644 <b>\u2066'+(_pl>=0?'+':'')+_pl.toFixed(1)+'\u066A / '+(_ph>=0?'+':'')+_ph.toFixed(1)+'\u066A\u2069</b> <em>\u2066'+hzNum(_bl)+' \u2013 '+hzNum(_bh)+'\u2069</em></span>';
           } }catch(e){}
+        var _bp=(typeof _px!=='undefined'&&_px>0&&isFinite(_px))?_px:row.e;
         html='<span class="hzl">'+HZ_LBL[sel]+'</span>'+
              '<span>\u062f\u062e\u0648\u0644 <b>'+hzNum(row.e)+'</b></span>'+_band+
-             '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,row.e)+'\u2069</em></span>'+
-             (_ct2!=null?'<span>\u0647\u062f\u0641 2 <b>'+hzNum(_ct2)+'</b> <em>\u2066'+hzPct(_ct2,row.e)+'\u2069</em></span>':'')+
-             '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,row.e)+'\u2069</em></span>';
+             '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,_bp)+'\u2069</em></span>'+
+             (_ct2!=null?'<span>\u0647\u062f\u0641 2 <b>'+hzNum(_ct2)+'</b> <em>\u2066'+hzPct(_ct2,_bp)+'\u2069</em></span>':'')+
+             '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,_bp)+'\u2069</em></span>';
       }
       var el=old;
       if(!el){ el=document.createElement('div'); el.id='egx-hzplan'; }
