@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.196';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.197';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.196"></script>
+<script defer src="app.js?v=4.7.197"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -222,7 +222,7 @@ function sheet(g){
 function go(){
   var t=dstr(); if(HIDE&&t>=HIDE)return;
   fetch('/app/drop.json?g='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    var g=j&&j.gift; if(!g||!g.sym||!g.date)return;
+    var g=j&&j.gift; if(!g||!g.date||!(g.sym||(g.items&&g.items.length)))return;
     if(!gok(g)){paintNone();return;}
     if(t<g.date)return; if(g.hideFrom&&t>=g.hideFrom)return;
     paint(g);
