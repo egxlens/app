@@ -27,8 +27,9 @@ MIN_RR = 1.5
 ATR_MULT = 1.0
 MIN_ATR_RISK = 0.5   # risk must also be at least half an ATR: a stop inside noise is hit by the first candle
 MIN_TURN = 250000.0  # average daily traded value under this (EGP) cannot carry a plan
-MAX_T1_PCT = 0.15    # target 1 never sits more than 15% above the entry (Ahmed, 24 Dec)
-MAX_RR = 6.0         # a card above this reward/risk falls back to a nearer target (Ahmed, 24 Dec)
+MIN_T1_GAP = 0.01    # target 1 must sit at least 1% over the entry
+MAX_T1_PCT = 0.15    # only for the no-history card: 15% over the entry
+MAX_RR = 6.0         # reported, never used to move a target (Ahmed, 24 Dec)
 DEFAULT_ATR_PCT = 2.5
 
 
@@ -284,32 +285,36 @@ def cards(root, out):
             s0 = sup if (isinstance(sup, (int, float)) and 0 < sup < e) else e - 0.5 * step
         risk = min(max(e - float(s0), 0.5 * step), step)
         s = e - risk
-        # target 1 stays inside a band (Ahmed, 24 Dec): at least one ATR above the entry,
-        # at most two ATR or 15% whichever is nearer. A resistance further out does not
-        # stretch target 1 - it becomes target 2, and target 1 sits at the top of the band.
-        lo_t = e + step
-        hi_t = e + min(2 * step, MAX_T1_PCT * e)
-        cand = None
-        if isinstance(t10, (int, float)) and not isinstance(t10, bool) and t10 > e:
-            cand = float(t10)
-        elif isinstance(lvl_res, (int, float)) and lvl_res > e:
-            cand = float(lvl_res)
-        if cand is not None and cand <= hi_t:
-            t1 = max(cand, lo_t)
-        else:
-            t1 = hi_t
-        if (t1 - e) / (e - s) > MAX_RR:
-            t1 = min(hi_t, max(lo_t, e + MAX_RR * (e - s)))
-        t2c = None
-        if isinstance(t20, (int, float)) and not isinstance(t20, bool) and float(t20) > t1:
-            t2c = float(t20)
-        elif cand is not None and cand > t1:
-            t2c = cand
-        t2 = t2c if t2c is not None else e + 2 * step
+        # targets are the resistance ladder and nothing else (Ahmed, 24 Dec): the first
+        # resistance over the entry minus a small margin, then the next, then the next.
+        # The ATR sizes the stop only - it never invents a target.
+        ladder = []
+        try:
+            for _lv in cp.resistances(rows, len(rows) - 1):
+                if isinstance(_lv, (int, float)) and _lv * (1 - SELL_BEFORE) > e * (1 + MIN_T1_GAP):
+                    _p = _lv * (1 - SELL_BEFORE)
+                    if not ladder or _p > ladder[-1] * 1.001:
+                        ladder.append(_p)
+        except Exception:
+            ladder = []
+        if not ladder:
+            for _c in (t10, lvl_res, t20):
+                if isinstance(_c, (int, float)) and not isinstance(_c, bool) and _c * (1 - SELL_BEFORE) > e * (1 + MIN_T1_GAP):
+                    ladder.append(float(_c) * (1 - SELL_BEFORE))
+                    break
+        if not ladder:
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش مقاومة واضحة فوق السعر'}
+            continue
+        t1 = ladder[0]
+        t2 = ladder[1] if len(ladder) > 1 else None
+        t3 = ladder[2] if len(ladder) > 2 else None
         rr = (t1 - e) / (e - s)
-        res[sym] = {'e': round(e, 4), 's': round(s, 4), 't1': round(t1, 4),
-                    't2': round(t2, 4), 'rr': round(rr, 2), 'ok': True, 'why': '',
-                    'src': src}
+        _row = {'e': round(e, 4), 's': round(s, 4), 't1': round(t1, 4),
+                't2': round(t2, 4) if t2 is not None else None, 'rr': round(rr, 2),
+                'ok': True, 'why': '', 'src': src}
+        if t3 is not None:
+            _row['t3'] = round(t3, 4)
+        res[sym] = _row
     return res
 
 
@@ -346,9 +351,11 @@ def apply(out, root):
             if not (risk > 0 and gap >= risk):
                 bad_gate.append(s)
             continue
+        # the ATR sizes the stop only (Ahmed, 24 Dec): the target is the resistance
+        # ladder, so it only has to clear the entry and stay above the stop
         step = atr_pct_of(out, s) / 100.0 * float(e)
         tol = max(1e-4, step * 1e-3)
-        if risk < 0.5 * step - tol or risk > step + tol or gap < step - tol or t1 <= st_:
+        if risk < 0.5 * step - tol or risk > step + tol or gap <= float(e) * 0.01 or t1 <= st_:
             bad_gate.append(s)
     if bad_gate:
         raise RuntimeError('cards outside the ATR frame: ' + ','.join(sorted(bad_gate)))

@@ -380,40 +380,55 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
 # 4. stock-page plans
 # --------------------------------------------------------------------------
 
-def check_cards_targets(snap, p):
-    """Target 1 band and the reward/risk cap on the published cards (Ahmed, 24 Dec):
-    target 1 sits between one ATR and two ATR (or 15%, whichever is nearer) above the
-    entry, and no card carries a reward/risk above the cap."""
+def check_cards_targets(snap, p, root):
+    """Targets are the resistance ladder (Ahmed, 24 Dec): target 1 is the first resistance
+    over the entry minus the small margin, target 2 the next one. The ATR sizes the stop
+    only, so a target that does not come from a level fails here."""
     cards = snap.get('CARDS') or {}
-    cst = (snap.get('CSTATES') or {}).get('s') or {}
-    MAX_T1_PCT, MAX_RR = 0.15, 6.0
+    if not cards:
+        return
+    try:
+        import course_plan as _cp
+    except Exception as e:
+        p.add('cards', 'bars', 'cannot read the bars for the target check: %s' % e)
+        return
+    bars = {}
+    try:
+        bars = _cp.load(root)
+    except Exception:
+        bars = {}
+    if not bars:  # the gate can run inside a scratch copy: read the repo's own bars
+        try:
+            bars = _cp.load(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        except Exception as e:
+            p.add('cards', 'bars', 'cannot read the bars for the target check: %s' % e)
+            return
     for sym, c in cards.items():
         if not isinstance(c, dict) or not c.get('ok'):
+            continue
+        if c.get('basis') == 'range':
             continue
         e, s, t1 = c.get('e'), c.get('s'), c.get('t1')
         if not all(_num(x) for x in (e, s, t1)) or not (s < e < t1):
             continue
         p.tick()
-        risk = e - s
-        rr = (t1 - e) / risk if risk > 0 else None
-        if rr is not None and rr > MAX_RR + 0.02:
-            p.add('cards', sym + '.rr', 'reward/risk %.2f is above the cap %.1f' % (rr, MAX_RR))
-        if c.get('basis') == 'range':
-            if t1 > e * (1 + MAX_T1_PCT) * 1.0005:
-                p.add('cards', sym + '.t1', 'target1 %s is more than 15%% above the entry %s' % (t1, e))
+        rows = bars.get(sym) or []
+        if not rows:
             continue
-        atr = (cst.get(sym) or {}).get('atr')
-        if not _num(atr) or atr <= 0:
+        ladder = []
+        for lv in _cp.resistances(rows, len(rows) - 1):
+            pr = lv * (1 - 0.005)
+            if pr > e * 1.01 and (not ladder or pr > ladder[-1] * 1.001):
+                ladder.append(pr)
+        if not ladder:
+            p.add('cards', sym + '.t1', 'no resistance over the entry %s in the bars' % e)
             continue
-        step = atr / 100.0 * e
-        hi = e + min(2 * step, MAX_T1_PCT * e)
-        lo = e + step
-        if t1 > hi * 1.002 + 1e-9:
-            p.add('cards', sym + '.t1', 'target1 %s is beyond the band (entry %s, atr %s%%, max %s)'
-                  % (t1, e, atr, round(hi, 4)))
-        if t1 < lo * 0.998 - 1e-9:
-            p.add('cards', sym + '.t1', 'target1 %s is closer than one ATR above the entry %s'
-                  % (t1, e))
+        if not close_enough(t1, ladder[0], 0.0005, 0.002):
+            p.add('cards', sym + '.t1', 'target1 %s is not the first resistance over the entry (%s)'
+                  % (t1, round(ladder[0], 4)))
+        t2 = c.get('t2')
+        if t2 is not None and _num(t2) and t2 <= t1:
+            p.add('cards', sym + '.t2', 'target2 %s is not above target1 %s' % (t2, t1))
 
 
 def check_plans(snap, p):
@@ -817,7 +832,7 @@ def run(root, opts):
         check_breadth_rows(arts['snap'], session, p)
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
-        check_cards_targets(arts['snap'], p)
+        check_cards_targets(arts['snap'], p, root)
         check_drop(arts['drop'], feed, p, feed_write)
         check_livlog(arts['livlog'], feed, session, p)
     return p, session

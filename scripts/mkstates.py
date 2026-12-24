@@ -64,7 +64,7 @@ def atr_pct(v, n=14):
     px = v[-1][4]
     return round(sum(trs) / len(trs) / px * 100, 2) if px else None
 
-def swings(v, w=3):
+def swings(v, w=2):
     hs, ls = [], []
     for i in range(w, len(v) - w):
         seg = v[i - w:i + w + 1]
