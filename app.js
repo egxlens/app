@@ -2226,6 +2226,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       }else{
         var _ct2=null;
         try{ var _cc=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null; if(sel==='spec'&&_cc&&_cc.ok&&_cc.t2!=null&&isFinite(Number(_cc.t2))&&Number(_cc.t2)>Number(row.t)) _ct2=Number(_cc.t2); }catch(e){}
+        var _ct3=null;
+        try{ var _c3=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[v.sym])||null; if(sel==='spec'&&_c3&&_c3.ok&&_c3.t3!=null&&isFinite(Number(_c3.t3))&&Number(_c3.t3)>(_ct2!=null?_ct2:Number(row.t))) _ct3=Number(_c3.t3); }catch(e){}
         var _band='';
         try{ var _pr=(SNAPD&&SNAPD.EGX_SNAPSHOT_PRICES&&SNAPD.EGX_SNAPSHOT_PRICES[v.sym])||null; var _px=_pr?Number(_pr.closePrice):null;
           if(_px>0&&isFinite(_px)){ var _bl=row.e*0.995,_bh=row.e*1.02,_pl=(_bl/_px-1)*100,_ph=(_bh/_px-1)*100;
@@ -2240,6 +2242,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
              '<span>\u062f\u062e\u0648\u0644 <b>'+hzNum(row.e)+'</b></span>'+_band+_cb+
              '<span>'+(_ct2!=null?'\u0647\u062f\u0641 1 ':'\u0647\u062f\u0641 ')+'<b>'+hzNum(row.t)+'</b> <em>\u2066'+hzPct(row.t,_bp)+_sfx+'\u2069</em></span>'+
              (_ct2!=null?'<span>\u0647\u062f\u0641 2 <b>'+hzNum(_ct2)+'</b> <em>\u2066'+hzPct(_ct2,_bp)+_sfx+'\u2069</em></span>':'')+
+             (_ct3!=null?'<span>\u0647\u062f\u0641 3 <b>'+hzNum(_ct3)+'</b> <em>\u2066'+hzPct(_ct3,_bp)+_sfx+'\u2069</em></span>':'')+
              '<span>\u0648\u0642\u0641 <b>'+hzNum(row.s)+'</b> <em>\u2066'+hzPct(row.s,_bp)+_sfx+'\u2069</em></span>';
       }
       var el=old;
