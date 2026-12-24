@@ -182,6 +182,8 @@ def cards(root, out):
             res[sym] = {'ok': False, 'why': bad}
             continue
         plan, why = cp.build_named(rows, sym)
+        if plan and not (float(plan['t1']) > float(plan['entry'])):
+            plan, why = None, 'الهدف الأول عند الدخول أو تحته'
         if not plan:
             w = 'مفيش دعم واضح تحت السعر' if 'دعم' in (why or '') else (
                 'مفيش مقاومة واضحة فوق السعر' if 'مقاومة' in (why or '') else 'مفيش خطة صالحة')
@@ -204,6 +206,10 @@ def apply(out, root):
             states_like[sym] = {'entry': c['e'], 'stop': c['s'], 'target': c['t1'], 't2': c.get('t2'),
                                 'rr': c.get('rr')}
     out['HORIZONS'] = build(root, states_like)
+    bad_t1 = [s for s, c in out['CARDS'].items()
+              if c.get('ok') and not (float(c.get('t1') or 0) > float(c.get('e') or 0))]
+    if bad_t1:
+        raise RuntimeError('cards with target <= entry: ' + ','.join(sorted(bad_t1)))
     stat = {'cards': sum(1 for c in out['CARDS'].values() if c.get('ok')),
             'no_plan': sum(1 for c in out['CARDS'].values() if not c.get('ok'))}
     stat.update({k: sum(1 for v in out['HORIZONS'].values() if (v.get(k) or {}).get('ok'))

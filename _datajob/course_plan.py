@@ -13,6 +13,8 @@ MERGE = 0.012
 SELL_BEFORE = 0.005
 STOP_BUFFER = 0.001
 MIN_RR = 1.5
+# هدف أول لازم يبعد عن الدخول 1% على الأقل — أقل من كده يبقى الدخول هو الهدف
+MIN_T1_GAP = 0.01
 BREAK_LOOKBACK = 6
 MIN_SESSIONS = 20      # shortest window a plan may be built on
 ZONE_WIDTH = 0.02      # entry zone: from the support up to +2%
@@ -264,10 +266,14 @@ def build_named(rows, sym=None):
         return None, 'مفيش دعم تحت الدخول'
     stop = sup['l'] * (1 - STOP_BUFFER)
     risk = entry - stop
-    up = [r for r in res if r > entry]
+    # هدف أول لازم يعدّي الدخول بعد خصم البيع — مقاومة على بعد أقل من 0.5% من
+    # الدخول بتطلع هدف تحت الدخول، والكارت ده مرفوض (قاعدة أحمد: الدخول = الهدف مرفوض)
+    up = [r for r in res if r * (1 - SELL_BEFORE) >= entry * (1 + MIN_T1_GAP)]
     if not up:
-        return None, 'مفيش مقاومة فوق الدخول'
+        return None, 'أقرب مقاومة عند الدخول — مفيش هدف فوق الدخول'
     t1 = up[0] * (1 - SELL_BEFORE)
+    if t1 < entry * (1 + MIN_T1_GAP):
+        return None, 'الهدف الأول عند الدخول أو تحته'
     t2 = up[1] * (1 - SELL_BEFORE) if len(up) > 1 else None
     rr = (t1 - entry) / risk if risk > 0 else 0
     why = ''
