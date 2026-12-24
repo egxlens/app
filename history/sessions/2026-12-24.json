@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "date": "2026-12-24",
+ "published_at": 1798121733,
+ "source": "sniper",
+ "ideas": [
+  {
+   "sym": "ETEL",
+   "entry": 142.5,
+   "stop": 133.966,
+   "t1": 146.265,
+   "t2": 148.056,
+   "rr": 0.44,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "HRHO",
+   "entry": 25.08,
+   "stop": 24.18,
+   "t1": 27.96,
+   "t2": 32.12,
+   "rr": 3.2,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "IEEC",
+   "entry": 0.642,
+   "stop": 0.6214,
+   "t1": 0.7413,
+   "t2": 0.7652,
+   "rr": 4.81,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "INFI",
+   "entry": 142.0,
+   "stop": 130.4195,
+   "t1": 150.1455,
+   "t2": 177.3587,
+   "rr": 0.7,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "MBSC",
+   "entry": 309.98,
+   "stop": 295.2545,
+   "t1": 352.23,
+   "t2": 395.9105,
+   "rr": 2.87,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "PRMH",
+   "entry": 2.02,
+   "stop": 1.988,
+   "t1": 2.1393,
+   "t2": 2.388,
+   "rr": 3.73,
+   "method": "course",
+   "state": "ready"
+  },
+  {
+   "sym": "SIPC",
+   "entry": 4.26,
+   "stop": 4.1958,
+   "t1": 4.7163,
+   "t2": 5.7411,
+   "rr": 7.11,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "SVCE",
+   "entry": 8.35,
+   "stop": 7.962,
+   "t1": 8.7361,
+   "t2": 9.1043,
+   "rr": 1.0,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "UEGC",
+   "entry": 1.36,
+   "stop": 1.2987,
+   "t1": 1.4527,
+   "t2": 1.4726,
+   "rr": 1.51,
+   "method": "pinned",
+   "state": "ready"
+  },
+  {
+   "sym": "UNIP",
+   "entry": 0.3,
+   "stop": 0.2847,
+   "t1": 0.3234,
+   "t2": 0.3284,
+   "rr": 1.53,
+   "method": "course",
+   "state": "ready"
+  }
+ ]
+}
