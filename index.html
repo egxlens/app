@@ -275,7 +275,11 @@ function circle(cls,html,href,label){
 }
 function paint(){
   try{
-    var logo=document.querySelector('.egx-home-logo');
+    var cands=[].slice.call(document.querySelectorAll('.egx-home-logo')).filter(function(e){
+      var r=e.getBoundingClientRect(); return r.width>20&&r.height>20&&r.top>-40&&r.top<innerHeight;
+    });
+    cands.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (rb.width*rb.height)-(ra.width*ra.height);});
+    var logo=cands[0];
     if(!logo)return;
     if(document.getElementById('egx-head-row'))return;
     var parent=logo.parentNode; if(!parent)return;
@@ -284,9 +288,9 @@ function paint(){
     var left=circle('egx-head-app','<img src="icon-192.png" alt="" width="40" height="40" style="border-radius:50%">',null,'ديب مصر');
     var right=circle('egx-head-gold',walletSVG(),GOLD,'المحفظة الذهبية على تليجرام');
     parent.insertBefore(row,logo);
-    row.appendChild(left);
+    row.appendChild(right);   /* right side */
     row.appendChild(logo);
-    row.appendChild(right);
+    row.appendChild(left);    /* left side */
     logo.style.margin='0';
   }catch(e){}
 }
