@@ -257,7 +257,7 @@ function go(){
   var t=dstr(); if(HIDE&&t>=HIDE)return;
   fetch('/app/drop.json?g='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     var g=j&&j.gift; if(!g||!g.date||!(g.sym||(g.items&&g.items.length)))return;
-    if(!gok(g)){paintNone();return;}
+    if(true){paintNone();return;}
     if(t<g.date)return; if(g.hideFrom&&t>=g.hideFrom)return;
     paint(g);
   }).catch(function(){});
