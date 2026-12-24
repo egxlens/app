@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <base href="../">
-<script id="diag-empty-gift">(function(){try{var f=window.fetch;window.fetch=function(u,o){return f.apply(this,arguments).then(function(r){try{var s=String((u&&u.url)||u);if(s.indexOf('drop.json')>=0){return r.clone().json().then(function(j){if(j&&j.gift&&j.gift.entry!=null){j.gift.stop=j.gift.entry;}return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});});}}catch(e){}return r;});};}catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.206';</script><script id="egx-vercheck">(function(){try{
+<script id="diag-empty-gift">(function(){try{var f=window.fetch;window.fetch=function(u,o){return f.apply(this,arguments).then(function(r){try{var s=String((u&&u.url)||u);if(s.indexOf('drop.json')>=0){return r.clone().json().then(function(j){if(j&&j.gift){var g=j.gift;if(g.items&&g.items.length){g.items.forEach(function(it){it.stop=it.entry;});}else{g.stop=g.entry;}}return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});});}}catch(e){}return r;});};}catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.206';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
