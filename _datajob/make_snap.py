@@ -330,6 +330,43 @@ try:  # imported history: the same zone rule on a series the app has no bars for
 except Exception as _e:
     print('ext zones skipped:', _e)
 
+try:  # a zone the bars cannot reproduce is a stale row: recompute with the scan's own rule and drop it
+    _zo = out.get('ZONES') or {}
+    _zz = _zo.get('z') or {}
+    _ext_syms = set(_zo.get('ext') or [])
+    if _zz:
+        _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, _root)
+        import scan_sniper as _scan
+        import importlib.util as _iu3
+        _rows3 = (json.load(open(os.path.join(_root, 'bars.json'), encoding='utf-8')).get('bars') or {})
+        _drop3 = []
+        for _s3 in list(_zz.keys()):
+            if _s3 in _ext_syms:
+                continue
+            _b3 = _rows3.get(_s3)
+            if not _b3:
+                continue
+            try:
+                _ez3 = _scan.entry_zone(_b3)
+            except Exception:
+                continue
+            _bad = False
+            if not _ez3:
+                _bad = True
+            else:
+                for _i3 in (0, 1):
+                    _a3, _b3v = float(_ez3[_i3]), float(_zz[_s3][_i3])
+                    if abs(_a3 - _b3v) > max(0.0005, abs(_a3) * 0.0002):
+                        _bad = True
+            if _bad:
+                _zz.pop(_s3, None); _drop3.append(_s3)
+        if _drop3:
+            print('zones dropped, the bars do not reproduce them:', _drop3)
+except Exception as _e:
+    print('zone recompute skipped:', _e)
+
 def _agg(d):
     # per-symbol rows (value, shares, trades) of the previous session, so the app can compare the SAME stocks
     return {'date': d['SNIPER_LAST_DATE'], 'rows': {k: [round(v['value']), v['volume'], v['trades']] for k, v in d['EGX_SNAPSHOT_PRICES'].items() if (v.get('trades') or 0) > 0}}
@@ -494,7 +531,7 @@ try:
     _sp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'scripts', 'mkstates.py')
     _spec = _iu.spec_from_file_location('mkstates', _sp)
     _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
-    _cd, _cc = _mk.build()
+    _cd, _cc = _mk.build(prices=out.get('EGX_SNAPSHOT_PRICES'), session=str(out.get('SNIPER_LAST_DATE') or '')[:10])
     out['CSTATES'] = _cd
     print('cstates', _cc, 'total', len(_cd['s']))
 except BaseException as _e:
@@ -587,7 +624,10 @@ except BaseException as _e: print('learn_daily skipped:', repr(_e)[:200])
 # Re-add the alias last, after learn_daily (which rewrites the file), so it always survives.
 try:
     _d = json.load(open(sys.argv[1]))
-    if not _d.get('SNIPER_PICKS'):
+    # off by default (24 Dec): these are aliases of the cards, not analysis picks, so the publish
+    # gate cannot reproduce them from the source bars and rightly refuses them. The live file has
+    # carried an empty list since 16:18 and the gate passes without it.
+    if os.environ.get('EGX_PICKS_ALIAS') == '1' and not _d.get('SNIPER_PICKS'):
         sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
         from picks_from_cards import build_picks as _build_picks
         _d['SNIPER_PICKS'] = _build_picks(_d.get('CARDS'), _d.get('EGX_SNAPSHOT_PRICES'), _d.get('TAYARI_LIST'))

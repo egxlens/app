@@ -72,8 +72,31 @@ def swings(v, w=3):
         if v[i][3] == min(x[3] for x in seg): ls.append((i, v[i][3]))
     return hs, ls
 
-def build():
+def build(prices=None, session=None):
     rows, date = merged()
+    # The state's price is the session close (Ahmed, 24 Dec 17:08): the bar file can lag a
+    # session or two, so the snapshot's own session row is merged in and wins on its date.
+    if prices and session:
+        try:
+            d = iso2int(str(session)[:10])
+        except Exception:
+            d = None
+        if d:
+            for sym, pr in (prices or {}).items():
+                if not isinstance(pr, dict):
+                    continue
+                c = pr.get('closePrice')
+                if not isinstance(c, (int, float)) or isinstance(c, bool) or c <= 0:
+                    continue
+                o = pr.get('openPrice') if isinstance(pr.get('openPrice'), (int, float)) else c
+                h = pr.get('high') if isinstance(pr.get('high'), (int, float)) else c
+                l = pr.get('low') if isinstance(pr.get('low'), (int, float)) else c
+                vol = pr.get('volume') if isinstance(pr.get('volume'), (int, float)) else 0
+                row = [d, round(float(o), 4), round(float(h), 4), round(float(l), 4),
+                       round(float(c), 4), int(vol or 0)]
+                v = [r for r in (rows.get(sym) or []) if r[0] != d]
+                v.append(row)
+                rows[sym] = sorted(v, key=lambda r: r[0])
     out, cnt = {}, {'up': 0, 'dn': 0, 'thin': 0}
     for sym, v in rows.items():
         if not v: continue
@@ -127,7 +150,14 @@ def write_danger(root):
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
 
 def main():
-    doc, cnt = build()
+    _px, _se = None, None
+    try:
+        _sn = load('snap.json')
+        _px = _sn.get('EGX_SNAPSHOT_PRICES')
+        _se = _sn.get('SNIPER_LAST_DATE')
+    except Exception:
+        pass
+    doc, cnt = build(prices=_px, session=_se)
     with open(os.path.join(HERE, 'states.json'), 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     write_danger(HERE)

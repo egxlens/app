@@ -297,6 +297,7 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
                 if _b:
                     bars_by_sym[_s] = _b
     zones = (snap.get('ZONES') or {}).get('z') or {}
+    ext_syms = set((snap.get('ZONES') or {}).get('ext') or [])
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     picks = {x.get('sym'): x for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)}
 
@@ -315,6 +316,19 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
         close = (prices.get(sym) or {}).get('closePrice')
         if _num(close) and not close_enough(z[2], close, 0.0, 0.0):
             p.add('zones', sym + '.close', 'zone carries close %s, official close is %s' % (z[2], close))
+        if sym in ext_syms and _ext:
+            # zones built from the imported series (ZONES.ext) carry that rule, not the app's:
+            # recompute them the same way instead of reading the app's three thin bars
+            ez = _eh.zone(sym, str(snap.get('SNIPER_LAST_DATE') or '')[:10], prices.get(sym))
+            if not ez:
+                p.add('zones', sym, 'imported history no longer produces a zone')
+            else:
+                p.tick(2)
+                if not close_enough(z[0], ez[0]):
+                    p.add('zones', sym + '.lo', 'published %s, recomputed %s' % (z[0], ez[0]))
+                if not close_enough(z[1], ez[1]):
+                    p.add('zones', sym + '.hi', 'published %s, recomputed %s' % (z[1], ez[1]))
+            continue
         bars = bars_by_sym.get(sym)
         if bars and scan is not None:
             ez = scan.entry_zone(bars)
@@ -684,6 +698,62 @@ def session_of(snap, feed):
     return ''
 
 
+def _as_date(x):
+    import datetime
+    t = str(x or '')[:10]
+    if len(t) != 10 or t[4] != '-' or t[7] != '-':
+        return None
+    try:
+        datetime.date(int(t[:4]), int(t[5:7]), int(t[8:10]))
+        return t
+    except Exception:
+        return None
+
+
+def latest_known_session(root):
+    """The newest session any artifact on file knows about."""
+    cands = []
+    hi = load_json(os.path.join(root, 'hist', 'index.json'))
+    if isinstance(hi, dict):
+        cands.append(_as_date(hi.get('session')))
+    si = load_json(os.path.join(root, 'history', 'sessions', 'index.json'))
+    if isinstance(si, dict):
+        for row in (si.get('sessions') or []):
+            if isinstance(row, dict):
+                cands.append(_as_date(row.get('date')))
+    bars = load_json(os.path.join(root, 'bars.json'))
+    if isinstance(bars, dict):
+        cands.append(_as_date(bars.get('date')))
+    dr = load_json(os.path.join(root, 'drop.json'))
+    if isinstance(dr, dict):
+        cands.append(_as_date(dr.get('eod')))
+        cands.append(_as_date(dr.get('date')))
+    cands = [c for c in cands if c]
+    return max(cands) if cands else ''
+
+
+def check_freshness(root, session, p):
+    """Ahmed (24 Dec 17:08): a snapshot that is not the newest session on file says so; more
+    than 3 days behind is a loud warning, more than 5 days behind stops the publish."""
+    import datetime
+    latest = latest_known_session(root)
+    if not session or not latest:
+        print('[warn] freshness: could not compare session %r with the newest known %r' % (session, latest))
+        return
+    if session < latest:
+        print('[warn] freshness: the snapshot is session %s but the newest session on file is %s' % (session, latest))
+    try:
+        d0 = datetime.date(int(session[:4]), int(session[5:7]), int(session[8:10]))
+        d1 = datetime.date(int(latest[:4]), int(latest[5:7]), int(latest[8:10]))
+        age = (d1 - d0).days
+    except Exception:
+        return
+    if age > 5:
+        p.add('freshness', 'session', 'is %s, %d days behind the newest session %s' % (session, age, latest))
+    elif age > 3:
+        print('[warn] freshness: the snapshot is %d days behind the newest session %s' % (age, latest))
+
+
 def run(root, opts):
     if getattr(opts, 'only', 'all') == 'drop':
         # the 11:00 liquidity job: this card only
@@ -704,6 +774,7 @@ def run(root, opts):
     feed, bars, feed_write, verify_set = read_sources(arts['snap'], opts, p)
     session = session_of(arts['snap'], feed)
     check_stamps(arts, session, p)
+    check_freshness(root, session, p)
     if '__error__' not in arts['snap']:
         universe = arts['snap'].get('CANDIDATES') or []
         check_prices(arts['snap'], feed, p, universe)

@@ -65,16 +65,6 @@
    "state": "ready"
   },
   {
-   "sym": "MHOT",
-   "entry": 15.46,
-   "stop": 15.3346,
-   "t1": 15.6713,
-   "t2": 16.3081,
-   "rr": 1.69,
-   "method": "course",
-   "state": "ready"
-  },
-  {
    "sym": "PRMH",
    "entry": 2.04,
    "stop": 1.988,

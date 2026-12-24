@@ -40,6 +40,13 @@ def apply(out, root):
         if not plan:
             reasons[why] = reasons.get(why, 0) + 1
             continue
+        # a plan whose stop already sits at or above the session close is not an idea any
+        # more: the level it was built on has been passed (same rule the pinned plans follow)
+        _cl = ((out.get('EGX_SNAPSHOT_PRICES') or {}).get(sym) or {}).get('closePrice')
+        if _cl is not None and float(plan['stop']) >= float(_cl):
+            _r = 'الوقف فوق السعر'
+            reasons[_r] = reasons.get(_r, 0) + 1
+            continue
         st[sym] = {'level': plan['support'], 'entry': plan['entry'], 'stop': plan['stop'],
                    'target': plan['t1'], 't2': plan['t2'], 'rr': plan['rr'],
                    'method': 'course', 'size_split': 1.0, 'state': 'ready',
@@ -160,7 +167,7 @@ def apply(out, root):
         _sp = os.path.join(HERE, 'scripts', 'mkstates.py')
         _spec = _iu.spec_from_file_location('mkstates_watch', _sp)
         _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
-        _cstates = (_mk.build()[0] or {}).get('s') or {}
+        _cstates = (_mk.build(prices=out.get('EGX_SNAPSHOT_PRICES'), session=str(out.get('SNIPER_LAST_DATE') or '')[:10])[0] or {}).get('s') or {}
     except BaseException as _e:
         print('watch filter skipped (states):', repr(_e)[:160])
         _cstates = {}

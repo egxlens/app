@@ -483,7 +483,7 @@
     "target": 0,
     "stop": 0,
     "both": 0,
-    "open": 12,
+    "open": 11,
     "nodata": 0
    },
    "ideas": [
@@ -582,22 +582,6 @@
      "last_close": 315.0,
      "last_date": "2026-12-24",
      "last_pct": 1.62
-    },
-    {
-     "sym": "MHOT",
-     "entry": 15.46,
-     "stop": 15.3346,
-     "t1": 15.6713,
-     "t2": 16.3081,
-     "rr": 1.69,
-     "method": "course",
-     "outcome": "open",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": 15.27,
-     "last_date": "2026-12-24",
-     "last_pct": -1.23
     },
     {
      "sym": "PRMH",
