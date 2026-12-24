@@ -101,6 +101,10 @@ def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _fnum(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 def close_enough(pub, calc, tol_abs=LEVEL_TOL_ABS, tol_rel=LEVEL_TOL_REL):
     if not _num(pub) or not _num(calc):
         return False
@@ -439,6 +443,31 @@ def check_stamps_drop(drop, p, feed_write=None):
 
 
 def check_drop(drop, feed, p, feed_write=None):
+    # The gift card is a published plan, so it clears the same gate as a card:
+    # risk between half and one ATR, first target at least one ATR above entry, rr >= 1.
+    _g = drop.get('gift')
+    if isinstance(_g, dict) and _g.get('sym'):
+        p.tick()
+        _e, _st, _t1 = _fnum(_g.get('e')), _fnum(_g.get('stop')), _fnum(_g.get('t1'))
+        _a = _fnum(_g.get('atr'))
+        if _e and _st and _t1:
+            _risk, _gap = _e - _st, _t1 - _e
+            _why = ''
+            if _risk <= 0 or _gap <= 0:
+                _why = 'risk or reward is not positive'
+            elif _gap < _risk:
+                _why = 'rr below 1 (%.2f)' % (_gap / _risk)
+            elif _a:
+                _step = _a / 100.0 * _e
+                if _risk < 0.5 * _step:
+                    _why = 'stop closer than half an ATR'
+                elif _risk > _step:
+                    _why = 'stop further than one ATR'
+                elif _gap < _step:
+                    _why = 'first target closer than one ATR'
+            if _why:
+                p.add('drop', 'gift %s' % _g.get('sym'),
+                      _why + ' - a plan that weak cannot go out as the gift')
     sectors = drop.get('sectors') or []
     picks = drop.get('picks') or []
     if not sectors:
