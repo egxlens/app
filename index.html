@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.212';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.213';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.212"></script>
+<script defer src="app.js?v=4.7.213"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -333,5 +333,94 @@ var t=null;
 function soon(){if(t)return;t=setTimeout(function(){t=null;try{fix();}catch(e){}},400);}
 try{new MutationObserver(soon).observe(document.body,{subtree:true,childList:true,characterData:true});}catch(e){}
 setTimeout(fix,1500);setTimeout(fix,4000);
-}catch(e){}})();</script></body>
+}catch(e){}})();</script>
+<script id="egx-acct">
+(function(){
+  if(window.__egxAcct) return; window.__egxAcct=1;
+  var st=document.createElement('style');
+  st.textContent=[
+   '#egx-acct-btn{position:fixed;top:44px;inset-inline-start:10px;z-index:9600;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,214,10,.45);background:rgba(28,14,58,.82);color:#ffd60a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+   '#egx-acct-btn svg{width:19px;height:19px}',
+   '#egx-acct-ov{position:fixed;inset:0;z-index:9700;background:rgba(8,4,18,.72);display:none;align-items:flex-end;justify-content:center}',
+   '#egx-acct-ov.on{display:flex}',
+   '#egx-acct-sh{width:100%;max-width:430px;background:#1b1030;border:1px solid rgba(255,214,10,.35);border-radius:18px 18px 0 0;padding:14px 16px 22px;color:#f4efff;font-family:inherit;direction:rtl;max-height:88vh;overflow:auto}',
+   '#egx-acct-sh h3{margin:0 0 10px;font-size:16px;color:#ffd60a;display:flex;justify-content:space-between;align-items:center}',
+   '#egx-acct-sh h3 button{background:none;border:0;color:#cdc3e6;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}',
+   '.egx-acct-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.14);font-size:13.5px}',
+   '.egx-acct-row span{color:#cdc3e6}',
+   '.egx-acct-row b{font-weight:800;font-size:14px}',
+   '.egx-acct-note{margin:12px 0 0;font-size:12px;color:#a99fc4;line-height:1.6}',
+   '#egx-acct-out{width:100%;margin-top:16px;padding:13px;border-radius:12px;border:1px solid rgba(255,90,110,.5);background:rgba(255,90,110,.12);color:#ff8f9e;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}',
+   '#egx-acct-cf{display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:13px;line-height:1.7}',
+   '#egx-acct-cf.on{display:block}',
+   '#egx-acct-cf .b{display:flex;gap:8px;margin-top:10px}',
+   '#egx-acct-cf button{flex:1;padding:10px;border-radius:10px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}',
+   '#egx-acct-cf .yes{border:0;background:#ff5a6e;color:#fff}',
+   '#egx-acct-cf .no{border:1px solid rgba(255,255,255,.25);background:none;color:#e7dffa}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  function lic(){ try{ var l=JSON.parse(localStorage.getItem('egx_license_v1')||'null'); return l&&typeof l.u==='string'?l:null; }catch(e){ return null; } }
+  function req(){ try{ return JSON.parse(localStorage.getItem('egx_req_v1')||'null'); }catch(e){ return null; } }
+  function cairoToday(){ try{ var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }catch(e){ var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); } }
+  function fmt(iso){ var p=String(iso||'').split('-'); if(p.length!==3) return String(iso||'—'); return p[2]+'/'+p[1]+'/'+p[0]; }
+  function daysLeft(iso){ var p=String(iso||'').split('-'); if(p.length!==3) return null; var e=new Date(+p[0],+p[1]-1,+p[2]); var t=cairoToday(); return Math.round((e-t)/86400000); }
+
+  function build(){
+    var l=lic(); if(!l) return null;
+    var r=req()||{};
+    var phone=/^01[0-9]{9}$/.test(String(l.u||''));
+    var nm=r.name&&r.name!==l.u?r.name:'';
+    var d=daysLeft(l.exp);
+    var left = d===null ? '—' : (d<0 ? 'منتهي' : (d>400 ? 'مفتوح' : d+' يوم'));
+    var ov=document.createElement('div'); ov.id='egx-acct-ov';
+    var rows='';
+    rows+='<div class="egx-acct-row"><span>اسم المستخدم</span><b dir="ltr">'+String(l.u).replace(/[<>&"]/g,'')+'</b></div>';
+    if(nm) rows+='<div class="egx-acct-row"><span>الاسم</span><b>'+String(nm).replace(/[<>&"]/g,'')+'</b></div>';
+    if(phone) rows+='<div class="egx-acct-row"><span>رقم الموبايل</span><b dir="ltr">'+String(l.u).replace(/[<>&"]/g,'')+'</b></div>';
+    rows+='<div class="egx-acct-row"><span>فاضل على الاشتراك</span><b>'+left+'</b></div>';
+    rows+='<div class="egx-acct-row"><span>تاريخ الانتهاء</span><b dir="ltr">'+(d!==null&&d>400?'—':fmt(l.exp))+'</b></div>';
+    if(l.trial) rows+='<div class="egx-acct-row"><span>النوع</span><b>تجربة</b></div>';
+    ov.innerHTML='<div id="egx-acct-sh"><h3>حسابي<button type="button" aria-label="قفل">×</button></h3>'+rows
+      +'<p class="egx-acct-note">بياناتك ومحفظتك محفوظة على حسابك. الخروج بيقفل التطبيق على الجهاز ده بس.</p>'
+      +'<button type="button" id="egx-acct-out">تسجيل خروج</button>'
+      +'<div id="egx-acct-cf">هتخرج من التطبيق على الجهاز ده، وهيطلب منك مفتاحك تاني لما ترجع. محفظتك وصفقاتك بتفضل زي ما هي على حسابك.<div class="b"><button type="button" class="yes" id="egx-acct-yes">أيوه، خروج</button><button type="button" class="no" id="egx-acct-no">إلغاء</button></div></div>'
+      +'</div>';
+    return ov;
+  }
+
+  function open(){
+    var old=document.getElementById('egx-acct-ov'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var ov=build(); if(!ov) return;
+    document.body.appendChild(ov);
+    requestAnimationFrame(function(){ ov.classList.add('on'); });
+    ov.querySelector('h3 button').addEventListener('click',function(){ ov.classList.remove('on'); setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },200); });
+    ov.addEventListener('click',function(ev){ if(ev.target===ov){ ov.classList.remove('on'); setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },200); } });
+    var out=ov.querySelector('#egx-acct-out'), cf=ov.querySelector('#egx-acct-cf');
+    out.addEventListener('click',function(){ cf.classList.add('on'); out.style.display='none'; });
+    ov.querySelector('#egx-acct-no').addEventListener('click',function(){ cf.classList.remove('on'); out.style.display='block'; });
+    ov.querySelector('#egx-acct-yes').addEventListener('click',function(){
+      try{
+        localStorage.removeItem('egx_license_v1');
+        sessionStorage.removeItem('egx_gate_k_v1');
+        sessionStorage.removeItem('egx_gate_u_v1');
+      }catch(e){}
+      try{ location.replace('/app/?v='+Date.now()); }catch(e){ location.reload(); }
+    });
+  }
+
+  function btn(){
+    if(!lic()){ var b0=document.getElementById('egx-acct-btn'); if(b0&&b0.parentNode) b0.parentNode.removeChild(b0); return; }
+    if(document.getElementById('egx-acct-btn')) return;
+    var b=document.createElement('button'); b.id='egx-acct-btn'; b.type='button'; b.setAttribute('aria-label','حسابي');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>';
+    b.addEventListener('click',open);
+    document.body.appendChild(b);
+  }
+  var t=setInterval(btn,1500); btn();
+  document.addEventListener('visibilitychange',btn);
+})();
+</script>
+
+</body>
 </html>
