@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.197';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.198';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.197"></script>
+<script defer src="app.js?v=4.7.198"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -169,7 +169,7 @@ function dstr(){var d=new Date();var m=('0'+(d.getMonth()+1)).slice(-2);var dd=(
 function arw(t){return String(t).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d];});}
 function ar(dt){var p=String(dt||'').split('-');if(p.length<3)return '';return arw(parseInt(p[2],10))+' '+(MON[p[1]]||'');}
 function esc(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
-function num(v){return v==null?'—':String(v);}
+function num(v){if(v==null)return '\u2014';var n=Number(v);if(!isFinite(n))return '\u2014';return String(n>=1?(Math.round(n*100)/100):(Math.round(n*1000)/1000));}
 function paint(g){
   var items=(g&&g.items&&g.items.length)?g.items.filter(gokOne):(gokOne(g)?[g]:[]);
   if(!items.length){paintNone();return;}
