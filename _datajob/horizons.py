@@ -25,6 +25,7 @@ MIN_RR = 1.5
 # misses either side is published as "no plan" instead of a spread that reads like
 # a trade. ATR is the scan's own per-symbol atr percent.
 ATR_MULT = 1.0
+MIN_ATR_RISK = 0.5   # risk must also be at least half an ATR: a stop inside noise is hit by the first candle
 DEFAULT_ATR_PCT = 2.5
 
 
@@ -48,6 +49,8 @@ def atr_gate(entry, stop, t1, atr_pct):
     step = float(atr_pct) / 100.0 * e * ATR_MULT
     if e - float(stop) > step:
         return 'الوقف بعيد عن الدخول أكتر من ATR'
+    if e - float(stop) < step * MIN_ATR_RISK:
+        return 'الوقف قريب من الدخول أقل من نص ATR'
     if float(t1) - e < step:
         return 'الهدف الأول قريب من الدخول أقل من ATR'
     return ''
