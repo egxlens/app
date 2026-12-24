@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.213';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.214';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.213"></script>
+<script defer src="app.js?v=4.7.214"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -339,11 +339,11 @@ setTimeout(fix,1500);setTimeout(fix,4000);
   if(window.__egxAcct) return; window.__egxAcct=1;
   var st=document.createElement('style');
   st.textContent=[
-   '#egx-acct-btn{position:fixed;top:44px;inset-inline-start:10px;z-index:9600;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,214,10,.45);background:rgba(28,14,58,.82);color:#ffd60a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+   '#egx-acct-btn{position:absolute;top:10px;right:10px;z-index:40;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,214,10,.45);background:rgba(28,14,58,.82);color:#ffd60a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
    '#egx-acct-btn svg{width:19px;height:19px}',
-   '#egx-acct-ov{position:fixed;inset:0;z-index:9700;background:rgba(8,4,18,.72);display:none;align-items:flex-end;justify-content:center}',
+   '#egx-acct-ov{position:absolute;inset:0;z-index:9700;background:rgba(8,4,18,.72);display:none;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-bottom:88px}',
    '#egx-acct-ov.on{display:flex}',
-   '#egx-acct-sh{width:100%;max-width:430px;background:#1b1030;border:1px solid rgba(255,214,10,.35);border-radius:18px 18px 0 0;padding:14px 16px 22px;color:#f4efff;font-family:inherit;direction:rtl;max-height:88vh;overflow:auto}',
+   '#egx-acct-sh{width:100%;max-width:430px;background:#1b1030;border:1px solid rgba(255,214,10,.35);border-radius:18px 18px 0 0;padding:14px 16px 22px;color:#f4efff;font-family:inherit;direction:rtl;max-height:72vh;overflow:auto}',
    '#egx-acct-sh h3{margin:0 0 10px;font-size:16px;color:#ffd60a;display:flex;justify-content:space-between;align-items:center}',
    '#egx-acct-sh h3 button{background:none;border:0;color:#cdc3e6;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}',
    '.egx-acct-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.14);font-size:13.5px}',
@@ -392,7 +392,8 @@ setTimeout(fix,1500);setTimeout(fix,4000);
   function open(){
     var old=document.getElementById('egx-acct-ov'); if(old&&old.parentNode) old.parentNode.removeChild(old);
     var ov=build(); if(!ov) return;
-    document.body.appendChild(ov);
+    var host=document.querySelector('.egxd-wrap')||document.querySelector('.egxd-frame')||document.body;
+    host.appendChild(ov);
     requestAnimationFrame(function(){ ov.classList.add('on'); });
     ov.querySelector('h3 button').addEventListener('click',function(){ ov.classList.remove('on'); setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },200); });
     ov.addEventListener('click',function(ev){ if(ev.target===ov){ ov.classList.remove('on'); setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },200); } });
@@ -415,7 +416,8 @@ setTimeout(fix,1500);setTimeout(fix,4000);
     var b=document.createElement('button'); b.id='egx-acct-btn'; b.type='button'; b.setAttribute('aria-label','حسابي');
     b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>';
     b.addEventListener('click',open);
-    document.body.appendChild(b);
+    var host=document.querySelector('.egxd-frame')||document.querySelector('.egxd-wrap')||document.body;
+    host.appendChild(b);
   }
   var t=setInterval(btn,1500); btn();
   document.addEventListener('visibilitychange',btn);
