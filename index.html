@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.214';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.215';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.214"></script>
+<script defer src="app.js?v=4.7.215"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -375,9 +375,9 @@ setTimeout(fix,1500);setTimeout(fix,4000);
     var left = d===null ? '—' : (d<0 ? 'منتهي' : (d>400 ? 'مفتوح' : d+' يوم'));
     var ov=document.createElement('div'); ov.id='egx-acct-ov';
     var rows='';
-    rows+='<div class="egx-acct-row"><span>اسم المستخدم</span><b dir="ltr">'+String(l.u).replace(/[<>&"]/g,'')+'</b></div>';
     if(nm) rows+='<div class="egx-acct-row"><span>الاسم</span><b>'+String(nm).replace(/[<>&"]/g,'')+'</b></div>';
     if(phone) rows+='<div class="egx-acct-row"><span>رقم الموبايل</span><b dir="ltr">'+String(l.u).replace(/[<>&"]/g,'')+'</b></div>';
+    else rows+='<div class="egx-acct-row"><span>اسم المستخدم</span><b dir="ltr">'+String(l.u).replace(/[<>&"]/g,'')+'</b></div>';
     rows+='<div class="egx-acct-row"><span>فاضل على الاشتراك</span><b>'+left+'</b></div>';
     rows+='<div class="egx-acct-row"><span>تاريخ الانتهاء</span><b dir="ltr">'+(d!==null&&d>400?'—':fmt(l.exp))+'</b></div>';
     if(l.trial) rows+='<div class="egx-acct-row"><span>النوع</span><b>تجربة</b></div>';
