@@ -532,8 +532,20 @@ try:
     _spec = _iu.spec_from_file_location('mkstates', _sp)
     _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
     _cd, _cc = _mk.build(prices=out.get('EGX_SNAPSHOT_PRICES'), session=str(out.get('SNIPER_LAST_DATE') or '')[:10])
+    try:  # the state document belongs to the session the snapshot is for
+        _cd['date'] = str(out.get('SNIPER_LAST_DATE') or '')[:10]
+        _cd['at'] = str(out.get('SNIPER_GEN') or '')
+    except Exception:
+        pass
     out['CSTATES'] = _cd
     print('cstates', _cc, 'total', len(_cd['s']))
+    # the served states.json is the same document: write it every build so it can never
+    # sit two sessions behind the snapshot (it was still 22 Dec on 24 Dec)
+    try:
+        json.dump(_cd, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'states.json'),
+                            'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    except Exception as _e2:
+        print('states.json write skipped:', repr(_e2)[:120])
 except BaseException as _e:
     print('cstates skipped:', repr(_e)[:200])
 

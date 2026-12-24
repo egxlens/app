@@ -164,7 +164,7 @@ def apply(out, root):
     # for sitting near a support.
     try:
         import importlib.util as _iu
-        _sp = os.path.join(HERE, 'scripts', 'mkstates.py')
+        _sp = os.path.join(os.path.dirname(HERE), 'scripts', 'mkstates.py')
         _spec = _iu.spec_from_file_location('mkstates_watch', _sp)
         _mk = _iu.module_from_spec(_spec); _spec.loader.exec_module(_mk)
         _cstates = (_mk.build(prices=out.get('EGX_SNAPSHOT_PRICES'), session=str(out.get('SNIPER_LAST_DATE') or '')[:10])[0] or {}).get('s') or {}
