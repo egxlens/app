@@ -26,6 +26,7 @@ MIN_RR = 1.5
 # a trade. ATR is the scan's own per-symbol atr percent.
 ATR_MULT = 1.0
 MIN_ATR_RISK = 0.5   # risk must also be at least half an ATR: a stop inside noise is hit by the first candle
+MIN_TURN = 250000.0  # average daily traded value under this (EGP) cannot carry a plan
 DEFAULT_ATR_PCT = 2.5
 
 
@@ -186,55 +187,93 @@ def history_ok(rows):
 
 
 def cards(root, out):
-    """A plan card for every stock in the app, not only the sniper's twelve.
+    """A plan card for every stock in the app, with the levels repaired to the ATR frame.
 
-    The sniper cards stay exactly as published (one source). Every other symbol
-    is built with the same course geometry as a hand-named stock: entry on the
-    retest level of the last broken resistance (or the close), stop under the
-    first confirmed support, two targets just before the next resistances.
-    Symbols with too little stored history, or with no level on one side, come
-    back with a reason so the page can say so instead of showing a hole.
+    Instead of dropping a stock whose levels sit outside the frame, the card is
+    repaired (owner, 24 Dec):
+      stop    = the nearest support under the entry, clamped between half and one
+                ATR below it (a support further away is pulled up to one ATR, a
+                support closer in is pushed down to half an ATR);
+      target1 = the first resistance over the entry, never less than one ATR above it,
+                and one ATR when there is no resistance over the entry at all;
+      target2 = the next resistance, or two ATR when there is none.
+    A card says "no plan" only when its own data cannot carry one: no close, no
+    ATR, a broken price series, or turnover under MIN_TURN.
     """
     import course_plan as cp
     states = (out.get('STATES') or {}).get('s') or {}
     prices = out.get('EGX_SNAPSHOT_PRICES') or {}
+    cst = (out.get('CSTATES') or {}).get('s') or {}
     bars = cp.load(root)
     syms = sorted(set(prices) | set(bars) | set(states))
     res = {}
     for sym in syms:
-        row = None
+        px = (prices.get(sym) or {}).get('closePrice')
+        if not isinstance(px, (int, float)) or isinstance(px, bool) or px <= 0:
+            res[sym] = {'ok': False, 'why': 'مفيش سعر إغلاق للسهم'}
+            continue
+        rows = bars.get(sym) or []
+        bad = 'تاريخ السهم مش سليم' if sym in KNOWN_BAD else (
+            'تاريخ السهم قليل' if len(rows) < MIN_BARS else history_ok(rows))
+        c = cst.get(sym) or {}
+        turn = c.get('turn20')
+        if isinstance(turn, (int, float)) and not isinstance(turn, bool) and turn < MIN_TURN:
+            res[sym] = {'ok': False, 'why': 'سيولة السهم ضعيفة — مش كفاية لخطة'}
+            continue
+        atr = atr_pct_of(out, sym)
+        if bad or not isinstance(atr, (int, float)) or atr <= 0:
+            # no usable history: one simple plan on the session's own range
+            hi = (prices.get(sym) or {}).get('high')
+            lo = (prices.get(sym) or {}).get('low')
+            if not isinstance(hi, (int, float)) or not isinstance(lo, (int, float)) or hi <= lo or lo <= 0:
+                res[sym] = {'ok': False, 'why': 'مفيش مدى جلسة يحمل خطة'}
+                continue
+            e = float(px)
+            rng = float(hi) - float(lo)
+            s_ = float(lo) * (1 - STOP_BUFFER)
+            t1 = e + 2 * rng
+            t2 = e + 3 * rng
+            if not (s_ < e < t1):
+                res[sym] = {'ok': False, 'why': 'مفيش مدى جلسة يحمل خطة'}
+                continue
+            res[sym] = {'e': round(e, 4), 's': round(s_, 4), 't1': round(t1, 4),
+                        't2': round(t2, 4), 'rr': round((t1 - e) / (e - s_), 2),
+                        'ok': True, 'why': '', 'src': 'range', 'basis': 'range'}
+            continue
         st = states.get(sym)
+        e = s0 = t10 = t20 = None
+        src = 'named'
         if st and st.get('state') == 'ready' and st.get('entry') is not None:
-            row = {'e': st.get('entry'), 's': st.get('stop'), 't1': st.get('target'),
-                   't2': st.get('t2'), 'rr': st.get('rr'), 'ok': True, 'why': '', 'src': 'card'}
+            e, s0, t10, t20 = st.get('entry'), st.get('stop'), st.get('target'), st.get('t2')
+            src = 'card'
         else:
-            rows = bars.get(sym) or []
-            if sym in KNOWN_BAD:
-                row = {'ok': False, 'why': 'تاريخ السهم مش سليم — محتاج مراجعة'}
-            elif len(rows) < MIN_BARS:
-                row = {'ok': False, 'why': 'تاريخ السهم قليل — مش كفاية لحساب خطة'}
-            else:
-                bad = history_ok(rows)
-                if bad:
-                    row = {'ok': False, 'why': bad}
-                else:
-                    plan, why = cp.build_named(rows, sym)
-                    if plan and not (float(plan['t1']) > float(plan['entry'])):
-                        plan, why = None, 'الهدف الأول عند الدخول أو تحته'
-                    if not plan:
-                        w = 'مفيش دعم واضح تحت السعر' if 'دعم' in (why or '') else (
-                            'مفيش مقاومة واضحة فوق السعر' if 'مقاومة' in (why or '') else 'مفيش خطة صالحة')
-                        row = {'ok': False, 'why': w}
-                    else:
-                        row = {'e': plan['entry'], 's': plan['stop'], 't1': plan['t1'],
-                               't2': plan.get('t2'), 'rr': plan.get('rr'), 'ok': True,
-                               'why': '', 'src': 'named'}
-        # the same gate on every card, however its levels were built
-        if row.get('ok') and None not in (row.get('e'), row.get('s'), row.get('t1')):
-            gate = atr_gate(row['e'], row['s'], row['t1'], atr_pct_of(out, sym))
-            if gate:
-                row = {'ok': False, 'why': gate}
-        res[sym] = row
+            plan, _why = cp.build_named(rows, sym)
+            if plan:
+                e, s0, t10, t20 = plan.get('entry'), plan.get('stop'), plan.get('t1'), plan.get('t2')
+        if not isinstance(e, (int, float)) or isinstance(e, bool) or e <= 0:
+            e = float(px)
+            src = 'atr'
+        e = float(e)
+        step = float(atr) / 100.0 * e
+        if step <= 0:
+            res[sym] = {'ok': False, 'why': 'مفيش تذبذب محسوب للسهم'}
+            continue
+        sup, lvl_res = c.get('sup'), c.get('res')
+        if not isinstance(s0, (int, float)) or isinstance(s0, bool) or s0 >= e:
+            s0 = sup if (isinstance(sup, (int, float)) and 0 < sup < e) else e - 0.5 * step
+        risk = min(max(e - float(s0), 0.5 * step), step)
+        s = e - risk
+        if not isinstance(t10, (int, float)) or isinstance(t10, bool) or t10 <= e:
+            t10 = lvl_res if (isinstance(lvl_res, (int, float)) and lvl_res > e) else e + step
+        t1 = e + max(float(t10) - e, step)
+        if not isinstance(t20, (int, float)) or isinstance(t20, bool) or float(t20) <= t1:
+            t2 = e + 2 * step
+        else:
+            t2 = float(t20)
+        rr = (t1 - e) / (e - s)
+        res[sym] = {'e': round(e, 4), 's': round(s, 4), 't1': round(t1, 4),
+                    't2': round(t2, 4), 'rr': round(rr, 2), 'ok': True, 'why': '',
+                    'src': src}
     return res
 
 
@@ -254,20 +293,31 @@ def apply(out, root):
               if c.get('ok') and not (float(c.get('t1') or 0) > float(c.get('e') or 0))]
     if bad_t1:
         raise RuntimeError('cards with target <= entry: ' + ','.join(sorted(bad_t1)))
-    # pre-publish guard: no card may go out outside the two-sided ATR gate
+    # pre-publish guard: every published card keeps the ATR frame, and its first
+    # target can never sit closer than its stop
     bad_gate = []
     for s, c in out['CARDS'].items():
         if not c.get('ok'):
             continue
-        if None in (c.get('e'), c.get('s'), c.get('t1')) or \
-                atr_gate(c['e'], c['s'], c['t1'], atr_pct_of(out, s)):
+        e, st_, t1 = c.get('e'), c.get('s'), c.get('t1')
+        if None in (e, st_, t1):
+            bad_gate.append(s)
+            continue
+        risk, gap = float(e) - float(st_), float(t1) - float(e)
+        if c.get('basis') == 'range':
+            # a session-range plan has no ATR to sit in: it only has to keep its
+            # first target at least as far as its stop
+            if not (risk > 0 and gap >= risk):
+                bad_gate.append(s)
+            continue
+        step = atr_pct_of(out, s) / 100.0 * float(e)
+        tol = max(1e-4, step * 1e-3)
+        if risk < 0.5 * step - tol or risk > step + tol or gap < step - tol or t1 <= st_:
             bad_gate.append(s)
     if bad_gate:
-        raise RuntimeError('cards outside the ATR gate: ' + ','.join(sorted(bad_gate)))
+        raise RuntimeError('cards outside the ATR frame: ' + ','.join(sorted(bad_gate)))
     stat = {'cards': sum(1 for c in out['CARDS'].values() if c.get('ok')),
-            'no_plan': sum(1 for c in out['CARDS'].values() if not c.get('ok')),
-            'no_plan_atr': sum(1 for c in out['CARDS'].values()
-                               if not c.get('ok') and 'ATR' in (c.get('why') or ''))}
+            'no_plan': sum(1 for c in out['CARDS'].values() if not c.get('ok'))}
     stat.update({k: sum(1 for v in out['HORIZONS'].values() if (v.get(k) or {}).get('ok'))
                  for k in ('spec', 'swing', 'inv')})
     return stat
