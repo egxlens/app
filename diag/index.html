@@ -302,12 +302,12 @@ function paint(){
     var leftCol=col(appIco,'القناة');
     var rightCol=col(goldIco,'المحفظة الذهبية');
     parent.insertBefore(row,logo);
-    leftCol.style.justifySelf='start';
-    rightCol.style.justifySelf='end';
+    leftCol.style.justifySelf='end';
+    rightCol.style.justifySelf='start';
     logo.style.justifySelf='center';
-    row.appendChild(leftCol);
-    row.appendChild(logo);
     row.appendChild(rightCol);
+    row.appendChild(logo);
+    row.appendChild(leftCol);
     logo.style.margin='0';
   }catch(e){}
 }
