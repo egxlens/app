@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.210';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.211';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -24,7 +24,7 @@
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.210"></script>
+<script defer src="app.js?v=4.7.211"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
@@ -262,7 +262,39 @@ function go(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 setTimeout(go,1800);
-}catch(e){}})();</script><script id="egx-zone-rule">(function(){try{
+}catch(e){}})();</script><script id="egx-head-lane">(function(){try{
+var GOLD='https://t.me/+zI3wRIor2bk0NDg0';
+function walletSVG(){return '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#gw)"/><rect x="12" y="17" width="24" height="16" rx="4" fill="#3a2a05" opacity=".85"/><rect x="12" y="17" width="24" height="6" rx="3" fill="#5a4210"/><circle cx="31" cy="26" r="2.4" fill="#ffe9a8"/><path d="M12 21h24" stroke="#d4a017" stroke-width="1.6"/></svg>';}
+function circle(cls,html,href,label){
+  var el=document.createElement(href?'a':'span');
+  if(href){el.href=href;el.target='_blank';el.rel='noopener';}
+  el.className=cls;el.setAttribute('aria-label',label||'');
+  el.style.cssText='flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,209,102,.35);text-decoration:none;overflow:hidden';
+  el.innerHTML=html;
+  return el;
+}
+function paint(){
+  try{
+    var logo=document.querySelector('.egx-home-logo');
+    if(!logo)return;
+    if(document.getElementById('egx-head-row'))return;
+    var parent=logo.parentNode; if(!parent)return;
+    var row=document.createElement('div');row.id='egx-head-row';
+    row.style.cssText='display:flex;align-items:center;justify-content:center;gap:22px;margin:6px 0 2px';
+    var left=circle('egx-head-app','<img src="icon-192.png" alt="" width="40" height="40" style="border-radius:50%">',null,'ديب مصر');
+    var right=circle('egx-head-gold',walletSVG(),GOLD,'المحفظة الذهبية على تليجرام');
+    parent.insertBefore(row,logo);
+    row.appendChild(left);
+    row.appendChild(logo);
+    row.appendChild(right);
+    logo.style.margin='0';
+  }catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
+setTimeout(paint,1200);setTimeout(paint,3000);
+if(!window.__egxHeadObs){window.__egxHeadObs=new MutationObserver(function(){if(!document.getElementById('egx-head-row'))paint();});try{window.__egxHeadObs.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+}catch(e){}})();</script>
+<script id="egx-zone-rule">(function(){try{
 var CL={},D='';
 function iso(n){n=String(n);return n.slice(0,4)+'-'+n.slice(4,6)+'-'+n.slice(6,8);}
 fetch('/app/snap.json?z='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
