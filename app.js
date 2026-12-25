@@ -1135,6 +1135,7 @@ var PL=null;
     }catch(e){ why=''; }
     var body='';
     if(st==='ready'){
+      try{ var _cdr=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[sym])||null; if(_cdr&&_cdr.ok&&_cdr.e!=null&&_cdr.s!=null&&Number(_cdr.s)<Number(_cdr.e)){ s={entry:_cdr.e,target:_cdr.t1,stop:_cdr.s,rr:_cdr.rr}; } }catch(e){}
       body='<div class="n"><span>دخول <b>'+s.entry+'</b></span><span>هدف ١ <b>'+(s.target==null?'—':s.target)+'</b></span><span class="t2s" data-sym="'+sym+'" style="display:none">هدف ٢ <b></b></span><span>وقف <b>'+s.stop+'</b></span></div>';
       if(s.entry!=null&&s.stop!=null&&s.target!=null&&s.entry>0){
         var _L=function(x){return '\u2066'+x+'\u2069';};
