@@ -3049,7 +3049,7 @@ function paint(){
         +'<div class="egx-pfrow"><span>تشتري كام سهم</span><b class="g">'+lri(shares==null?'—':String(shares))+' سهم</b></div>'
         +'<div class="egx-pfrow"><span>قيمة الدفعة الفعلية</span><b>'+lri(money(cost))+' ج.م</b></div>'
         +'<div class="egx-pfnote">زوّد الدفعة اللي بعدها لما السعر يرجع لمنطقة التجميع '+lri(n(zoneLo)+' – '+n(zoneHi))+' أو أقل، وبعد ما تطلع الدفعة الأولى لهدف ١.</div>'
-        +(r.no_stop||r.invalid_under==null?'<div class="egx-pfnote"><b>مفيش خطة</b> — مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.</div>':'<div class="egx-pfnote">الخروج: هدف ١ '+lri(n(r.t_near))+' · هدف ٢ '+lri(n(r.t_far))+' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>'' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>')+'<div>';
+        +(r.no_stop||r.invalid_under==null?'<div class="egx-pfnote"><b>مفيش خطة</b> — مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.</div>':'<div class="egx-pfnote">الخروج: هدف ١ '+lri(n(r.t_near))+' · هدف ٢ '+lri(n(r.t_far))+' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>')+'<div>';
     }
     html+='<button class="egx-pfdel" id="egx-pfdel">شيل السهم من المحفظة</button>';
     b.innerHTML=html;
