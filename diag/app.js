@@ -2239,6 +2239,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       });
       var H=(SNAPD&&SNAPD.HORIZONS)||{};
       var row=((H[v.sym]||{})[sel])||null;
+      var _P=null; try{ _P=window.__egxPlan?window.__egxPlan(v.sym):null; }catch(e){}
+      if(_P&&_P.state==='available'&&_P.entry!=null&&_P.stop!=null&&_P.t1!=null){ row={e:_P.entry,s:_P.stop,t:_P.t1,t2:null,basis:'cards',ok:true}; }
+      else if(_P&&_P.state){ row=null; }
       var _pk=''; try{ var _pp=(SNAPD&&SNAPD.EGX_SNAPSHOT_PRICES&&SNAPD.EGX_SNAPSHOT_PRICES[v.sym])||null; _pk=_pp?String(_pp.closePrice):''; }catch(e){}
       var key=v.sym+'|'+sel+'|'+((row&&row.t)||'-')+'|'+_pk;
       if(old&&old.getAttribute('data-k')===key) return;
@@ -2249,6 +2252,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           if(_cc3&&_cc3.state==='wait'){ _cw='<span class="none">\u0645\u0633\u062A\u0646\u064A \u062F\u062E\u0648\u0644'+(_cc3.why?' \u2014 '+_cc3.why:'')+'</span>'; }
           else if(_cc3&&_cc3.state==='nodata'){ _cw='<span class="none">\u0628\u064A\u0627\u0646\u0627\u062A \u0642\u0644\u064A\u0644\u0629 \u2014 \u0645\u0641\u064A\u0634 \u0633\u0639\u0631 \u0644\u0644\u0633\u0647\u0645</span>'; }
         }catch(e){}
+        if(_P&&_P.state&&_P.state!=='available'){ var _g=(_P.gap!=null)?(Math.round(_P.gap*10)/10).toFixed(1):null;
+          var _why=_P.why||(_P.state==='waiting'&&_g!=null?('\u0627\u0644\u0633\u0639\u0631 \u0641\u0648\u0642 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0640'+_g+'\u066a'):(_P.state==='expired'&&_g!=null?('\u0627\u0644\u0633\u0639\u0631 \u062a\u062d\u062a \u0627\u0644\u0648\u0642\u0641 \u0628\u0640'+_g+'\u066a'):''));
+          _cw='<span class="none">'+_P.label+(_why?' \u2014 '+_why:'')+'</span>'; }
         html=_cw||'<span class="none">\u0645\u0641\u064a\u0634 \u062e\u0637\u0629 \u0635\u0627\u0644\u062d\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062f\u0649 \u062f\u0647</span>';
       }else{
         var _ct2=null;
@@ -2958,7 +2964,7 @@ function paint(){
       hz.style.display=dup?'none':'';
     }catch(e){}
   }
-  function invCard(){
+  function invCard(){ return;
     try{
       var hz=document.getElementById('egx-hzplan');
       if(!hz) return;
