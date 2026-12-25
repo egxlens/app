@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.224';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.225';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -467,5 +467,21 @@ function fix(){
 }
 setTimeout(load,1200); setTimeout(load,4000);
 setInterval(fix,1500);
+}catch(e){}})();</script><script id="egx-ovl-lane">(function(){try{
+function tabNow(){
+  try{ var m=/[?&]tab=([a-z]+)/.exec(location.search); if(m) return m[1]; }catch(e){}
+  try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); if(v&&v.tab) return v.tab; }catch(e){}
+  return null;
+}
+function fix(){
+  var o=document.getElementById('egxd'); if(!o) return;
+  var t=tabNow();
+  if(t && t!=='home' && o.classList.contains('on')) o.classList.remove('on');
+}
+setInterval(fix,300);
+document.addEventListener('click',function(){ setTimeout(fix,80); },true);
+window.addEventListener('hashchange',function(){ setTimeout(fix,80); });
+window.addEventListener('popstate',function(){ setTimeout(fix,80); });
+setTimeout(fix,400);
 }catch(e){}})();</script></body>
 </html>
