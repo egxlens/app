@@ -736,6 +736,8 @@ function homeButton(){
     } else {
       g.appendChild(cell('السعر', n(r.price)));
       var P=null; try{ P=window.__egxPlan?window.__egxPlan(r.sym):null; }catch(x){}
+      if(P&&P.close!=null&&isFinite(P.close)&&P.close>0){ var pc=g.firstChild&&g.firstChild.querySelector('b'); if(pc) pc.textContent=n(P.close); }
+      function gapp(v){ return (Math.round(Number(v)*10)/10).toFixed(1); }
       if(P&&P.state==='available'){
         g.appendChild(cell('منطقة الدخول', n(P.zoneLo)+' – '+n(P.zoneHi),'z'));
         g.appendChild(cell('هدف', n(P.t1),'t'));
@@ -745,7 +747,10 @@ function homeButton(){
         c.appendChild(g);
         var pw=el('div','ivwhy');
         pw.appendChild(el('b',null,(P&&P.label)||'مفيش خطة'));
-        var why=(P&&P.why)||((P&&P.gap!=null)?('السعر فوق منطقة الدخول بـ'+p(P.gap)+'%'):'مفيش دعم مؤكد تحت السعر، فمفيش خطة من غير وقف.');
+        var why;
+        if(P&&P.state==='waiting'&&P.gap!=null) why='السعر فوق منطقة الدخول بـ'+gapp(P.gap)+'٪';
+        else if(P&&P.state==='expired'&&P.gap!=null) why='السعر تحت الوقف بـ'+gapp(P.gap)+'٪';
+        else why=(P&&P.why)||'مفيش دعم مؤكد تحت السعر، فمفيش خطة من غير وقف.';
         pw.appendChild(el('span',null,' — '+why));
         c.appendChild(pw);
       }
