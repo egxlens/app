@@ -2650,7 +2650,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var sign=r.c>0?'+':(r.c<0?'':'');
       var tstate=mkStates[r.s]||null, bTxt='بيانات قليلة', bCls='nu', wTxt='';
       try{
-        var _c=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[r.s])||null;
+        var _SD=window.__EGX_SNAPD||null;
+        var _c=(_SD&&_SD.CARDS&&_SD.CARDS[r.s])||null;
         var _px=(r.p!=null)?Number(r.p):null;
         if(_c&&_c.ok&&_c.e!=null&&_c.s!=null&&Number(_c.s)<Number(_c.e)&&_px>0){
           var _lo=Number(_c.e)*0.995, _hi=Number(_c.e)*1.02;
@@ -2661,7 +2662,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           bTxt='مفيش خطة'; bCls='nu';
         }
       }catch(e){}
-      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':((_mc.state==='wait')?'مستني دخول':'خطة جاهزة'); } }
+      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':'مفيش خطة'; } }
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
       return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
@@ -2828,8 +2829,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     var w=(t.w===20)?'<i class="egx-cstw">متوسط ٢٠ جلسة</i>':'';
     if(t.st==='up') return '<span class="egx-cst up">إيجابي · '+(t.why||'صاعد')+'</span>'+w;
     if(t.st==='dn') return '<span class="egx-cst dn">سلبي · '+(t.why||'ترند هابط')+'</span>'+w;
-    var _cd=null; try{ _cd=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[sym])||null; }catch(e){}
-    if(_cd&&_cd.state!=='nodata') return '<span class="egx-cst nu">'+((_cd.state==='wait')?'مستني دخول':'خطة جاهزة')+'</span>'+w;
+    var _cd=null; try{ var _SD2=window.__EGX_SNAPD||null; _cd=(_SD2&&_SD2.CARDS&&_SD2.CARDS[sym])||null; }catch(e){}
+    var _pp=null; try{ _pp=window.__egxPlan?window.__egxPlan(sym):null; }catch(e){}
+    if(_pp&&_pp.label) return '<span class="egx-cst '+(_pp.state==='available'?'up':(_pp.state==='expired'?'dn':'nu'))+'">'+_pp.label+'</span>'+w;
+    if(_cd&&_cd.state!=='nodata') return '<span class="egx-cst nu">مفيش خطة</span>'+w;
     return '<span class="egx-cst nu">بيانات قليلة</span>';
   }
   // A stock whose 14-day average range is above 3.5% of its price is a dangerous
