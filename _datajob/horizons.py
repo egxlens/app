@@ -217,8 +217,20 @@ def cards(root, out):
             continue
         rows = bars.get(sym) or []
         bad = 'تاريخ السهم مش سليم' if sym in KNOWN_BAD else (
-            'تاريخ السهم قليل' if len(rows) < MIN_BARS else history_ok(rows))
+            'تاريخ السهم أقل من ٣٠ جلسة' if len(rows) < MIN_BARS else history_ok(rows))
         c = cst.get(sym) or {}
+        def _nolevel(why_range, e_):
+            # the sentence must name the level that is actually missing (owner, 25 Dec)
+            sup, rsv = c.get('sup'), c.get('res')
+            has_sup = isinstance(sup, (int, float)) and not isinstance(sup, bool) and 0 < sup < e_
+            has_res = isinstance(rsv, (int, float)) and not isinstance(rsv, bool) and rsv > e_
+            if not has_sup and not has_res:
+                return 'مفيش دعم ولا مقاومة محسوبين للسهم ده'
+            if not has_sup:
+                return 'مفيش دعم محسوب تحت السعر في آخر ٣٠ جلسة'
+            if not has_res:
+                return 'مفيش مقاومة محسوبة فوق السعر'
+            return why_range
         turn = c.get('turn20')
         if isinstance(turn, (int, float)) and not isinstance(turn, bool) and turn < MIN_TURN:
             res[sym] = {'ok': False, 'state': 'wait', 'why': 'السيولة ضعيفة'}
@@ -241,7 +253,7 @@ def cards(root, out):
             hi = (prices.get(sym) or {}).get('high')
             lo = (prices.get(sym) or {}).get('low')
             if not isinstance(hi, (int, float)) or not isinstance(lo, (int, float)) or hi <= lo or lo <= 0:
-                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': _nolevel('السعر بين دعم ومقاومة', float(px))}
                 continue
             e = float(px)
             rng = float(hi) - float(lo)
@@ -256,7 +268,7 @@ def cards(root, out):
                 if t2 <= t1:
                     t2 = t1 + rng
             if not (s_ < e < t1):
-                res[sym] = {'ok': False, 'state': 'wait', 'why': 'السعر بين دعم ومقاومة'}
+                res[sym] = {'ok': False, 'state': 'wait', 'why': _nolevel('السعر بين دعم ومقاومة', float(px))}
                 continue
             res[sym] = {'e': round(e, 4), 's': round(s_, 4), 't1': round(t1, 4),
                         't2': round(t2, 4), 'rr': round((t1 - e) / (e - s_), 2),
@@ -303,7 +315,7 @@ def cards(root, out):
                     ladder.append(float(_c) * (1 - SELL_BEFORE))
                     break
         if not ladder:
-            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش مقاومة واضحة فوق السعر'}
+            res[sym] = {'ok': False, 'state': 'wait', 'why': _nolevel('مفيش مقاومة محسوبة فوق السعر', e)}
             continue
         t1 = ladder[0]
         t2 = ladder[1] if len(ladder) > 1 else None
