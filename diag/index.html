@@ -491,18 +491,24 @@ setInterval(fix,1500);
 }catch(e){}})();</script><script id="egx-mv-lane">(function(){try{
 function sig(t){var h=0;for(var i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0;}return String(h)+':'+t.length;}
 function put(){
-  var src=document.querySelector('.egx-home .egx-mv');
+  var home=document.querySelector('.egx-home');
   var frame=document.querySelector('.egxd-scr.on .egxd-frame');
   var brand=frame?frame.querySelector('.egxd-brand'):null;
-  if(!src||!frame||!brand) return;
-  var html=src.innerHTML; if(!html) return;
+  if(!home||!frame||!brand) return;
+  var srcs=[];
+  Array.prototype.forEach.call(home.children,function(c){
+    if(c.classList&&(c.classList.contains('egx-mv')||c.classList.contains('egx-prev'))) srcs.push(c);
+  });
+  if(!srcs.length) return;
+  var html=srcs.map(function(c){return c.innerHTML;}).join('|');
+  if(!html) return;
   var want=sig(html);
-  var cur=frame.querySelector('.egx-mv');
-  if(cur && cur.getAttribute('data-sig')===want) return;
-  var clone=src.cloneNode(true);
-  clone.setAttribute('data-sig',want);
-  clone.style.margin='10px 0 0';
-  if(cur) cur.parentNode.replaceChild(clone,cur); else brand.parentNode.insertBefore(clone, brand.nextSibling);
+  var box=frame.querySelector('#egx-home-extra');
+  if(box&&box.getAttribute('data-sig')===want) return;
+  if(!box){ box=document.createElement('div'); box.id='egx-home-extra'; box.style.margin='10px 0 0'; brand.parentNode.insertBefore(box,brand.nextSibling); }
+  box.innerHTML='';
+  srcs.forEach(function(c){ var cl=c.cloneNode(true); cl.style.margin='10px 0 0'; box.appendChild(cl); });
+  box.setAttribute('data-sig',want);
 }
 setTimeout(put,1200); setTimeout(put,3000); setTimeout(put,6000); setTimeout(put,9000);
 setInterval(put,2500);
