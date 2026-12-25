@@ -2319,7 +2319,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       list.sort(function(a,b){ return (DATA[b].rr||0)-(DATA[a].rr||0); });
       var DEF=(mkS==='below'); var REC=(mkS==='recovery');
       var h=document.createElement('div');h.className='egx-stsec';
-      var _sl=String((SNAPD&&SNAPD.SNIPER_SOURCE_LABEL)||''),_sd=String((SNAPD&&SNAPD.SNIPER_LAST_DATE)||''),_td=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()),_lb=((_sd&&_sd!==_td)?('فرص آخر لقطة — '+(_sl.replace(/^.*لقطة\s*/,'')||_sd)):'فرص النهاردة');h.innerHTML='<b>'+_lb+'</b><em>'+list.length+' سهم</em>';
+      var _sl=String((SNAPD&&SNAPD.SNIPER_SOURCE_LABEL)||''),_sd=String((SNAPD&&SNAPD.SNIPER_LAST_DATE)||''),_td=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()),_lb=((_sd&&_sd!==_td)?('فرص آخر لقطة — '+(_sl.replace(/^.*لقطة\s*/,'')||_sd)):'فرص النهاردة');var _in=0; try{ var _S0=window.__EGX_SNAPD||null; if(_S0&&_S0.CARDS&&window.__egxPlan){ Object.keys(_S0.CARDS).forEach(function(k){ var _q=null; try{ _q=window.__egxPlan(k); }catch(e){} if(_q&&_q.state==='available') _in++; }); } }catch(e){}
+      h.innerHTML='<b>'+_lb+'</b><em>'+list.length+' سهم مختار'+(_in?(' من '+_in+' سعرهم في منطقة الدخول'):'')+'</em>';
       box.appendChild(mkd);
       box.appendChild(h);
       list.forEach(function(sym){box.appendChild(row(sym,'ready',DEF,REC));});
