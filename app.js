@@ -1398,6 +1398,7 @@ var PL=null;
             var _keys=(_U&&_U.length)?_U.map(function(r){return r.s;}):(_S1&&_S1.CARDS?Object.keys(_S1.CARDS):[]);
             if(window.__egxPlan){ _keys.forEach(function(k){ var _q=null; try{ _q=window.__egxPlan(k); }catch(e){} if(_q&&_q.state==='available') _inz++; }); } }catch(e){}
           if(_inz) _nt+=' \u0645\u0646 '+L(_inz)+' \u0633\u0639\u0631\u0647\u0645 \u0641\u064a \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644';
+          else _nt+=' \u0645\u0646 \u0623\u0633\u0647\u0645 \u0627\u0644\u0633\u0648\u0642 \u0627\u0644\u0644\u064a \u0633\u0639\u0631\u0647\u0627 \u0641\u064a \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644';
           if(_em.textContent!==_nt)_em.textContent=_nt; }
       }
     }catch(e){}
