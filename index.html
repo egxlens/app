@@ -9,19 +9,35 @@ function stripUrl(){ try{ var u=new URL(location.href); var ch=false;
   if(m){ u.hash='#/home'; ch=true; }
   if(ch) history.replaceState(null,'',u.toString());
 }catch(e){} }
-clearView(); stripUrl();
-var n=0,t=setInterval(function(){ n++; clearView(); if(n>8){clearInterval(t);} },250);
-function homeClean(){ try{
-  var h=String(location.hash||''); var q=new URL(location.href).searchParams;
-  var isHome=(h==='#/home'||h===''||q.get('tab')==='home'); if(!isHome) return;
+function stockIntent(){
+  try{
+    var u=new URL(location.href);
+    var sym=u.searchParams.get('s')||u.searchParams.get('sym');
+    var explicit=u.searchParams.has('sym')||u.searchParams.has('t');
+    if(!explicit||!sym) return null;
+    sym=String(sym).toUpperCase();
+    return /^[A-Z0-9_]{1,12}$/.test(sym)?sym:null;
+  }catch(e){ return null; }
+}
+var _intent=stockIntent();
+if(_intent){
+  try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'chart',sym:_intent})); }catch(e){}
+  try{ var _u=new URL(location.href); _u.searchParams.delete('tab'); _u.searchParams.delete('t'); history.replaceState(null,'',_u.toString()); }catch(e){}
+}else{
+  clearView(); stripUrl();
+  var n=0,t=setInterval(function(){ n++; if(n>3){clearInterval(t);return;} clearView(); },250);
+}
+function onHash(){ try{
+  var h=String(location.hash||'');
+  if(h!=='#/home') return;
   var v=null; try{v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null');}catch(e){}
   if(v&&v.tab==='home'&&!v.sym) return;
   try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home'})); }catch(e){}
   try{ localStorage.setItem('egx_view_ls_v1', JSON.stringify({tab:'home'})); }catch(e){}
   var u=new URL(location.href); if(u.searchParams.has('s')){ u.searchParams.delete('s'); history.replaceState(null,'',u.toString()); }
 }catch(e){} }
-setInterval(homeClean,900); window.addEventListener('hashchange',homeClean);
-}catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.221';</script><script id="egx-vercheck">(function(){try{
+window.addEventListener('hashchange', onHash);
+}catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.222';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -45,7 +61,7 @@ setInterval(homeClean,900); window.addEventListener('hashchange',homeClean);
   window.addEventListener('focus', run);
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.162">
-<script defer src="app.js?v=4.7.221"></script>
+<script defer src="app.js?v=4.7.222"></script>
 <script defer src="pf2.js?v=4.7.178d"></script>
 
 
