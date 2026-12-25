@@ -14,8 +14,9 @@ idx = root / "index.html"
 html = idx.read_text(encoding="utf-8")
 new, n1 = re.subn(r"app\.js\?v=[0-9.]+", "app.js?v=" + v, html)
 new, n2 = re.subn(r"app\.css\?v=[0-9.]+", "app.css?v=" + v, new)
-if n1 != 1 or n2 != 1:
-    print("FAIL: expected exactly one app.js and one app.css tag, got", n1, n2)
+new, n3 = re.subn(r"EGX_VER='[0-9.]+'", "EGX_VER='" + v + "'", new)
+if n1 != 1 or n2 != 1 or n3 != 1:
+    print("FAIL: expected one app.js, one app.css and one EGX_VER, got", n1, n2, n3)
     sys.exit(1)
 idx.write_text(new, encoding="utf-8")
-print("stamped app.js and app.css at v=" + v)
+print("stamped app.js, app.css and EGX_VER at v=" + v)
