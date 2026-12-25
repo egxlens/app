@@ -2635,9 +2635,19 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
       var tstate=mkStates[r.s]||null, bTxt='بيانات قليلة', bCls='nu', wTxt='';
-      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':((_mc.state==='wait')?'مستني دخول':'خطة جاهزة'); } }
-      if(tstate&&tstate.st==='up'){ bTxt='إيجابي · '+(tstate.why||'صاعد'); bCls='up'; }
-      else if(tstate&&tstate.st==='dn'){ bTxt='سلبي · '+(tstate.why||'ترند هابط'); bCls='dn'; }
+      try{
+        var _c=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[r.s])||null;
+        var _px=(r.p!=null)?Number(r.p):null;
+        if(_c&&_c.ok&&_c.e!=null&&_c.s!=null&&Number(_c.s)<Number(_c.e)&&_px>0){
+          var _lo=Number(_c.e)*0.995, _hi=Number(_c.e)*1.02;
+          if(_px>_hi*1.005){ bTxt='مستني ينزل للمنطقة'; bCls='wait'; }
+          else if(_px<Number(_c.s)){ bTxt='انتهت — اتضرب الوقف'; bCls='dn'; }
+          else { bTxt='دخول متاح'; bCls='up'; }
+        } else {
+          bTxt='مفيش خطة'; bCls='nu';
+        }
+      }catch(e){}
+      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':((_mc.state==='wait')?'مستني دخول':'خطة جاهزة'); } }
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
       return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
