@@ -442,7 +442,7 @@ function homeButton(){
   }
   var snapD=null;
   function loadSnap(){
-    try{ fetch("snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){ snapD=j; }).catch(function(){}); }catch(e){}
+    try{ fetch("diag/snap.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){ snapD=j; }).catch(function(){}); }catch(e){}
   }
   function watchList(){
     var box=document.querySelector(".egx-today"); if(!box) return;
