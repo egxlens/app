@@ -9,8 +9,21 @@ function stripUrl(){ try{ var u=new URL(location.href); var ch=false;
   if(m){ u.hash='#/home'; ch=true; }
   if(ch) history.replaceState(null,'',u.toString());
 }catch(e){} }
-function deepLink(){ try{ return new URL(location.href).searchParams.has('sym'); }catch(e){ return false; } }
-if(!deepLink()){
+function stockIntent(){
+  try{
+    var u=new URL(location.href);
+    var sym=u.searchParams.get('s')||u.searchParams.get('sym');
+    var explicit=u.searchParams.has('sym')||u.searchParams.has('t');
+    if(!explicit||!sym) return null;
+    sym=String(sym).toUpperCase();
+    return /^[A-Z0-9_]{1,12}$/.test(sym)?sym:null;
+  }catch(e){ return null; }
+}
+var _intent=stockIntent();
+if(_intent){
+  try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'chart',sym:_intent})); }catch(e){}
+  try{ var _u=new URL(location.href); _u.searchParams.delete('tab'); _u.searchParams.delete('t'); history.replaceState(null,'',_u.toString()); }catch(e){}
+}else{
   clearView(); stripUrl();
   var n=0,t=setInterval(function(){ n++; if(n>3){clearInterval(t);return;} clearView(); },250);
 }
