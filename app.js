@@ -2130,6 +2130,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var ex=document.getElementById('egx-entryline');
       var ok=!!(vv&&vv.tab==='chart'&&vv.sym);
       var st=ok?(DATA&&DATA[vv.sym]):null;
+      var _cd0=ok?((SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[vv.sym])||null):null;
+      if(ok&&_cd0&&_cd0.ok&&_cd0.e!=null&&_cd0.s!=null&&Number(_cd0.s)<Number(_cd0.e)){
+        st={entry:_cd0.e, stop:_cd0.s, target:_cd0.t1, t2:((_cd0.t2!=null&&_cd0.t1!=null&&Number(_cd0.t2)>=Number(_cd0.t1)*1.03)?_cd0.t2:null), pl:null};
+      }
       if(!ok||!st||st.entry==null){ if(ex&&ex.parentNode) ex.parentNode.removeChild(ex); return; }
       var cp=document.getElementById('egx-chartplan');
       var line=cp?cp.querySelector('.egx-entryline'):null;
