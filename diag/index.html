@@ -445,5 +445,27 @@ setTimeout(fix,1500);setTimeout(fix,4000);
 })();
 </script>
 
-</body>
+<script id="egx-why-lane">(function(){try{
+var WHY=null;
+function load(){ if(WHY) return; fetch('snap.json?w='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){WHY=(j&&j.CARDS)||{};fix();}).catch(function(){}); }
+function sym(){ try{ var m=location.search.match(/[?&]s=([A-Za-z0-9_]+)/); if(m) return m[1].toUpperCase(); var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); return (v&&v.sym)?String(v.sym).toUpperCase():null; }catch(e){ return null; } }
+function fix(){
+  if(!WHY) return;
+  var s=sym(); if(!s) return;
+  var c=WHY[s]; if(!c||c.ok) return;
+  var why=String(c.why||''); if(!why) return;
+  var els=document.querySelectorAll('.egx-nosetup');
+  for(var i=0;i<els.length;i++){
+    var el=els[i]; var t=el.textContent||'';
+    if(t.indexOf('\u0648\u0627\u0644\u0633\u0628\u0628:')<0) continue;
+    if(el.getAttribute('data-why')===why) continue;
+    var b=el.querySelector('b'); var head=b?b.textContent:'';
+    el.textContent=head+'\u060c \u0648\u0627\u0644\u0633\u0628\u0628: '+why+'. ';
+    var small=document.createElement('small'); small.textContent='\u062a\u0642\u064a\u064a\u0645 \u062a\u0639\u0644\u064a\u0645\u064a\u060c \u0645\u0634 \u062a\u0648\u0635\u064a\u0629.'; el.appendChild(small);
+    el.setAttribute('data-why',why);
+  }
+}
+setTimeout(load,1200); setTimeout(load,4000);
+setInterval(fix,1500);
+}catch(e){}})();</script></body>
 </html>
