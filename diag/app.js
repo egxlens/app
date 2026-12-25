@@ -693,18 +693,27 @@ function homeButton(){
     c.appendChild(top);
     var g=el('div','ivgrid');
     function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
-    g.appendChild(cell('منطقة التجميع', lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))),'z'));
-    g.appendChild(cell('هدف قريب', n(r.t_near),'t'));
-    g.appendChild(cell('هدف بعيد', n(r.t_far),'t'));
-    if(!r.no_stop) g.appendChild(cell('إبطال الفكرة', lri('< '+n(r.invalid_under)),'s'));
-    c.appendChild(g);
-    var ch=el('div','ivchips');
-    if(r.chip_txt){ ch.appendChild(el('i','c',r.chip_txt)); }
-    else{
-      ch.appendChild(el('i','c','دفعة أولى '+lri(p(r.first_lo)+'–'+p(r.first_hi)+'%')));
-      ch.appendChild(el('i',null,'سقف الوزن '+p(r.cap)+'%'));
+    if(r.no_stop||r.invalid_under==null){
+      var nw=el('div','ivwhy');
+      nw.appendChild(el('b',null,'مفيش خطة'));
+      nw.appendChild(el('span',null,' — مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.'));
+      c.appendChild(nw);
+    } else {
+      g.appendChild(cell('منطقة التجميع', lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))),'z'));
+      g.appendChild(cell('هدف قريب', n(r.t_near),'t'));
+      g.appendChild(cell('هدف بعيد', n(r.t_far),'t'));
+      g.appendChild(cell('إبطال الفكرة', lri('< '+n(r.invalid_under)),'s'));
+      c.appendChild(g);
     }
-    c.appendChild(ch);
+    if(!(r.no_stop||r.invalid_under==null)){
+      var ch=el('div','ivchips');
+      if(r.chip_txt){ ch.appendChild(el('i','c',r.chip_txt)); }
+      else{
+        ch.appendChild(el('i','c','دفعة أولى '+lri(p(r.first_lo)+'–'+p(r.first_hi)+'%')));
+        ch.appendChild(el('i',null,'سقف الوزن '+p(r.cap)+'%'));
+      }
+      c.appendChild(ch);
+    }
     if(r.reason) c.appendChild(el('div','ivwhy',r.reason));
     if(r.status_note) c.appendChild(el('div','ivsub',r.status_note));
     return c;
@@ -718,11 +727,19 @@ function homeButton(){
     c.appendChild(top);
     var g=el('div','ivgrid');
     function cell(label,val,cls){var d=el('div',cls||''); d.appendChild(el('span',null,label)); d.appendChild(el('b',null,val)); return d;}
-    g.appendChild(cell('السعر', n(r.price)));
-    g.appendChild(cell('منطقة التجميع', (r.zone_txt || r.zone_lo!=null)? lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))) : 'مش محسوبة','z'));
-    g.appendChild(cell('هدف', n(r.target),'t'));
-    g.appendChild(cell('وقف', n(r.stop),'s'));
-    c.appendChild(g);
+    if(r.stop==null||r.no_stop){
+      g.appendChild(cell('السعر', n(r.price)));
+      var nw2=el('div','ivwhy');
+      nw2.appendChild(el('b',null,'مفيش خطة'));
+      nw2.appendChild(el('span',null,' — مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.'));
+      c.appendChild(g); c.appendChild(nw2);
+    } else {
+      g.appendChild(cell('السعر', n(r.price)));
+      g.appendChild(cell('منطقة التجميع', (r.zone_txt || r.zone_lo!=null)? lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))) : 'مش محسوبة','z'));
+      g.appendChild(cell('هدف', n(r.target),'t'));
+      g.appendChild(cell('وقف', n(r.stop),'s'));
+      c.appendChild(g);
+    }
     var ch=el('div','ivchips');
     if(r.above_pct!=null) ch.appendChild(el('i',null,'السعر فوق المنطقة '+p(r.above_pct)+'%'));
     if(r.trend) ch.appendChild(el('i',null,'الترند: '+r.trend));
@@ -3032,7 +3049,7 @@ function paint(){
         +'<div class="egx-pfrow"><span>تشتري كام سهم</span><b class="g">'+lri(shares==null?'—':String(shares))+' سهم</b></div>'
         +'<div class="egx-pfrow"><span>قيمة الدفعة الفعلية</span><b>'+lri(money(cost))+' ج.م</b></div>'
         +'<div class="egx-pfnote">زوّد الدفعة اللي بعدها لما السعر يرجع لمنطقة التجميع '+lri(n(zoneLo)+' – '+n(zoneHi))+' أو أقل، وبعد ما تطلع الدفعة الأولى لهدف ١.</div>'
-        +'<div class="egx-pfnote">الخروج: هدف ١ '+lri(n(r.t_near))+' · هدف ٢ '+lri(n(r.t_far))+(r.no_stop?' — بدون وقف (تجميع على دفعات).</div>':' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>')+'<div>';
+        +(r.no_stop||r.invalid_under==null?'<div class="egx-pfnote"><b>مفيش خطة</b> — مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.</div>':'<div class="egx-pfnote">الخروج: هدف ١ '+lri(n(r.t_near))+' · هدف ٢ '+lri(n(r.t_far))+' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>'' — وإلغاء الفكرة لو الإغلاق تحت '+lri(n(r.invalid_under))+'.</div>')+'<div>';
     }
     html+='<button class="egx-pfdel" id="egx-pfdel">شيل السهم من المحفظة</button>';
     b.innerHTML=html;
@@ -3063,7 +3080,7 @@ function paint(){
         try{
           var g=card.querySelector('.ivgrid');
           if(g){ var cells=g.querySelectorAll('div'); for(var i=0;i<cells.length;i++){ var lab=(cells[i].querySelector('span')||{}).textContent||''; var val=(cells[i].querySelector('b')||{}).textContent||''; if(lab.indexOf('تجميع')>=0) plan.zone=val; else if(lab.indexOf('قريب')>=0) plan.near=val; else if(lab.indexOf('بعيد')>=0) plan.far=val; else if(lab.indexOf('إبطال')>=0) plan.stop=val; } }
-          if(!plan.stop) plan.stop='بدون وقف';
+          if(!plan.stop) plan.stop='';
         }catch(e){}
         m[sym]={sym:sym,added:new Date().toISOString().slice(0,10),plan:plan};
         save(m);
