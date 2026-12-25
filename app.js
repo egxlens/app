@@ -2129,10 +2129,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var vv=null; try{ vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){}
       var ex=document.getElementById('egx-entryline');
       var ok=!!(vv&&vv.tab==='chart'&&vv.sym);
-      var st=ok?(DATA&&DATA[vv.sym]):null;
+      var st=null;
       var _cd0=ok?((SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[vv.sym])||null):null;
       if(ok&&_cd0&&_cd0.ok&&_cd0.e!=null&&_cd0.s!=null&&Number(_cd0.s)<Number(_cd0.e)){
-        st={entry:_cd0.e, stop:_cd0.s, target:_cd0.t1, t2:((_cd0.t2!=null&&_cd0.t1!=null&&Number(_cd0.t2)>=Number(_cd0.t1)*1.03)?_cd0.t2:null), pl:null};
+        st={entry:_cd0.e, stop:_cd0.s, target:_cd0.t1, t2:((_cd0.t2!=null&&_cd0.t1!=null&&Number(_cd0.t2)>=Number(_cd0.t1)*1.03)?_cd0.t2:null), pl:null, close:((SNAPD&&SNAPD.EGX_SNAPSHOT_PRICES&&SNAPD.EGX_SNAPSHOT_PRICES[vv.sym]&&SNAPD.EGX_SNAPSHOT_PRICES[vv.sym].closePrice)!=null?Number(SNAPD.EGX_SNAPSHOT_PRICES[vv.sym].closePrice):null)};
       }
       if(!ok||!st||st.entry==null){ if(ex&&ex.parentNode) ex.parentNode.removeChild(ex); return; }
       var cp=document.getElementById('egx-chartplan');
@@ -2167,7 +2167,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var d=(p/entry-1)*100; var sign=d>0?'+':'';
         var _blo=entry*0.995,_bhi=entry*1.02,_bpl=(_blo/p-1)*100,_bph=(_bhi/p-1)*100;
         var bandTxt='نطاق الدخول '+L((_bpl>=0?'+':'')+_bpl.toFixed(1)+'٪ / '+(_bph>=0?'+':'')+_bph.toFixed(1)+'٪')+' حوالى السعر ('+L(_fmt(_blo))+' – '+L(_fmt(_bhi))+')';
-        var pxTxt='السعر '+L(p)+' ('+L(sign+d.toFixed(1)+'%')+')';
+        var pxTxt='إغلاق '+L((st.close!=null?st.close:p))+' ('+L(sign+d.toFixed(1)+'%')+')';
         if(target!=null&&p>=target-target*0.0005){
           el.textContent='الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده';
           el.className='f egx-entryline hit'; el.style.color='#ffd84a';
