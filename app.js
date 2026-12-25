@@ -1393,10 +1393,11 @@ var PL=null;
           else _n.ready++; });
         var _sec=document.querySelector('.egx-stsec'), _em=_sec&&_sec.querySelector('em');
         if(_em&&DEFER){ var _at=L(String(rows.length))+' \u0633\u0647\u0645'; if(_em.textContent!==_at)_em.textContent=_at; return; }
-        if(_em){ var _nt=L(_n.ready)+' \u0633\u0647\u0645';
-          if(_n.near) _nt+=' · '+L(_n.near)+' \u0641\u0648\u0642 \u0642\u0644\u064a\u0644\u064b\u0627';
-          if(_n.past) _nt+=' · '+L(_n.past)+' \u0633\u0628\u0642\u062a';
-          if(_n.under) _nt+=' · '+L(_n.under)+' \u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644';
+        if(_em){ var _nt=L(rows.length)+' \u0633\u0647\u0645 \u0645\u062e\u062a\u0627\u0631';
+          var _inz=0; try{ var _S1=window.__EGX_SNAPD||null; var _U=window.__egxMkRows||null;
+            var _keys=(_U&&_U.length)?_U.map(function(r){return r.s;}):(_S1&&_S1.CARDS?Object.keys(_S1.CARDS):[]);
+            if(window.__egxPlan){ _keys.forEach(function(k){ var _q=null; try{ _q=window.__egxPlan(k); }catch(e){} if(_q&&_q.state==='available') _inz++; }); } }catch(e){}
+          if(_inz) _nt+=' \u0645\u0646 '+L(_inz)+' \u0633\u0639\u0631\u0647\u0645 \u0641\u064a \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644';
           if(_em.textContent!==_nt)_em.textContent=_nt; }
       }
     }catch(e){}
@@ -2319,7 +2320,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       list.sort(function(a,b){ return (DATA[b].rr||0)-(DATA[a].rr||0); });
       var DEF=(mkS==='below'); var REC=(mkS==='recovery');
       var h=document.createElement('div');h.className='egx-stsec';
-      var _sl=String((SNAPD&&SNAPD.SNIPER_SOURCE_LABEL)||''),_sd=String((SNAPD&&SNAPD.SNIPER_LAST_DATE)||''),_td=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()),_lb=((_sd&&_sd!==_td)?('فرص آخر لقطة — '+(_sl.replace(/^.*لقطة\s*/,'')||_sd)):'فرص النهاردة');h.innerHTML='<b>'+_lb+'</b><em>'+list.length+' سهم</em>';
+      var _sl=String((SNAPD&&SNAPD.SNIPER_SOURCE_LABEL)||''),_sd=String((SNAPD&&SNAPD.SNIPER_LAST_DATE)||''),_td=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()),_lb=((_sd&&_sd!==_td)?('فرص آخر لقطة — '+(_sl.replace(/^.*لقطة\s*/,'')||_sd)):'فرص النهاردة');var _in=0; try{ var _S0=window.__EGX_SNAPD||null; if(_S0&&_S0.CARDS&&window.__egxPlan){ Object.keys(_S0.CARDS).forEach(function(k){ var _q=null; try{ _q=window.__egxPlan(k); }catch(e){} if(_q&&_q.state==='available') _in++; }); } }catch(e){}
+      h.innerHTML='<b>'+_lb+'</b><em>'+list.length+' سهم مختار'+(_in?(' من '+_in+' سعرهم في منطقة الدخول'):'')+'</em>';
       box.appendChild(mkd);
       box.appendChild(h);
       list.forEach(function(sym){box.appendChild(row(sym,'ready',DEF,REC));});
@@ -2696,7 +2698,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         arr.push({s:sym,n:(r.nameA||'').trim(),p:cl,c:ch==null?null:Math.round(ch*100)/100});
       });
       arr.sort(function(a,b){ return (b.c==null?-999:b.c)-(a.c==null?-999:a.c); });
-      mkRows=arr; renderMk();
+      mkRows=arr; try{ window.__egxMkRows=arr; }catch(e){} renderMk();
     }).catch(function(){ if(mkBox) mkBox.innerHTML='<div class="empty">مش قادر أقرا بيانات السوق دلوقتي</div>'; });
   }
   // البحث بيخفي الكروت اللي مش مطابقة بدل ما يعيد بناء القايمة كلها:
