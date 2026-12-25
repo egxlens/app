@@ -291,3 +291,8 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egx-pane>.egx-chart{order:3}
 .egx-pane>#egx-scen2{order:4}
 .egx-pane>#egx-chartplan{order:5}
+
+/* 4.7.227: chips on a stock tile wrap instead of overlapping or clipping (MOIN case) */
+.egxd-tile{flex-wrap:wrap}
+.egxd-tile .st{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
+.egxd-tile .egx-cstw{white-space:normal;margin-inline-start:0;max-width:100%;line-height:1.35}
