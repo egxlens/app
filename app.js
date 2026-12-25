@@ -1135,7 +1135,7 @@ var PL=null;
     }catch(e){ why=''; }
     var body='';
     if(st==='ready'){
-      try{ var _cdr=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[sym])||null; if(_cdr&&_cdr.ok&&_cdr.e!=null&&_cdr.s!=null&&Number(_cdr.s)<Number(_cdr.e)){ s={entry:_cdr.e,target:_cdr.t1,stop:_cdr.s,rr:_cdr.rr}; } }catch(e){}
+      try{ var _pr0=(typeof window.__egxPlan==='function')?window.__egxPlan(sym):null; if(_pr0&&_pr0.state!=='noplan'){ s={entry:_pr0.entry,target:_pr0.t1,stop:_pr0.stop,rr:null,plan:_pr0}; } }catch(e){}
       body='<div class="n"><span>دخول <b>'+s.entry+'</b></span><span>هدف ١ <b>'+(s.target==null?'—':s.target)+'</b></span><span class="t2s" data-sym="'+sym+'" style="display:none">هدف ٢ <b></b></span><span>وقف <b>'+s.stop+'</b></span></div>';
       if(s.entry!=null&&s.stop!=null&&s.target!=null&&s.entry>0){
         var _L=function(x){return '\u2066'+x+'\u2069';};
@@ -2131,10 +2131,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var ex=document.getElementById('egx-entryline');
       var ok=!!(vv&&vv.tab==='chart'&&vv.sym);
       var st=null;
-      var _cd0=ok?((SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[vv.sym])||null):null;
-      if(ok&&_cd0&&_cd0.ok&&_cd0.e!=null&&_cd0.s!=null&&Number(_cd0.s)<Number(_cd0.e)){
-        st={entry:_cd0.e, stop:_cd0.s, target:_cd0.t1, t2:((_cd0.t2!=null&&_cd0.t1!=null&&Number(_cd0.t2)>=Number(_cd0.t1)*1.03)?_cd0.t2:null), pl:null, close:((SNAPD&&SNAPD.EGX_SNAPSHOT_PRICES&&SNAPD.EGX_SNAPSHOT_PRICES[vv.sym]&&SNAPD.EGX_SNAPSHOT_PRICES[vv.sym].closePrice)!=null?Number(SNAPD.EGX_SNAPSHOT_PRICES[vv.sym].closePrice):null)};
-      }
+      var _p0=(typeof window.__egxPlan==='function')?window.__egxPlan(vv.sym):null;
+      if(ok&&_p0&&_p0.state!=='noplan'){ st={entry:_p0.entry, stop:_p0.stop, target:_p0.t1, t2:_p0.t2, pl:null, close:_p0.close, plan:_p0}; }
       if(!ok||!st||st.entry==null){ if(ex&&ex.parentNode) ex.parentNode.removeChild(ex); return; }
       var cp=document.getElementById('egx-chartplan');
       var line=cp?cp.querySelector('.egx-entryline'):null;
@@ -2339,7 +2337,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function useSnap(d){
     if(d&&d.STATES&&d.STATES.s&&Object.keys(d.STATES.s).length){
       var s=d.STATES.s; s.__at=(d.STATES.date||'')+'|'+(d.SNIPER_GEN||''); DATA=s;
-      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} }
+      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ if(typeof entryLine==='function') entryLine(); }catch(e){} try{ if(window.__egxRefreshNums) window.__egxRefreshNums(); }catch(e){} }
       VER=d.EGX_SNAPSHOT_PRICES||{}; render(); return true;
     }
     return false;

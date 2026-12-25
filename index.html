@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.231';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.232';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -43,7 +43,26 @@
 <meta name="apple-mobile-web-app-title" content="ديب مصر">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-</head>
+<script id="egx-plan-src">(function(){
+  function num(x){ var n=Number(x); return isFinite(n)?n:null; }
+  window.__egxPlan=function(sym){
+    try{
+      var S=window.__EGX_SNAPD||null; if(!S||!S.CARDS) return null;
+      var c=S.CARDS[sym];
+      if(!c) return {state:'noplan',label:'مفيش خطة',why:'السهم مش في قائمة الخطط.'};
+      var e=num(c.e), st=num(c.s), t1=num(c.t1), t2=num(c.t2);
+      if(!c.ok||e==null||st==null||st>=e) return {state:'noplan',label:'مفيش خطة',why:'مفيش دعم مؤكد تحت السعر، فمفيش وقف، ومفيش خطة من غير وقف.'};
+      if(t2!=null&&t1!=null&&t2<t1*1.03) t2=null;
+      var px=null; try{ var pr=S.EGX_SNAPSHOT_PRICES&&S.EGX_SNAPSHOT_PRICES[sym]; if(pr&&pr.closePrice!=null) px=Number(pr.closePrice); }catch(x){}
+      var lo=e*0.995, hi=e*1.02, state='available', label='دخول متاح', gap=null;
+      if(px!=null&&isFinite(px)&&px>0){
+        if(px>hi*1.005){ state='waiting'; label='مستني ينزل للمنطقة'; gap=(px/hi-1)*100; }
+        else if(px<st){ state='expired'; label='انتهت — اتضرب الوقف'; gap=(st/px-1)*100; }
+      }
+      return {state:state,label:label,entry:e,zoneLo:lo,zoneHi:hi,stop:st,t1:t1,t2:t2,close:px,gap:gap};
+    }catch(e){ return null; }
+  };
+})();</script></head>
 <body>
 
 <div id="root"></div>
