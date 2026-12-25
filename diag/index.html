@@ -598,10 +598,10 @@ function guard(){ try{
 }catch(e){} }
 setInterval(guard,700); window.addEventListener('hashchange',guard);
 }catch(e){}})();</script><script id="egx-hero-lane">(function(){try{
-var P=null;
+var P=null,pend=false;
 function load(){ if(P) return; fetch('snap.json?h='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){P=(j&&j.EGX_SNAPSHOT_PRICES)||{};fix();}).catch(function(){}); }
 function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){ return null; } }
-function num(v){ if(v==null||!isFinite(v)) return '\u2014'; return (Math.abs(v)>=10?Number(v).toFixed(2):Number(v).toFixed(3)).replace(/\.?0+$/,''); }
+function fmtPx(v){ return (Math.abs(v)>=1?Number(v).toFixed(2):Number(v).toFixed(3)); }
 function fix(){
   try{
     if(!P) return;
@@ -610,22 +610,17 @@ function fix(){
     var hero=document.querySelector('.egx-hero'); if(!hero) return;
     var symEl=hero.querySelector('.egx-hero-sym');
     if(symEl && (symEl.textContent||'').trim()!==sym) symEl.textContent=sym;
-    var nm=hero.querySelector('.egx-hero-names');
-    if(nm){
-      var ar=nm.querySelector('strong'), en=nm.querySelector('span');
-      if(ar && p.nameA && (ar.textContent||'').trim()!==p.nameA) ar.textContent=p.nameA;
-    }
-    var pr=hero.querySelector('.egx-hero-price b');
+    var ar=hero.querySelector('.egx-hero-names strong');
+    if(ar && p.nameA && (ar.textContent||'').trim()!==p.nameA) ar.textContent=p.nameA;
     var px=p.closePrice, pv=p.prevClose;
-    if(pr && px!=null && isFinite(px)){
-      var txt=String(Number(px)>=1?Number(px).toFixed(2):Number(px).toFixed(3));
-      if((pr.textContent||'').trim()!==txt) pr.textContent=txt;
-    }
+    if(px==null||!isFinite(px)) return;
+    var pr=hero.querySelector('.egx-hero-price b');
+    var txt=fmtPx(px);
+    if(pr && (pr.textContent||'').trim()!==txt) pr.textContent=txt;
     var ch=hero.querySelector('.egx-change');
-    if(ch && px!=null && pv!=null && isFinite(px)&&isFinite(pv)&&pv!==0){
-      var d=px-pv, pc=d/pv*100;
-      var sgn=d>=0?'+':'';
-      var t=sgn+d.toFixed(2)+' ('+sgn+pc.toFixed(2)+'%)';
+    if(ch && pv!=null && isFinite(pv) && pv!==0){
+      var d=px-pv, pc=d/pv*100, sgn=d>=0?'+':'-';
+      var t=sgn+Math.abs(d).toFixed(2)+' ('+Math.abs(pc).toFixed(2)+'%)';
       if((ch.textContent||'').replace(/\s/g,'')!==t.replace(/\s/g,'')){
         ch.textContent=t;
         ch.className='egx-change '+(d>=0?'up':'dn');
@@ -633,8 +628,10 @@ function fix(){
     }
   }catch(e){}
 }
-setTimeout(load,800); setTimeout(load,2500);
-setInterval(fix,500);
-window.addEventListener('hashchange',function(){ setTimeout(fix,120); });
+function kick(){ if(pend) return; pend=true; setTimeout(function(){pend=false;fix();},0); }
+try{ new MutationObserver(kick).observe(document.documentElement,{subtree:true,childList:true,characterData:true}); }catch(e){}
+setTimeout(load,600); setTimeout(load,2000); setTimeout(load,5000);
+setInterval(fix,400);
+window.addEventListener('hashchange',function(){ setTimeout(fix,80); });
 }catch(e){}})();</script></body>
 </html>
