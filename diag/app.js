@@ -1991,8 +1991,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     var _cd=(SNAPD&&SNAPD.CARDS&&SNAPD.CARDS[vv.sym])||null;
     var _C=null;
     var _P=(st&&st.pl)?st.pl:((PL&&PL[vv.sym]&&PL[vv.sym].pl)?PL[vv.sym].pl:null);
-    if(_ready){ _C={entry:st.entry,target:st.target,stop:st.stop}; }
-    else if(_cd&&_cd.ok){ _C={entry:_cd.e,target:_cd.t1,stop:_cd.s}; }
+    if(_cd&&_cd.ok&&_cd.e!=null&&_cd.s!=null&&Number(_cd.s)<Number(_cd.e)){ _C={entry:_cd.e,target:_cd.t1,stop:_cd.s,t2:(_cd.t2!=null&&_cd.t1!=null&&Number(_cd.t2)>=Number(_cd.t1)*1.03)?_cd.t2:null}; }
+    else if(_ready&&st.entry!=null&&st.stop!=null&&Number(st.stop)<Number(st.entry)){ _C={entry:st.entry,target:st.target,stop:st.stop}; }
     var _why='';
     if(!_C){
       try{
@@ -2015,12 +2015,14 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(_C){
       html+='<div class="h"><b>خطة القناص</b><em>'+vv.sym+'</em></div>'
       +(_end?('<div class="ended">'+_end+'</div><div class="f">المستويات اللي تحت هي مستويات الخطة الأصلية، مش دعوة دخول دلوقتي</div>'):'')
-      +'<div class="n" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 16px;margin-top:9px"><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">دخول <b>'+_C.entry+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">هدف ١ <b>'+(_C.target==null?'—':_C.target)+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">وقف <b>'+(_C.stop==null?'—':_C.stop)+'</b></span></div>'
+      +'<div class="n" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 16px;margin-top:9px"><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">دخول <b>'+_C.entry+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">هدف ١ <b>'+(_C.target==null?'—':_C.target)+'</b></span><span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">وقف <b>'+(_C.stop==null?'—':_C.stop)+'</b></span>'+((_C.t2!=null)?('<span style="display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap">هدف ٢ <b>'+_C.t2+'</b></span>'):'')+'</div>'
       +'<div class="f">دخول على مراحل — الجزء الواحد لحد 10% من المحفظة</div>'
       +((_C.target!=null&&_C.stop!=null&&_C.entry>0)?('<div class="f">ربح متوقع <b>\u2066'+(((_C.target-_C.entry)/_C.entry)*100).toFixed(1)+'٪\u2069</b> · خسارة متوقعة <b>\u2066'+(((_C.entry-_C.stop)/_C.entry)*100).toFixed(1)+'٪\u2069</b></div>'):'');
     } else {
       var _p=_P;
-      if(_p){
+       if(_p&&_p.t1!=null&&_p.t2!=null&&Number(_p.t2)<Number(_p.t1)*1.03){ try{ _p=Object.assign({},_p,{t2:null}); }catch(e){ _p=null; } }
+       if(_p&&(_p.stop==null||_p.e0==null||Number(_p.stop)>=Number(_p.e0))){ _p=null; }
+       if(_p){
         var _f=function(x){ return '\u2066'+Number(x)+'\u2069'; };
         var _pct=function(a,b){ return (a==null||b==null||!b)?'—':('\u2066'+(((a-b)/b)*100).toFixed(1)+'٪\u2069'); };
         html='<div class="h"><b>خطة السهم</b><em>'+vv.sym+'</em></div>'
