@@ -1179,22 +1179,12 @@ var PL=null;
     });
   }
   function fillT2(box,syms){
-    syms.forEach(function(sym){
-      var t1=(DATA[sym]||{}).target; if(t1==null||!(t1>0)) return;
-      var own=(DATA[sym]||{}).t2;
-      if(own!=null&&own>0){
-        var sp0=box.querySelector('.t2s[data-sym="'+sym+'"]');
-        if(sp0){ var b0=sp0.querySelector('b'); if(b0) b0.textContent=t2num(own); sp0.style.display=''; }
-        return;
-      }
-      t2For(sym,t1).then(function(v){
-        if(v==null) return;
+    try{
+      syms.forEach(function(sym){
         var sp=box.querySelector('.t2s[data-sym="'+sym+'"]');
-        if(!sp) return;
-        var b=sp.querySelector('b'); if(b) b.textContent=t2num(v);
-        sp.style.display='';
-      }).catch(function(){});
-    });
+        if(sp){ sp.style.display='none'; }
+      });
+    }catch(e){}
   }
   function notes(){
     var d=document.createElement('div');d.className='egx-note';
