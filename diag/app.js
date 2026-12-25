@@ -735,10 +735,20 @@ function homeButton(){
       c.appendChild(g); c.appendChild(nw2);
     } else {
       g.appendChild(cell('السعر', n(r.price)));
-      g.appendChild(cell('منطقة التجميع', (r.zone_txt || r.zone_lo!=null)? lri(r.zone_txt || (n(r.zone_lo)+' – '+n(r.zone_hi))) : 'مش محسوبة','z'));
-      g.appendChild(cell('هدف', n(r.target),'t'));
-      g.appendChild(cell('وقف', n(r.stop),'s'));
-      c.appendChild(g);
+      var P=null; try{ P=window.__egxPlan?window.__egxPlan(r.sym):null; }catch(x){}
+      if(P&&P.state==='available'){
+        g.appendChild(cell('منطقة الدخول', n(P.zoneLo)+' – '+n(P.zoneHi),'z'));
+        g.appendChild(cell('هدف', n(P.t1),'t'));
+        g.appendChild(cell('وقف', n(P.stop),'s'));
+        c.appendChild(g);
+      } else {
+        c.appendChild(g);
+        var pw=el('div','ivwhy');
+        pw.appendChild(el('b',null,(P&&P.label)||'مفيش خطة'));
+        var why=(P&&P.why)||((P&&P.gap!=null)?('السعر فوق منطقة الدخول بـ'+p(P.gap)+'%'):'مفيش دعم مؤكد تحت السعر، فمفيش خطة من غير وقف.');
+        pw.appendChild(el('span',null,' — '+why));
+        c.appendChild(pw);
+      }
     }
     var ch=el('div','ivchips');
     if(r.above_pct!=null) ch.appendChild(el('i',null,'السعر فوق المنطقة '+p(r.above_pct)+'%'));
@@ -3072,6 +3082,7 @@ function paint(){
   }
   function addBtn(card){
     if(!card||card.querySelector('.egx-pfbtn')) return;
+    if(card.classList&&card.classList.contains('watch')) return;
     var symEl=card.querySelector('.ivsym'); if(!symEl) return;
     var sym=(symEl.textContent||'').trim(); if(!sym) return;
     var b=document.createElement('button'); b.type='button'; b.className='egx-pfbtn';
