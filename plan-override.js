@@ -81,6 +81,7 @@
       if (out !== txt) el.textContent = out;
       return;
     }
+    if (el.getAttribute && el.getAttribute('data-egxcol') === '1') return;
     /* النطاق متقسم على عناصر صغيرة: بنغيّر أول رقمين + النسب، وبس */
     var nums = [];
     (function walk(n) {
@@ -153,7 +154,9 @@
       cur.style.cssText = 'margin:6px 0 0;font-size:11px;line-height:1.7;font-weight:700;color:#ffd60a;'
         + 'font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;';
     }
-    if (cur.textContent !== txt) cur.textContent = txt;
+    if (cur.innerHTML !== '<span style="' + S_TGT + '">' + txt + '</span>') {
+      cur.innerHTML = '<span style="' + S_TGT + '">' + txt + '</span>';
+    }
     if (anchor.nextSibling !== cur) anchor.parentNode.insertBefore(cur, anchor.nextSibling);
   }
   window.__egxT2Apply = ensureT2;
@@ -185,6 +188,40 @@
     return { o: o, px: px };
   }
 
+  /* ---------- ٤) ألوان المستويات: الدخول سماوي، الأهداف أصفر منوّر، الوقف أحمر ----------
+     ألوان بس — مفيش أي رقم أو منطق بيتغير. بندخل اللون في نفس اللحظة اللي التطبيق
+     بيكتب فيها النص، فمفيش وميض ولا رجوع للألوان القديمة. */
+  var S_ENT = 'color:#5fd7ff;font-weight:800';
+  var S_TGT = 'color:#ffd60a;font-weight:800;text-shadow:0 0 8px rgba(255,214,10,.7)';
+  var S_STP = 'color:#ff4d5e;font-weight:800';
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function w(style, txt) { return '<span style="' + style + '">' + txt + '</span>'; }
+
+  function colorize(el) {
+    if (!el || el.nodeType !== 1) return;
+    var t = el.textContent || '';
+    if (!t) return;
+    var html = null, m;
+    if (el.classList && el.classList.contains('egx-entryline')) {
+      if (!/(الدخول|الوقف|الهدف)\s*[\d\u2066]/.test(t)) return;
+      html = esc(t)
+        .replace(/(الدخول\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_ENT, b); })
+        .replace(/(الوقف\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_STP, b); })
+        .replace(/(الهدف\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_TGT, b); });
+    } else {
+      m = t.match(/^(دخول|وقف|هدف)\s*(\d+(?:\.\d+)?)\s*$/);
+      if (m) {
+        html = m[1] + ' ' + w(m[1] === 'دخول' ? S_ENT : (m[1] === 'وقف' ? S_STP : S_TGT), m[2]);
+      }
+    }
+    if (html == null) return;
+    if (el.getAttribute('data-egxcol') === '1' && el.innerHTML === html) return;
+    el.setAttribute('data-egxcol', '1');
+    el.innerHTML = html;
+  }
+  window.__egxColorize = colorize;
+
   try {
     var d0 = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
     if (d0 && d0.set) {
@@ -196,6 +233,12 @@
             if (typeof v === 'string' && v.indexOf('نطاق الدخول') >= 0) {
               var b = bandOverrideFor(this);
               if (b) v = fixText(v, b.o, b.px);
+            }
+          } catch (e) {}
+          try {
+            if (typeof v === 'string' && (v.indexOf('الدخول') >= 0 || v.indexOf('الوقف') >= 0 || v.indexOf('الهدف') >= 0)) {
+              var self = this;
+              setTimeout(function () { try { colorize(self); } catch (e) {} }, 0);
             }
           } catch (e) {}
           return d0.set.call(this, v);

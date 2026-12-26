@@ -34,6 +34,9 @@
     + '#egxgc .chip.g{color:#2fbf8f;background:rgba(47,191,143,.12);border-color:rgba(47,191,143,.45)}'
     + '#egxgc .ln{margin-top:6px;font-size:10px;line-height:1.6;color:#d9cdea}'
     + '#egxgc .ln b{color:#f7f5f9}'
+    + '#egxgc .ln b.e{color:#5fd7ff}'
+    + '#egxgc .ln b.t{color:#ffd60a;text-shadow:0 0 8px rgba(255,214,10,.7)}'
+    + '#egxgc .ln b.s{color:#ff4d5e}'
     + '#egxgc .ln2{margin-top:4px;font-size:9.5px;line-height:1.55;color:#b49fcc}'
     + '#egxgc .sep{margin:9px 0 1px;border-top:1px solid rgba(255,255,255,.10)}'
     + '#egxgc .tag2{font-size:9.5px;color:#b49fcc;margin-top:7px}'
@@ -111,9 +114,9 @@
     it.addEventListener('click', function () { openStock('OCDI'); });
     card.appendChild(it);
 
-    card.appendChild(el('div', 'ln', 'نطاق الدخول <b>' + lri(px2(O.lo) + ' – ' + px2(O.hi)) + '</b> · الوقف <b>'
+    card.appendChild(el('div', 'ln', 'نطاق الدخول <b class="e">' + lri(px2(O.lo) + ' – ' + px2(O.hi)) + '</b> · الوقف <b class="s">'
       + lri(px2(O.stop)) + '</b>'));
-    card.appendChild(el('div', 'ln', 'هدف أول <b>' + lri(px2(O.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b>'
+    card.appendChild(el('div', 'ln', 'هدف أول <b class="t">' + lri(px2(O.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b class="t">'
       + lri(px2(OCDI.t2lo) + ' – ' + px2(O.t2hi)) + '</b>'));
     card.appendChild(el('div', 'ln2', 'ارتداد من الدعم ' + lri(px2(OCDI.support)) + '، والوقف تحته.'));
 
@@ -132,8 +135,8 @@
     it2.addEventListener('click', function () { openStock(b.sym); });
     card.appendChild(it2);
 
-    card.appendChild(el('div', 'ln', 'دخول <b>' + lri(px2(b.entry)) + '</b> · وقف <b>' + lri(px2(b.stop))
-      + '</b> · هدف <b>' + lri(px2(b.t1)) + '</b> · <b>' + lri('1 : ' + (Math.round(b.rr * 10) / 10).toFixed(1)) + '</b>'));
+    card.appendChild(el('div', 'ln', 'دخول <b class="e">' + lri(px2(b.entry)) + '</b> · وقف <b class="s">' + lri(px2(b.stop))
+      + '</b> · هدف <b class="t">' + lri(px2(b.t1)) + '</b> · <b>' + lri('1 : ' + (Math.round(b.rr * 10) / 10).toFixed(1)) + '</b>'));
 
     return card;
   }
