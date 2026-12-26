@@ -2603,7 +2603,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       document.getElementById('egxdG').style.width=up+'%';
       document.getElementById('egxdR').style.width=dn+'%';
       document.getElementById('egxdF').style.width=fl+'%';
-      document.getElementById('egxdCap').textContent='آخر جلسة '+(m.date||'')+' · السيولة راحت فين';
+      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){} document.getElementById('egxdCap').textContent='آخر جلسة '+_df;
       return true;
     }
     function fromMovers(){
