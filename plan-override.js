@@ -55,36 +55,85 @@
   function n2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
 
   /* سطر صفحة السهم: «نطاق الدخول -0.7٪ / +1.8٪ حوالى السعر (206.51 – 211.7) · الدخول …»
-     بنغيّر النطاق والنسب بس، وباقي السطر (دخول/وقف/هدف/إغلاق) جاي من __egxPlan ومظبوط أصلًا. */
+     بنغيّر النطاق والنسب بس، وباقي السطر (دخول/وقف/هدف/إغلاق) جاي من __egxPlan ومظبوط أصلًا.
+     بيشتغل على كل مكان بيعرض النطاق، وبيقارن النص نفسه (مش علامة على العنصر) عشان أي إعادة رسم تاخد القيمة الصح. */
+  function pctPair(d, o, px) {
+    if (!(px > 0) || d.indexOf('٪') < 0) return d;
+    var lo = (o.entryLow / px - 1) * 100, hi = (o.entryHigh / px - 1) * 100;
+    return d.replace(/([-+]?[\d.]+)٪(\s*\/\s*)([-+]?[\d.]+)٪/,
+      function () { return (lo >= 0 ? '+' : '') + lo.toFixed(1) + '٪ / ' + (hi >= 0 ? '+' : '') + hi.toFixed(1) + '٪'; });
+  }
+
+  function patchNode(el, o, px) {
+    var txt = el.textContent || '';
+    if (txt.indexOf('نطاق الدخول') < 0) return;
+    if (!el.children.length) {
+      var out = txt;
+      if (px > 0) {
+        var lo = (o.entryLow / px - 1) * 100, hi = (o.entryHigh / px - 1) * 100;
+        out = out.replace(/(نطاق الدخول[\s\u2066]*)([-+]?[\d.]+)٪(\s*\/\s*)([-+]?[\d.]+)٪/,
+          function (_, a) { return a + (lo >= 0 ? '+' : '') + lo.toFixed(1) + '٪ / ' + (hi >= 0 ? '+' : '') + hi.toFixed(1) + '٪'; });
+      }
+      out = out.replace(/حوالى السعر \(([^)]*)\)/, 'حوالى السعر (' + n2(o.entryLow) + ' – ' + n2(o.entryHigh) + ')');
+      out = out.replace(/([\u2066]?)(\d+(?:\.\d+)?)\s*–\s*(\d+(?:\.\d+)?)([\u2069]?)/,
+        function (m, a, b, c, d) { return a + n2(o.entryLow) + ' – ' + n2(o.entryHigh) + d; });
+      if (out !== txt) el.textContent = out;
+      return;
+    }
+    /* النطاق متقسم على عناصر صغيرة: بنغيّر أول رقمين + النسب، وبس */
+    var nums = [];
+    (function walk(n) {
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) {
+          var d = c.nodeValue || '', nd = pctPair(d, o, px);
+          nd = nd.replace(/([\u2066]?)(\d+(?:\.\d+)?)\s*–\s*(\d+(?:\.\d+)?)([\u2069]?)/,
+            function (m, a, b, cc, dd) { return a + n2(o.entryLow) + ' – ' + n2(o.entryHigh) + dd; });
+          if (nd !== d) c.nodeValue = nd;
+        } else if (c.nodeType === 1) {
+          if (/^[\s\u2066\u2069]*\d+(\.\d+)?[\s\u2066\u2069]*$/.test(c.textContent || '')) nums.push(c);
+          else walk(c);
+        }
+      }
+    })(el);
+    if (nums.length >= 2) {
+      if (nums[0].textContent !== n2(o.entryLow)) nums[0].textContent = n2(o.entryLow);
+      if (nums[1].textContent !== n2(o.entryHigh)) nums[1].textContent = n2(o.entryHigh);
+    }
+  }
+
   function apply() {
     var sym = curSym();
     if (!sym) return;
     var o = OVERRIDE[sym];
     if (!o || o.entryLow == null || o.entryHigh == null) return;
-    var el = document.querySelector('.egx-cplan .egx-entryline') || document.querySelector('.egx-entryline');
-    if (!el) return;
-    var txt = el.textContent || '';
-    if (txt.indexOf('نطاق الدخول') < 0) return;
-    var want = n2(o.entryLow) + ' – ' + n2(o.entryHigh);
-    if (el.getAttribute('data-egxband') === want) return;
     var px = null;
     try { var p = window.__egxPlan ? window.__egxPlan(sym) : null; if (p && p.close != null) px = p.close; } catch (e) {}
-    var out = txt;
-    if (px > 0) {
-      var lo = (o.entryLow / px - 1) * 100, hi = (o.entryHigh / px - 1) * 100;
-      out = out.replace(/(نطاق الدخول[\s\u2066]*)([-+]?[\d.]+)٪(\s*\/\s*)([-+]?[\d.]+)٪/,
-        function (_, a) { return a + (lo >= 0 ? '+' : '') + lo.toFixed(1) + '٪ / ' + (hi >= 0 ? '+' : '') + hi.toFixed(1) + '٪'; });
+    var all = [], i, el;
+    var scope = document.querySelectorAll('.egx-pane *, .egx-cplan *');
+    for (i = 0; i < scope.length; i++) {
+      el = scope[i];
+      if (el.closest && el.closest('#egxgc')) continue;
+      if ((el.textContent || '').indexOf('نطاق الدخول') >= 0) all.push(el);
     }
-    out = out.replace(/حوالى السعر \(([^)]*)\)/, 'حوالى السعر (' + want + ')');
-    if (out !== txt) { el.textContent = out; el.setAttribute('data-egxband', want); }
+    /* بس أعمق حاوية فيها النص، عشان ما نلمسش أرقام تانية */
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      var inner = false;
+      for (var j = 0; j < all.length; j++) {
+        if (j !== i && el !== all[j] && el.contains(all[j])) { inner = true; break; }
+      }
+      if (inner) continue;
+      patchNode(el, o, px);
+    }
   }
+  window.__egxBandApply = apply;
 
   var t = null;
-  function soon() { if (t) return; t = setTimeout(function () { t = null; try { apply(); } catch (e) {} }, 120); }
+  function soon() { if (t) return; t = setTimeout(function () { t = null; try { apply(); } catch (e) {} }, 0); }
 
   try {
     var mo = new MutationObserver(soon);
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
   setInterval(soon, 1200);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
