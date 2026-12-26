@@ -13,7 +13,8 @@
     st.textContent=
       '.egxd-btn.deep{background:linear-gradient(150deg,#123a63,#0c2745 55%,#061423);'+
         'box-shadow:0 14px 30px rgba(10,60,120,.45),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -14px 26px rgba(0,0,0,.34)}'+
-      '.egxd-btn.deep .tx small{color:#bcd6ea}'+
+      '.egxd-btn.deep .tx{min-width:0;flex:1 1 auto}'+'\n'+
+      '.egxd-btn.deep .tx small{color:#bcd6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '#egxDeep{position:fixed;inset:0;z-index:2147483000;background:#07080B;display:none;flex-direction:column;direction:rtl}'+
       '#egxDeep.on{display:flex}'+
       '#egxDeep .hd{display:flex;align-items:center;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:#0b1322;border-bottom:1px solid rgba(255,255,255,.10);flex:0 0 auto}'+
@@ -81,13 +82,14 @@
       if(!fr) return;
       var b=document.createElement('button');
       b.type='button'; b.id='egxDeepDoor'; b.className='egxd-btn deep';
-      b.innerHTML=ICON+'<span class="tx"><b>ديب مصر</b><small>الموقع الكامل · النطاقات وتحليل كل سهم</small></span><span class="go">‹</span>';
+      b.innerHTML=ICON+'<span class="tx"><b>ديب مصر</b><small>الموقع الكامل · النطاقات والتحليل</small></span><span class="go">‹</span>';
       b.addEventListener('click',function(e){
         try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
         open();
       });
-      var foot=fr.querySelector('.egxd-foot');
-      if(foot&&foot.parentNode) foot.parentNode.insertBefore(b,foot); else fr.appendChild(b);
+      var inv=fr.querySelector('.egxd-btn.inv');
+      if(inv&&inv.parentNode) inv.parentNode.insertBefore(b,inv.nextSibling);
+      else { var foot=fr.querySelector('.egxd-foot'); if(foot&&foot.parentNode) foot.parentNode.insertBefore(b,foot); else fr.appendChild(b); }
     }catch(_){}
   }
 
