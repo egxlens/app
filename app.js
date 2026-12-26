@@ -610,7 +610,7 @@ function homeButton(){
     if(document.getElementById('egxInvCss')) return;
     var s=document.createElement('style'); s.id='egxInvCss';
     s.textContent=[
-      '.egx-cu-zone{left:10px!important;right:auto!important;width:auto!important;pointer-events:none!important;top:auto!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;height:auto!important}',
+      '.egx-cu-zone{left:10px!important;right:auto!important;width:auto!important;pointer-events:none!important;top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;height:auto!important}',
       '.egx-cu-h{padding:3px 11px!important;font-size:10.5px!important;border-radius:14px!important;box-shadow:0 4px 12px #05020f99!important}',
       '.egx-cu-zone>*{pointer-events:auto}',
       '.egx-app::before{display:none!important}',
@@ -2603,7 +2603,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       document.getElementById('egxdG').style.width=up+'%';
       document.getElementById('egxdR').style.width=dn+'%';
       document.getElementById('egxdF').style.width=fl+'%';
-      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){} document.getElementById('egxdCap').textContent='آخر جلسة '+_df;
+      document.getElementById('egxdCap').textContent='آخر جلسة '+(m.date||'')+' · السيولة راحت فين';
       return true;
     }
     function fromMovers(){
@@ -3289,7 +3289,7 @@ function paint(){
         say(sk,'مفيش شموع محفوظة للسهم ده — الشارت مش متاح.');
         return;
       }
-      if(Date.now()-since>4000) say(sk,'الشارت لسه بيحمّل — بيانات السهم بتوصل. السعر والخطة فوق شغالين عادي.');
+      if(Date.now()-since>8000) say(sk,'الشارت لسه بيحمّل — الملف تقيل على النت. استنى شوية أو حدّث الصفحة.');
     }catch(e){}
   }
   setInterval(tick, 500);
