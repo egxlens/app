@@ -10,10 +10,10 @@
   document.head.appendChild(st);
   function tick(){
     try{
-      var cards=document.querySelectorAll('.egx-sp');
+      var cards=document.querySelectorAll('.egx-strow, .egx-sp');
       for(var i=0;i<cards.length;i++){
         var c=cards[i], t=c.textContent||'';
-        if(t.length<40||c.querySelector('.egxsn-note')) continue;
+        if(t.length<20||c.querySelector('.egxsn-note')) continue;
         for(var sym in NOTES){
           if(t.indexOf(sym)<0) continue;
           var d=document.createElement('div'); d.className='egxsn-note'; d.setAttribute('data-sym',sym);
