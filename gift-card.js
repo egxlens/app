@@ -29,7 +29,8 @@
     + '#egxgc .ln b{color:#f7f5f9}'
     + '#egxgc .ln2{margin-top:4px;font-size:9.5px;line-height:1.55;color:#b49fcc}'
     + '#egxgc .sep{margin:9px 0 1px;border-top:1px solid rgba(255,255,255,.10)}'
-    + '#egxgc .tag2{font-size:9.5px;color:#b49fcc;margin-top:7px}';
+    + '#egxgc .tag2{font-size:9.5px;color:#b49fcc;margin-top:7px}'
+    + '#egx-gift-card{display:none !important}';
 
   var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -84,7 +85,15 @@
     hd.appendChild(el('em', null, 'الأرقام على إغلاق آخر جلسة'));
     card.appendChild(hd);
 
-    /* سوديك */
+    /* سوديك — الأرقام من نفس مصدر صفحة السهم (__egxPlan بعد التوحيد)، وإلا الثوابت المعتمدة */
+    var O = (function () {
+      var p = planOf('OCDI');
+      if (p && p.entry != null && p.stop != null && p.t1 != null && p.zoneLo != null && p.zoneHi != null) {
+        return { lo: p.zoneLo, hi: p.zoneHi, stop: p.stop, t1: p.t1, t2hi: (p.t2 != null ? p.t2 : OCDI.t2hi) };
+      }
+      return { lo: OCDI.lo, hi: OCDI.hi, stop: OCDI.stop, t1: OCDI.t1, t2hi: OCDI.t2hi };
+    })();
+
     var it = el('div', 'it');
     it.appendChild(el('div', 'bd', 'OC'));
     var nm = el('div', 'nm');
@@ -95,10 +104,10 @@
     it.addEventListener('click', function () { openStock('OCDI'); });
     card.appendChild(it);
 
-    card.appendChild(el('div', 'ln', 'نطاق الدخول <b>' + lri(px2(OCDI.lo) + ' – ' + px2(OCDI.hi)) + '</b> · الوقف <b>'
-      + lri(px2(OCDI.stop)) + '</b>'));
-    card.appendChild(el('div', 'ln', 'هدف أول <b>' + lri(px2(OCDI.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b>'
-      + lri(px2(OCDI.t2lo) + ' – ' + px2(OCDI.t2hi)) + '</b>'));
+    card.appendChild(el('div', 'ln', 'نطاق الدخول <b>' + lri(px2(O.lo) + ' – ' + px2(O.hi)) + '</b> · الوقف <b>'
+      + lri(px2(O.stop)) + '</b>'));
+    card.appendChild(el('div', 'ln', 'هدف أول <b>' + lri(px2(O.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b>'
+      + lri(px2(OCDI.t2lo) + ' – ' + px2(O.t2hi)) + '</b>'));
     card.appendChild(el('div', 'ln2', 'ارتداد من الدعم ' + lri(px2(OCDI.support)) + '، والوقف تحته.'));
 
     /* أفضل سهم */
