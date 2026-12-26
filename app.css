@@ -296,3 +296,5 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egxd-tile{flex-wrap:wrap}
 .egxd-tile .st{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
 .egxd-tile .egx-cstw{white-space:normal;margin-inline-start:0;max-width:100%;line-height:1.35}
+
+.egxd-hdr .egxd-hdr-lnk{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--gold,#ffd60a);text-decoration:none;padding:6px 10px;border:1px solid rgba(255,214,10,.45);border-radius:999px;background:rgba(255,214,10,.10);white-space:nowrap}

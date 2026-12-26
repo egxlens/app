@@ -2582,15 +2582,30 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   Array.prototype.forEach.call(wrap.querySelectorAll('[data-dest]'),function(a){
     a.addEventListener('click',function(e){ e.preventDefault(); dest(a.getAttribute('data-dest')); });
   });
+  function navBar(s){ try{ sessionStorage.setItem('egx_bar_v1',s||''); }catch(e){}
+    try{ var u=new URL(location.href); if(s&&s!=='doors') u.searchParams.set('bar',s); else u.searchParams.delete('bar'); history.replaceState(null,'',u.toString()); }catch(e){}
+  }
+  function navStack(){ try{ return JSON.parse(sessionStorage.getItem('egx_nav_v1')||'[]')||[]; }catch(e){ return []; } }
+  function navSet(a){ try{ sessionStorage.setItem('egx_nav_v1',JSON.stringify(a.slice(-12))); }catch(e){} }
+  function navGo(s){ var c=cur(); if(c&&c!==s){ var a=navStack(); a.push(c); navSet(a); } show(s); navBar(s); }
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     var k=b.getAttribute('data-bar');
     if(k==='back'){
-      if(wrap.classList.contains('on')){ show('doors'); } else { toHome(); }
-    } else if(k==='home'){ show('doors'); if(!wrap.classList.contains('on')) toHome(); }
-    else if(k==='wallet'){ show('inv'); }
-    else if(k==='market'){ show('market'); loadMarket(); }
+      var a=navStack(); var prev=a.pop(); navSet(a);
+      if(prev){ show(prev); navBar(prev); }
+      else if(wrap.classList.contains('on')){ show('doors'); navBar('doors'); }
+      else { toHome(); }
+    }
+    else if(k==='home'){ navGo('doors'); }
+    else if(k==='wallet'){ navGo('inv'); }
+    else if(k==='market'){ navGo('market'); loadMarket(); }
   });
+  try{ var _vb=view(); var _b=sessionStorage.getItem('egx_bar_v1');
+    if(_b && _b!=='doors' && (!_vb.tab || _vb.tab==='home') && document.querySelector('#egxd .egxd-scr[data-scr="'+_b+'"]')){
+      show(_b); if(_b==='market') loadMarket();
+    }
+  }catch(e){}
 
   var topBar=document.getElementById('egxdTop'), sheet=document.getElementById('egxdSheet');
   function pct(a,n){ return n>0 ? Math.round(a*100/n) : 0; }
@@ -2766,7 +2781,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
 ;
 
 (function(){
-  var names={home:'الرئيسية',sniper:'القناص',watch:'تحت المراقبة',chart:'الشارت',live:'الشارت الحي',tools:'أدوات',tayari:'الطياري',alloc:'محفظتي',eval:'نتيجة الفرص',conds:'الشروط'};
+  var names={home:'الرئيسية',sniper:'القناص',watch:'تحت المراقبة',chart:'الشارت',live:'الشارت الحي',tools:'أدوات',tayari:'الطياري',alloc:'محفظتي',eval:'نتيجة الفرص',conds:'الشروط',doors:'الرئيسية',inv:'استثمار',market:'السوق',spec:'مضاربة'};
   var hdr=document.getElementById('egxdHdr'), title=document.getElementById('egxdTitle');
   function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
   var _last='';
@@ -2774,9 +2789,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     var wrap=document.getElementById('egxd');
     var doorsOn=wrap && wrap.classList.contains('on');
     var v=view();
+    var sc=document.querySelector('#egxd .egxd-scr.on');
+    var scr=sc?sc.getAttribute('data-scr'):'';
+    var barScr=(doorsOn && scr && scr!=='doors')?scr:'';
     var chart=!doorsOn && v.tab==='chart';
-    var hide=doorsOn || !v.tab || v.tab==='home';
-    var ttl=(v.tab==='chart'&&v.sym)?v.sym:(names[v.tab]||'');
+    var hide=barScr?false:(doorsOn || !v.tab || v.tab==='home');
+    var ttl=barScr?(names[barScr]||''):((v.tab==='chart'&&v.sym)?v.sym:(names[v.tab]||''));
     var key=chart+'|'+hide+'|'+ttl;
     if(key===_last) return;
     _last=key;
@@ -2786,8 +2804,11 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(title.textContent!==ttl) title.textContent=ttl;
   }
   document.getElementById('egxdBack').addEventListener('click',function(){
-    var wrap=document.getElementById('egxd');
-    if(wrap){ Array.prototype.forEach.call(wrap.querySelectorAll('.egxd-scr'),function(s){ s.classList.toggle('on',s.getAttribute('data-scr')==='doors'); }); wrap.classList.add('on'); wrap.scrollTop=0; }
+    var bb=document.querySelector('#egxdBar [data-bar="back"]');
+    if(bb){ bb.click(); } else {
+      var wrap=document.getElementById('egxd');
+      if(wrap){ Array.prototype.forEach.call(wrap.querySelectorAll('.egxd-scr'),function(s){ s.classList.toggle('on',s.getAttribute('data-scr')==='doors'); }); wrap.classList.add('on'); wrap.scrollTop=0; }
+    }
     paint();
   });
   var t=setInterval(paint,1000);
