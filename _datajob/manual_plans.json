@@ -27,16 +27,16 @@
    "bucket": "spec"
   },
   "IEEC": {
-   "date": "2026-12-20",
-   "level": 0.642,
-   "entry": 0.642,
-   "stop": 0.6214,
-   "t1": 0.7413,
-   "t2": 0.7652,
-   "rr": 4.81,
+   "date": "2026-12-24",
+   "level": 0.627,
+   "entry": 0.627,
+   "stop": 0.6,
+   "t1": 0.81,
+   "t2": null,
    "method": "named",
    "state": "ready",
-   "bucket": "spec"
+   "bucket": "spec",
+   "rr": 6.78
   },
   "UEGC": {
    "date": "2026-12-20",
