@@ -221,241 +221,112 @@
     c1.appendChild(fields);
     c1.appendChild(el('p', 'note', 'السهم مش في محفظتك أو المحفظة مش محفوظة فيه متوسط — اكتبهم لو عايز حساب الربح والخسارة. لو سبتهم فاضيين، بنعرض المستويات بس.'));
 
-    /* انت فين */
-    var c2 = el('div', 'card'); c2.appendChild(el('p', 'lbl', 'انت دلوقتي فين'));
-    var big = el('div', 'big'); c2.appendChild(big);
-    var kv = el('div', 'kv'); c2.appendChild(kv);
-    wrap.appendChild(c1); wrap.appendChild(c2);
+    /* الخطوات — الشكل اللي أحمد وافق عليه: سطر خسارة، سطر استعجال، وبعدها مسارين */
+    var cSteps = el('div', 'card gold'); cSteps.id = 'egxexSteps';
+    var stepsBox = el('div'); cSteps.appendChild(stepsBox);
+    wrap.appendChild(cSteps);
 
-    /* الخطة */
-    var c3 = el('div', 'card'); c3.appendChild(el('p', 'lbl', 'الخطة'));
-    wrap.appendChild(c3);
-
-    /* خطة التنفيذ */
-    var c4 = el('div', 'card gold'); c4.appendChild(el('p', 'lbl', 'خطة التنفيذ'));
-    wrap.appendChild(c4);
-
-    /* لو عايز تكمل */
-    var c5 = el('div', 'card'); c5.appendChild(el('p', 'lbl', 'لو عايز تكمل في السهم'));
-    if (lv) {
-      [['g', 'الإضافة عند الدعم ' + lri(px2(lv.stop)) + ' لو ارتد منه بشمعة خضرا'],
-       ['g', 'أو بعد إغلاق فوق المقاومة ' + lri(px2(lv.entry)) + ' بشمعة تأكيد'],
-       ['r', 'الوقف بعد الإضافة: إغلاق تحت ' + lri(px2(lv.stop))],
-       ['y', 'شرط الاستمرار: إغلاق فوق ' + lri(px2(lv.entry))],
-       ['r', 'شرط الخروج النهائي: إغلاق تحت ' + lri(px2(lv.stop))]
-      ].forEach(function (x) {
-        var r = el('div', 'row'); var d = el('span', 'dot ' + x[0]); r.appendChild(d); r.appendChild(el('span', null, x[1])); c5.appendChild(r);
-      });
-      c5.appendChild(el('p', 'note', 'كل الشروط على الإغلاق، مش على السعر اللحظي.'));
-    } else {
-      c5.appendChild(el('div', 'big', 'مفيش مستويات محسوبة للسهم ده، فمفيش شروط إضافة.'));
-    }
-    wrap.appendChild(c5);
-
-    /* كارت جديد (إضافة بس، مش بيعدل أي حاجة موجودة): لو عايز تعمل متوسط */
-    var c7 = el('div', 'card'); c7.appendChild(el('p', 'lbl', 'لو عايز تعمل متوسط'));
+    /* الكميات: نفس الخانتين اللي كانت في كارت المتوسط */
+    var c7 = el('div', 'card'); c7.appendChild(el('p', 'lbl', 'غيّر الكميات لو حابب'));
     var qRow = el('div'); qRow.style.cssText = 'display:flex;gap:8px';
-    var QI = mkInp('كمية الإضافة', 'egxexQ'), SI2 = mkInp('تبيع كام دلوقتي', 'egxexQ2');
+    var QI = mkInp('تشتري كام عند الدعم', 'egxexQ'), SI2 = mkInp('تبيع كام دلوقتي', 'egxexQ2');
     qRow.appendChild(QI.box); qRow.appendChild(SI2.box); c7.appendChild(qRow);
-    var c7kv = el('div', 'kv'); c7.appendChild(c7kv);
-    var c7rows = el('div'); c7.appendChild(c7rows);
-    var c7note = el('p', 'note', ''); c7.appendChild(c7note);
+    c7.appendChild(el('p', 'note', 'سايبهم فاضيين يعني نص الكمية.'));
     wrap.appendChild(c7);
 
-    function avgDraw() {
+    var S_ENT = 'color:#5fd7ff;font-weight:800';
+    var S_TGT = 'color:#ffd60a;font-weight:800;text-shadow:0 0 8px rgba(255,214,10,.7)';
+    var S_STP = 'color:#ff4d5e;font-weight:800';
+    var S_WHT = 'color:#f7f5f9;font-weight:800';
+    function cw(st, t) { return '<span style="' + st + '">' + lri(t) + '</span>'; }
+    function line(txt, style) {
+      var d = el('div'); d.style.cssText = 'font-size:14px;line-height:1.7;margin:0 0 6px;' + (style || '');
+      d.innerHTML = txt; return d;
+    }
+    function head(txt) {
+      var d = el('div'); d.style.cssText = 'font-size:12.5px;font-weight:800;color:#ffd60a;margin:14px 0 6px';
+      d.textContent = txt; return d;
+    }
+    function step(n, txt) {
+      var d = el('div');
+      d.style.cssText = 'display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.045);'
+        + 'border:1px solid rgba(255,255,255,.06);border-radius:13px;padding:9px 11px;margin-top:6px;font-size:13px;line-height:1.65';
+      var q = el('span', null, String(n));
+      q.style.cssText = 'flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:rgba(255,214,10,.14);'
+        + 'border:1px solid rgba(255,214,10,.35);color:#ffd60a;font-size:11.5px;font-weight:800;display:flex;'
+        + 'align-items:center;justify-content:center;margin-top:1px';
+      var t = el('span'); t.innerHTML = txt; t.style.cssText = 'flex:1 1 auto';
+      d.appendChild(q); d.appendChild(t); return d;
+    }
+
+    function stepsDraw() {
       var A_ = Number(A.input.value), S_ = Number(S.input.value);
       var Q_ = Number(QI.input.value), q_ = Number(SI2.input.value);
       var hasA = isFinite(A_) && A_ > 0, hasS = isFinite(S_) && S_ > 0;
-      c7kv.innerHTML = ''; c7rows.innerHTML = ''; c7note.innerHTML = '';
-      if (!lv || PX == null) {
-        c7note.innerHTML = 'السهم ده مش عنده مستويات محسوبة في البيانات، فمفيش دعم نحسب عليه إضافة ولا إعادة شراء.';
+      stepsBox.innerHTML = '';
+      if (PX == null) {
+        stepsBox.appendChild(line('السعر مش متاح دلوقتي، فمش هنقدر نحسب.', 'color:#b49fcc'));
         return;
       }
       if (!hasA || !hasS) {
-        c7note.innerHTML = 'اكتب متوسط الشراء وعدد الأسهم فوق، وبعدها كمية الإضافة — ونحسبلك المتوسط الجديد والكمية والخسارة لو كسر الوقف.';
+        stepsBox.appendChild(line('اكتب متوسط الشراء وعدد الأسهم فوق، وهنجهزلك خطوات الخروج بالأرقام.', 'color:#b49fcc'));
         return;
       }
-      var stop = lv.stop, S0 = Math.round(S_);
-      var exitNow = (PX - A_) * S_;
-      var needsUp = (A_ / PX - 1) * 100;
-
-      /* ١) أفضل وأضيف عند الدعم */
-      var qAdd = isFinite(Q_) && Q_ > 0 ? Q_ : 0;
-      var newQty = S_ + qAdd;
-      var newCost = A_ * S_ + stop * qAdd;
-      var newAvg = newQty > 0 ? newCost / newQty : A_;
-      var lossAtStop = newCost - newQty * stop;
-      if (qAdd > 0) {
-        c7kv.appendChild(kvCell2('متوسطك بعد الإضافة', px2(newAvg)));
-        c7kv.appendChild(kvCell2('الكمية بعدها', String(Math.round(newQty)) + ' سهم'));
-        c7kv.appendChild(kvCell2('خسارتك لو كسر الوقف', money(lossAtStop) + ' ج', 'r'));
-        c7kv.appendChild(kvCell2('تكلفة الإضافة', money(stop * qAdd) + ' ج'));
-      }
-
-      /* ٢) أبيع جزء دلوقتي وأشتري أرخص */
-      var qSell = (isFinite(q_) && q_ > 0) ? Math.min(q_, S_) : 0;
-      var rebuyAvg = null, rebuyLoss = null;
-      if (qSell > 0) {
-        var cashIn = qSell * PX;
-        var realized = (PX - A_) * qSell;
-        var costAfter = A_ * S_ - cashIn + qSell * stop;
-        rebuyAvg = costAfter / S_;
-        rebuyLoss = costAfter - S_ * stop;
-        c7rows.appendChild(planRowRow('g',
-          'تبيع ' + lri(String(Math.round(qSell))) + ' سهم دلوقتي بـ' + lri(money(cashIn)) + ' ج',
-          (realized >= 0 ? '+' : '') + money(realized) + ' ج'));
-        c7rows.appendChild(planRowRow('y',
-          'وترجع تشتريهم عند ' + lri(px2(stop)) + ' — متوسطك يبقى ' + lri(px2(rebuyAvg)),
-          'خسارة الوقف ' + money(rebuyLoss) + ' ج'));
-      }
-
-      /* ٣) المقارنة */
-      c7rows.appendChild(planRowRow('r', 'تخرج دلوقتي على ' + lri(px2(PX)),
-        (exitNow >= 0 ? '+' : '') + money(exitNow) + ' ج'));
-      if (qAdd > 0) c7rows.appendChild(planRowRow('y',
-        'تفضل وتضيف ' + lri(String(Math.round(qAdd))) + ' سهم عند ' + lri(px2(stop)),
-        'متوسطك ' + px2(newAvg) + ' · خسارة الوقف ' + money(lossAtStop) + ' ج'));
-
-      var msg = (A_ > PX)
-        ? ('السهم محتاج يرتفع ' + pct(needsUp) + ' عشان ترجع لتعادلك على متوسطك الحالي')
-        : ('انت أصلًا فوق متوسطك بـ' + pct((PX / A_ - 1) * 100));
-      if (qAdd > 0) msg += (newAvg > PX ? ' · وبعد الإضافة يحتاج ' + pct((newAvg / PX - 1) * 100) : ' · وبعد الإضافة انت فوق متوسطك الجديد');
-      c7note.innerHTML = msg + '. الإضافة عند الوقف نفسه مش بتزوّد خسارتك لو كسر الوقف (بتشتري بسعر الوقف)، بس تحت الوقف كل سهم زيادة بيزوّد الخسارة.';
-
-      function planRowRow(dot, text, val) {
-        var r = el('div', 'row');
-        r.appendChild(el('span', 'dot ' + dot));
-        r.appendChild(el('span', null, text));
-        if (val) r.appendChild(el('span', 'v', val));
-        return r;
-      }
-    }
-    function kvCell2(label, val, cls) {
-      var d = el('div'); d.appendChild(el('span', null, label));
-      d.appendChild(el('b', cls || '', val)); return d;
-    }
-    QI.input.addEventListener('input', avgDraw);
-    SI2.input.addEventListener('input', avgDraw);
-    A.input.addEventListener('input', avgDraw);
-    S.input.addEventListener('input', avgDraw);
-    avgDraw();
-
-    /* النتيجة */
-    var c6 = el('div', 'card'); c6.appendChild(el('p', 'lbl', 'النتيجة لو نفّذت الخطة')); wrap.appendChild(c6);
-
-    wrap.appendChild(el('div', 'foot', 'تعليمي، مش توصية · الأرقام من بيانات الجلسة الماضية'));
-
-    function draw() {
-      var A_ = Number(A.input.value), S_ = Number(S.input.value);
-      var hasA = isFinite(A_) && A_ > 0, hasS = isFinite(S_) && S_ > 0;
-      var cost = (hasA && hasS) ? A_ * S_ : null;
-
-      /* انت فين */
-      var parts = [];
-      function pabs(x) { var v = Math.round(Math.abs(x) * 10) / 10; return v + '%'; }
-      if (hasA && PX != null) parts.push((PX >= A_ ? 'فوق متوسطك بـ' : 'تحت متوسطك بـ') + lri(pabs((PX - A_) / A_ * 100)));
-      if (lv && PX != null) parts.push((PX >= lv.stop ? 'وفوق الدعم بـ' : 'وتحت الدعم بـ') + lri(pabs((PX - lv.stop) / lv.stop * 100)));
-      if (lv && PX != null && Math.abs(lv.entry - PX) > 0.0001) parts.push((lv.entry > PX ? 'وتحت الدخول بـ' : 'وفوق الدخول بـ') + lri(pabs((PX - lv.entry) / lv.entry * 100)));
-      big.innerHTML = parts.length ? parts.join('، ') + '.' : 'مفيش مستويات كفاية للسهم ده عشان نقول انت فين.';
-      kv.innerHTML = '';
-      if (hasS) {
-        var val = PX != null ? S_ * PX : null;
-        kv.appendChild(kvCell('القيمة دلوقتي', money(val) + ' ج'));
-        if (cost) kv.appendChild(kvCell('الخسارة/المكسب', (val - cost > 0 ? '+' : '') + money(val - cost) + ' ج', val - cost < 0 ? 'r' : 'g'));
-        if (cost) kv.appendChild(kvCell('التكلفة', money(cost) + ' ج'));
-      }
-
-      /* الخطة */
-      c3.innerHTML = '<p class="lbl">الخطة</p>';
-      if (!lv) {
-        c3.appendChild(el('div', 'big', 'مفيش خطة — ' + ((pl && pl.why) ? pl.why : 'مفيش دعم مؤكد تحت السعر.')));
-        c4.innerHTML = '<p class="lbl">خطة التنفيذ</p>';
-        c4.appendChild(el('div', 'big', 'مفيش مستويات في البيانات، فمفيش خطة تنفيذ.'));
-        c6.innerHTML = '<p class="lbl">النتيجة لو نفّذت الخطة</p>';
-        c6.appendChild(el('div', 'big', 'مفيش خطة تتنفذ.'));
-        return;
-      }
-      c3.appendChild(planRow('r',
-        'كسر ' + lri(px2(lv.stop)) + ' (الدعم) = خروج' + (hasS ? ' ' + lri(String(Math.round(S_))) + ' سهم بـ' + lri(money(S_ * lv.stop)) + ' ج' : ''),
-        (hasS && cost) ? 'خسارة ' + lri(money(cost - S_ * lv.stop)) + ' ج' : (hasS ? money(S_ * lv.stop) + ' ج' : '')));
-      c3.appendChild(planRow('y', 'رجع فوق ' + lri(px2(lv.entry)) + ' (الدخول) يعني استنى', 'حتى ' + px2(lv.t1 || lv.entry)));
-      if (lv.t1 != null) c3.appendChild(planRow('g',
-        'وصل ' + lri(px2(lv.t1)) + ' (الهدف)' + (hasS ? ' = بيع ' + lri(String(Math.round(S_))) + ' سهم بـ' + lri(money(S_ * lv.t1)) + ' ج' : ''),
-        (function () { var pf = S_ * (lv.t1 - (hasA ? A_ : lv.entry));
-          return (pf > 0 ? '+' : '') + lri(money(pf)) + ' ج ' + (pf >= 0 ? 'ربح' : 'خسارة'); })()));
-
-      /* خطة التنفيذ */
-      var levels = [lv.entry, lv.t1, lv.t2].filter(function (x) { return x != null && isFinite(x) && (PX == null || x > PX); }).sort(function (a, b) { return a - b; });
-      var uniq = []; levels.forEach(function (x) { if (!uniq.length || Math.abs(uniq[uniq.length - 1] - x) > 0.0001) uniq.push(x); });
-      levels = uniq;
-      c4.innerHTML = '<p class="lbl">خطة التنفيذ</p>';
-      if (!levels.length) {
-        c4.appendChild(el('div', 'big', 'مفيش مستوى فوق السعر في البيانات، فمفيش توزيع بيع.'))
+      var loss = (PX - A_) * S_;
+      if (loss < -0.5) {
+        stepsBox.appendChild(line('انت خسران ' + cw(S_STP, money(-loss) + ' جنيه') + ' دلوقتي.', 'font-weight:800'));
+      } else if (loss > 0.5) {
+        stepsBox.appendChild(line('انت كسبان ' + cw(S_ENT, money(loss) + ' جنيه') + ' دلوقتي.', 'font-weight:800'));
       } else {
-        var w = levels.length >= 3 ? [0.5, 0.25, 0.25] : (levels.length === 2 ? [0.5, 0.5] : [1]);
-        w = w.slice(0, levels.length);
-        var left = hasS ? S_ : null;
-        levels.forEach(function (L, i) {
-          var qty = hasS ? (i === levels.length - 1 ? left : Math.floor(S_ * w[i])) : null;
-          if (hasS) left -= qty;
-          var label = (Math.abs(L - lv.entry) < 0.0001) ? 'المقاومة (الدخول)' : ((lv.t1 != null && Math.abs(L - lv.t1) < 0.0001) ? 'الهدف' : 'الهدف البعيد');
-          var qtag = hasS ? (qty + ' سهم') : (Math.round(w[i] * 100) + '%');
-          var cash = hasS ? money(qty * L) + ' ج' : (w[i] * 100) + '% من الكمية';
-          var row = el('div', 'ex');
-          row.appendChild(el('span', 'q', qtag));
-          var wr = el('span', 'w', 'بيع عند ' + lri(px2(L)) + '<small>' + label + '</small>');
-          row.appendChild(wr);
-          var cs = el('span', 'cash g', cash); row.appendChild(cs);
-          c4.appendChild(row);
-        });
-        var exRow = el('div', 'ex stop');
-        exRow.appendChild(el('span', 'q', hasS ? (S_ + ' سهم') : 'كل الكمية'));
-        exRow.appendChild(el('span', 'w', 'كسر ' + lri(px2(lv.stop)) + ' قبل أي بيع<small>اقفل الكمية كلها · لو حصل بعد بيع، اقفل الباقي بس</small>'));
-        exRow.appendChild(el('span', 'cash r', hasS ? money(S_ * lv.stop) + ' ج' : '—'));
-        c4.appendChild(exRow);
-        var reRow = el('div', 'ex re');
-        reRow.appendChild(el('span', 'q', hasS ? Math.max(1, Math.floor(S_ / 2)) + ' سهم' : 'نص الكمية'));
-        reRow.appendChild(el('span', 'w', 'إعادة دخول بعد إغلاق فوق ' + lri(px2(lv.entry)) + ' + شمعة تأكيد<small>الوقف ' + lri(px2(lv.stop)) + '</small>'));
-        reRow.appendChild(el('span', 'cash y', 'عند ' + px2(lv.entry)));
-        c4.appendChild(reRow);
-        c4.appendChild(el('p', 'note', 'التقسيم ' + (levels.length >= 3 ? '50/25/25' : (levels.length === 2 ? '50/50' : '100')) + ' على ' + levels.length + ' مستوى حقيقي في البيانات. مفيش مستوى بنعرضه مش موجود في البيانات.'));
-
-        /* النتيجة */
-        c6.innerHTML = '<p class="lbl">النتيجة لو نفّذت الخطة</p>';
-        if (hasS) {
-          var tot = 0, leftS = S_;
-          levels.forEach(function (L, i) {
-            var qty = (i === levels.length - 1 ? leftS : Math.floor(S_ * w[i]));
-            leftS -= qty; tot += qty * L;
-          });
-          var kk = el('div', 'kv');
-          kk.appendChild(kvCell('لو باع على المستويات', money(tot) + ' ج', 'g'));
-          if (cost) kk.appendChild(kvCell('مقابل التكلفة ' + money(cost) + ' ج', (tot - cost > 0 ? '+' : '') + money(tot - cost) + ' ج', tot - cost < 0 ? 'r' : 'g'));
-          kk.appendChild(kvCell('لو ضرب الوقف بدري', money(S_ * lv.stop) + ' ج', 'r'));
-          if (cost) kk.appendChild(kvCell('الخسارة وقتها', money(S_ * lv.stop - cost) + ' ج', 'r'));
-          c6.appendChild(kk);
+        stepsBox.appendChild(line('انت على متوسطك بالظبط دلوقتي.', 'font-weight:800'));
+      }
+      if (lv) {
+        if (PX > lv.stop) {
+          stepsBox.appendChild(line('السهم دلوقتي فوق الدعم ' + cw(S_STP, px2(lv.stop)) + '، فالقرار مش مستعجل.', 'color:#d9cdea'));
         } else {
-          c6.appendChild(el('div', 'big', 'اكتب عدد الأسهم عشان نحسب الجنيهات.'));
+          stepsBox.appendChild(line('السهم دلوقتي تحت الدعم ' + cw(S_STP, px2(lv.stop)) + '، فالقرار مستعجل.', 'color:#ff9aa6'));
         }
+      } else {
+        stepsBox.appendChild(line('السهم ده مش عنده مستويات محسوبة في البيانات، فمفيش دعم ولا وقف نحسب عليهم.', 'color:#d9cdea'));
+      }
+
+      /* مسار ١: تخرج */
+      var qSell = (isFinite(q_) && q_ > 0) ? Math.min(Math.round(q_), Math.round(S_)) : Math.max(1, Math.round(S_ / 2));
+      if (qSell > S_) qSell = Math.round(S_);
+      var cash = qSell * PX;
+      var rest = Math.round(S_) - qSell;
+      stepsBox.appendChild(head('لو عايز تخرج:'));
+      var n = 1;
+      stepsBox.appendChild(step(n++, 'بيع ' + cw(S_WHT, String(qSell) + ' سهم') + ' دلوقتي، هتاخد ' + cw(S_ENT, money(cash) + ' جنيه') + '.'));
+      if (lv && rest > 0) {
+        stepsBox.appendChild(step(n++, 'سيب ' + cw(S_WHT, String(rest)) + '، وحط لهم وقف ' + cw(S_STP, px2(lv.stop)) + ' — أول ما يقفل تحته بيعهم.'));
+        if (lv.t1 != null) stepsBox.appendChild(step(n++, 'لو طلع ' + cw(S_TGT, px2(lv.t1)) + ' بيع الباقي.'));
+      } else if (rest > 0) {
+        stepsBox.appendChild(step(n++, 'سيب ' + cw(S_WHT, String(rest)) + ' لحد ما تلاقي مستوى واضح تبيع عنده.'));
+      }
+
+      /* مسار ٢: تفضل */
+      if (lv) {
+        var qAdd = (isFinite(Q_) && Q_ > 0) ? Math.round(Q_) : Math.max(1, Math.round(S_ / 2));
+        var newQty = S_ + qAdd;
+        var newCost = A_ * S_ + lv.stop * qAdd;
+        var newAvg = newCost / newQty;
+        var lossAtStop = newCost - newQty * lv.stop;
+        stepsBox.appendChild(head('لو عايز تفضل في السهم:'));
+        var m = 1;
+        stepsBox.appendChild(step(m++, 'استنى ينزل ' + cw(S_STP, px2(lv.stop)) + '.'));
+        stepsBox.appendChild(step(m++, 'لو ارتد منها بشمعة خضرا، اشتري ' + cw(S_WHT, String(qAdd) + ' سهم') + ' بـ' + cw(S_ENT, money(lv.stop * qAdd) + ' جنيه') + '.'));
+        stepsBox.appendChild(step(m++, 'متوسطك ينزل لـ' + cw(S_ENT, px2(newAvg)) + '.'));
+        stepsBox.appendChild(step(m++, 'وقفك ' + cw(S_STP, px2(lv.stop)) + ' — لو قفل تحته تخرج كلك، وخسارتك ' + cw(S_STP, money(lossAtStop) + ' جنيه') + '.'));
       }
     }
 
-    function kvCell(label, val, cls) {
-      var d = el('div'); d.appendChild(el('span', null, label));
-      var b = el('b', cls || '', val); d.appendChild(b); return d;
-    }
-    function planRow(dot, text, val) {
-      var r = el('div', 'row');
-      r.appendChild(el('span', 'dot ' + dot));
-      r.appendChild(el('span', null, text));
-      if (val) r.appendChild(el('span', 'v', val));
-      return r;
-    }
-
-    A.input.addEventListener('input', draw);
-    S.input.addEventListener('input', draw);
+    QI.input.addEventListener('input', stepsDraw);
+    SI2.input.addEventListener('input', stepsDraw);
+    A.input.addEventListener('input', stepsDraw);
+    S.input.addEventListener('input', stepsDraw);
     A.input.value = ''; S.input.value = '';
-    draw();
+    stepsDraw();
   }
 
   /* ---------- مداخل ---------- */
