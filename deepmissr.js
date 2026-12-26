@@ -1,6 +1,6 @@
-/* 4.7.280 — «ديب مصر» في الرئيسية: فقاعة بتفتح موقع ديب مصر الكامل جوه التطبيق
-   (النطاقات السعرية، صفحة كل سهم وتحليلها، السجل)، وزرار رجوع يرجّع للتطبيق.
-   واتشالت لستة النطاقات اللي كانت مدمجة في شاشة «السوق» (zones-page.js). */
+/* 4.7.281 — «ديب مصر» دايرة تالتة في شاشة البداية جنب مضاربة واستثمار:
+   بتفتح موقع ديب مصر الكامل (https://egxlens.github.io/deepmissr/) جوّه التطبيق
+   في إطار بشريط «رجوع» يرجّع للتطبيق. واتشالت لستة النطاقات من «السوق» (zones-page.js). */
 (function(){
   'use strict';
   if(window.__egxDeepApp) return; window.__egxDeepApp=1;
@@ -11,6 +11,9 @@
     if(document.getElementById('egxdeep-css')) return;
     var st=document.createElement('style'); st.id='egxdeep-css';
     st.textContent=
+      '.egxd-btn.deep{background:linear-gradient(150deg,#123a63,#0c2745 55%,#061423);'+
+        'box-shadow:0 14px 30px rgba(10,60,120,.45),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -14px 26px rgba(0,0,0,.34)}'+
+      '.egxd-btn.deep .tx small{color:#bcd6ea}'+
       '#egxDeep{position:fixed;inset:0;z-index:2147483000;background:#07080B;display:none;flex-direction:column;direction:rtl}'+
       '#egxDeep.on{display:flex}'+
       '#egxDeep .hd{display:flex;align-items:center;gap:10px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:#0b1322;border-bottom:1px solid rgba(255,255,255,.10);flex:0 0 auto}'+
@@ -59,23 +62,37 @@
     hide();
   }
 
-  function tile(){
+  var ICON='<svg viewBox="0 0 64 64" aria-hidden="true">'
+    +'<defs><linearGradient id="dgdeep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cf2cf"/><stop offset="1" stop-color="#2fbf87"/></linearGradient>'
+    +'<filter id="dsdeep" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs>'
+    +'<g filter="url(#dsdeep)">'
+    +'<rect x="8" y="12" width="48" height="40" rx="9" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>'
+    +'<path d="M8 22.5h48" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/>'
+    +'<circle cx="14.6" cy="17.2" r="1.7" fill="#ffd60a"/><circle cx="20.2" cy="17.2" r="1.7" fill="rgba(255,255,255,.5)"/>'
+    +'<path d="M15 45l8.5-9 6.5 5.6 8.5-11.4" fill="none" stroke="url(#dgdeep)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="M32.6 30.2h6.2v6.2" fill="none" stroke="#9cf2cf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'</g></svg>';
+
+  function door(){
     try{
-      var grid=document.querySelector('.egx-bubbles');
-      if(!grid||document.getElementById('egxDeepTile')) return;
-      var b=document.createElement('button'); b.type='button'; b.id='egxDeepTile'; b.className='egx-bubble';
-      b.innerHTML='<i><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        +'<path d="M3.6 5.6h16.8"/><path d="M3.6 18.4h16.8"/>'
-        +'<rect x="7.2" y="10.1" width="9.6" height="3.8" rx="1.3"/>'
-        +'<circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/>'
-        +'</svg></i><b>ديب مصر</b>';
-      b.addEventListener('click',open);
-      grid.appendChild(b);
+      css();
+      if(document.getElementById('egxDeepDoor')) return;
+      var fr=document.querySelector('.egxd-frame');
+      if(!fr) return;
+      var b=document.createElement('button');
+      b.type='button'; b.id='egxDeepDoor'; b.className='egxd-btn deep';
+      b.innerHTML=ICON+'<span class="tx"><b>ديب مصر</b><small>الموقع الكامل · النطاقات وتحليل كل سهم</small></span><span class="go">‹</span>';
+      b.addEventListener('click',function(e){
+        try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+        open();
+      });
+      var foot=fr.querySelector('.egxd-foot');
+      if(foot&&foot.parentNode) foot.parentNode.insertBefore(b,foot); else fr.appendChild(b);
     }catch(_){}
   }
 
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tile); else tile();
-  setTimeout(tile,1500); setTimeout(tile,3500); setTimeout(tile,7000);
-  window.addEventListener('load',tile);
-  try{ new MutationObserver(tile).observe(document.body,{childList:true,subtree:true}); }catch(_){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',door); else door();
+  setTimeout(door,1200); setTimeout(door,3000); setTimeout(door,6000);
+  window.addEventListener('load',door);
+  try{ new MutationObserver(door).observe(document.body,{childList:true,subtree:true}); }catch(_){}
 })();
