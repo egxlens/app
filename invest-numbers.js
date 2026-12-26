@@ -28,7 +28,11 @@
   function build(sym,row){
     var z=zoneOf(row);
     var tn=row.t_near, tf=row.t_far!=null?row.t_far:row.target;
-    var inval=row.invalid_under!=null?Number(row.invalid_under):(z?z[0]:null);
+    var inval=row.invalid_under!=null?Number(row.invalid_under):null;
+    if(inval==null){                       /* مفيش إبطال في القايمة: ناخد وقف الخطة نفسه من التطبيق */
+      try{ var P0=window.__egxPlan?window.__egxPlan(sym):null;
+        if(P0&&P0.stop!=null&&isFinite(Number(P0.stop))) inval=Number(P0.stop); }catch(e){}
+    }
     var parts=[];
     if(z) parts.push('<span><i>استنى عند</i><b>'+num(z[0])+' – '+num(z[1])+'</b></span>');
     else if(row.sym==='BONY'){
