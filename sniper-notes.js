@@ -24,6 +24,6 @@
       }
     }catch(e){}
   }
-  function boot(){ tick(); setInterval(tick,1500); }
+  function boot(){ tick(); setInterval(tick,250); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
