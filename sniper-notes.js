@@ -10,21 +10,16 @@
   document.head.appendChild(st);
   function tick(){
     try{
-      var panes=document.querySelectorAll('.egx-pane, .egx-app');
-      for(var p=0;p<panes.length;p++){
-        var cards=panes[p].querySelectorAll('.egx-sp, .egx-card, .egx-idea, .egx-cplan, div');
-        for(var i=0;i<cards.length;i++){
-          var c=cards[i];
-          var t=c.textContent||'';
-          for(var sym in NOTES){
-            if(t.indexOf(sym)<0) continue;
-            if(c.querySelector('.egxsn-note')) continue;
-            if(t.length>900) continue;          /* مش الكارت الكبير اللي فيه كل حاجة */
-            var d=document.createElement('div'); d.className='egxsn-note'; d.setAttribute('data-sym',sym);
-            d.textContent=NOTES[sym];
-            c.appendChild(d);
-            return;
-          }
+      var cards=document.querySelectorAll('.egx-sp');
+      for(var i=0;i<cards.length;i++){
+        var c=cards[i], t=c.textContent||'';
+        if(t.length<40||c.querySelector('.egxsn-note')) continue;
+        for(var sym in NOTES){
+          if(t.indexOf(sym)<0) continue;
+          var d=document.createElement('div'); d.className='egxsn-note'; d.setAttribute('data-sym',sym);
+          d.textContent=NOTES[sym];
+          c.appendChild(d);
+          break;
         }
       }
     }catch(e){}
