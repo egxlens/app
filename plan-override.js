@@ -128,6 +128,14 @@
       patchNode(el, o, px);
     }
     try { ensureT2(); } catch (e) {}
+    try {
+      var ln = document.querySelector('.egx-cplan .egx-entryline');
+      if (ln) colorize(ln);
+      var ps = document.querySelectorAll('.egx-hz span');
+      for (var k = 0; k < ps.length; k++) {
+        if (/^\s*(دخول|وقف|هدف)/.test(ps[k].textContent || '')) colorize(ps[k]);
+      }
+    } catch (e) {}
   }
   window.__egxBandApply = apply;
 
@@ -204,15 +212,16 @@
     if (!t) return;
     var html = null, m;
     if (el.classList && el.classList.contains('egx-entryline')) {
-      if (!/(الدخول|الوقف|الهدف)\s*[\d\u2066]/.test(t)) return;
+      if (!/(الدخول|الوقف|الهدف)[\s\u2066]*\d/.test(t)) return;
       html = esc(t)
-        .replace(/(الدخول\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_ENT, b); })
-        .replace(/(الوقف\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_STP, b); })
-        .replace(/(الهدف\s*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_TGT, b); });
+        .replace(/(الدخول[\s\u2066]*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_ENT, b); })
+        .replace(/(الوقف[\s\u2066]*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_STP, b); })
+        .replace(/(الهدف[\s\u2066]*)(\d+(?:\.\d+)?)/, function (x, a, b) { return a + w(S_TGT, b); });
     } else {
-      m = t.match(/^(دخول|وقف|هدف)\s*(\d+(?:\.\d+)?)\s*$/);
+      m = t.match(/^\s*(دخول|وقف|هدف)([\s\u2066]*)(\d+(?:\.\d+)?)([\s\S]*)$/);
       if (m) {
-        html = m[1] + ' ' + w(m[1] === 'دخول' ? S_ENT : (m[1] === 'وقف' ? S_STP : S_TGT), m[2]);
+        var st = m[1] === 'دخول' ? S_ENT : (m[1] === 'وقف' ? S_STP : S_TGT);
+        html = m[1] + m[2] + w(st, m[3]) + esc(m[4]);
       }
     }
     if (html == null) return;
@@ -238,7 +247,10 @@
           try {
             if (typeof v === 'string' && (v.indexOf('الدخول') >= 0 || v.indexOf('الوقف') >= 0 || v.indexOf('الهدف') >= 0)) {
               var self = this;
+              var rr = d0.set.call(this, v);
+              try { colorize(this); } catch (e) {}
               setTimeout(function () { try { colorize(self); } catch (e) {} }, 0);
+              return rr;
             }
           } catch (e) {}
           return d0.set.call(this, v);
