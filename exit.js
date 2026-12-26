@@ -221,6 +221,8 @@
     c1.appendChild(fields);
     c1.appendChild(el('p', 'note', 'السهم مش في محفظتك أو المحفظة مش محفوظة فيه متوسط — اكتبهم لو عايز حساب الربح والخسارة. لو سبتهم فاضيين، بنعرض المستويات بس.'));
 
+    wrap.appendChild(c1);
+
     /* الخطوات — الشكل اللي أحمد وافق عليه: سطر خسارة، سطر استعجال، وبعدها مسارين */
     var cSteps = el('div', 'card gold'); cSteps.id = 'egxexSteps';
     var stepsBox = el('div'); cSteps.appendChild(stepsBox);
