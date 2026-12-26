@@ -1669,8 +1669,11 @@ var PL=null;
           var b=sp.querySelector('b'); if(!b) return;
           var v=parseFloat((b.textContent||'').replace(/,/g,''));
           if(!v || !isFinite(v)) return;
+          var _zlo=null,_zhi=null;
+          try{ var _row=sp.closest?sp.closest('.egx-strow'):null; var _sb=_row?_row.querySelector('.t b'):null; var _sy=_sb?(_sb.textContent||'').trim():null;
+               if(_sy&&window.__egxPlan){ var _q=window.__egxPlan(_sy); if(_q&&_q.state==='available'&&_q.zoneLo!=null&&_q.zoneHi!=null){ _zlo=_q.zoneLo; _zhi=_q.zoneHi; } } }catch(e){}
           sp.setAttribute('data-ez','1');
-          sp.innerHTML='\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 <b>'+rnd(v*0.99)+' \u2013 '+rnd(v*1.005)+'</b>';
+          sp.innerHTML='\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 <b>'+rnd(_zlo!=null?_zlo:v*0.99)+' \u2013 '+rnd(_zhi!=null?_zhi:v*1.005)+'</b>';
         });
       };
       var norm=function(scope){
