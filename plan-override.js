@@ -128,6 +128,53 @@
   }
   window.__egxBandApply = apply;
 
+  /* الحارس الحقيقي: التطبيق بيكتب السطر من جديد مع كل تحديث سعر، فبنصلّح النص
+     قبل ما يتكتب أصلًا (مفيش وميض)، والقيمة بتتصلّح بس للسهم اللي عليه override. */
+  function fixText(txt, o, px) {
+    if (typeof txt !== 'string' || txt.indexOf('نطاق الدخول') < 0) return txt;
+    var out = txt;
+    if (px > 0) {
+      var lo = (o.entryLow / px - 1) * 100, hi = (o.entryHigh / px - 1) * 100;
+      out = out.replace(/(نطاق الدخول[\s\u2066]*)([-+]?[\d.]+)٪(\s*\/\s*)([-+]?[\d.]+)٪/,
+        function (_, a) { return a + (lo >= 0 ? '+' : '') + lo.toFixed(1) + '٪ / ' + (hi >= 0 ? '+' : '') + hi.toFixed(1) + '٪'; });
+    }
+    out = out.replace(/حوالى السعر \(([^)]*)\)/, 'حوالى السعر (' + n2(o.entryLow) + ' – ' + n2(o.entryHigh) + ')');
+    out = out.replace(/([\u2066]?)(\d+(?:\.\d+)?)\s*–\s*(\d+(?:\.\d+)?)([\u2069]?)/,
+      function (m, a, b, c, d) { return a + n2(o.entryLow) + ' – ' + n2(o.entryHigh) + d; });
+    return out;
+  }
+
+  function bandOverrideFor(el) {
+    if (!el || el.nodeType !== 1) return null;
+    if (el.closest && el.closest('#egxgc')) return null;
+    var sym = curSym(); if (!sym) return null;
+    var o = OVERRIDE[sym];
+    if (!o || o.entryLow == null || o.entryHigh == null) return null;
+    var px = null;
+    try { var p = window.__egxPlan ? window.__egxPlan(sym) : null; if (p && p.close != null) px = p.close; } catch (e) {}
+    return { o: o, px: px };
+  }
+
+  try {
+    var d0 = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+    if (d0 && d0.set) {
+      Object.defineProperty(Node.prototype, 'textContent', {
+        configurable: true, enumerable: d0.enumerable,
+        get: d0.get,
+        set: function (v) {
+          try {
+            if (typeof v === 'string' && v.indexOf('نطاق الدخول') >= 0) {
+              var b = bandOverrideFor(this);
+              if (b) v = fixText(v, b.o, b.px);
+            }
+          } catch (e) {}
+          return d0.set.call(this, v);
+        }
+      });
+      window.__egxBandHook = true;
+    }
+  } catch (e) {}
+
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; try { apply(); } catch (e) {} }, 0); }
 
