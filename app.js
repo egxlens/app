@@ -2171,8 +2171,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var d=(p/entry-1)*100; var sign=d>0?'+':'';
         var _blo=entry*0.995,_bhi=entry*1.02,_bpl=(_blo/p-1)*100,_bph=(_bhi/p-1)*100;
         var bandTxt='نطاق الدخول '+L((_bpl>=0?'+':'')+_bpl.toFixed(1)+'٪ / '+(_bph>=0?'+':'')+_bph.toFixed(1)+'٪')+' حوالى السعر ('+L(_fmt(_blo))+' – '+L(_fmt(_bhi))+')';
-        var _dd=Math.abs(d).toFixed(1);
-        var pxTxt='إغلاق '+L((st.close!=null?st.close:p))+(Math.abs(d)<0.05?'':(d<0?(' · أقل من الدخول بـ'+L(_dd+'%')):(' · فوق الدخول بـ'+L(_dd+'%'))));
+        var _cp=(st.close!=null?st.close:p);
+        var _d2=(Number(_cp)/entry-1)*100, _dd=Math.abs(_d2).toFixed(1);
+        var pxTxt='إغلاق '+L(_cp)+(Math.abs(_d2)<0.05?'':(_d2<0?(' · أقل من الدخول بـ'+L(_dd+'%')):(' · فوق الدخول بـ'+L(_dd+'%'))));
         if(target!=null&&p>=target-target*0.0005){
           el.textContent='الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده';
           el.className='f egx-entryline hit'; el.style.color='#ffd84a';
