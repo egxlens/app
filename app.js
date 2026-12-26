@@ -610,7 +610,7 @@ function homeButton(){
     if(document.getElementById('egxInvCss')) return;
     var s=document.createElement('style'); s.id='egxInvCss';
     s.textContent=[
-      '.egx-cu-zone{left:10px!important;right:auto!important;width:auto!important;pointer-events:none!important;top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;height:auto!important}',
+      '.egx-cu-zone{left:10px!important;right:auto!important;width:auto!important;pointer-events:none!important;top:auto!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;height:auto!important}',
       '.egx-cu-h{padding:3px 11px!important;font-size:10.5px!important;border-radius:14px!important;box-shadow:0 4px 12px #05020f99!important}',
       '.egx-cu-zone>*{pointer-events:auto}',
       '.egx-app::before{display:none!important}',
