@@ -30,11 +30,9 @@
     var p=pinned(sym);
     if(p&&!c.querySelector('.egxsn-pin')){
       /* نخفي أرقام السكانر جوه الصف، ونحط أرقام الخطة المثبتة */
-      var leaves=c.querySelectorAll('span,div,em,small');
-      for(var i=0;i<leaves.length;i++){
-        var t=(leaves[i].textContent||'').replace(/\s+/g,' ').trim();
-        if(/^(منطقة الدخول|هدف 1|هدف 2|وقف)\b/.test(t)&&!leaves[i].querySelector('.egxsn-pin')) leaves[i].style.display='none';
-      }
+      /* أرقام السكانر (المنطقة/الهدف/الوقف) ونسبة الربح/الخسارة بتتخفي لصالح الخطة المثبتة */
+      var n0=c.querySelector('.n'); if(n0) n0.style.display='none';
+      var rr=c.querySelector('.egx-rr'); if(rr) rr.style.display='none';
       var d=document.createElement('div'); d.className='egxsn-pin'; d.setAttribute('data-sym',sym);
       var html='<span><i>دخول</i><b>'+num(p.e)+'</b></span>'+
                '<span><i>وقف</i><b>'+num(p.s)+'</b></span>';
