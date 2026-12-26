@@ -2159,10 +2159,18 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(entry==null&&_pl) entry=(_pl.e1!=null?_pl.e1:_pl.e0);
       var _fmt=function(x){ if(x==null||!isFinite(Number(x))) return '—'; var n=Number(x);
         return String(n>=1?(Math.round(n*100)/100):(Math.round(n*1000)/1000)); };
+      var _state=(_p0&&_p0.state)||null;
       var _head='';
-      if(entry!=null) _head+='الدخول '+L(_fmt(entry));
-      if(stop!=null) _head+=(_head?' · ':'')+'الوقف '+L(_fmt(stop));
-      if(target!=null) _head+=(_head?' · ':'')+'الهدف '+L(_fmt(target));
+      if(_state==='available'){
+        if(entry!=null) _head+='الدخول '+L(_fmt(entry));
+        if(stop!=null) _head+=(_head?' · ':'')+'الوقف '+L(_fmt(stop));
+        if(target!=null) _head+=(_head?' · ':'')+'الهدف '+L(_fmt(target));
+      } else {
+        _head=(_p0&&_p0.label)||'مفيش خطة';
+        if(_p0&&_p0.gap!=null){ var _gg=(Math.round(_p0.gap*10)/10).toFixed(1);
+          _head+=(_p0.state==='waiting'?(' — السعر فوق منطقة الدخول بـ'+L(_gg+'%')):(' — السعر تحت الوقف بـ'+L(_gg+'%'))); }
+        else if(_p0&&_p0.why){ _head+=' — '+_p0.why; }
+      }
       var paint=function(pr){
         var el=document.querySelector('.egx-entryline'); if(!el) return;
         var p=pr&&pr[sym+'.CA']&&pr[sym+'.CA'].p;
@@ -2173,7 +2181,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var bandTxt='نطاق الدخول '+L((_bpl>=0?'+':'')+_bpl.toFixed(1)+'٪ / '+(_bph>=0?'+':'')+_bph.toFixed(1)+'٪')+' حوالى السعر ('+L(_fmt(_blo))+' – '+L(_fmt(_bhi))+')';
         var _cp=(st.close!=null?st.close:p);
         var _d2=(Number(_cp)/entry-1)*100, _dd=Math.abs(_d2).toFixed(1);
-        var pxTxt='إغلاق '+L(_cp)+(Math.abs(_d2)<0.05?'':(_d2<0?(' · أقل من الدخول بـ'+L(_dd+'%')):(' · فوق الدخول بـ'+L(_dd+'%'))));
+        var pxTxt='إغلاق '+L(_cp)+((_state!=='available'||Math.abs(_d2)<0.05)?'':(_d2<0?(' · أقل من الدخول بـ'+L(_dd+'%')):(' · فوق الدخول بـ'+L(_dd+'%'))));
         if(target!=null&&p>=target-target*0.0005){
           el.textContent='الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده';
           el.className='f egx-entryline hit'; el.style.color='#ffd84a';
