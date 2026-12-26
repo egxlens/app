@@ -8,7 +8,8 @@
 
   var NAMES = null;
 
-  var OCDI = { sym: 'OCDI', lo: 24.50, hi: 24.90, stop: 23.90, t1: 26.00, t2: 26.64, trigger: 24.50 };
+  /* أرقام سوديك المعتمدة (نسخة أحمد من القناة، 26 ديسمبر): ارتداد من الدعم مش اختراق */
+  var OCDI = { sym: 'OCDI', lo: 23.21, hi: 23.50, stop: 21.97, support: 22.16, t1: 24.50, t2lo: 26.00, t2hi: 26.64 };
   var AFDI_FALLBACK = { sym: 'AFDI', entry: 48.10, stop: 46.28, t1: 54.62, rr: 3.6 };
 
   var CSS = ''
@@ -90,13 +91,15 @@
     nm.appendChild(el('b', null, 'OCDI · سوديك'));
     nm.appendChild(el('small', null, nameOf('OCDI') || ''));
     it.appendChild(nm);
-    it.appendChild(el('span', 'chip w', 'مش دخول دلوقتي'));
+    it.appendChild(el('span', 'chip w', 'ارتداد من الدعم'));
     it.addEventListener('click', function () { openStock('OCDI'); });
     card.appendChild(it);
 
     card.appendChild(el('div', 'ln', 'نطاق الدخول <b>' + lri(px2(OCDI.lo) + ' – ' + px2(OCDI.hi)) + '</b> · الوقف <b>'
-      + lri(px2(OCDI.stop)) + '</b> · الهدف <b>' + lri(px2(OCDI.t1) + ' – ' + px2(OCDI.t2)) + '</b>'));
-    card.appendChild(el('div', 'ln2', 'مستني إغلاق فوق ' + lri(px2(OCDI.trigger)) + ' + شمعة تأكيد. فوق ' + lri(px2(OCDI.hi)) + ' مايتجريش وراه.'));
+      + lri(px2(OCDI.stop)) + '</b>'));
+    card.appendChild(el('div', 'ln', 'هدف أول <b>' + lri(px2(OCDI.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b>'
+      + lri(px2(OCDI.t2lo) + ' – ' + px2(OCDI.t2hi)) + '</b>'));
+    card.appendChild(el('div', 'ln2', 'ارتداد من الدعم ' + lri(px2(OCDI.support)) + '، والوقف تحته.'));
 
     /* أفضل سهم */
     card.appendChild(el('div', 'sep'));
