@@ -319,7 +319,11 @@
         stepsBox.appendChild(step(m++, 'استنى ينزل ' + cw(S_STP, px2(lv.stop)) + '.'));
         stepsBox.appendChild(step(m++, 'لو ارتد منها بشمعة خضرا، اشتري ' + cw(S_WHT, String(qAdd) + ' سهم') + ' بـ' + cw(S_ENT, money(lv.stop * qAdd) + ' جنيه') + '.'));
         stepsBox.appendChild(step(m++, 'متوسطك ينزل لـ' + cw(S_ENT, px2(newAvg)) + '.'));
-        stepsBox.appendChild(step(m++, 'وقفك ' + cw(S_STP, px2(lv.stop)) + ' — لو قفل تحته تخرج كلك، وخسارتك ' + cw(S_STP, money(lossAtStop) + ' جنيه') + '.'));
+        var stopTail;
+        if (lossAtStop > 0.5) stopTail = 'لو قفل تحته تخرج كلك، وخسارتك ' + cw(S_STP, money(lossAtStop) + ' جنيه') + '.';
+        else if (lossAtStop < -0.5) stopTail = 'لو قفل تحته تخرج كلك، وانت لسه كسبان ' + cw(S_ENT, money(-lossAtStop) + ' جنيه') + '.';
+        else stopTail = 'لو قفل تحته تخرج كلك على التعادل.';
+        stepsBox.appendChild(step(m++, 'وقفك ' + cw(S_STP, px2(lv.stop)) + ' — ' + stopTail));
       }
     }
 
