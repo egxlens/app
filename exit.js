@@ -112,7 +112,7 @@
     root.scrollTop = 0;
     loadNames(function () { if (sym) showPlan(sym); else showSearch(); });
   }
-  function close() { if (root) root.classList.remove('on'); }
+  function close() { if (root) { root.classList.remove('on'); root.style.display = ''; } }
 
   function head(title) {
     var t = el('div', 'top');
