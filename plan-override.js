@@ -12,6 +12,7 @@
       entry: 23.21, entryLow: 23.21, entryHigh: 23.50,
       zoneLo: 23.21, zoneHi: 23.50,
       stop: 21.97, t1: 24.50, t2: 26.64,
+      target2Low: 26.00, target2High: 26.64,
       why: 'ارتداد من الدعم 22.16، والوقف تحته.'
     }
   };
@@ -125,8 +126,37 @@
       if (inner) continue;
       patchNode(el, o, px);
     }
+    try { ensureT2(); } catch (e) {}
   }
   window.__egxBandApply = apply;
+
+  /* ---------- ٣) الهدف التاني على صفحة السهم: بس للسهم اللي الأوفررايد بتاعه فيه هدف تاني ---------- */
+  function t2Text(o) {
+    if (!o || o.target2Low == null || o.target2High == null) return null;
+    return 'هدف تاني ' + n2(o.target2Low) + ' – ' + n2(o.target2High);
+  }
+
+  function ensureT2() {
+    var sym = curSym();
+    var o = sym ? OVERRIDE[sym] : null;
+    var txt = t2Text(o);
+    var host = document.querySelector('.egx-cplan');
+    var cur = document.getElementById('egx-t2line');
+    if (!txt) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
+    if (!host) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
+    var anchor = host.querySelector('.egx-entryline');
+    if (!anchor) return;
+    if (!cur) {
+      cur = document.createElement('div');
+      cur.id = 'egx-t2line';
+      cur.setAttribute('dir', 'rtl');
+      cur.style.cssText = 'margin:6px 0 0;font-size:11px;line-height:1.7;font-weight:700;color:#ffd60a;'
+        + 'font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;';
+    }
+    if (cur.textContent !== txt) cur.textContent = txt;
+    if (anchor.nextSibling !== cur) anchor.parentNode.insertBefore(cur, anchor.nextSibling);
+  }
+  window.__egxT2Apply = ensureT2;
 
   /* الحارس الحقيقي: التطبيق بيكتب السطر من جديد مع كل تحديث سعر، فبنصلّح النص
      قبل ما يتكتب أصلًا (مفيش وميض)، والقيمة بتتصلّح بس للسهم اللي عليه override. */
