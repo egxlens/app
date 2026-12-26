@@ -57,13 +57,16 @@
   function numFrom(txt){ var m=String(txt||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).match(/([0-9]+(?:\.[0-9]+)?)/); return m?Number(m[1]):null; }
   function headerNum(word){
     var pane=document.querySelector('.egx-pane'); if(!pane) return null;
-    var els=[].slice.call(pane.querySelectorAll('*'));
+    var els=[].slice.call(pane.querySelectorAll('*')), best=null, bestLen=1e9;
     for(var i=0;i<els.length;i++){
-      var e=els[i]; if(e.children.length) continue;
+      var e=els[i];
       var t=(e.textContent||'').replace(/\s+/g,'');
-      if(t.indexOf(word)===0){ var v=numFrom(t.slice(word.length)); if(v!=null) return v; }
+      if(t.length>16||t.indexOf(word)!==0) continue;
+      var v=numFrom(t.slice(word.length));
+      if(v==null) continue;
+      if(t.length<bestLen){ best=v; bestLen=t.length; }
     }
-    return null;
+    return best;
   }
   function priceNow(){
     var svg=svgEl(); if(!svg) return null;
@@ -72,15 +75,16 @@
     return headerNum('دخول');
   }
   function scaleFromPlan(){
-    var yp=svgY('line.egx-price-line'), ys=svgY('line.egx-stop'), yt=svgY('line.egx-target');
-    var p=priceNow(), st=headerNum('وقف'), t1=headerNum('هدف');
-    if(yp==null||ys==null||yt==null||p==null||st==null||t1==null) return null;
-    if(Math.abs(st-p)<1e-9||Math.abs(t1-p)<1e-9) return null;
+    var ys=svgY('line.egx-stop'), yt=svgY('line.egx-target'), yp=svgY('line.egx-price-line');
+    var st=headerNum('وقف'), t1=headerNum('هدف'), p=priceNow();
+    if(ys==null||yt==null||yp==null||st==null||t1==null||p==null) return null;
+    if(Math.abs(st-t1)<1e-9) return null;
     if(ys<=10.6||ys>=213.4||yt<=10.6||yt>=213.4) return null;   /* خط مقصوص عند حد الشارت */
-    var k1=(ys-yp)/(st-p), k2=(yt-yp)/(t1-p);
-    if(!isFinite(k1)||!isFinite(k2)||k1===0) return null;
-    if(Math.abs(k1-k2)/Math.abs(k1)>0.05) return null;           /* الخطين مش على نفس المقياس */
-    return {y0:yp,p0:p,k:(k1+k2)/2,src:'plan'};
+    var k=(ys-yt)/(st-t1);
+    if(!isFinite(k)||k===0) return null;
+    var ypPred=ys+(p-st)*k;
+    if(Math.abs(ypPred-yp)>2.2) return null;                     /* الخطوط مش على مقياس الشارت */
+    return {y0:ys,p0:st,k:k,src:'plan'};
   }
   function candleYs(){
     var svg=svgEl(); if(!svg) return null;
