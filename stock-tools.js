@@ -57,16 +57,16 @@
   function numFrom(txt){ var m=String(txt||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).match(/([0-9]+(?:\.[0-9]+)?)/); return m?Number(m[1]):null; }
   function headerNum(word){
     var pane=document.querySelector('.egx-pane'); if(!pane) return null;
-    var els=[].slice.call(pane.querySelectorAll('*')), best=null, bestLen=1e9;
+    var els=[].slice.call(pane.querySelectorAll('*')), dec=null, any=null;
     for(var i=0;i<els.length;i++){
-      var e=els[i];
-      var t=(e.textContent||'').replace(/\s+/g,'');
+      var t=(els[i].textContent||'').replace(/\s+/g,'');
       if(t.length>16||t.indexOf(word)!==0) continue;
       var v=numFrom(t.slice(word.length));
       if(v==null) continue;
-      if(t.length<bestLen){ best=v; bestLen=t.length; }
+      if(t.indexOf('.')>=0){ if(dec==null) dec=v; }
+      else if(any==null) any=v;
     }
-    return best;
+    return dec!=null?dec:any;
   }
   function priceNow(){
     var svg=svgEl(); if(!svg) return null;
