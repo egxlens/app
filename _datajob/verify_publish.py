@@ -43,6 +43,7 @@ import copy
 import datetime
 import json
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -805,6 +806,29 @@ def check_freshness(root, session, p):
         print('[warn] freshness: the snapshot is %d days behind the newest session %s' % (age, latest))
 
 
+def check_card_numbers(root, p):
+    """حارس الكروت: أي كارت معلن أرقامه (window.__EGX_CARD_NUMBERS) لازم يطابق الخطة اللي
+    صفحة السهم بتقراها فعلًا — دخول/نطاق/وقف/هدف أول/هدف تاني. مفيش كارت = مفيش فحص."""
+    script = os.path.join(root, '_datajob', 'check_cards.py')
+    if not os.path.exists(script):
+        p.add('cards', 'check_cards.py', 'حارس الكروت مش موجود — مفيش نشر من غير فحص الكروت')
+        return
+    try:
+        r = subprocess.run([sys.executable, script, root], capture_output=True, text=True, timeout=300)
+    except Exception as e:
+        p.add('cards', 'check_cards.py', 'مقدرتش أشغل حارس الكروت: %s' % e)
+        return
+    out = (r.stdout or '').strip()
+    if r.returncode != 0:
+        lines = [ln.strip('- ').strip() for ln in out.splitlines() if ln.strip().startswith('- ')]
+        if not lines:
+            lines = [out or (r.stderr or '')[:200]]
+        for ln in lines:
+            p.add('cards', 'كارت مقابل صفحة السهم', ln)
+    else:
+        p.tick()
+
+
 def run(root, opts):
     if getattr(opts, 'only', 'all') == 'drop':
         # the 11:00 liquidity job: this card only
@@ -833,6 +857,7 @@ def run(root, opts):
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
+        check_card_numbers(root, p)
         check_drop(arts['drop'], feed, p, feed_write)
         check_livlog(arts['livlog'], feed, session, p)
     return p, session
