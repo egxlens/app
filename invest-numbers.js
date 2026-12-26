@@ -39,13 +39,31 @@
     if(tf!=null) parts.push('<span><i>هدف بعيد</i><b>'+num(tf)+'</b></span>');
     if(inval!=null) parts.push('<span class="inv"><i>إبطال الفكرة</i><b>&lt; '+num(inval)+'</b></span>');
     if(!parts.length) return null;
-    var d=document.createElement('div'); d.className='egxin'; d.setAttribute('data-sym',sym);
+    var d=document.createElement('div'); d.className='egxin'; d.setAttribute('data-egxst-keep','1'); d.setAttribute('data-sym',sym);
     d.innerHTML=parts.join('');
     return d;
+  }
+  /* 4.7.272 — قسم الاستثمار من غير كلام تقسيم/دفعات (طلب أحمد ١٠:١٦ م) */
+  var ALLOC=/دفعة|دفعات|سقف الوزن|المبلغ المخصص|% من المبلغ|توزيع الدخول/;
+  function stripAlloc(){
+    try{
+      var pg=document.getElementById('egxInvPage'); if(!pg) return;
+      var els=pg.querySelectorAll('i,small,div,span,p,li');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        if(e.classList&&(e.classList.contains('egxin')||e.classList.contains('ivcard'))) continue;
+        if(e.getAttribute('data-egxst-keep')) continue;
+        var t=(e.textContent||'').replace(/\s+/g,' ').trim();
+        if(!t||t.length>140) continue;
+        if(e.querySelector('div,i,small,p,li')) continue;
+        if(ALLOC.test(t)) e.style.display='none';
+      }
+    }catch(e){}
   }
   function tick(){
     try{
       var pg=document.getElementById('egxInvPage'); if(!pg) return;
+      stripAlloc();
       var data=window.__EGXINV; if(!data||!data.blocks) return;
       var rows={};
       data.blocks.forEach(function(b){ (b.rows||[]).forEach(function(r){ rows[r.sym]=r; }); });
