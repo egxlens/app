@@ -699,19 +699,17 @@
   if (/demo/.test(location.search)) {
     var t0 = performance.now();
     var keys = [
-      { t: 400,  y: 0.42 },
-      { t: 1400, y: 0.52 },
-      { t: 2600, y: 0.62 },
-      { t: 3800, y: 0.70 },
-      { t: 5000, y: 0.66 },
-      { t: 6200, y: 0.71 },
+      { t: 1600, y: 0.42 },
+      { t: 3000, y: 0.50 },
+      { t: 4400, y: 0.60 },
+      { t: 5800, y: 0.68 },
       { t: 7000, y: 0.73 },
-      { t: 7600, y: 0.73 }
+      { t: 8200, y: 0.73 }
     ];
     var started = false, released = false, closed = false;
     function demoFrame() {
       var t = performance.now() - t0;
-      if (!started && t > 200) { started = true; start(); }
+      if (!started && t > 1400) { started = true; start(); }
       if (started && !released) {
         var prev = null, next = null;
         for (var i = 0; i < keys.length; i++) {
@@ -726,9 +724,9 @@
         var target = priceOfY(yFrac * h, level(), h);
         if (!sim.dragging) { sim.dragging = true; sim.bounce = null; }
         movePriceTo(target);
-        if (t > 7600) { endDrag(); released = true; }
+        if (t > 8600) { endDrag(); released = true; }
       }
-      if (released && !closed && t > 9200) { closed = true; closeLevel(); }
+      if (released && !closed && t > 10800) { closed = true; closeLevel(); }
       requestAnimationFrame(demoFrame);
     }
     requestAnimationFrame(demoFrame);
