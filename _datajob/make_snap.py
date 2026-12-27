@@ -590,6 +590,35 @@ try:
 except Exception as _e:
     print('publish_plans: skipped', repr(_e)[:160])
 
+# One number per stock everywhere (Ahmed, 27 Dec 16:33): the card is the single source. The derived
+# course/state stop follows it, so no file or screen carries a second value for the same stock.
+try:
+    _cards = out.get('CARDS') or {}
+    _sts2 = (out.get('STATES') or {}).get('s') or {}
+    _cps = out.get('COURSE_PLANS') or {}
+    _n = 0
+    for _sym, _c in _cards.items():
+        if not (_c and _c.get('ok')) or _c.get('s') is None:
+            continue
+        _s = float(_c['s'])
+        for _tgt in (_sts2.get(_sym), _cps.get(_sym)):
+            if not isinstance(_tgt, dict):
+                continue
+            _ch = False
+            if _tgt.get('stop') is not None and abs(float(_tgt['stop']) - _s) > 1e-9:
+                _tgt['stop'] = _s; _ch = True
+            if _ch and _tgt.get('entry') is not None and _tgt.get('target') is not None and _tgt.get('stop') is not None:
+                try:
+                    _tgt['rr'] = round((float(_tgt['target']) - float(_tgt['entry'])) / max(float(_tgt['entry']) - float(_tgt['stop']), 1e-9), 2)
+                except Exception:
+                    pass
+            if _ch:
+                _n += 1
+    if _n:
+        print('derived stops aligned to the card:', _n, 'entries')
+except Exception as _e:
+    print('card stop alignment: skipped', repr(_e)[:160])
+
 # one file per session: what went out for it, and how each idea ended so far.
 # Written next to the snapshot so the commit that publishes a session also archives it.
 try:
