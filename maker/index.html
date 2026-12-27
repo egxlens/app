@@ -21,7 +21,11 @@
   .stat { flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 5px 7px; }
   .stat.main { background: rgba(255,212,0,0.1); border-color: rgba(255,212,0,0.35); }
   .stat span { display: block; font-size: 9px; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat b { font-size: 13.5px; font-weight: 700; direction: ltr; unicode-bidi: isolate; display: block; text-align: right; }
+  .stat span i { font-style: normal; color: rgba(255,255,255,0.42); }
+  .stat b { font-size: 13.5px; font-weight: 700; direction: ltr; unicode-bidi: isolate; display: block; text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; min-width: 5.6ch; }
+  .delta { height: 13px; margin-top: 4px; font-size: 9.5px; color: rgba(255,255,255,0.5); text-align: center; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .delta b { font-weight: 700; }
+  .delta.up b { color: #22E06A; } .delta.down b { color: #FF6B7A; }
   .yellow { color: #FFD400; } .loss { color: #FF6B7A; }
   .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); margin: 7px 0 8px; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#FFD400,#22E06A); border-radius: 2px; }
@@ -53,7 +57,8 @@
   .btnrow { display: flex; justify-content: center; margin-top: 8px; }
   .resultbox { margin-top: 8px; text-align: center; }
   .rline { font-size: 11.5px; color: rgba(255,255,255,0.65); }
-  .rbig { font-size: 31px; font-weight: 800; color: #FFD400; line-height: 1.15; direction: ltr; unicode-bidi: isolate; }
+  .rbig { font-size: 31px; font-weight: 800; color: #FFD400; line-height: 1.15; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+  .rbig i { font-style: normal; font-size: 13px; font-weight: 700; margin-right: 6px; opacity: 0.75; }
   .rbig.loss { color: #FF6B7A; }
   .rsub { font-size: 10.5px; color: rgba(255,255,255,0.6); }
   .rreason { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: rgba(255,255,255,0.85); }
@@ -81,10 +86,11 @@
 <div class="game">
   <div class="head-row"><span class="lv-no" id="lvNo">مستوى 1</span><span class="lv-name" id="lvName">ضربة الستوبات</span></div>
   <div class="stats">
-    <div class="stat"><span>قوتك</span><b id="capital">100,000</b></div>
-    <div class="stat main"><span>مكسبك من القطيع</span><b class="yellow" id="profit">+0</b></div>
-    <div class="stat"><span>الهدف</span><b id="target">18,000</b></div>
+    <div class="stat"><span>قوتك <i>ج.م</i></span><b id="capital">100,000</b></div>
+    <div class="stat main"><span>مكسب القطيع <i>ج.م</i></span><b class="yellow" id="profit">+0</b></div>
+    <div class="stat"><span>الهدف <i>ج.م</i></span><b id="target">18,000</b></div>
   </div>
+  <div class="delta" id="deltaLine">آخر حركة: <b>0</b> ج.م</div>
   <div class="bar"><i id="barFill"></i></div>
 
   <div class="news" id="newsBanner"></div>
@@ -236,6 +242,7 @@
     idx = i;
     var L = LEVELS[i];
     var startPrice = L.start + (L.jump || 0);
+    lastShown = 0;
     sim = {
       price: startPrice, capital: START_CAPITAL, startCapital: START_CAPITAL, spent: 0,
       candles: seedCandles(L), cur: { o: startPrice, h: startPrice, l: startPrice, c: startPrice },
@@ -262,9 +269,17 @@
     draw();
   }
 
+  var lastShown = 0;
   function setHud(profit) {
     el("capital").textContent = money(sim.capital);
     el("profit").textContent = (profit >= 0 ? "+" : "") + money(profit);
+    var chg = Math.round(profit - lastShown);
+    if (chg !== 0) {
+      lastShown = profit;
+      var dl = el("deltaLine");
+      dl.className = "delta " + (chg > 0 ? "up" : "down");
+      dl.innerHTML = "آخر حركة: <b>" + (chg > 0 ? "+" : "−") + money(Math.abs(chg)) + "</b> ج.م";
+    }
     el("profit").className = profit < 0 ? "loss" : "yellow";
     el("barFill").style.width = Math.max(0, Math.min(100, (profit / level().target) * 100)) + "%";
   }
@@ -347,8 +362,7 @@
         if (crossed) {
           p.done = true;
           sim.capital += p.amount;
-          sim.floats.push({ x: 90, y: yOf(p.at, L, canvas.clientHeight) - 6, text: "+" + money(p.amount), born: performance.now() });
-          feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
+              feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
           if (p.amount >= 15000) feedAdd("فزع: بيع في السوق من غير أوامر", "sell");
         }
       });
@@ -449,9 +463,9 @@
     screen = "result";
     var L = level();
     el("rLine").textContent = headline;
-    el("rBig").textContent = (profit >= 0 ? "+" : "") + money(profit);
+    el("rBig").innerHTML = (profit >= 0 ? "+" : "") + money(profit) + '<i>ج.م</i>';
     el("rBig").className = profit < 0 ? "rbig loss" : "rbig";
-    el("rSub").textContent = "من القطيع · الهدف " + money(L.target);
+    el("rSub").textContent = "من القطيع · الهدف " + money(L.target) + " ج.م";
     el("rReason").textContent = reason;
     el("btnrow").classList.add("hidden");
     el("resultBox").classList.remove("hidden");
@@ -575,14 +589,6 @@
     ctx.fillStyle = "#FFD400"; ctx.font = "700 11px " + font; ctx.textAlign = "center";
     ctx.fillText(px(sim.price), w - 37, lastY + 4);
 
-    // floats
-    var now = performance.now();
-    sim.floats.forEach(function (f) {
-      var age = (now - f.born) / 1500;
-      if (age > 1) return;
-      ctx.globalAlpha = 1 - age; ctx.fillStyle = "#22E06A"; ctx.font = "700 14px " + font; ctx.textAlign = "center";
-      ctx.fillText(f.text, f.x, f.y - age * 30); ctx.globalAlpha = 1;
-    });
   }
 
   function drawCompare(w, h, L) {
@@ -682,11 +688,12 @@
       { t: 4000, y: 0.34 }, { t: 9000, y: 0.46 }, { t: 13000, y: 0.56 },
       { t: 19000, y: 0.66 }, { t: 24000, y: 0.74 }, { t: 27000, y: 0.74 }
     ];
+    var still = /still/.test(location.search);
     var started = false, released = false, closed = false;
     function demoFrame() {
       var t = performance.now() - t0;
-      if (!started && t > 2500) { started = true; start(); }
-      if (started && !released) {
+      if (!started && t > (still ? 1200 : 2500)) { started = true; start(); }
+      if (started && !still && !released) {
         var prev = null, next = null;
         for (var i = 0; i < keys.length; i++) { if (keys[i].t <= t) prev = keys[i]; else { next = keys[i]; break; } }
         var yFrac = prev ? prev.y : keys[0].y;
