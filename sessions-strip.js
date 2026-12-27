@@ -96,6 +96,77 @@
       LASTKEY = sym;
     });
   }
+
+  /* ── أسهم واقفة: اللي عليهم كارت وملهومش خطة منشورة، وسبب الوقفة ── */
+  function standingBtn() {
+    var states = document.getElementById('egx-states');
+    if (!states || !states.parentNode) return;
+    if (document.getElementById('egxStandingBtn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'egxStandingBtn';
+    b.innerHTML = '<span>أسهم واقفة</span><em>ملهاش خطة ›</em>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); openStanding(); });
+    states.parentNode.insertBefore(b, states);
+  }
+  function lastRecs(d) {
+    var sess = (d.sessions || []).slice(-1)[0];
+    var out = [];
+    var cards = (window.__EGX_SNAPD && window.__EGX_SNAPD.CARDS) || {};
+    Object.keys(d.syms || {}).forEach(function (k) {
+      var recs = d.syms[k] || [];
+      var r = null;
+      for (var i = recs.length - 1; i >= 0; i--) { if (recs[i].d === sess) { r = recs[i]; break; } }
+      if (!r || r.p) return;
+      if (!cards[k]) return;
+      out.push({ sym: k, r: r });
+    });
+    out.sort(function (a, b) { return (b.r.c || 0) - (a.r.c || 0); });
+    return { sess: sess, rows: out };
+  }
+  function openStanding() {
+    load(function (d) {
+      var pg = document.getElementById('egxStanding');
+      if (!pg) {
+        pg = document.createElement('div');
+        pg.id = 'egxStanding';
+        pg.innerHTML = '<div class="ss2-h"><button type="button" class="ss2-back">← رجوع</button><b>أسهم واقفة</b></div><div class="ss2-body"></div>';
+        document.body.appendChild(pg);
+        pg.querySelector('.ss2-back').addEventListener('click', function (e) { e.stopPropagation(); pg.classList.remove('on'); });
+      }
+      var info = lastRecs(d);
+      var h = '<div class="ss2-note">' + info.rows.length + ' سهم عليهم كارت في التطبيق وملهومش خطة منشورة في جلسة ' + arDate(info.sess) + '. السبب بالسطر — مفيش رقم محسوب هنا.</div>';
+      h += info.rows.map(function (x) {
+        return '<div class="ss2-r"><div class="ss2-t"><b>' + x.sym + '</b><span>قفل ' + px(x.r.c) + '</span></div>'
+          + '<div class="ss2-v"><span>دعم ' + px(x.r.sup) + '</span><span>مقاومة ' + px(x.r.res) + '</span></div>'
+          + '<div class="ss2-w">' + (x.r.w || 'مفيش خطة') + '</div></div>';
+      }).join('');
+      pg.querySelector('.ss2-body').innerHTML = h;
+      pg.classList.add('on');
+      pg.scrollTop = 0;
+    });
+  }
+  function css2() {
+    if (document.getElementById('egxss2-css')) return;
+    var s = document.createElement('style');
+    s.id = 'egxss2-css';
+    s.textContent = ''
+      + 'body #egxStanding{position:fixed;inset:0;z-index:2147483000;background:#0d0a14;color:#f2eefb;display:none;overflow:auto;padding:0 14px 90px;direction:rtl;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}'
+      + 'body #egxStanding.on{display:block}'
+      + 'body #egxStanding .ss2-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#160f24;border-bottom:1px solid rgba(255,255,255,.1)}'
+      + 'body #egxStanding .ss2-back{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:#c9b6ff;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06)}'
+      + 'body #egxStanding .ss2-h b{font-size:15px;font-weight:800}'
+      + 'body #egxStanding .ss2-note{margin:6px 0 12px;font-size:11.5px;color:#a99bc4;line-height:1.6}'
+      + 'body #egxStanding .ss2-r{padding:9px 12px;margin:0 0 8px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:#150f22}'
+      + 'body #egxStanding .ss2-t{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:800}'
+      + 'body #egxStanding .ss2-t span{font-size:11.5px;font-weight:700;color:#ded4f2}'
+      + 'body #egxStanding .ss2-v{display:flex;gap:6px;margin-top:5px;font-size:11px;color:#ded4f2}'
+      + 'body #egxStanding .ss2-v span{background:rgba(255,255,255,.06);border-radius:9px;padding:3px 8px}'
+      + 'body #egxStanding .ss2-w{margin-top:5px;font-size:10.5px;color:#a99bc4;line-height:1.5}';
+    document.head.appendChild(s);
+  }
+
+  setInterval(function () { css2(); standingBtn(); }, 1200);
   setInterval(mount, 1200);
   document.addEventListener('DOMContentLoaded', mount);
   window.addEventListener('popstate', function () { LASTKEY = ''; mount(); });
