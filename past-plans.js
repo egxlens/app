@@ -41,7 +41,7 @@
     var s = document.createElement('style');
     s.id = 'egxpp-css';
     s.textContent = ''
-      + '#egxPastPlans{position:fixed;inset:0;z-index:99997;background:#0d0a14;color:#f2eefb;display:none;overflow:auto;padding:0 14px 90px;direction:rtl;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}'
+      + '#egxPastPlans{position:fixed;inset:0;z-index:2147483000;background:#0d0a14;color:#f2eefb;display:none;overflow:auto;padding:0 14px 90px;direction:rtl;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}'
       + '#egxPastPlans.on{display:block}'
       + '#egxPastPlans .pp-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#160f24;border-bottom:1px solid rgba(255,255,255,.1)}'
       + '#egxPastPlans .pp-back{all:unset;cursor:pointer;font-size:13px;font-weight:800;color:#c9b6ff;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06)}'
