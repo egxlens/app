@@ -461,6 +461,7 @@
     el("lsRule").textContent = L.lesson.rule;
     el("lsTell").textContent = L.lesson.tell;
     el("nextBtn").classList.toggle("hidden", !(ok && idx < LEVELS.length - 1));
+    el("newsBanner").className = "news"; // اخفاء شريط الخبر في شاشة النتيجة
     coach("");
     setHud(profit);
     draw();
