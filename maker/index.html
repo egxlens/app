@@ -37,7 +37,7 @@
   .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#FFD400,#22E06A); border-radius: 2px; }
 
   .newswrap { position: relative; height: 0; }
-  .news { position: relative; top: 0; margin-bottom: 6px; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; display: none; }
+  .news { position: absolute; left: 6px; right: 6px; top: 6px; z-index: 7; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; display: none; pointer-events: none; }
   .news.show { display: block; }
   .news.bad { background: rgba(255,59,78,0.16); border: 1px solid rgba(255,59,78,0.5); color: #FFB3BB; }
   .news.good { background: rgba(34,224,106,0.14); border: 1px solid rgba(34,224,106,0.5); color: #A9F5C6; }
@@ -108,10 +108,9 @@
   <div class="delta" id="deltaLine">آخر حركة: <b>0</b> ج.م</div>
   <div class="bar"><i id="barFill"></i></div>
 
-  <div class="news" id="newsBanner"></div>
-
   <div class="wrap">
     <canvas id="chart"></canvas>
+    <div class="news" id="newsBanner"></div>
     <div class="flash" id="flash"></div>
     <div class="hand" id="hand"><i class="trail" style="height:34px;top:-34px"></i><span>&#128070;</span></div>
     <div class="overlay" id="overlay">
