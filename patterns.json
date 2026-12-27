@@ -1,27 +1,27 @@
 {
  "v": 1,
  "date": "2026-12-27",
- "generated": "2026-12-27T14:41:55Z",
- "universe": 190,
- "weak_days_used": 61,
+ "generated": "2026-12-27T17:00:39Z",
+ "universe": 189,
+ "weak_days_used": 60,
  "learn_days": 42,
- "test_days": 19,
+ "test_days": 18,
  "promotion_rule": "hit rate beats the weak-day base rate by >= 8 points in both learn and test parts, n >= 150 in each",
  "rules": [
   {
    "id": "green_upper_close",
    "desc": "Previous day green, closed in the top 40% of its range",
    "learn": {
-    "n": 1600,
-    "hit": 0.2756,
-    "base": 0.2268,
-    "lift": 0.0488
+    "n": 1582,
+    "hit": 0.2731,
+    "base": 0.2186,
+    "lift": 0.0545
    },
    "test": {
-    "n": 857,
-    "hit": 0.2894,
-    "base": 0.2194,
-    "lift": 0.07
+    "n": 843,
+    "hit": 0.2883,
+    "base": 0.2287,
+    "lift": 0.0596
    },
    "promoted": false
   },
@@ -29,33 +29,33 @@
    "id": "green_upper_vol1",
    "desc": "Same, with volume >= 1x its 20-day average",
    "learn": {
-    "n": 736,
-    "hit": 0.3424,
-    "base": 0.2268,
-    "lift": 0.1156
+    "n": 725,
+    "hit": 0.3407,
+    "base": 0.2186,
+    "lift": 0.1221
    },
    "test": {
-    "n": 382,
-    "hit": 0.3037,
-    "base": 0.2194,
-    "lift": 0.0843
+    "n": 372,
+    "hit": 0.2984,
+    "base": 0.2287,
+    "lift": 0.0697
    },
-   "promoted": true
+   "promoted": false
   },
   {
    "id": "green_upper_vol15",
    "desc": "Same, with volume >= 1.5x its 20-day average",
    "learn": {
-    "n": 493,
-    "hit": 0.357,
-    "base": 0.2268,
-    "lift": 0.1302
+    "n": 480,
+    "hit": 0.3563,
+    "base": 0.2186,
+    "lift": 0.1377
    },
    "test": {
-    "n": 204,
-    "hit": 0.3333,
-    "base": 0.2194,
-    "lift": 0.1139
+    "n": 199,
+    "hit": 0.3216,
+    "base": 0.2287,
+    "lift": 0.0929
    },
    "promoted": true
   },
@@ -63,16 +63,16 @@
    "id": "above_sma20_50",
    "desc": "Closed above both SMA20 and SMA50",
    "learn": {
-    "n": 3583,
-    "hit": 0.2699,
-    "base": 0.2268,
-    "lift": 0.0431
+    "n": 3532,
+    "hit": 0.2678,
+    "base": 0.2186,
+    "lift": 0.0493
    },
    "test": {
-    "n": 656,
-    "hit": 0.2454,
-    "base": 0.2194,
-    "lift": 0.026
+    "n": 647,
+    "hit": 0.2473,
+    "base": 0.2287,
+    "lift": 0.0186
    },
    "promoted": false
   },
@@ -81,21 +81,20 @@
    "desc": "RSI14 < 35 with a hammer candle",
    "learn": {
     "n": 120,
-    "hit": 0.1083,
-    "base": 0.2268,
-    "lift": -0.1185
+    "hit": 0.1,
+    "base": 0.2186,
+    "lift": -0.1186
    },
    "test": {
-    "n": 63,
-    "hit": 0.127,
-    "base": 0.2194,
-    "lift": -0.0924
+    "n": 57,
+    "hit": 0.1404,
+    "base": 0.2287,
+    "lift": -0.0883
    },
    "promoted": false
   }
  ],
  "promoted": [
-  "green_upper_vol1",
   "green_upper_vol15"
  ],
  "note": "Educational research log. Not advice. Not read by the app."

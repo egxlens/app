@@ -1,7 +1,7 @@
 {
  "v": 1,
  "date": "2026-12-27",
- "generated": "2026-12-27T14:41:55Z",
+ "generated": "2026-12-27T17:00:39Z",
  "market": {
   "median_chg": -0.05,
   "up": 81,
@@ -59,9 +59,7 @@
    "tags": [
     "oversold_at_20d_low"
    ],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "KABO",
@@ -74,9 +72,7 @@
    "tags": [
     "extended_5d_gain_at_high"
    ],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "OLFI",
@@ -101,7 +97,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -248,9 +243,7 @@
    "ret5": 13.2,
    "prev_vol_x": 1.06,
    "tags": [],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "SUGR",
@@ -265,7 +258,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -301,17 +293,6 @@
    "pos20": 0.23,
    "ret5": 2.1,
    "prev_vol_x": 1.32,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "GTWL",
-   "chg": -2.01,
-   "vol_x": 0.27,
-   "rsi": 30.0,
-   "pos20": 0.12,
-   "ret5": -6.0,
-   "prev_vol_x": 0.42,
    "tags": [],
    "promoted_rule_hits": []
   },
@@ -380,23 +361,27 @@
    "prev_vol_x": 0.72,
    "tags": [],
    "promoted_rule_hits": []
+  },
+  {
+   "sym": "ENGC",
+   "chg": -1.75,
+   "vol_x": 0.63,
+   "rsi": 37.0,
+   "pos20": 0.38,
+   "ret5": 6.3,
+   "prev_vol_x": 0.3,
+   "tags": [],
+   "promoted_rule_hits": []
   }
  ],
  "contrarian_risers": [],
  "promoted_rule_hits": [
-  "DOMT",
-  "KABO",
   "ELEC",
   "AMER",
-  "IFAP",
-  "GDWA",
   "MASR",
   "ZMID",
-  "KZPC",
   "HELI",
-  "ACGC",
-  "SUGR",
-  "ELSH"
+  "SUGR"
  ],
  "note": "Educational research log. Not advice. Not read by the app."
 }
