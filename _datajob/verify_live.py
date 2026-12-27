@@ -18,9 +18,13 @@ Checks
   4  time order   the new write time is not older than the published one
   5  outliers     no price <= 0, no |change| > 30%, stored chg agrees with
                   p/prev, median |change| <= 5% (catches a wrong-session pull).
-                  A symbol with no candle history at all cannot be checked that
-                  way, so it is listed in data['exc'] as an exception instead;
-                  more than 3% of them still fails the gate.
+                  The move checks apply only to symbols whose last trade is in
+                  this session (rec['td'] == the session date): a symbol that
+                  did not trade today carries an older price and the feed does
+                  not always roll its prevClose forward. A symbol with no candle
+                  history at all cannot be checked that way, so it is listed in
+                  data['exc'] as an exception instead; more than 3% of them
+                  still fails the gate.
   6  sample       match up to 12 symbols against the source rows, within 0.5%
                   (or 0.01 absolute). A failed re-read fails the gate.
   7  vs snapshot  no price more than 45% away from the session snapshot
@@ -153,6 +157,12 @@ def check(data, prev=None, feed_rows=None, snap=None, bars=None):
     # 5 outliers
     chgs = []
     exc = []
+    # The session this file is for. A symbol whose last trade was in an older
+    # session carries that price: the feed does not always roll its prevClose
+    # forward, so p/prev on it is not a move that happened today and the move
+    # checks below do not apply to it. A symbol that traded this session, or
+    # one with no session stamp at all, is still checked exactly as before.
+    session = str(data.get('at') or '')[:10]
     dead = [s for s, r in prices.items()
             if not isinstance(r, dict) or not isinstance(r.get('p'), (int, float)) or r['p'] <= 0]
     if dead:
@@ -165,6 +175,9 @@ def check(data, prev=None, feed_rows=None, snap=None, bars=None):
             continue
         if bars is not None and not _has_bars(s, bars):
             exc.append(s)
+            continue
+        td = str(r.get('td') or '')
+        if session and td and td != session:
             continue
         if isinstance(pv, (int, float)) and pv > 0:
             chg = (p - pv) / pv * 100.0

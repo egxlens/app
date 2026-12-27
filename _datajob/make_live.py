@@ -146,6 +146,12 @@ def main():
             rec['wt'] = wt[8:10] + ':' + wt[10:12]
             if wt > wt_max:
                 wt_max = wt
+        # The session this price actually traded in. The gate needs it to tell a
+        # live move from a price carried over from an older session whose
+        # prevClose the feed never rolled forward.
+        tdate = str(x.get('lastTradeDate') or '')[:10]
+        if len(tdate) == 10 and tdate[4] == '-' and tdate[7] == '-':
+            rec['td'] = tdate
         prices[sym] = rec
 
     if not prices:
