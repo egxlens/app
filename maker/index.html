@@ -27,6 +27,12 @@
   .delta b { font-weight: 700; }
   .delta.up b { color: #22E06A; } .delta.down b { color: #FF6B7A; }
   .yellow { color: #FFD400; } .loss { color: #FF6B7A; }
+  .mute { margin-right: auto; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1; padding: 0; }
+  .mute.off { color: rgba(255,255,255,0.35); }
+  .flash { position: absolute; inset: 0; border-radius: 12px; opacity: 0; pointer-events: none; }
+  .flash.on { animation: fl 240ms ease-out; }
+  @keyframes fl { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+  .rbest { margin-top: 3px; font-size: 10.5px; color: rgba(255,255,255,0.5); font-variant-numeric: tabular-nums; }
   .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); margin: 7px 0 8px; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#FFD400,#22E06A); border-radius: 2px; }
 
@@ -72,6 +78,7 @@
   .levels { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
   .chip { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); font-size: 12.5px; font-weight: 700; direction: ltr; }
   .chip.on { background: linear-gradient(180deg,#9A5CFF,#6C2BD9); border-color: rgba(255,255,255,0.35); color: #fff; }
+  .chip.locked { opacity: 0.35; }
   .foot { margin-top: 12px; font-size: 10.5px; color: rgba(255,255,255,0.4); text-align: center; }
 </style>
 </head>
@@ -84,7 +91,7 @@
 </div>
 
 <div class="game">
-  <div class="head-row"><span class="lv-no" id="lvNo">مستوى 1</span><span class="lv-name" id="lvName">ضربة الستوبات</span></div>
+  <div class="head-row"><span class="lv-no" id="lvNo">مستوى 1</span><span class="lv-name" id="lvName">ضربة الستوبات</span><button class="mute" id="muteBtn" aria-label="الصوت">♪</button></div>
   <div class="stats">
     <div class="stat"><span>قوتك <i>ج.م</i></span><b id="capital">100,000</b></div>
     <div class="stat main"><span>مكسب القطيع <i>ج.م</i></span><b class="yellow" id="profit">+0</b></div>
@@ -97,6 +104,7 @@
 
   <div class="wrap">
     <canvas id="chart"></canvas>
+    <div class="flash" id="flash"></div>
     <div class="overlay" id="overlay">
       <p id="brief"></p>
       <p class="small">امسك السعر بإيدك واسحبه. كل حركة بتكلفك، وكل وقف خسارة بتضربه بيدفع لك.</p>
@@ -112,6 +120,7 @@
     <div class="rline" id="rLine"></div>
     <div class="rbig" id="rBig"></div>
     <div class="rsub" id="rSub"></div>
+    <div class="rbest" id="rBest"></div>
     <p class="rreason" id="rReason"></p>
     <div class="ractions">
       <button class="btn" id="retryBtn">جرّب تاني</button>
@@ -168,7 +177,7 @@
       start: 1000, viewMin: 984, viewMax: 1054, resistance: 1040,
       wall: { at: 1040, hp: 8, maxHp: 8, label: "أوامر بيع" },
       pools: [pool(1042, 9000, "شرا اختراق", 26)],
-      dir: 1, target: 40000, caught: 992,
+      dir: 1, target: 34000, caught: 992,
       second: { dir: -1, label: "انزل بيهم", note: "انزل بيهم… اللي اشترى فوق بيدفع دلوقتي",
         pools: [pool(1032, 12000, "وقف خسارة", 30), pool(1024, 16000, "وقف خسارة", 44), pool(1014, 20000, "وقف خسارة", 61), pool(1004, 26000, "وقف خسارة", 88)] },
       lesson: { you: "شفت إن اللي جاي بعد الاختراق هو اللي بيدفع التمن.",
@@ -181,7 +190,7 @@
       start: 1000, viewMin: 950, viewMax: 1030, support: 980, resistance: 1000,
       wall: { at: 980, hp: 7, maxHp: 7, label: "أوامر شرا" },
       pools: [pool(974, 8000, "بيع خايف", 24), pool(966, 12000, "بيع خايف", 41), pool(958, 16000, "بيع خايف", 63)],
-      dir: -1, target: 30000, caught: 946,
+      dir: -1, target: 26000, caught: 946,
       second: { dir: 1, label: "اطلع بيهم", note: "خلصت التجميع. اطلع بالسعر وبيع للقطيع فوق",
         pools: [pool(1002, 10000, "شرا", 20), pool(1010, 14000, "شرا", 35), pool(1018, 20000, "شرا", 52)] },
       lesson: { you: "شفت اللي بيبيع من الخوف تحت، واشتريت منه بدل ما تنافسه.",
@@ -207,12 +216,54 @@
       start: 1000, viewMin: 985, viewMax: 1056, resistance: 1020,
       wall: { at: 1020, hp: 12, maxHp: 12, label: "أوامر بيع" },
       pools: [pool(1022, 22000, "شرا الإغلاق", 40), pool(1028, 26000, "شرا الإغلاق", 58), pool(1034, 30000, "شرا الإغلاق", 76)],
-      dir: 1, target: 45000, caught: 1050, expiryTicks: 300,
+      dir: 1, target: 45000, caught: 1050, expiryTicks: 750,
       lesson: { you: "شفت أوامر الإغلاق اللي بتتجمع في آخر دقايق، وسبقت الجرس.",
         them: "استنوا آخر لحظة عشان يقفلوا، فدفعوا أعلى سعر.",
         rule: "آخر الجلسة بيجمع أوامر كتير في وقت قصير. اللي بيستنى الجرس بيدفع تمنه.",
         tell: "سيولة بتزيد في آخر نص ساعة والسعر بيثبت: أوامر إغلاق مستنية." } }
   ];
+
+  var STORE = "maker.v1";
+  function loadProgress() {
+    try { var p = JSON.parse(localStorage.getItem(STORE)); if (p && p.unlocked) return p; } catch (e) {}
+    return { unlocked: 1, best: {}, mute: false };
+  }
+  function saveProgress(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch (e) {} }
+  var prog = loadProgress();
+  var muted = !!prog.mute;
+
+  var AC = null;
+  function audio() {
+    if (muted) return null;
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      return AC;
+    } catch (e) { return null; }
+  }
+  function beep(freq, dur, type, vol, delay) {
+    var a = audio(); if (!a) return;
+    var t0 = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sfxHarvest() { beep(180, 0.11, "triangle", 0.07); beep(140, 0.13, "triangle", 0.05, 0.07); }
+  function sfxWall() { beep(90, 0.07, "square", 0.035); }
+  function sfxWin() { beep(523, 0.11, "sine", 0.06); beep(659, 0.11, "sine", 0.06, 0.1); beep(784, 0.18, "sine", 0.06, 0.2); }
+  function sfxLose() { beep(196, 0.16, "sine", 0.06); beep(147, 0.22, "sine", 0.05, 0.14); }
+  function buzz(pattern) { try { if (navigator.vibrate && !muted) navigator.vibrate(pattern); } catch (e) {} }
+  function flash(color) {
+    var f = el("flash"); if (!f) return;
+    f.style.background = color;
+    f.classList.remove("on");
+    void f.offsetWidth;
+    f.classList.add("on");
+  }
 
   var money = function (n) { return Math.round(n).toLocaleString("en-US"); };
   var px = function (n) { return (n / 100).toFixed(2); };
@@ -297,6 +348,7 @@
   function coach(text) { el("coach").textContent = text; }
 
   function start() {
+    window.__starts = (window.__starts || 0) + 1;
     setup(idx);
     screen = "play";
     el("overlay").classList.add("hidden");
@@ -325,49 +377,60 @@
 
   function movePriceTo(target) {
     var L = level();
-    var conf = sim.phase === "second" ? L.second : L;
     target = Math.max(L.viewMin, Math.min(L.viewMax, target));
     var from = sim.price;
     if (Math.abs(target - from) < 0.4) return;
     var stepDir = target > from ? 1 : -1;
 
+    // wall: pushing through it costs extra and blocks the price until it breaks
     if (L.wall && !sim.wallDone && sim.phase === "main") {
       var w = L.wall.at;
-      if ((stepDir === 1 && from <= w && target > w) || (stepDir === -1 && from >= w && target < w)) {
+      var crossing = stepDir === 1 ? (from <= w && target > w) : (from >= w && target < w);
+      if (crossing) {
         var need = Math.abs(target - w);
-        sim.wallHp -= need;
-        sim.capital -= need * COST_PER_CENT; sim.spent += need * COST_PER_CENT;
-        if (sim.wallHp > 0) {
+        var pay = Math.min(need, sim.wallHp);
+        sim.wallHp -= pay;
+        sim.capital -= pay * COST_PER_CENT; sim.spent += pay * COST_PER_CENT;
+        if (sim.wallHp > 0.01) {
           sim.price = w;
           sim.cur.c = w; sim.cur.h = Math.max(sim.cur.h, w); sim.cur.l = Math.min(sim.cur.l, w);
           coach(stepDir === 1 ? "السعر بيلزق في أوامر البيع… كمّل سحب" : "السعر بيلزق في أوامر الشرا… كمّل سحب");
           setHud(sim.capital - sim.startCapital); draw();
           return;
         }
-        sim.wallDone = true; sim.wallHp = 0; sim.price = w;
+        sim.wallDone = true; sim.wallHp = 0; sim.price = w; from = w;
         coach(stepDir === 1 ? "المقاومة اتكسرت — القطيع جاي يشتري" : "الدعم اتكسر — وقف الخسارة بيضرب");
         feedAdd(stepDir === 1 ? "اختراق: القطيع بدأ يشتري بقوة" : "الدعم اتكسر — ناس بتبيع", "warn");
+        sfxWall(); buzz(15);
+        flash(stepDir === 1 ? "rgba(255,212,0,0.14)" : "rgba(255,59,78,0.14)");
       }
     }
 
-    var dist = Math.abs(target - sim.price);
-    sim.capital -= dist * COST_PER_CENT; sim.spent += dist * COST_PER_CENT;
+    var dist = Math.abs(target - from);
+    if (dist > 0) {
+      sim.capital -= dist * COST_PER_CENT; sim.spent += dist * COST_PER_CENT;
+    }
 
-    var cur = sim.price, guard = 0;
-    while ((stepDir === 1 ? cur < target : cur > target) && guard < 500) {
-      var nxt = cur + stepDir;
-      activePools().forEach(function (p) {
-        if (p.done) return;
-        var crossed = stepDir === -1 ? (p.at <= cur && p.at > nxt) : (p.at >= cur && p.at < nxt);
+    var cur = from, guard = 0;
+    var list = activePools();
+    while ((stepDir === 1 ? cur < target : cur > target) && guard < 900) {
+      var nxt = stepDir === 1 ? Math.min(target, cur + 1) : Math.max(target, cur - 1);
+      for (var pi = 0; pi < list.length; pi++) {
+        var p = list[pi];
+        if (p.done) continue;
+        var crossed = stepDir === 1 ? (p.at > cur && p.at <= nxt) : (p.at < cur && p.at >= nxt);
         if (crossed) {
           p.done = true;
           sim.capital += p.amount;
-              feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
+          sfxHarvest(); buzz(25);
+          if (p.amount >= 12000) flash("rgba(34,224,106,0.16)");
+          feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
           if (p.amount >= 15000) feedAdd("فزع: بيع في السوق من غير أوامر", "sell");
         }
-      });
+      }
       cur = nxt; guard++;
     }
+
     sim.price = target;
     sim.cur.c = target;
     sim.cur.h = Math.max(sim.cur.h, target);
@@ -375,9 +438,9 @@
     sim.path.push(target);
 
     if (L.caught !== undefined) {
-      var caught = L.caught < L.start ? (stepDir === -1 && sim.price <= L.caught) : (stepDir === 1 && sim.price >= L.caught);
+      var caught = L.caught < L.start ? (sim.price <= L.caught) : (sim.price >= L.caught);
       if (caught) {
-        endLevel(false, -sim.spent, stepDir === 1
+        endLevel(false, sim.capital - sim.startCapital, sim.price >= L.caught
           ? "عديت الحد. القطيع شمّ المصيدة والسعر وقع، واللي كنت أخدته راح في المخزون اللي علقت فيه."
           : "نزلت أعمق من آخر وقف خسارة. المشتري الكبير دخل وخد الليلة، واللي كنت أخدته راح في مخزونك.", "اتكشفت");
         return;
@@ -385,8 +448,12 @@
     }
     if (sim.capital <= 0) { endLevel(false, sim.capital - sim.startCapital, "خلصت قوتك وانت لسه بتحاول.", "خلصت قوتك"); return; }
 
-    var canSecond = !!(L.second && sim.phase === "main" && sim.pools.every(function (x) { return x.done; }));
-    if (canSecond) coach(L.second.note);
+    if (L.second && sim.phase === "main" && sim.pools.every(function (x) { return x.done; })) {
+      sim.phase = "second";
+      coach(L.second.note);
+      feedAdd("اللعبة اتقلبت — الاتجاه بقى في إيدك تاني", "warn");
+    }
+
     setHud(sim.capital - sim.startCapital);
     draw();
   }
@@ -474,6 +541,16 @@
     el("lsThem").textContent = L.lesson.them;
     el("lsRule").textContent = L.lesson.rule;
     el("lsTell").textContent = L.lesson.tell;
+    if (ok) { sfxWin(); buzz([18, 45, 18]); } else { sfxLose(); buzz(60); }
+    prog = loadProgress();
+    var prevBest = prog.best[L.id];
+    if (ok && idx + 2 > prog.unlocked) prog.unlocked = Math.min(LEVELS.length, idx + 2);
+    prog.best[L.id] = Math.max(prevBest === undefined ? -1e9 : prevBest, profit);
+    saveProgress(prog);
+    renderChips();
+    el("rBest").textContent = (prevBest !== undefined && prevBest > profit)
+      ? "أحسن نتيجة قبل كده: " + (prevBest >= 0 ? "+" : "") + money(prevBest) + " ج.م"
+      : "دي أحسن نتيجة ليك في المستوى ده";
     el("nextBtn").classList.toggle("hidden", !(ok && idx < LEVELS.length - 1));
     el("newsBanner").className = "news"; // اخفاء شريط الخبر في شاشة النتيجة
     coach("");
@@ -648,11 +725,16 @@
     if (!sim || !sim.dragging) return;
     sim.dragging = false;
     var L = level();
-    var anchor = L.start;
-    if (sim.price < (L.support !== undefined ? L.support : L.start)) anchor = L.support !== undefined ? L.support : L.start;
-    else if (sim.price > (L.resistance !== undefined ? L.resistance : L.start)) anchor = L.resistance !== undefined ? L.resistance : L.start;
-    sim.bounce = anchor;
-    coach("سيبت إيدك — السعر بيرتد لوحده. اقفل الجلسة لو المكسب كفاية");
+    var anchor = null;
+    if (L.support !== undefined && sim.price < L.support) anchor = L.support;
+    else if (L.resistance !== undefined && sim.price > L.resistance) anchor = L.resistance;
+    if (anchor !== null) {
+      sim.bounce = anchor;
+      coach("سيبت إيدك — السعر بيرتد لوحده لحد المستوى. اقفل الجلسة لو المكسب كفاية");
+    } else {
+      sim.bounce = null;
+      coach("سيبت إيدك. السعر واقف مكانه — اقفل الجلسة لو المكسب كفاية");
+    }
     if (sim.capital - sim.startCapital > 0) feedAdd("ناس بتاخد مكسبها وبتخرج — السعر رجع فوق", "buy");
     draw();
   }
@@ -667,42 +749,67 @@
   window.addEventListener("resize", function () { draw(); });
 
   var chips = el("levels");
-  LEVELS.forEach(function (L, i) {
-    var b = document.createElement("button");
-    b.className = "chip"; b.textContent = L.id;
-    b.setAttribute("aria-label", "مستوى " + L.id + " " + L.name);
-    b.addEventListener("click", function () {
-        setup(i); screen = "brief";
-      Array.prototype.forEach.call(chips.children, function (c, j) { c.className = j === i ? "chip on" : "chip"; });
+  function renderChips() {
+    prog = loadProgress();
+    chips.innerHTML = "";
+    LEVELS.forEach(function (L, i) {
+      var b = document.createElement("button");
+      var locked = i + 1 > prog.unlocked;
+      b.className = "chip" + (i === idx ? " on" : "") + (locked ? " locked" : "");
+      b.textContent = L.id;
+      b.disabled = locked;
+      b.setAttribute("aria-label", "مستوى " + L.id + " " + L.name + (locked ? " مقفول" : ""));
+      b.addEventListener("click", function () {
+        if (i + 1 > loadProgress().unlocked) return;
+        setup(i); screen = "brief"; renderChips();
+      });
+      chips.appendChild(b);
     });
-    chips.appendChild(b);
-  });
-  chips.children[0].className = "chip on";
+  }
+  renderChips();
 
-  setup(0);
+  el("muteBtn").addEventListener("click", function () {
+    muted = !muted;
+    prog = loadProgress(); prog.mute = muted; saveProgress(prog);
+    el("muteBtn").textContent = muted ? "✕" : "♪";
+    el("muteBtn").className = "mute" + (muted ? " off" : "");
+    if (!muted) beep(660, 0.08, "sine", 0.05);
+  });
+  el("muteBtn").textContent = muted ? "✕" : "♪";
+  el("muteBtn").className = "mute" + (muted ? " off" : "");
+
+  setup(Math.min(loadProgress().unlocked - 1, LEVELS.length - 1));
 
   // ---------- demo for recording ----------
   if (/demo/.test(location.search)) {
+    var lvMatch = location.search.match(/lv=(\d+)/);
+    var lvIdx = lvMatch ? Math.min(LEVELS.length, Math.max(1, parseInt(lvMatch[1], 10))) - 1 : 0;
+    var PATHS = {
+      0: [[2500,1000],[5000,980],[9000,980],[14000,968],[19000,958],[24000,944],[27500,942]],
+      1: [[2500,1000],[8000,1040],[14000,1042],[18000,1048],[22000,1056],[26000,1066],[27500,1064]],
+      2: [[2500,1000],[8000,1040],[12000,1045],[16000,1030],[20000,1020],[24000,1008],[27500,1002]],
+      3: [[2500,1000],[7000,980],[11000,974],[15000,966],[18000,958],[22000,1002],[26000,1018],[27500,1020]],
+      4: [[2500,1030],[7000,1034],[11000,1038],[15000,1044],[18000,1048],[22000,1024],[26000,1004],[27500,1002]],
+      5: [[2500,1000],[8000,1020],[14000,1024],[20000,1030],[26000,1034],[27500,1036]]
+    };
+    var path = PATHS[lvIdx] || PATHS[0];
     var t0 = performance.now();
-    var keys = [
-      { t: 4000, y: 0.34 }, { t: 9000, y: 0.46 }, { t: 13000, y: 0.56 },
-      { t: 19000, y: 0.66 }, { t: 24000, y: 0.74 }, { t: 27000, y: 0.74 }
-    ];
     var still = /still/.test(location.search);
+    var dbg = /dbg/.test(location.search);
     var started = false, released = false, closed = false;
     function demoFrame() {
       var t = performance.now() - t0;
-      if (!started && t > (still ? 1200 : 2500)) { started = true; start(); }
+      if (!started && t > (still ? 1200 : 2500)) { started = true; idx = lvIdx; start(); }
       if (started && !still && !released) {
         var prev = null, next = null;
-        for (var i = 0; i < keys.length; i++) { if (keys[i].t <= t) prev = keys[i]; else { next = keys[i]; break; } }
-        var yFrac = prev ? prev.y : keys[0].y;
-        if (prev && next) { var k = (t - prev.t) / (next.t - prev.t); yFrac = prev.y + (next.y - prev.y) * k; }
-        var h = canvas.clientHeight;
+        for (var i = 0; i < path.length; i++) { if (path[i][0] <= t) prev = path[i]; else { next = path[i]; break; } }
+        var pv = prev ? prev[1] : path[0][1];
+        if (prev && next) { var k = (t - prev[0]) / (next[0] - prev[0]); pv = prev[1] + (next[1] - prev[1]) * k; }
         if (!sim.dragging) { sim.dragging = true; sim.bounce = null; }
-        movePriceTo(priceOfY(yFrac * h, level(), h));
+        movePriceTo(pv);
         if (t > 27500) { endDrag(); released = true; }
       }
+      if (dbg && sim) el("lvName").textContent = "p" + sim.price.toFixed(1) + " " + sim.phase + " w" + Math.round(sim.wallHp) + " s" + (window.__starts || 0) + " e" + (sim.ended ? 1 : 0) + " n" + (sim.newsShown ? 1 : 0);
       if (started && t > 10000) fireNews();
       if (released && !closed && t > 32000) { closed = true; closeLevel(); }
       requestAnimationFrame(demoFrame);
