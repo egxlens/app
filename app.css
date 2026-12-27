@@ -299,4 +299,4 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 
 /* الإعلانات: شريحة «إعلانات» العائمة كانت واقفة فوق سطر الهدف والوقف في صفحة السهم (أحمد، ٢٧ ديسمبر ٥:٣٢ م).
    اتنقلت تحت الهيدر على اليمين، مكان فاضي في كل الشاشات، وما بتغطيش أي رقم. */
-.egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bottom:auto!important;height:30px!important;z-index:9500!important;justify-content:flex-end!important}
+body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bottom:auto!important;height:30px!important;z-index:9500!important;justify-content:flex-end!important}
