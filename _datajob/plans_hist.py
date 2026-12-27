@@ -89,8 +89,11 @@ def market_state(bars, session, prices=None):
     except Exception:
         pass
     cur = idx[-1]
-    l50 = [v for v in idx[-50:] if v is not None]
-    l20 = [v for v in idx[-20:] if v is not None]
+    # نافذة على آخر ٥٠ نقطة فيها بيانات: يوم في السلسلة من غير أي سهم
+    # (زي صف شاذ لسهم واحد) كان بيخلي الطول ٤٩ فيطلع «مش محسوبة»
+    avail = [v for v in idx if v is not None]
+    l50 = avail[-50:]
+    l20 = avail[-20:]
     if cur is None or len(l50) < 50 or len(l20) < 20:
         return {'date': session, 'state': 'unknown', 'n': len(base)}
     m50 = sum(l50) / len(l50)
