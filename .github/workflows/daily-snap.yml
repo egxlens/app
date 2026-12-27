@@ -36,9 +36,13 @@ jobs:
           python - <<'PY'
           import json, os, sys
           d = json.load(open(os.environ['RUNNER_TEMP'] + '/snap.json'))
-          if not d.get('SNIPER_PICKS') or not d.get('EGX_SNAPSHOT_PRICES'):
+          # publish_plans empties SNIPER_PICKS on purpose: a snapshot is good when it
+          # carries this session's stamp, its plan set and its prices.
+          if not d.get('SNIPER_LAST_DATE') or not (d.get('PLANS') or {}).get('plans') or not d.get('EGX_SNAPSHOT_PRICES'):
               sys.exit('refusing to publish an empty snapshot')
-          print('ok gen', d['SNIPER_GEN'], 'picks', len(d['SNIPER_PICKS']), 'prices', len(d['EGX_SNAPSHOT_PRICES']))
+          print('ok gen', d['SNIPER_GEN'], 'session', d['SNIPER_LAST_DATE'],
+                'plans', len((d.get('PLANS') or {}).get('plans') or {}),
+                'prices', len(d['EGX_SNAPSHOT_PRICES']))
           PY
           python - <<'PY'
           import json, os, sys
@@ -60,6 +64,8 @@ jobs:
             exit 0
           fi
           cp "$RUNNER_TEMP/snap.json" snap.json
+      - name: Pre-publish check
+        run: python _datajob/verify_publish.py --root .
       - name: Commit snap.json
         run: |
           git config user.name "egx-daily"
