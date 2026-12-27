@@ -440,7 +440,7 @@
     if (L.caught !== undefined) {
       var caught = L.caught < L.start ? (sim.price <= L.caught) : (sim.price >= L.caught);
       if (caught) {
-        endLevel(false, sim.capital - sim.startCapital, sim.price >= L.caught
+        endLevel(false, 0, sim.price >= L.caught
           ? "عديت الحد. القطيع شمّ المصيدة والسعر وقع، واللي كنت أخدته راح في المخزون اللي علقت فيه."
           : "نزلت أعمق من آخر وقف خسارة. المشتري الكبير دخل وخد الليلة، واللي كنت أخدته راح في مخزونك.", "اتكشفت");
         return;
@@ -530,7 +530,7 @@
     screen = "result";
     var L = level();
     el("rLine").textContent = headline;
-    el("rBig").innerHTML = (profit >= 0 ? "+" : "") + money(profit) + '<i>ج.م</i>';
+    el("rBig").innerHTML = (profit > 0 ? "+" : "") + money(profit) + '<i>ج.م</i>';
     el("rBig").className = profit < 0 ? "rbig loss" : "rbig";
     el("rSub").textContent = "من القطيع · الهدف " + money(L.target) + " ج.م";
     el("rReason").textContent = reason;
@@ -778,7 +778,17 @@
   el("muteBtn").textContent = muted ? "✕" : "♪";
   el("muteBtn").className = "mute" + (muted ? " off" : "");
 
-  setup(Math.min(loadProgress().unlocked - 1, LEVELS.length - 1));
+  var qlv = location.search.match(/[?&]lv=(\d+)/);
+  if (qlv && !/demo/.test(location.search)) {
+    idx = Math.min(LEVELS.length, Math.max(1, parseInt(qlv[1], 10))) - 1;
+    prog = loadProgress();
+    prog.unlocked = Math.max(prog.unlocked, idx + 1);
+    saveProgress(prog);
+    setup(idx);
+    renderChips();
+  } else {
+    setup(Math.min(loadProgress().unlocked - 1, LEVELS.length - 1));
+  }
 
   // ---------- demo for recording ----------
   if (/demo/.test(location.search)) {
