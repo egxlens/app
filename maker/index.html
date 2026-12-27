@@ -61,7 +61,7 @@
   .btn.gold { border-color: rgba(255,212,0,0.5); background: rgba(255,212,0,0.12); color: #FFD400; }
   .hidden { display: none !important; }
 
-  .coach { margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.5; color: #FFD400; min-height: 18px; }
+  .coach { margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.5; color: #FFD400; height: 36px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .feed { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; min-height: 96px; }
   .fi { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 5px 8px; font-size: 11px; color: rgba(255,255,255,0.82); animation: pop 220ms ease-out; }
   .fi i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; }
@@ -468,6 +468,7 @@
           sfxHarvest(); buzz(25);
           if (p.amount >= 12000) flash("rgba(34,224,106,0.16)");
           feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
+          coach("خدت " + money(p.amount) + " ج.م من " + p.traders + " متداول — كمّل في نفس الاتجاه");
           if (p.amount >= 15000) feedAdd("فزع: بيع في السوق من غير أوامر", "sell");
         }
       }
