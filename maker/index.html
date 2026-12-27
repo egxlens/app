@@ -8,93 +8,66 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: #0d0717; }
-  body {
-    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-    color: #fff; padding: 12px 12px 26px; max-width: 560px; margin: 0 auto; overflow-x: hidden;
-  }
-  .top { margin-bottom: 10px; }
-  .top h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.3px; }
-  .top p { margin: 3px 0 0; font-size: 12px; line-height: 1.65; color: rgba(255,255,255,0.6); }
+  body { font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; color: #fff; padding: 10px 10px 22px; max-width: 560px; margin: 0 auto; overflow-x: hidden; }
+  .top h1 { margin: 0; font-size: 23px; font-weight: 800; }
+  .top p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,0.62); }
   .slogan { color: #FFD400 !important; font-weight: 700; }
 
-  .game {
-    background: radial-gradient(120% 90% at 50% 0%, #241238 0%, #150c24 55%, #0d0717 100%);
-    border: 1px solid rgba(123,59,255,0.35); border-radius: 22px; padding: 12px;
-    box-shadow: 0 18px 40px rgba(24,8,46,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  .head-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-  .lv-no { font-size: 11px; color: rgba(255,255,255,0.55); }
-  .lv-name { font-size: 16px; font-weight: 700; }
-  .stats { display: flex; gap: 6px; }
-  .stat {
-    flex: 1; min-width: 0; background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 6px 8px;
-    display: flex; flex-direction: column; gap: 1px;
-  }
+  .game { margin-top: 8px; background: radial-gradient(120% 90% at 50% 0%, #241238 0%, #150c24 55%, #0d0717 100%); border: 1px solid rgba(123,59,255,0.35); border-radius: 20px; padding: 10px; box-shadow: 0 16px 36px rgba(24,8,46,0.35), inset 0 1px 0 rgba(255,255,255,0.08); }
+  .head-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+  .lv-no { font-size: 10.5px; color: rgba(255,255,255,0.55); }
+  .lv-name { font-size: 15px; font-weight: 700; }
+  .stats { display: flex; gap: 5px; }
+  .stat { flex: 1; min-width: 0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 5px 7px; }
   .stat.main { background: rgba(255,212,0,0.1); border-color: rgba(255,212,0,0.35); }
-  .stat span { font-size: 9.5px; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat b { font-size: 14px; font-weight: 700; direction: ltr; unicode-bidi: isolate; text-align: right; }
-  .yellow { color: #FFD400; }
-  .loss { color: #FF6B7A; }
-  .bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.1); margin: 8px 0 9px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#FFD400,#22E06A); border-radius: 3px; }
+  .stat span { display: block; font-size: 9px; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat b { font-size: 13.5px; font-weight: 700; direction: ltr; unicode-bidi: isolate; display: block; text-align: right; }
+  .yellow { color: #FFD400; } .loss { color: #FF6B7A; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); margin: 7px 0 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#FFD400,#22E06A); border-radius: 2px; }
+
+  .newswrap { position: relative; height: 0; }
+  .news { position: relative; top: 0; margin-bottom: 6px; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; display: none; }
+  .news.show { display: block; }
+  .news.bad { background: rgba(255,59,78,0.16); border: 1px solid rgba(255,59,78,0.5); color: #FFB3BB; }
+  .news.good { background: rgba(34,224,106,0.14); border: 1px solid rgba(34,224,106,0.5); color: #A9F5C6; }
 
   .wrap { position: relative; }
-  canvas#chart { display: block; width: 100%; height: 396px; border-radius: 14px; touch-action: none; }
-
-  .hintbar {
-    margin-top: 8px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.55);
-  }
-  .hintbar b { color: #FFD400; }
-  .msg { margin-top: 4px; min-height: 18px; font-size: 12px; color: #FFD400; text-align: center; }
-  .clock { color: rgba(255,255,255,0.7); }
-
-  .btnrow { display: flex; gap: 8px; margin-top: 8px; justify-content: center; }
+  canvas#chart { display: block; width: 100%; height: 330px; border-radius: 12px; touch-action: none; }
+  .overlay { position: absolute; inset: 0; border-radius: 12px; background: rgba(11,5,20,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; text-align: center; }
+  .overlay p { margin: 0; font-size: 13px; line-height: 1.8; color: rgba(255,255,255,0.92); }
+  .overlay .small { font-size: 11.5px; color: rgba(255,255,255,0.6); line-height: 1.7; }
   button { font-family: inherit; cursor: pointer; }
-  .btn {
-    min-height: 44px; padding: 0 16px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.06);
-    color: #fff; font-size: 13.5px; font-weight: 700;
-  }
+  .btn { min-height: 42px; padding: 0 15px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; font-weight: 700; }
   .btn.main { background: linear-gradient(180deg,#9A5CFF,#6C2BD9); border-color: rgba(255,255,255,0.28); box-shadow: 0 8px 18px rgba(108,43,217,0.45); }
   .btn.gold { border-color: rgba(255,212,0,0.5); background: rgba(255,212,0,0.12); color: #FFD400; }
   .hidden { display: none !important; }
 
-  .overlay {
-    position: absolute; inset: 0; border-radius: 14px; background: rgba(11,5,20,0.94);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; padding: 18px; text-align: center;
-  }
-  .overlay p { margin: 0; font-size: 13.5px; line-height: 1.75; color: rgba(255,255,255,0.9); }
+  .coach { margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.5; color: #FFD400; min-height: 18px; }
+  .feed { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; min-height: 96px; }
+  .fi { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 5px 8px; font-size: 11px; color: rgba(255,255,255,0.82); animation: pop 220ms ease-out; }
+  .fi i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; }
+  .fi.sell i { background: #FF3B4E; } .fi.buy i { background: #22E06A; } .fi.warn i { background: #FFD400; } .fi.news i { background: #9A5CFF; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-  .resultbox { margin-top: 10px; text-align: center; }
-  .rline { font-size: 12px; color: rgba(255,255,255,0.65); }
-  .rbig { font-size: 33px; font-weight: 800; color: #FFD400; line-height: 1.15; direction: ltr; unicode-bidi: isolate; }
+  .btnrow { display: flex; justify-content: center; margin-top: 8px; }
+  .resultbox { margin-top: 8px; text-align: center; }
+  .rline { font-size: 11.5px; color: rgba(255,255,255,0.65); }
+  .rbig { font-size: 31px; font-weight: 800; color: #FFD400; line-height: 1.15; direction: ltr; unicode-bidi: isolate; }
   .rbig.loss { color: #FF6B7A; }
-  .rsub { font-size: 11px; color: rgba(255,255,255,0.6); }
-  .rreason { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: rgba(255,255,255,0.85); }
-  .ractions { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
-
-  .debrief { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
-  .row { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; }
-  .row span { font-size: 10px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 2px; }
-  .row p { margin: 0; font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,0.9); }
+  .rsub { font-size: 10.5px; color: rgba(255,255,255,0.6); }
+  .rreason { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: rgba(255,255,255,0.85); }
+  .ractions { display: flex; gap: 7px; justify-content: center; margin-top: 9px; flex-wrap: wrap; }
+  .debrief { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .row { background: rgba(255,255,255,0.04); border-radius: 9px; padding: 7px 9px; }
+  .row span { font-size: 9.5px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 1px; }
+  .row p { margin: 0; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,0.9); }
   .row.rule { background: rgba(255,212,0,0.1); border: 1px solid rgba(255,212,0,0.3); }
   .row.rule p { color: #FFE873; font-weight: 600; }
-
-  .levels { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-  .chip {
-    width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
-    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7);
-    font-size: 13px; font-weight: 700; direction: ltr;
-  }
+  .levels { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+  .chip { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); font-size: 12.5px; font-weight: 700; direction: ltr; }
   .chip.on { background: linear-gradient(180deg,#9A5CFF,#6C2BD9); border-color: rgba(255,255,255,0.35); color: #fff; }
-
-  .howto { margin-top: 14px; }
-  .howto h2 { font-size: 15px; margin: 0 0 6px; }
-  .howto ul { margin: 0; padding-inline-start: 18px; }
-  .howto li { font-size: 12.5px; line-height: 1.8; color: rgba(255,255,255,0.72); }
-  .foot { margin-top: 14px; font-size: 11px; color: rgba(255,255,255,0.4); text-align: center; }
+  .foot { margin-top: 12px; font-size: 10.5px; color: rgba(255,255,255,0.4); text-align: center; }
 </style>
 </head>
 <body>
@@ -102,7 +75,7 @@
 <div class="top">
   <h1>الميكر</h1>
   <p class="slogan">العب دور اللي بياكل عشان متتاكلش.</p>
-  <p>شغلتك مش تتوقع الشارت — شغلتك تسحب فلوس القطيع من الأماكن اللي هي واقفة فيها.</p>
+  <p>انت صانع السوق. تمسك السعر بإيدك على الشارت، تنزله تضرب وقف الخسارة بتاع الناس، وتطلع بيه تبيع لهم وهم بيشتروا.</p>
 </div>
 
 <div class="game">
@@ -114,16 +87,19 @@
   </div>
   <div class="bar"><i id="barFill"></i></div>
 
+  <div class="news" id="newsBanner"></div>
+
   <div class="wrap">
     <canvas id="chart"></canvas>
     <div class="overlay" id="overlay">
       <p id="brief"></p>
-      <button class="btn main" id="startBtn">ابدأ المستوى</button>
+      <p class="small">امسك السعر بإيدك واسحبه. كل حركة بتكلفك، وكل وقف خسارة بتضربه بيدفع لك.</p>
+      <button class="btn main" id="startBtn">ابدأ</button>
     </div>
   </div>
 
-  <div class="hintbar hidden" id="hintbar">امسك السعر بإيدك واسحبه <b>لتحت</b> · سيب إيدك والسعر يرتد لوحده</div>
-  <div class="msg" id="msg"></div>
+  <div class="coach" id="coach"></div>
+  <div class="feed" id="feed"></div>
   <div class="btnrow hidden" id="btnrow"><button class="btn gold" id="closeBtn">اقفل الجلسة</button></div>
 
   <div class="resultbox hidden" id="resultBox">
@@ -147,91 +123,85 @@
   <div class="levels" id="levels"></div>
 </div>
 
-<div class="howto">
-  <h2>إزاي تلعب</h2>
-  <ul>
-    <li>امسك السعر بإيدك على الشارت واسحبه. كل حركة بتكلفك فلوس.</li>
-    <li>لما تعدّي منطقة أوامر القطيع، السيولة بتتاكل والفلوس بتيجي لك في اللحظة.</li>
-    <li>سيب إيدك: السعر يرتد لوحده لمستواه. لو عديت خط «خطر»، اللي مستني هناك بيدخل عليك.</li>
-  </ul>
-</div>
-<div class="foot">الفوز بكمية الفلوس اللي أخدتها من القطيع، مش بشكل الشارت.</div>
+<div class="foot">الفوز بالفلوس اللي أخدتها من القطيع، مش بشكل الشارت.</div>
 
 <script>
 (function () {
   "use strict";
-  var TICK = 60, COST_PER_CENT = 400, START_CAPITAL = 100000;
+  var COST_PER_CENT = 400, START_CAPITAL = 100000, CANDLE_MS = 900, SEED = 34;
+  var NAMES = ["محمود", "سارة", "كريم", "هالة", "أحمد", "منى", "طارق", "ياسمين", "حسام", "ندى"];
 
-  function pool(at, amount, label) { return { at: at, amount: amount, label: label, done: false }; }
+  function pool(at, amount, label, traders) { return { at: at, amount: amount, label: label, traders: traders || 0, done: false }; }
 
   var LEVELS = [
     { id: 1, name: "ضربة الستوبات",
-      brief: "السعر عند الدعم 9.80، وتحت الدعم ستوبات بـ52,000. امسك السعر بإيدك وانزل بيه عليهم، وبعدين سيب إيدك.",
-      start: 1000, viewMin: 920, viewMax: 1016, support: 980,
-      wall: { at: 980, hp: 12, maxHp: 12, label: "أوامر شرا" },
-      pools: [pool(976, 6000, "ستوبات"), pool(968, 10000, "ستوبات"), pool(958, 15000, "ستوبات"), pool(944, 21000, "ستوبات")],
+      brief: "السعر عند الدعم 9.80، وتحت الدعم وقف خسارة ناس كتير. انزل بالسعر عليهم، وبعدين سيب إيدك.",
+      start: 1000, viewMin: 920, viewMax: 1052, support: 980,
+      wall: { at: 980, hp: 10, maxHp: 10, label: "أوامر شرا" },
+      pools: [pool(976, 6000, "وقف خسارة", 18), pool(968, 10000, "وقف خسارة", 34), pool(958, 15000, "وقف خسارة", 52), pool(944, 21000, "وقف خسارة", 71)],
       dir: -1, target: 18000, caught: 930,
-      lesson: { you: "شفت ستوبات مكشوفة تحت الدعم بـ52,000، وعرفت إنها فلوس مستنية.",
-        them: "شافوا دعم صمد ٣ مرات. المرة الرابعة اشتروا، وحطوا الستوب تحته زي كل مرة.",
-        rule: "الدعم مش أمان. الستوب اللي تحت الدعم بيدفع فلوسه للميكر.",
+      news: { at: 7.5, bad: true, text: "خبر سلبي: نتائج أعمال أقل من المتوقع — الكل بيبيع" },
+      lesson: { you: "شفت وقف الخسارة مكشوف تحت الدعم، وعرفت إنه فلوس مستنية.",
+        them: "شافوا دعم صمد ٣ مرات. المرة الرابعة اشتروا، وحطوا الوقف تحته زي كل مرة.",
+        rule: "الدعم مش أمان. وقف الخسارة اللي تحت الدعم بيدفع فلوسه للميكر.",
         tell: "لما السعر يخبط الدعم كل مرة بسيولة أقل، اللي مستني تحت بيكبر." } },
 
     { id: 2, name: "ركوب الاختراق",
-      brief: "المقاومة 10.40 وعليها أوامر بيع. ارفع السعر بإيدك لحد ما تشيلها، وبعدين سيب القطيع يشتري منك فوق.",
-      start: 1000, viewMin: 994, viewMax: 1086, resistance: 1040,
-      wall: { at: 1040, hp: 18, maxHp: 18, label: "أوامر بيع" },
-      pools: [pool(1042, 8000, "شرا اختراق"), pool(1048, 12000, "شرا اختراق"), pool(1056, 18000, "شرا اختراق"), pool(1066, 26000, "شرا اختراق")],
-      dir: 1, target: 24000, caught: 1080,
+      brief: "المقاومة 10.40 وعليها أوامر بيع. ارفع السعر بإيدك لحد ما تشيلها، وبعدين القطيع هيشتري منك فوق.",
+      start: 1000, viewMin: 994, viewMax: 1090, resistance: 1040,
+      wall: { at: 1040, hp: 16, maxHp: 16, label: "أوامر بيع" },
+      pools: [pool(1042, 8000, "شرا اختراق", 22), pool(1048, 12000, "شرا اختراق", 38), pool(1056, 18000, "شرا اختراق", 57), pool(1066, 26000, "شرا اختراق", 80)],
+      dir: 1, target: 24000, caught: 1082,
       lesson: { you: "شفت أوامر شرا مستنية فوق المقاومة، وعرفت إنها وقود الاختراق.",
         them: "شافوا المقاومة اتكسرت. جروا يشتروا عشان يلحقوا.",
         rule: "الاختراق محتاج فلوس تشيل البيع اللي عليه. من غيرها مش اختراق، دي مصيدة.",
         tell: "قبل الاختراق: أوامر الشرا فوق المقاومة بتزيد، والسعر بيضيق عندها." } },
 
     { id: 3, name: "الكسر الكاذب",
-      brief: "ارفع السعر شوية فوق المقاومة، سيب القطيع يجري وراك، وبعدين انزل بيه بسرعة. ده اللي بيحصل كل يوم.",
-      start: 1000, viewMin: 984, viewMax: 1050, resistance: 1040,
+      brief: "ارفع السعر شوية فوق المقاومة، سيب القطيع يجري وراك، وبعدين انزل بيه بسرعة.",
+      start: 1000, viewMin: 984, viewMax: 1054, resistance: 1040,
       wall: { at: 1040, hp: 8, maxHp: 8, label: "أوامر بيع" },
-      pools: [pool(1042, 9000, "شرا اختراق")],
-      dir: 1, target: 40000, caught: 990,
+      pools: [pool(1042, 9000, "شرا اختراق", 26)],
+      dir: 1, target: 40000, caught: 992,
       second: { dir: -1, label: "انزل بيهم", note: "انزل بيهم… اللي اشترى فوق بيدفع دلوقتي",
-        pools: [pool(1032, 12000, "ستوبات"), pool(1024, 16000, "ستوبات"), pool(1014, 20000, "ستوبات"), pool(1004, 26000, "ستوبات")] },
+        pools: [pool(1032, 12000, "وقف خسارة", 30), pool(1024, 16000, "وقف خسارة", 44), pool(1014, 20000, "وقف خسارة", 61), pool(1004, 26000, "وقف خسارة", 88)] },
       lesson: { you: "شفت إن اللي جاي بعد الاختراق هو اللي بيدفع التمن.",
         them: "شافوا اختراق قوي، واشتروا في القمة عشان الاختراق ما يفوتهمش.",
         rule: "الاختراق اللي من غير سيولة حقيقية بيرجع. اللي بيشتري فوقه بيدفع تمنه.",
         tell: "اختراق بسيولة ضعيفة، والسعر بيثبت فوق المقاومة من غير ما يبعد: دي مصيدة." } },
 
     { id: 4, name: "التجميع",
-      brief: "السعر واقف في نطاق، والقطيع بيبيع من الخوف تحت. انزل اجمع منه رخيص، وبعدين اطلع بيهم لحد ما يشتري غالي.",
-      start: 1000, viewMin: 950, viewMax: 1028, support: 980, resistance: 1000,
-      wall: { at: 980, hp: 8, maxHp: 8, label: "أوامر شرا" },
-      pools: [pool(974, 8000, "بيع خايف"), pool(966, 12000, "بيع خايف"), pool(958, 16000, "بيع خايف")],
+      brief: "السعر واقف في نطاق، والقطيع بيبيع من الخوف تحت. انزل اجمع منه رخيص، وبعدين اطلع بيهم.",
+      start: 1000, viewMin: 950, viewMax: 1030, support: 980, resistance: 1000,
+      wall: { at: 980, hp: 7, maxHp: 7, label: "أوامر شرا" },
+      pools: [pool(974, 8000, "بيع خايف", 24), pool(966, 12000, "بيع خايف", 41), pool(958, 16000, "بيع خايف", 63)],
       dir: -1, target: 30000, caught: 946,
       second: { dir: 1, label: "اطلع بيهم", note: "خلصت التجميع. اطلع بالسعر وبيع للقطيع فوق",
-        pools: [pool(1002, 10000, "شرا"), pool(1010, 14000, "شرا"), pool(1018, 20000, "شرا")] },
+        pools: [pool(1002, 10000, "شرا", 20), pool(1010, 14000, "شرا", 35), pool(1018, 20000, "شرا", 52)] },
       lesson: { you: "شفت اللي بيبيع من الخوف تحت، واشتريت منه بدل ما تنافسه.",
         them: "باعوا في القاع من الخوف، ورجعوا اشتروا فوق لما السعر طلع.",
         rule: "التجميع بيحصل في الهدوء مش في الضجة. الميكر بيشتري لما القطيع بيبيع.",
         tell: "السعر بيدور في نطاق ضيق، والتذبذب بيقل، والبيع تحت بيزيد: تجميع." } },
 
     { id: 5, name: "مصيدة الخبر",
-      brief: "الخبر نزل والسعر فتح فوق. القطيع هيجري ورا الخبر. ارفع بيه وبيع لهم في القمة، وبعدين انزل بيه لما الخبر يهدى.",
-      start: 1000, jump: 30, viewMin: 992, viewMax: 1068, resistance: 1034,
-      wall: { at: 1034, hp: 10, maxHp: 10, label: "عرض" },
-      pools: [pool(1036, 12000, "شرا الخبر"), pool(1042, 18000, "شرا الخبر"), pool(1048, 24000, "شرا الخبر")],
-      dir: 1, target: 55000, caught: 1064,
+      brief: "خبر قوي نزل والسعر فتح فوق. القطيع هيجري ورا الخبر. ارفع بيه وبيع لهم في القمة.",
+      start: 1000, jump: 30, viewMin: 992, viewMax: 1072, resistance: 1034,
+      wall: { at: 1034, hp: 9, maxHp: 9, label: "عرض" },
+      pools: [pool(1036, 12000, "شرا الخبر", 28), pool(1042, 18000, "شرا الخبر", 46), pool(1048, 24000, "شرا الخبر", 64)],
+      dir: 1, target: 55000, caught: 1066,
       second: { dir: -1, label: "انزل بيهم", note: "الخبر هدي… اللي اشترى فوق بيدفع دلوقتي",
-        pools: [pool(1024, 14000, "ستوبات"), pool(1014, 18000, "ستوبات"), pool(1004, 24000, "ستوبات")] },
+        pools: [pool(1024, 14000, "وقف خسارة", 33), pool(1014, 18000, "وقف خسارة", 49), pool(1004, 24000, "وقف خسارة", 72)] },
       lesson: { you: "شفت إن الخبر مش سعر. السعر بيروح للسيولة اللي مستنية عليه.",
         them: "شافوا الخبر واشتروا بسرعة، من غير ما يسألوا مين بيبيع لهم.",
         rule: "الخبر بيفتح الباب للحركة، لكن اللي بيحدد السعر هو أوامر الناس.",
         tell: "خبر قوي والسعر طلع بسيولة قليلة: فيه حد بيبيع في وش اللي بيشتري." } },
 
     { id: 6, name: "آخر الجلسة",
-      brief: "أوامر الإغلاق بتتلم في دقايق. عندك وقت قصير قبل ما الأوامر تختفي. اطلع عليهم واقبض قبل الجرس.",
-      start: 1000, viewMin: 985, viewMax: 1052, resistance: 1020,
-      wall: { at: 1020, hp: 14, maxHp: 14, label: "أوامر بيع" },
-      pools: [pool(1022, 22000, "شرا الإغلاق"), pool(1028, 26000, "شرا الإغلاق"), pool(1034, 30000, "شرا الإغلاق")],
-      dir: 1, target: 45000, caught: 1048, expiryTicks: 300,
+      brief: "أوامر الإغلاق بتتلم في دقايق. عندك وقت قصير قبل ما الأوامر تختفي.",
+      start: 1000, viewMin: 985, viewMax: 1056, resistance: 1020,
+      wall: { at: 1020, hp: 12, maxHp: 12, label: "أوامر بيع" },
+      pools: [pool(1022, 22000, "شرا الإغلاق", 40), pool(1028, 26000, "شرا الإغلاق", 58), pool(1034, 30000, "شرا الإغلاق", 76)],
+      dir: 1, target: 45000, caught: 1050, expiryTicks: 300,
       lesson: { you: "شفت أوامر الإغلاق اللي بتتجمع في آخر دقايق، وسبقت الجرس.",
         them: "استنوا آخر لحظة عشان يقفلوا، فدفعوا أعلى سعر.",
         rule: "آخر الجلسة بيجمع أوامر كتير في وقت قصير. اللي بيستنى الجرس بيدفع تمنه.",
@@ -241,12 +211,26 @@
   var money = function (n) { return Math.round(n).toLocaleString("en-US"); };
   var px = function (n) { return (n / 100).toFixed(2); };
   var el = function (id) { return document.getElementById(id); };
-
-  var canvas = el("chart");
-  var ctx = canvas.getContext("2d");
-  var idx = 0, screen = "brief", sim = null, timer = null, raf = null;
+  var canvas = el("chart"), ctx = canvas.getContext("2d");
+  var idx = 0, screen = "brief", sim = null, timer = null, clockTimer = null;
 
   function level() { return LEVELS[idx]; }
+
+  function seedCandles(L) {
+    var out = [];
+    var p = L.start + 42;
+    for (var i = 0; i < SEED; i++) {
+      var drift = (L.start - p) / (SEED - i);
+      var o = p;
+      var c = o + drift + (Math.random() - 0.45) * 7;
+      var h = Math.max(o, c) + Math.random() * 4;
+      var l = Math.min(o, c) - Math.random() * 4;
+      out.push({ o: o, h: h, l: l, c: c });
+      p = c;
+    }
+    out[out.length - 1].c = L.start;
+    return out;
+  }
 
   function setup(i) {
     idx = i;
@@ -254,25 +238,26 @@
     var startPrice = L.start + (L.jump || 0);
     sim = {
       price: startPrice, capital: START_CAPITAL, startCapital: START_CAPITAL, spent: 0,
-      hist: [startPrice], dragging: false, bounce: null,
+      candles: seedCandles(L), cur: { o: startPrice, h: startPrice, l: startPrice, c: startPrice },
+      lastCandle: 0, dragging: false, bounce: null, grabY: 0,
       dir: L.dir, phase: "main",
-      pools: L.pools.map(function (x) { return { at: x.at, amount: x.amount, label: x.label, done: false }; }),
-      secondPools: L.second ? L.second.pools.map(function (x) { return { at: x.at, amount: x.amount, label: x.label, done: false }; }) : [],
+      pools: L.pools.map(function (x) { return { at: x.at, amount: x.amount, label: x.label, traders: x.traders, done: false }; }),
+      secondPools: L.second ? L.second.pools.map(function (x) { return { at: x.at, amount: x.amount, label: x.label, traders: x.traders, done: false }; }) : [],
       wallHp: L.wall ? L.wall.hp : 0, wallDone: false,
-      floats: [], msg: L.jump ? "الخبر نزل — السعر فتح على " + px(startPrice) : "امسك السعر بإيدك على الشارت",
-      clock: 0, expired: false, ended: null,
-      path: [startPrice]
+      feed: [], floats: [], msg: "", clock: 0, playMs: 0, expired: false, ended: null,
+      news: L.news || null, newsShown: false, newsUntil: 0, path: [startPrice]
     };
     el("lvNo").textContent = "مستوى " + L.id;
     el("lvName").textContent = L.name;
     el("brief").textContent = L.brief;
     el("target").textContent = money(L.target);
     el("overlay").classList.remove("hidden");
-    el("hintbar").classList.add("hidden");
     el("btnrow").classList.add("hidden");
     el("resultBox").classList.add("hidden");
     el("debrief").classList.add("hidden");
-    el("msg").textContent = "";
+    el("feed").innerHTML = "";
+    el("coach").textContent = "";
+    el("newsBanner").className = "news";
     setHud(0);
     draw();
   }
@@ -284,82 +269,76 @@
     el("barFill").style.width = Math.max(0, Math.min(100, (profit / level().target) * 100)) + "%";
   }
 
+  function feedAdd(text, tone) {
+    sim.feed.unshift({ text: text, tone: tone });
+    if (sim.feed.length > 5) sim.feed.pop();
+    var html = "";
+    for (var i = 0; i < sim.feed.length; i++) {
+      html += '<div class="fi ' + sim.feed[i].tone + '"><i></i><span>' + sim.feed[i].text + '</span></div>';
+    }
+    el("feed").innerHTML = html;
+  }
+
+  function coach(text) { el("coach").textContent = text; }
+
   function start() {
     setup(idx);
     screen = "play";
     el("overlay").classList.add("hidden");
-    el("hintbar").classList.remove("hidden");
     el("btnrow").classList.remove("hidden");
-    el("hintbar").innerHTML = level().dir === 1 ? "امسك السعر بإيدك واسحبه <b>لفوق</b> · سيب إيدك والسعر يرتد لوحده"
-                                                 : "امسك السعر بإيدك واسحبه <b>لتحت</b> · سيب إيدك والسعر يرتد لوحده";
-    el("msg").textContent = sim.msg;
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, TICK);
+    coach(level().dir === 1 ? "دلوقتي انت بترفع السعر عشان توصل لأوامر الشراء اللي فوق" : "دلوقتي انت بتنزل السعر عشان تضرب وقف الخسارة اللي تحت الدعم");
+    feedAdd("السوق فتح. القطيع مستني عند الدعم", "warn");
+    lastFrame = 0; nextChatter = 0;
     draw();
   }
 
-  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
-
-  // ---- price <-> pixel ----
   function yOf(price, L, h) {
-    var pad = 26;
-    var raw = pad + ((L.viewMax - price) / (L.viewMax - L.viewMin)) * (h - pad * 2);
-    return Math.max(4, Math.min(h - 4, raw));
+    var pad = 22;
+    return Math.max(4, Math.min(h - 4, pad + ((L.viewMax - price) / (L.viewMax - L.viewMin)) * (h - pad * 2)));
   }
   function priceOfY(y, L, h) {
-    var pad = 26;
-    var t = (y - pad) / (h - pad * 2);
-    return L.viewMax - t * (L.viewMax - L.viewMin);
+    var pad = 22;
+    return L.viewMax - ((y - pad) / (h - pad * 2)) * (L.viewMax - L.viewMin);
   }
-
   function activePools() { return sim.phase === "second" ? sim.secondPools : sim.pools; }
 
-  // move price by drag; returns new price
+  function closeCandle() {
+    var c = sim.cur;
+    if (Math.abs(c.c - c.o) > 0.01 || c.h > c.l) sim.candles.push({ o: c.o, h: c.h, l: c.l, c: c.c });
+    sim.cur = { o: c.c, h: c.c, l: c.c, c: c.c };
+  }
+
   function movePriceTo(target) {
     var L = level();
     var conf = sim.phase === "second" ? L.second : L;
-    var dir = sim.dir;
-    // clamp to view and to direction rules
     target = Math.max(L.viewMin, Math.min(L.viewMax, target));
-    if (sim.phase === "main" && !L.second) {
-      // allow both ways, but the crowd's wall blocks the pushing direction until eaten
-    }
     var from = sim.price;
-    var stepDir = target > from ? 1 : -1;
     if (Math.abs(target - from) < 0.4) return;
+    var stepDir = target > from ? 1 : -1;
 
-    // wall blocking
     if (L.wall && !sim.wallDone && sim.phase === "main") {
       var w = L.wall.at;
       if ((stepDir === 1 && from <= w && target > w) || (stepDir === -1 && from >= w && target < w)) {
         var need = Math.abs(target - w);
-        sim.wallHp -= need; // كل سنت سحب بياخد من قوة الحاجز
-        sim.capital -= need * COST_PER_CENT;
-        sim.spent += need * COST_PER_CENT;
+        sim.wallHp -= need;
+        sim.capital -= need * COST_PER_CENT; sim.spent += need * COST_PER_CENT;
         if (sim.wallHp > 0) {
           sim.price = w;
-          sim.hist.push(w); sim.path.push(w);
-          sim.msg = stepDir === 1 ? "أوامر البيع مصممة… لسه مشيلتهاش" : "القطيع بيشتري الدعم… لسه صامد";
-          el("msg").textContent = sim.msg;
-          setHud(sim.capital - sim.startCapital);
-          draw();
+          sim.cur.c = w; sim.cur.h = Math.max(sim.cur.h, w); sim.cur.l = Math.min(sim.cur.l, w);
+          coach(stepDir === 1 ? "السعر بيلزق في أوامر البيع… كمّل سحب" : "السعر بيلزق في أوامر الشرا… كمّل سحب");
+          setHud(sim.capital - sim.startCapital); draw();
           return;
         }
-        sim.wallDone = true;
-        sim.wallHp = 0;
-        sim.msg = stepDir === 1 ? "المقاومة اتكسرت — القطيع جاي يشتري" : "الدعم اتكسر — الستوبات بتبدأ";
-        sim.price = w;
+        sim.wallDone = true; sim.wallHp = 0; sim.price = w;
+        coach(stepDir === 1 ? "المقاومة اتكسرت — القطيع جاي يشتري" : "الدعم اتكسر — وقف الخسارة بيضرب");
+        feedAdd(stepDir === 1 ? "اختراق: القطيع بدأ يشتري بقوة" : "الدعم اتكسر — ناس بتبيع", "warn");
       }
     }
 
-    // cost by distance
     var dist = Math.abs(target - sim.price);
-    sim.capital -= dist * COST_PER_CENT;
-    sim.spent += dist * COST_PER_CENT;
+    sim.capital -= dist * COST_PER_CENT; sim.spent += dist * COST_PER_CENT;
 
-    // walk cent by cent to catch pools
-    var cur = sim.price;
-    var guard = 0;
+    var cur = sim.price, guard = 0;
     while ((stepDir === 1 ? cur < target : cur > target) && guard < 500) {
       var nxt = cur + stepDir;
       activePools().forEach(function (p) {
@@ -368,83 +347,112 @@
         if (crossed) {
           p.done = true;
           sim.capital += p.amount;
-          sim.floats.push({ x: 96, y: yOf(p.at, L, canvas.clientHeight) - 8, text: "+" + money(p.amount), born: performance.now() });
-          sim.msg = "+" + money(p.amount) + " من " + p.label;
+          sim.floats.push({ x: 90, y: yOf(p.at, L, canvas.clientHeight) - 6, text: "+" + money(p.amount), born: performance.now() });
+          feedAdd(p.traders + " متداول اتحرق وقفهم — باعوا بخسارة", "sell");
+          if (p.amount >= 15000) feedAdd("فزع: بيع في السوق من غير أوامر", "sell");
         }
       });
-      cur = nxt;
-      guard++;
-      if (guard % 4 === 0) { sim.hist.push(cur); }
+      cur = nxt; guard++;
     }
     sim.price = target;
-    sim.hist.push(target); sim.path.push(target);
+    sim.cur.c = target;
+    sim.cur.h = Math.max(sim.cur.h, target);
+    sim.cur.l = Math.min(sim.cur.l, target);
+    sim.path.push(target);
 
-    // caught
     if (L.caught !== undefined) {
       var caught = L.caught < L.start ? (stepDir === -1 && sim.price <= L.caught) : (stepDir === 1 && sim.price >= L.caught);
       if (caught) {
         endLevel(false, -sim.spent, stepDir === 1
           ? "عديت الحد. القطيع شمّ المصيدة والسعر وقع، واللي كنت أخدته راح في المخزون اللي علقت فيه."
-          : "نزلت أعمق من آخر ستوبات. المشتري الكبير دخل وخد الليلة، واللي كنت أخدته راح في المخزون اللي علقت فيه.",
-          "اتكشفت");
+          : "نزلت أعمق من آخر وقف خسارة. المشتري الكبير دخل وخد الليلة، واللي كنت أخدته راح في مخزونك.", "اتكشفت");
         return;
       }
     }
     if (sim.capital <= 0) { endLevel(false, sim.capital - sim.startCapital, "خلصت قوتك وانت لسه بتحاول.", "خلصت قوتك"); return; }
 
-    // second phase unlock
     var canSecond = !!(L.second && sim.phase === "main" && sim.pools.every(function (x) { return x.done; }));
-    if (canSecond) sim.msg = L.second.note;
-
-    el("msg").textContent = sim.msg;
+    if (canSecond) coach(L.second.note);
     setHud(sim.capital - sim.startCapital);
     draw();
   }
 
-  function tick() {
-    if (!sim || sim.ended || screen !== "play") return;
+  function fireNews() {
+    if (!sim || sim.newsShown || !sim.news) return;
+    sim.newsShown = true;
+    sim.newsUntil = sim.playMs + 7000;
+    var nb = el("newsBanner");
+    nb.textContent = "خبر · " + sim.news.text;
+    nb.className = "news show " + (sim.news.bad ? "bad" : "good");
+    feedAdd("خبر نزل: " + sim.news.text, "news");
+    if (sim.news.bad) {
+      sim.pools.push(pool(950, 9000, "فزع", 40));
+      coach("الخبر غيّر كل حاجة — الناس بتبيع من الخوف. كمّل لتحت");
+    } else {
+      sim.pools.push(pool(1040, 9000, "شرا الخبر", 40));
+    }
+  }
+
+  var lastFrame = 0, nextChatter = 0;
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!sim || sim.ended || screen !== "play") { lastFrame = now; return; }
+    var dt = lastFrame ? Math.min(140, now - lastFrame) : 16;
+    lastFrame = now;
     var L = level();
-    sim.clock += 1;
+    sim.playMs += dt;
+    sim.clock = Math.floor(sim.playMs / 60);
+
+    if (sim.playMs - sim.lastCandle > CANDLE_MS) { closeCandle(); sim.lastCandle = sim.playMs; }
+
+    if (sim.news && !sim.newsShown && sim.playMs >= sim.news.at * 1000) fireNews();
+    if (sim.newsUntil && sim.playMs > sim.newsUntil) { el("newsBanner").className = "news"; sim.newsUntil = 0; }
 
     if (L.expiryTicks && !sim.expired && sim.clock >= L.expiryTicks) {
       sim.expired = true;
       sim.pools.forEach(function (p) { p.done = true; });
-      sim.msg = "الأوامر اختفت — الجلسة اتقفلت. اقفل باللي معاك.";
+      coach("الأوامر اختفت — الجلسة اتقفلت. اقفل باللي معاك.");
     }
 
-    // bounce back when the hand is off
+    // crowd chatter with names
+    if (sim.playMs > nextChatter) {
+      nextChatter = sim.playMs + 2600 + Math.random() * 2200;
+      var nm = NAMES[Math.floor(Math.random() * NAMES.length)];
+      if (sim.dragging) {
+        if (Math.random() < 0.5) feedAdd(nm + " اشترى " + (200 + Math.floor(Math.random() * 6) * 100) + " سهم عند الدعم", "buy");
+        else feedAdd(nm + " باع " + (300 + Math.floor(Math.random() * 5) * 100) + " سهم وطلع " + (1 + Math.floor(Math.random() * 3)) + "٪", "buy");
+      } else if (sim.capital - sim.startCapital > 0) {
+        feedAdd(nm + " باع " + (200 + Math.floor(Math.random() * 6) * 100) + " سهم وخد مكسبه", "buy");
+      }
+    }
+
     if (!sim.dragging && sim.bounce) {
       var b = sim.bounce;
       var d = b - sim.price;
       if (Math.abs(d) < 1) { sim.price = b; sim.bounce = null; }
-      else { sim.price += Math.sign(d) * Math.min(1, Math.abs(d)); }
-      sim.hist.push(sim.price);
+      else sim.price += Math.sign(d) * Math.min(1, Math.abs(d));
+      sim.cur.c = sim.price; sim.cur.h = Math.max(sim.cur.h, sim.price); sim.cur.l = Math.min(sim.cur.l, sim.price);
       sim.path.push(sim.price);
-      if (sim.bounce === null) sim.msg = "السعر رجع لمستواه. اقفل الجلسة لو خلصت.";
     }
 
-    var msg = sim.msg;
-    if (L.expiryTicks && !sim.expired) msg += " · الإغلاق بعد " + Math.max(0, Math.ceil(((L.expiryTicks - sim.clock) * TICK) / 1000)) + " ثانية";
-    el("msg").textContent = msg;
     setHud(sim.capital - sim.startCapital);
     draw();
   }
+  requestAnimationFrame(loop);
 
   function endLevel(ok, profit, reason, headline) {
     if (!sim || sim.ended) return;
     sim.ended = { ok: ok, profit: profit, reason: reason };
     sim.capital = sim.startCapital + profit;
-    sim.dragging = false;
-    sim.bounce = null;
+    sim.dragging = false; sim.bounce = null;
     screen = "result";
-    stopTimer();
     var L = level();
     el("rLine").textContent = headline;
     el("rBig").textContent = (profit >= 0 ? "+" : "") + money(profit);
     el("rBig").className = profit < 0 ? "rbig loss" : "rbig";
     el("rSub").textContent = "من القطيع · الهدف " + money(L.target);
     el("rReason").textContent = reason;
-    el("hintbar").classList.add("hidden");
     el("btnrow").classList.add("hidden");
     el("resultBox").classList.remove("hidden");
     el("debrief").classList.remove("hidden");
@@ -453,6 +461,7 @@
     el("lsRule").textContent = L.lesson.rule;
     el("lsTell").textContent = L.lesson.tell;
     el("nextBtn").classList.toggle("hidden", !(ok && idx < LEVELS.length - 1));
+    coach("");
     setHud(profit);
     draw();
   }
@@ -464,19 +473,16 @@
     endLevel(ok, profit, ok ? "قفلت في الوقت الصح." : "قفلت بدري. كان فيه فلوس أكتر مستنية.", ok ? "المستوى عدّى" : "قفلت بدري");
   }
 
-  // ---------- drawing ----------
+  // ---------- draw ----------
   function draw() {
     if (!sim) return;
     var L = level();
     var dpr = window.devicePixelRatio || 1;
     var w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    }
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-
     if (screen === "result") { drawCompare(w, h, L); return; }
 
     var font = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
@@ -484,92 +490,97 @@
     bg.addColorStop(0, "#1a0f2e"); bg.addColorStop(1, "#0e0819");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.font = "10px " + font; ctx.textAlign = "left";
+    // grid + axis
+    ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1; ctx.font = "9.5px " + font; ctx.textAlign = "left";
     for (var price = Math.ceil(L.viewMin / 20) * 20; price <= L.viewMax; price += 20) {
-      var yy = Math.round(yOf(price, L, h)) + 0.5;
-      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke();
+      var gy = Math.round(yOf(price, L, h)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
       var near = (L.support !== undefined && Math.abs(price - L.support) < 10) || (L.resistance !== undefined && Math.abs(price - L.resistance) < 10);
-      if (!near) { ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillText(px(price), 6, yy - 4); }
+      if (!near) { ctx.fillStyle = "rgba(255,255,255,0.26)"; ctx.fillText(px(price), 5, gy - 3); }
     }
 
-    function line(p, color, text) {
+    function hline(p, color, text) {
       var yy = Math.round(yOf(p, L, h)) + 0.5;
-      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = color; ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = color; ctx.font = "600 11px " + font; ctx.textAlign = "left";
-      ctx.fillText(text, 58, yy - 7);
+      ctx.fillStyle = color; ctx.font = "600 10px " + font; ctx.textAlign = "left";
+      ctx.fillText(text, 40, yy - 5);
     }
-    if (L.support) line(L.support, "#22E06A", "دعم " + px(L.support));
-    if (L.resistance) line(L.resistance, "#FF5A6A", "مقاومة " + px(L.resistance));
+    if (L.support) hline(L.support, "#22E06A", "دعم " + px(L.support));
+    if (L.resistance) hline(L.resistance, "#FF5A6A", "مقاومة " + px(L.resistance));
     if (L.caught !== undefined) {
       var cy = Math.round(yOf(L.caught, L, h)) + 0.5;
-      ctx.save(); ctx.setLineDash([3, 6]); ctx.strokeStyle = "rgba(255,59,78,0.55)"; ctx.lineWidth = 1;
+      ctx.save(); ctx.setLineDash([3, 5]); ctx.strokeStyle = "rgba(255,59,78,0.5)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = "rgba(255,90,106,0.8)"; ctx.font = "600 10px " + font; ctx.textAlign = "left";
-      ctx.fillText("خطر", 58, cy + 12);
+      ctx.fillStyle = "rgba(255,90,106,0.75)"; ctx.font = "600 9.5px " + font; ctx.textAlign = "left";
+      ctx.fillText("خطر", 40, cy + 11);
     }
 
+    // wall
     if (L.wall && !sim.wallDone && sim.phase === "main") {
-      var wy = yOf(L.wall.at, L, h) + (L.dir === 1 ? 15 : -17);
+      var wy = yOf(L.wall.at, L, h) + (L.dir === 1 ? 13 : -15);
       var ratio = Math.max(0, sim.wallHp / L.wall.maxHp);
-      var bw = Math.min(96, w * 0.26);
-      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(58, wy - 4, bw, 8);
-      ctx.fillStyle = L.dir === -1 ? "#22E06A" : "#FF5A6A"; ctx.globalAlpha = 0.8;
-      ctx.fillRect(58, wy - 4, bw * ratio, 8); ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "600 10px " + font; ctx.textAlign = "left";
-      ctx.fillText(L.wall.label + " " + Math.max(0, Math.round(sim.wallHp)), 58 + bw + 8, wy + 4);
+      var bw = Math.min(84, w * 0.24);
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(40, wy - 3.5, bw, 7);
+      ctx.fillStyle = L.dir === -1 ? "#22E06A" : "#FF5A6A"; ctx.globalAlpha = 0.85;
+      ctx.fillRect(40, wy - 3.5, bw * ratio, 7); ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "600 9.5px " + font; ctx.textAlign = "left";
+      ctx.fillText(L.wall.label + " " + Math.max(0, Math.round(sim.wallHp)), 40 + bw + 6, wy + 3.5);
     }
 
+    // liquidity pools
     var list = activePools();
     list.forEach(function (p) {
       if (p.done) return;
       var yy = yOf(p.at, L, h);
-      var bw2 = 34 + (p.amount / 30000) * (w * 0.34);
-      var x1 = w - 92, x0 = x1 - bw2;
-      var color = p.label.indexOf("ستوبات") === 0 ? "#FF3B4E" : (p.label.indexOf("بيع") === 0 ? "#22E06A" : "#FFD400");
-      ctx.save();
-      ctx.shadowColor = color; ctx.shadowBlur = 14; ctx.fillStyle = color; ctx.globalAlpha = 0.92;
-      var bh = 9, r = 4.5;
+      var bw2 = 26 + (p.amount / 30000) * (w * 0.3);
+      var x1 = w - 74, x0 = x1 - bw2;
+      var color = p.label.indexOf("وقف") === 0 || p.label.indexOf("فزع") === 0 ? "#FF3B4E" : (p.label.indexOf("بيع") === 0 ? "#22E06A" : "#FFD400");
+      ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = 10; ctx.fillStyle = color; ctx.globalAlpha = 0.9;
+      ctx.fillRect(x0, yy - 3.5, bw2, 7);
+      ctx.restore(); ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "600 9px " + font; ctx.textAlign = "right";
+      ctx.fillText(p.label + " · " + p.traders, x0 - 5, yy + 3.5);
+    });
+
+    // candles
+    var all = sim.candles.concat([sim.cur]);
+    var maxBars = Math.floor((w - 80) / 6.4);
+    var bars = all.slice(Math.max(0, all.length - maxBars));
+    var slot = (w - 80) / Math.max(1, bars.length);
+    var bwid = Math.max(2.2, slot * 0.62);
+    bars.forEach(function (c, i) {
+      var x = w - 76 - (bars.length - 1 - i) * slot - bwid;
+      var up = c.c >= c.o;
+      var col = up ? "#22E06A" : "#FF3B4E";
+      ctx.strokeStyle = col; ctx.fillStyle = col;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x0 + r, yy - bh / 2); ctx.lineTo(x1 - r, yy - bh / 2);
-      ctx.quadraticCurveTo(x1, yy - bh / 2, x1, yy - bh / 2 + r);
-      ctx.lineTo(x1, yy + bh / 2 - r); ctx.quadraticCurveTo(x1, yy + bh / 2, x1 - r, yy + bh / 2);
-      ctx.lineTo(x0 + r, yy + bh / 2); ctx.quadraticCurveTo(x0, yy + bh / 2, x0, yy + bh / 2 - r);
-      ctx.lineTo(x0, yy - bh / 2 + r); ctx.quadraticCurveTo(x0, yy - bh / 2, x0 + r, yy - bh / 2);
-      ctx.fill(); ctx.restore();
+      ctx.moveTo(x + bwid / 2, yOf(c.h, L, h));
+      ctx.lineTo(x + bwid / 2, yOf(c.l, L, h));
+      ctx.stroke();
+      var yo = yOf(c.o, L, h), yc = yOf(c.c, L, h);
+      var top = Math.min(yo, yc), hgt = Math.max(1.5, Math.abs(yc - yo));
+      ctx.globalAlpha = 0.92;
+      ctx.fillRect(x, top, bwid, hgt);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.font = "600 10px " + font; ctx.textAlign = "right";
-      ctx.fillText(p.label + " " + money(p.amount), x0 - 6, yy + 4);
     });
 
-    // price path
-    var stepX = 2.2, maxPts = Math.floor((w - 92) / stepX);
-    var pts = sim.hist.slice(Math.max(0, sim.hist.length - maxPts));
-    ctx.save();
-    ctx.strokeStyle = "#FFD400"; ctx.shadowColor = "#FFD400"; ctx.shadowBlur = 12; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
-    ctx.beginPath();
-    pts.forEach(function (v, i) {
-      var xx = w - 92 - (pts.length - 1 - i) * stepX;
-      var yv = yOf(v, L, h);
-      if (i === 0) ctx.moveTo(xx, yv); else ctx.lineTo(xx, yv);
-    });
-    ctx.stroke(); ctx.restore();
-
+    // price tag
     var lastY = yOf(sim.price, L, h);
-    ctx.save(); ctx.shadowColor = "#FFD400"; ctx.shadowBlur = 18; ctx.fillStyle = "#FFF6C9";
-    ctx.beginPath(); ctx.arc(w - 92, lastY, sim.dragging ? 8 : 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    ctx.fillStyle = "#0e0819"; ctx.fillRect(w - 88, lastY - 11, 84, 22);
-    ctx.strokeStyle = sim.dragging ? "#FFD400" : "rgba(255,212,0,0.5)"; ctx.lineWidth = sim.dragging ? 2 : 1;
-    ctx.strokeRect(w - 88, lastY - 11, 84, 22);
-    ctx.fillStyle = "#FFD400"; ctx.font = "700 12px " + font; ctx.textAlign = "center";
-    ctx.fillText(px(sim.price), w - 46, lastY + 4);
+    ctx.fillStyle = "#0e0819"; ctx.fillRect(w - 72, lastY - 9, 70, 18);
+    ctx.strokeStyle = sim.dragging ? "#FFD400" : "rgba(255,212,0,0.55)"; ctx.lineWidth = sim.dragging ? 2 : 1;
+    ctx.strokeRect(w - 72, lastY - 9, 70, 18);
+    ctx.fillStyle = "#FFD400"; ctx.font = "700 11px " + font; ctx.textAlign = "center";
+    ctx.fillText(px(sim.price), w - 37, lastY + 4);
 
+    // floats
     var now = performance.now();
     sim.floats.forEach(function (f) {
-      var age = (now - f.born) / 1400;
+      var age = (now - f.born) / 1500;
       if (age > 1) return;
-      ctx.globalAlpha = 1 - age; ctx.fillStyle = "#22E06A"; ctx.font = "700 16px " + font; ctx.textAlign = "center";
-      ctx.fillText(f.text, f.x, f.y - age * 36); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1 - age; ctx.fillStyle = "#22E06A"; ctx.font = "700 14px " + font; ctx.textAlign = "center";
+      ctx.fillText(f.text, f.x, f.y - age * 30); ctx.globalAlpha = 1;
     });
   }
 
@@ -578,89 +589,64 @@
     var font = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
     ctx.fillStyle = "#0e0819"; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(0, half - 1, w, 2);
-
-    function panel(top, withLiquidity, title) {
-      ctx.save();
-      ctx.translate(0, top);
-      var hh = half;
-      var pad = 22;
+    function panel(top, withLiq, title) {
+      ctx.save(); ctx.translate(0, top);
+      var hh = half, pad = 18;
       function yy(price) { return pad + ((L.viewMax - price) / (L.viewMax - L.viewMin)) * (hh - pad * 2); }
-      ctx.fillStyle = "#FFD400"; ctx.font = "700 11px " + font; ctx.textAlign = "left";
-      ctx.fillText(title, 10, 16);
-      if (withLiquidity) {
+      ctx.fillStyle = "#FFD400"; ctx.font = "700 10.5px " + font; ctx.textAlign = "left";
+      ctx.fillText(title, 8, 14);
+      if (withLiq) {
         L.pools.forEach(function (p) {
-          var y2 = yy(p.at);
-          var bw = 26 + (p.amount / 30000) * (w * 0.3);
-          var color = p.label.indexOf("ستوبات") === 0 ? "#FF3B4E" : (p.label.indexOf("بيع") === 0 ? "#22E06A" : "#FFD400");
-          ctx.globalAlpha = 0.35; ctx.fillStyle = color;
-          ctx.fillRect(w - 40 - bw, y2 - 3, bw, 6);
-          ctx.globalAlpha = 1;
+          var y2 = yy(p.at), bw = 20 + (p.amount / 30000) * (w * 0.26);
+          var color = p.label.indexOf("وقف") === 0 ? "#FF3B4E" : (p.label.indexOf("بيع") === 0 ? "#22E06A" : "#FFD400");
+          ctx.globalAlpha = 0.3; ctx.fillStyle = color;
+          ctx.fillRect(w - 30 - bw, y2 - 2.5, bw, 5); ctx.globalAlpha = 1;
         });
       }
-      if (L.support) {
-        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(34,224,106,0.7)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, yy(L.support)); ctx.lineTo(w, yy(L.support)); ctx.stroke(); ctx.restore();
-      }
-      if (L.resistance) {
-        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(255,90,106,0.7)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, yy(L.resistance)); ctx.lineTo(w, yy(L.resistance)); ctx.stroke(); ctx.restore();
-      }
-      var path = sim.hist;
-      var pts = path.slice(Math.max(0, path.length - 200));
-      var span = pts.length > 1 ? (w - 24) / (pts.length - 1) : 0;
-      ctx.strokeStyle = "#FFD400"; ctx.lineWidth = 1.8; ctx.lineJoin = "round";
-      ctx.beginPath();
+      if (L.support) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "rgba(34,224,106,0.65)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, yy(L.support)); ctx.lineTo(w, yy(L.support)); ctx.stroke(); ctx.restore(); }
+      if (L.resistance) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "rgba(255,90,106,0.65)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, yy(L.resistance)); ctx.lineTo(w, yy(L.resistance)); ctx.stroke(); ctx.restore(); }
+      var path = sim.path, pts = path.slice(Math.max(0, path.length - 160));
+      var span = pts.length > 1 ? (w - 20) / (pts.length - 1) : 0;
+      ctx.strokeStyle = "#FFD400"; ctx.lineWidth = 1.6; ctx.beginPath();
       pts.forEach(function (v, i) {
-        var xx = w - 12 - (pts.length - 1 - i) * span;
-        var y2 = yy(v);
+        var xx = w - 10 - (pts.length - 1 - i) * span, y2 = yy(v);
         if (i === 0) ctx.moveTo(xx, y2); else ctx.lineTo(xx, y2);
       });
       ctx.stroke();
       ctx.restore();
     }
-
     panel(0, true, "اللي انت شفته: سيولة القطيع");
     panel(half, false, "اللي القطيع شافه: شارت عريان");
   }
 
-  // ---------- input: drag the price ----------
-  function localY(e) {
-    var r = canvas.getBoundingClientRect();
-    return e.clientY - r.top;
-  }
-  function draggingAllowed() { return sim && !sim.ended && screen === "play"; }
-
+  // ---------- input ----------
+  function localY(e) { return e.clientY - canvas.getBoundingClientRect().top; }
   canvas.addEventListener("pointerdown", function (e) {
-    if (!draggingAllowed()) return;
+    if (!sim || sim.ended || screen !== "play") return;
     e.preventDefault();
     var L = level();
-    var h = canvas.clientHeight;
-    sim.dragging = true;
-    sim.bounce = null;
-    sim.grabY = localY(e) - yOf(sim.price, L, h);
+    sim.dragging = true; sim.bounce = null;
+    sim.grabY = localY(e) - yOf(sim.price, L, canvas.clientHeight);
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     draw();
   });
-
   canvas.addEventListener("pointermove", function (e) {
     if (!sim || !sim.dragging || sim.ended) return;
     e.preventDefault();
     var L = level();
-    var target = priceOfY(localY(e) - (sim.grabY || 0), L, canvas.clientHeight);
-    movePriceTo(target);
+    movePriceTo(priceOfY(localY(e) - (sim.grabY || 0), L, canvas.clientHeight));
     draw();
   });
-
   function endDrag() {
     if (!sim || !sim.dragging) return;
     sim.dragging = false;
     var L = level();
-    var anchor = null;
+    var anchor = L.start;
     if (sim.price < (L.support !== undefined ? L.support : L.start)) anchor = L.support !== undefined ? L.support : L.start;
     else if (sim.price > (L.resistance !== undefined ? L.resistance : L.start)) anchor = L.resistance !== undefined ? L.resistance : L.start;
-    else anchor = L.start;
     sim.bounce = anchor;
-    sim.msg = "سبت إيدك — السعر بيرتد لوحده";
+    coach("سيبت إيدك — السعر بيرتد لوحده. اقفل الجلسة لو المكسب كفاية");
+    if (sim.capital - sim.startCapital > 0) feedAdd("ناس بتاخد مكسبها وبتخرج — السعر رجع فوق", "buy");
     draw();
   }
   canvas.addEventListener("pointerup", endDrag);
@@ -670,23 +656,16 @@
   el("closeBtn").addEventListener("click", closeLevel);
   el("startBtn").addEventListener("click", start);
   el("retryBtn").addEventListener("click", start);
-  el("nextBtn").addEventListener("click", function () {
-    stopTimer();
-    setup(Math.min(idx + 1, LEVELS.length - 1));
-    screen = "brief";
-  });
+  el("nextBtn").addEventListener("click", function () { setup(Math.min(idx + 1, LEVELS.length - 1)); screen = "brief"; });
   window.addEventListener("resize", function () { draw(); });
 
   var chips = el("levels");
   LEVELS.forEach(function (L, i) {
     var b = document.createElement("button");
-    b.className = "chip";
-    b.textContent = L.id;
+    b.className = "chip"; b.textContent = L.id;
     b.setAttribute("aria-label", "مستوى " + L.id + " " + L.name);
     b.addEventListener("click", function () {
-      stopTimer();
-      setup(i);
-      screen = "brief";
+        setup(i); screen = "brief";
       Array.prototype.forEach.call(chips.children, function (c, j) { c.className = j === i ? "chip on" : "chip"; });
     });
     chips.appendChild(b);
@@ -695,38 +674,29 @@
 
   setup(0);
 
-  // ---------- demo mode for recording ----------
+  // ---------- demo for recording ----------
   if (/demo/.test(location.search)) {
     var t0 = performance.now();
     var keys = [
-      { t: 1600, y: 0.42 },
-      { t: 3000, y: 0.50 },
-      { t: 4400, y: 0.60 },
-      { t: 5800, y: 0.68 },
-      { t: 7000, y: 0.73 },
-      { t: 8200, y: 0.73 }
+      { t: 4000, y: 0.34 }, { t: 9000, y: 0.46 }, { t: 13000, y: 0.56 },
+      { t: 19000, y: 0.66 }, { t: 24000, y: 0.74 }, { t: 27000, y: 0.74 }
     ];
     var started = false, released = false, closed = false;
     function demoFrame() {
       var t = performance.now() - t0;
-      if (!started && t > 1400) { started = true; start(); }
+      if (!started && t > 2500) { started = true; start(); }
       if (started && !released) {
         var prev = null, next = null;
-        for (var i = 0; i < keys.length; i++) {
-          if (keys[i].t <= t) prev = keys[i]; else { next = keys[i]; break; }
-        }
+        for (var i = 0; i < keys.length; i++) { if (keys[i].t <= t) prev = keys[i]; else { next = keys[i]; break; } }
         var yFrac = prev ? prev.y : keys[0].y;
-        if (prev && next) {
-          var k = (t - prev.t) / (next.t - prev.t);
-          yFrac = prev.y + (next.y - prev.y) * k;
-        }
+        if (prev && next) { var k = (t - prev.t) / (next.t - prev.t); yFrac = prev.y + (next.y - prev.y) * k; }
         var h = canvas.clientHeight;
-        var target = priceOfY(yFrac * h, level(), h);
         if (!sim.dragging) { sim.dragging = true; sim.bounce = null; }
-        movePriceTo(target);
-        if (t > 8600) { endDrag(); released = true; }
+        movePriceTo(priceOfY(yFrac * h, level(), h));
+        if (t > 27500) { endDrag(); released = true; }
       }
-      if (released && !closed && t > 10800) { closed = true; closeLevel(); }
+      if (started && t > 10000) fireNews();
+      if (released && !closed && t > 32000) { closed = true; closeLevel(); }
       requestAnimationFrame(demoFrame);
     }
     requestAnimationFrame(demoFrame);
