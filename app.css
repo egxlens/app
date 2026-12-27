@@ -296,3 +296,7 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 .egxd-tile{flex-wrap:wrap}
 .egxd-tile .st{max-width:100%;white-space:normal;line-height:1.35;text-align:center}
 .egxd-tile .egx-cstw{white-space:normal;margin-inline-start:0;max-width:100%;line-height:1.35}
+
+/* الإعلانات: شريحة «إعلانات» العائمة كانت واقفة فوق سطر الهدف والوقف في صفحة السهم (أحمد، ٢٧ ديسمبر ٥:٣٢ م).
+   اتنقلت تحت الهيدر على اليمين، مكان فاضي في كل الشاشات، وما بتغطيش أي رقم. */
+.egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bottom:auto!important;height:30px!important;z-index:9500!important;justify-content:flex-end!important}
