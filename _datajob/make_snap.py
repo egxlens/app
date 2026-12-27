@@ -621,13 +621,15 @@ try:
     for _sym, _c in _cards.items():
         if not (_c and _c.get('ok')) or _c.get('s') is None:
             continue
-        _s = float(_c['s'])
+        _s = float(_c['s']); _t1 = _c.get('t1')
         for _tgt in (_sts2.get(_sym), _cps.get(_sym)):
             if not isinstance(_tgt, dict):
                 continue
             _ch = False
             if _tgt.get('stop') is not None and abs(float(_tgt['stop']) - _s) > 1e-9:
                 _tgt['stop'] = _s; _ch = True
+            if _t1 is not None and _tgt.get('target') is not None and abs(float(_tgt['target']) - float(_t1)) > 1e-9:
+                _tgt['target'] = float(_t1); _ch = True
             if _ch and _tgt.get('entry') is not None and _tgt.get('target') is not None and _tgt.get('stop') is not None:
                 try:
                     _tgt['rr'] = round((float(_tgt['target']) - float(_tgt['entry'])) / max(float(_tgt['entry']) - float(_tgt['stop']), 1e-9), 2)
