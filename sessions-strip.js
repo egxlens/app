@@ -1,0 +1,95 @@
+/* الجلسات الخمسة على صفحة السهم — إضافة بس: مفيش تعديل على أي شاشة أو دالة موجودة.
+   الأرقام كلها من sessions-all.json (بيتبني بـ_datajob/make_sessions_all.py من bars.json
+   و history/sessions)، والشريط ما بيحسبش أي حاجة بنفسه. */
+(function () {
+  'use strict';
+  if (window.__egxSess) return;
+  window.__egxSess = true;
+
+  var DATA = null, LOADING = false, LASTKEY = '';
+  var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function arDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length < 3) return iso || '';
+    return Number(p[2]) + ' ' + MON[Number(p[1]) - 1];
+  }
+  function px(v) {
+    if (v == null || v === '') return '—';
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    return n >= 1 ? n.toFixed(2) : n.toFixed(3);
+  }
+  function curSym() {
+    var m = /[?&]s=([A-Za-z0-9._]+)/.exec(location.search || '');
+    return m ? m[1].toUpperCase() : null;
+  }
+  function css() {
+    if (document.getElementById('egxss-css')) return;
+    var s = document.createElement('style');
+    s.id = 'egxss-css';
+    s.textContent = ''
+      + 'body #egxSess{margin:12px 0 4px;border:1px solid rgba(255,255,255,.10);border-radius:16px;background:#150f22;overflow:hidden;direction:rtl}'
+      + 'body #egxSess .ss-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}'
+      + 'body #egxSess .ss-h b{font-size:13.5px;font-weight:800;color:#ffd84a}'
+      + 'body #egxSess .ss-h em{font-style:normal;font-size:10.5px;color:#b9a9d6;margin-inline-start:auto}'
+      + 'body #egxSess .ss-r{padding:9px 12px;border-top:1px solid rgba(255,255,255,.06)}'
+      + 'body #egxSess .ss-r:first-of-type{border-top:0}'
+      + 'body #egxSess .ss-d{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:800}'
+      + 'body #egxSess .ss-d span{font-weight:700;color:#ded4f2}'
+      + 'body #egxSess .ss-v{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:11px;color:#ded4f2}'
+      + 'body #egxSess .ss-v span{background:rgba(255,255,255,.06);border-radius:9px;padding:3px 8px}'
+      + 'body #egxSess .ss-w{margin-top:5px;font-size:10.5px;color:#a99bc4;line-height:1.5}'
+      + 'body #egxSess .ss-p{color:#9fe0b0}'
+      + 'body #egxSess .ss-note{padding:8px 12px;font-size:10.5px;color:#a99bc4;border-top:1px solid rgba(255,255,255,.06)}';
+    document.head.appendChild(s);
+  }
+  function load(cb) {
+    if (DATA) return cb(DATA);
+    if (LOADING) return;
+    LOADING = true;
+    fetch('sessions-all.json?x=' + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { DATA = d; LOADING = false; cb(d); })
+      .catch(function () { LOADING = false; });
+  }
+  function build(sym, recs) {
+    var box = document.createElement('div');
+    box.id = 'egxSess';
+    var h = '<div class="ss-h"><b>الجلسات الخمسة</b><em>' + sym + '</em></div>';
+    recs.forEach(function (r) {
+      var line = '<div class="ss-r"><div class="ss-d">' + arDate(r.d) + ' <span>قفل ' + px(r.c) + '</span></div>';
+      line += '<div class="ss-v"><span>دعم ' + px(r.sup) + '</span><span>مقاومة ' + px(r.res) + '</span>';
+      if (r.p) {
+        line += '<span class="ss-p">دخول ' + px(r.e) + '</span><span class="ss-p">هدف ' + px(r.t1) + '</span>';
+      }
+      line += '</div>';
+      if (!r.p) line += '<div class="ss-w">' + (r.w || 'مفيش خطة') + '</div>';
+      line += '</div>';
+      h += line;
+    });
+    h += '<div class="ss-note">الأرقام من شموع الجلسة نفسها. الخطة بتتنشر لما قواعد الكورس تتحقق، ولو مااتحققتش بيظهر السبب.</div>';
+    box.innerHTML = h;
+    return box;
+  }
+  function mount() {
+    var sym = curSym();
+    if (!sym) { var old = document.getElementById('egxSess'); if (old) old.remove(); LASTKEY = ''; return; }
+    var plan = document.querySelector('.egx-cplan');
+    if (!plan || !plan.parentElement) return;
+    if (document.getElementById('egxSess') && LASTKEY === sym) return;
+    load(function (d) {
+      var recs = (d && d.syms && d.syms[sym]) || [];
+      if (!recs.length) return;
+      var old = document.getElementById('egxSess');
+      if (old) old.remove();
+      css();
+      var el = build(sym, recs);
+      plan.parentElement.insertBefore(el, plan.nextSibling);
+      LASTKEY = sym;
+    });
+  }
+  setInterval(mount, 1200);
+  document.addEventListener('DOMContentLoaded', mount);
+  window.addEventListener('popstate', function () { LASTKEY = ''; mount(); });
+})();
