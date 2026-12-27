@@ -75,7 +75,14 @@
   function mount() {
     var sym = curSym();
     if (!sym) { var old = document.getElementById('egxSess'); if (old) old.remove(); LASTKEY = ''; return; }
-    var plan = document.querySelector('.egx-cplan');
+    // الخطة بتظهر في أكتر من بانة (التبويبات): نختار اللي ظاهر فعلًا
+    var plans = [].slice.call(document.querySelectorAll('.egx-cplan'));
+    var plan = null;
+    for (var i = 0; i < plans.length; i++) {
+      var r = plans[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && plans[i].offsetParent !== null) plan = plans[i];
+    }
+    if (!plan && plans.length) plan = plans[plans.length - 1];
     if (!plan || !plan.parentElement) return;
     if (document.getElementById('egxSess') && LASTKEY === sym) return;
     load(function (d) {
