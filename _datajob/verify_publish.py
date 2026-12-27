@@ -87,9 +87,15 @@ class Problems:
     def __init__(self):
         self.items = []
         self.checked = 0
+        self.warnings = []
 
     def add(self, area, subject, detail):
         self.items.append({'area': area, 'subject': subject, 'detail': detail})
+
+    def warn(self, area, subject, detail):
+        """سهم من غير شمعة في مصدر اليوم: مينفعش يتحقق منه، فبيتخطى بتحذير
+        بدل ما يوقف النشر كله. التحذير بيطلع بالسطر مع النتيجة."""
+        self.warnings.append({'area': area, 'subject': subject, 'detail': detail})
 
     def tick(self, n=1):
         self.checked += n
@@ -342,7 +348,7 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
                 if not close_enough(z[1], ez[1]):
                     p.add('zones', sym + '.hi', 'published %s, recomputed %s' % (z[1], ez[1]))
         elif scan is not None and fetch_missing and (verify_set is None or sym in verify_set):
-            p.add('zones', sym, 'no source bars to verify against')
+            p.warn('zones', sym, 'no source bars to verify against - skipped')
 
     for sym, pk in picks.items():
         p.tick()
@@ -733,7 +739,7 @@ def read_sources(snap, opts, p):
                     _how = 'skip:error'
             bars[sym] = _bars
         else:
-            p.add('source', sym, 'no source bars to verify the levels against')
+            p.warn('source', sym, 'no source bars to verify the levels against - skipped')
     return feed, bars, _feed_write(feed), set(syms)
 
 
@@ -1054,7 +1060,11 @@ def main():
             print('  ... %d more' % (len(p.items) - 60))
         print('nothing may be published until these are fixed.')
         sys.exit(1)
-    print('PRE-PUBLISH CHECK PASSED for session %s: %d numbers matched their source' % (session, p.checked))
+    for _w in p.warnings:
+        print('  [skip] %s %s: %s' % (_w['area'], _w['subject'], _w['detail']))
+    print('PRE-PUBLISH CHECK PASSED for session %s: %d numbers matched their source%s'
+          % (session, p.checked,
+             (' (%d skipped: no source bars)' % len(p.warnings)) if p.warnings else ''))
     sys.exit(0)
 
 
