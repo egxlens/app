@@ -568,6 +568,27 @@ try:
         print('sessions:', [(x['date'], len(x['rows'])) for x in _ys])
     except Exception as _e3:
         print('sessions: skipped', repr(_e3)[:160])
+    # Order matters (Ahmed, 27 Dec 16:36): the stored history must be current before the cards are
+    # built, otherwise every level is computed on last session's candles. Refresh hist/ and
+    # zones-hist/ here whenever bars.json is ahead of them, so the build can never lag again.
+    try:
+        _r0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _bars_date = str((json.load(open(os.path.join(_r0, 'bars.json'), encoding='utf-8')).get('date') or ''))[:10]
+        _hist_date = ''
+        try:
+            _hist_date = str((json.load(open(os.path.join(_r0, 'hist', 'index.json'), encoding='utf-8')).get('session') or ''))[:10]
+        except Exception:
+            _hist_date = ''
+        if _bars_date and _hist_date and _bars_date > _hist_date:
+            print('history refresh: bars %s is ahead of hist %s -- rebuilding history first' % (_bars_date, _hist_date))
+            for _cmd in (['make_hist_files.py'], ['make_zones_hist.py']):
+                _rr = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), _cmd[0])] + _cmd[1:],
+                                     cwd=_r0, capture_output=True, text=True)
+                print('  %s rc=%d %s' % (_cmd[0], _rr.returncode, ((_rr.stdout or '') + (_rr.stderr or '')).strip().splitlines()[-1:] or ''))
+        elif _bars_date and _bars_date < _hist_date:
+            print('history refresh: hist %s is ahead of bars %s -- cards follow hist' % (_hist_date, _bars_date))
+    except Exception as _e5:
+        print('history refresh: skipped', repr(_e5)[:160])
     try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

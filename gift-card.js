@@ -14,10 +14,8 @@
   /* أرقام الكارت معلنة للفحص قبل النشر (_datajob/check_cards.py) — أي رقم هنا لازم يطابق
      الخطة اللي صفحة السهم بتقراها فعلًا، وإلا الفحص بيرفض النشر. */
   window.__EGX_CARD_NUMBERS = {
-    "OCDI": { "entry": 23.21, "entryLow": 23.21, "entryHigh": 23.50, "stop": 21.97, "t1": 24.50, "t2": 26.64, "t2lo": 26.00 },
-    "AFDI": { "entry": 48.10, "stop": 46.29, "t1": 54.62 }
+    "OCDI": { "entry": 23.21, "entryLow": 23.21, "entryHigh": 23.50, "stop": 21.97, "t1": 24.50, "t2": 26.64, "t2lo": 26.00 }
   };
-  var AFDI_FALLBACK = { sym: 'AFDI', entry: 48.10, stop: 46.29, t1: 54.62, rr: 3.6 };
 
   var CSS = ''
     + '#egxgc{background:linear-gradient(180deg,#33263f,#241a31);border:1px solid rgba(255,214,10,.42);border-radius:18px;padding:11px 12px;margin:8px 0 10px;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;color:#f7f5f9;box-sizing:border-box}'
@@ -77,14 +75,6 @@
     catch (e) { location.reload(); }
   }
 
-  function bestPlan() {
-    var p = planOf('AFDI');
-    if (p && p.entry != null && p.stop != null && p.t1 != null && p.entry > p.stop && p.t1 > p.entry) {
-      return { sym: 'AFDI', entry: p.entry, stop: p.stop, t1: p.t1, rr: (p.t1 - p.entry) / (p.entry - p.stop) };
-    }
-    return { sym: AFDI_FALLBACK.sym, entry: AFDI_FALLBACK.entry, stop: AFDI_FALLBACK.stop, t1: AFDI_FALLBACK.t1, rr: AFDI_FALLBACK.rr };
-  }
-
   function build() {
     var card = document.getElementById('egxgc');
     if (!card) { card = el('div'); card.id = 'egxgc'; }
@@ -119,24 +109,6 @@
     card.appendChild(el('div', 'ln', 'هدف أول <b class="t">' + lri(px2(O.t1)) + '</b> (نبيع عنده نص الكمية) · هدف تاني <b class="t">'
       + lri(px2(OCDI.t2lo) + ' – ' + px2(O.t2hi)) + '</b>'));
     card.appendChild(el('div', 'ln2', 'ارتداد من الدعم ' + lri(px2(OCDI.support)) + '، والوقف تحته.'));
-
-    /* أفضل سهم */
-    card.appendChild(el('div', 'sep'));
-    card.appendChild(el('div', 'tag2', 'أفضل سهم عندنا دلوقتي'));
-
-    var b = bestPlan();
-    var it2 = el('div', 'it');
-    it2.appendChild(el('div', 'bd', b.sym.slice(0, 2)));
-    var nm2 = el('div', 'nm');
-    nm2.appendChild(el('b', null, b.sym));
-    nm2.appendChild(el('small', null, nameOf(b.sym) || ''));
-    it2.appendChild(nm2);
-    it2.appendChild(el('span', 'chip g', 'مستني اختراق ' + px2(b.entry)));
-    it2.addEventListener('click', function () { openStock(b.sym); });
-    card.appendChild(it2);
-
-    card.appendChild(el('div', 'ln', 'دخول <b class="e">' + lri(px2(b.entry)) + '</b> · وقف <b class="s">' + lri(px2(b.stop))
-      + '</b> · هدف <b class="t">' + lri(px2(b.t1)) + '</b> · <b>' + lri('1 : ' + (Math.round(b.rr * 10) / 10).toFixed(1)) + '</b>'));
 
     return card;
   }
