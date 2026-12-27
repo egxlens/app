@@ -41,6 +41,7 @@ def load(repo):
         rows.sort(key=lambda r: r['d'])
         if len(rows) >= MIN_SESSIONS:
             out[fn[:-5].upper()] = rows
+    hist_syms = set(out)
     # a stock the app has no series for still gets its checked imported history:
     # the shortest sufficient window beats an empty card
     try:
@@ -54,6 +55,32 @@ def load(repo):
             rows.sort(key=lambda r: r['d'])
             if len(rows) >= MIN_SESSIONS:
                 out[u] = rows
+    except Exception:
+        pass
+    # السهم اللي مالوش سلسلة في hist كان تاريخه المستورد بيوقف عند ٢٠/٢١
+    # ديسمبر والخطة بتتحسب على شموع قديمة: بنكمّله من bars.json لآخر جلسة.
+    try:
+        bp = os.path.join(repo, 'bars.json')
+        if os.path.exists(bp):
+            with open(bp, encoding='utf-8') as f:
+                _bars = (json.load(f) or {}).get('bars') or {}
+            for u in list(out):
+                if u in hist_syms:
+                    continue
+                rows = out[u]
+                last = rows[-1]['d'] if rows else ''
+                add = []
+                for b in (_bars.get(u) or []):
+                    if not isinstance(b, list) or len(b) < 5:
+                        continue
+                    ds = str(b[0])
+                    if len(ds) != 8:
+                        continue
+                    d = ds[:4] + '-' + ds[4:6] + '-' + ds[6:]
+                    if d > last and b[2] and b[3] and b[4]:
+                        add.append({'d': d, 'h': float(b[2]), 'l': float(b[3]), 'c': float(b[4])})
+                if add:
+                    out[u] = rows + sorted(add, key=lambda r: r['d'])
     except Exception:
         pass
     return out
