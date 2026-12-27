@@ -620,6 +620,18 @@ else:
         _src = os.path.join(_gd, '..', _f)
         if os.path.exists(_src):
             _sh.copy(_src, os.path.join(_stage, _f))
+    # Card guard (Ahmed, 27 Dec 16:23): check_cards.py reads the app itself — index.html's plan
+    # source and plan-override.js — so the stage must carry them, otherwise the guard cannot run
+    # and the check degrades into a "guard missing" refusal instead of a real one.
+    for _f in ('index.html', 'plan-override.js'):
+        _src = os.path.join(_gd, '..', _f)
+        if os.path.exists(_src):
+            _sh.copy(_src, os.path.join(_stage, _f))
+    _dj = os.path.join(_stage, '_datajob')
+    os.makedirs(_dj, exist_ok=True)
+    _cc = os.path.join(_gd, 'check_cards.py')
+    if os.path.exists(_cc):
+        _sh.copy(_cc, os.path.join(_dj, 'check_cards.py'))
     _rc = _sub.call([sys.executable, os.path.join(_gd, 'verify_publish.py'),
                      '--root', _stage, '--jobs', '8'])
     if _rc != 0:

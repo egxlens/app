@@ -15,9 +15,9 @@
      الخطة اللي صفحة السهم بتقراها فعلًا، وإلا الفحص بيرفض النشر. */
   window.__EGX_CARD_NUMBERS = {
     "OCDI": { "entry": 23.21, "entryLow": 23.21, "entryHigh": 23.50, "stop": 21.97, "t1": 24.50, "t2": 26.64, "t2lo": 26.00 },
-    "AFDI": { "entry": 48.10, "stop": 46.28, "t1": 54.62 }
+    "AFDI": { "entry": 48.10, "stop": 46.29, "t1": 54.62 }
   };
-  var AFDI_FALLBACK = { sym: 'AFDI', entry: 48.10, stop: 46.28, t1: 54.62, rr: 3.6 };
+  var AFDI_FALLBACK = { sym: 'AFDI', entry: 48.10, stop: 46.29, t1: 54.62, rr: 3.6 };
 
   var CSS = ''
     + '#egxgc{background:linear-gradient(180deg,#33263f,#241a31);border:1px solid rgba(255,214,10,.42);border-radius:18px;padding:11px 12px;margin:8px 0 10px;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl;color:#f7f5f9;box-sizing:border-box}'
