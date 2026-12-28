@@ -83,6 +83,8 @@
   function nearLine(sym, plan) {
     var old = document.getElementById('egxNear');
     if (old) old.remove();
+    var host = plan || document.querySelector('.egx-pane');
+    if (!host || !host.parentElement) return;
     var snap = window.__EGX_SNAPD || null;
     var c = snap && snap.CARDS ? snap.CARDS[sym] : null;
     if (!c) {
@@ -98,7 +100,8 @@
     var el = document.createElement('div');
     el.id = 'egxNear';
     el.textContent = 'مقاومة قريبة: ' + px(c.near);
-    plan.parentElement.insertBefore(el, plan.nextSibling);
+    if (plan) plan.parentElement.insertBefore(el, plan.nextSibling);
+    else host.parentElement.insertBefore(el, host.nextSibling);
   }
 
   function mount() {
@@ -112,7 +115,24 @@
       if (r.width > 0 && r.height > 0 && plans[i].offsetParent !== null) plan = plans[i];
     }
     if (!plan && plans.length) plan = plans[plans.length - 1];
-    if (!plan || !plan.parentElement) return;
+    if (!plan) {
+      // سهم من غير خطة: سطر «مقاومة قريبة» لو موجود، والشريط تحته
+      load(function (d) {
+        var recs = (d && d.syms && d.syms[sym]) || [];
+        if (!recs.length) return;
+        if (document.getElementById('egxSess') && LASTKEY === sym) return;
+        nearLine(sym, null);
+        css();
+        var el = build(sym, recs);
+        var nearEl = document.getElementById('egxNear');
+        var pane = document.querySelector('.egx-pane');
+        if (nearEl) nearEl.parentElement.insertBefore(el, nearEl.nextSibling);
+        else if (pane && pane.parentElement) pane.parentElement.insertBefore(el, pane.nextSibling);
+        LASTKEY = sym;
+      });
+      return;
+    }
+    if (!plan.parentElement) return;
     if (document.getElementById('egxSess') && LASTKEY === sym) return;
     load(function (d) {
       var recs = (d && d.syms && d.syms[sym]) || [];
