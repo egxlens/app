@@ -81,6 +81,10 @@
     function apply() {
       if (done) return;
       if (Date.now() - start > MAX_MS) { stop(); return; }
+      if (spec.tab) {
+        var want = '#/' + (SLUG[spec.tab] || 'home');
+        if (location.hash && location.hash !== want) { stop(); return; }
+      }
       var h = document.documentElement.scrollHeight;
       if (h !== lastH) { lastH = h; lastChange = Date.now(); }
       var t = findAnchor(spec);
@@ -89,8 +93,8 @@
         if (r.top < -24 || r.top > 150) {
           try { t.scrollIntoView({ block: 'start' }); } catch (e) { t.scrollIntoView(); }
         }
-        /* مبنقفلش بدري: التطبيق بيعمل رندر تاني وبيرجّع الصفحة لفوق، فبنفضل نراقب
-           ونعيد التمرير لحد سقف ٣٠ ثانية أو لحد ما المستخدم يلمس الشاشة. */
+        var onScreen = r.top >= -24 && r.top <= 150;
+        if (onScreen && Date.now() - lastChange > STABLE_MS && Date.now() - start > 3000) { stop(); return; }
       }
     }
 

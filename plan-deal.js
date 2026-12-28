@@ -108,7 +108,7 @@
     + '.pd-open .tx{flex:1;min-width:0}.pd-open .tx b{display:block;font-size:14px;color:#FFD400}'
     + '.pd-open .tx span{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}'
     + '.pd-open .go{font-size:18px;color:rgba(255,255,255,.5)}'
-    + '#pdWrap{position:fixed;inset:0;z-index:2147483000;background:#0d0717;overflow-y:auto;display:none;padding:12px 12px 26px}'
+    + '#pdWrap{position:fixed;inset:0;z-index:2147483000;background:#0d0717;overflow-y:auto;display:none;padding:22px 12px 26px}'
     + '#pdWrap.on{display:block}'
     + '#pdWrap .pd-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}'
     + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1}'
@@ -196,6 +196,9 @@
       + '<div class="k"><span>العمولة الكلية (شرا وبيع)</span><b>' + fm(p.fee) + ' ج</b></div>'
       + '<div class="k big"><span>المخاطرة لو كل الأوقاف ضربت</span><b>' + fm(p.risk) + ' ج · ' + (p.risk / p.cap * 100).toFixed(1) + '٪</b></div>'
       + '</div>';
+    if (p.cash > p.cap * 0.25) {
+      h += '<div class="pd-warn"><b>مفيش أسهم كافية تستاهل النهاردة.</b> الباقي ' + fm(p.cash) + ' ج سايب كاش — مش بنحطك في سهم مكسبه مش مستاهل عمولته.</div>';
+    }
     host.innerHTML = h;
   }
 
