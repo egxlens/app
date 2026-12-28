@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Price-action screen (preview only) — the three setups Ahmed named on 28 Dec 2026.
+
+  1) اختراق + شمعة تأكيد          breakout candle above a level, next session confirms
+  2) اختراق بشمعة ابتلاعية شرائية  the breakout candle is itself a bullish engulfing
+  3) ارتداد من مستوى              pullback to a level, strong bullish candle (or two) off it
+
+All numbers come from lecture3.py (the lecture-3 engine: body/range/wick ratios,
+engulfing test, 0.50 body-above-level rule, 0.98 stop, MIN_RR 1.2) — this file only
+arranges them into the three named setups. Nothing existing is modified.
+
+usage: pa_setups.py [bars.json] [out.json]
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import lecture3 as L3  # noqa: E402
+
+bars_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'bars.json')
+out_path = sys.argv[2] if len(sys.argv) > 2 else '/downloads/preview/pa.json'
+
+STOP_BELOW = L3.STOP_BELOW      # 0.98
+TOUCH = L3.TOUCH                # 0.01
+LEVEL_NEAR = L3.LEVEL_NEAR      # 0.08
+MIN_RR = L3.MIN_RR              # 1.2
+
+S1, S2, S3 = 'break_confirm', 'break_engulf', 'level_reversal'
+NAMES = {S1: 'اختراق + شمعة تأكيد', S2: 'اختراق بشمعة ابتلاعية شرائية', S3: 'ارتداد من مستوى'}
+
+
+def load_bars():
+    d = json.load(open(bars_path))
+    out = {}
+    for sym, rows in (d.get('bars') or {}).items():
+        seq = []
+        for r in rows:
+            if not r or len(r) < 5:
+                continue
+            seq.append(dict(d=str(r[0]), o=float(r[1]), h=float(r[2]),
+                            l=float(r[3]), c=float(r[4]), v=float(r[5]) if len(r) > 5 else 0.0))
+        out[sym] = seq
+    return d.get('date'), out
+
+
+def names():
+    n = {}
+    for f in os.listdir(os.path.join(ROOT, 'hist')):
+        if not f.endswith('.json'):
+            continue
+        try:
+            j = json.load(open(os.path.join(ROOT, 'hist', f)))
+            n[j.get('symbol') or f[:-5]] = j.get('name_ar') or ''
+        except Exception:
+            pass
+    return n
+
+
+def next_res(bars, entry):
+    res = L3.levels(bars, entry)[1]
+    above = [r for r in res if r > entry]
+    return min(above) if above else None
+
+
+def card(setup, lvl, entry, stop, target, why, bars):
+    rr = None
+    if target and entry > stop:
+        rr = (target - entry) / (entry - stop)
+    ready = rr is not None and rr >= MIN_RR and entry > lvl * 1.001 and stop < entry
+    if ready:
+        reason = ''
+    elif target is None or rr is None:
+        reason = 'مفيش مقاومة فوق الهدف'
+    elif (target - entry) < (entry - stop):
+        reason = 'مفيش مساحة للمقاومة'
+    elif rr < MIN_RR:
+        reason = 'العائد/المخاطرة أقل من ١٫٢'
+    else:
+        reason = 'الدخول مش فوق المستوى'
+    return dict(setup=setup, setup_ar=NAMES[setup], level=round(lvl, 3), entry=round(entry, 3),
+                stop=round(stop, 3), target=round(target, 3) if target else None,
+                rr=round(rr, 2) if rr is not None else None,
+                state='ready' if ready else 'weak', why=why, reason=reason)
+
+
+def screen(seq):
+    """Return (card, None) for the strongest setup on the last session, or None."""
+    n = len(seq)
+    if n < 60:
+        return None
+    last, prev = seq[-1], seq[-2]
+    close = last['c']
+    if close <= 0:
+        return None
+    out = []
+
+    # ---- 1 & 2 share the breakout candle at n-2 (confirmed by the last bar) or n-1 (waiting)
+    for i in (n - 2, n - 1):
+        b = seq[i]
+        ref = seq[i - 1]['c']
+        hits = [r for r in L3.levels(seq[:i], ref)[1] if r > ref and L3.body_above(b, r)]
+        if not hits:
+            continue
+        lvl = max(hits)
+        engulf = L3.engulfing(seq[i - 1], b)          # 2) breakout candle is a bullish engulfing
+        if i == n - 1:
+            st = 'اخترق المستوى ومستني شمعة التأكيد'
+            if engulf and (close - b['l']) >= 0.5 * L3.rng(b):
+                # engulfing + close above the level is already the confirmation itself
+                tgt = next_res(seq, close)
+                out.append(card(S2, lvl, close, lvl * STOP_BELOW, tgt,
+                                'شمعة ابتلاعية شرائية قفلت فوق المستوى', seq))
+            else:
+                out.append(dict(setup=S1, setup_ar=NAMES[S1], level=round(lvl, 3), entry=None,
+                                stop=None, target=None, rr=None, state='watch', why=st))
+        else:
+            conf = seq[n - 1]
+            if conf['c'] > b['c'] and conf['c'] > lvl and conf['c'] > conf['o']:
+                tgt = next_res(seq, conf['c'])
+                out.append(card(S1, lvl, conf['c'], lvl * STOP_BELOW, tgt,
+                                'اختراق قفل فوق المستوى وشمعة التأكيد قفلت فوقه', seq))
+            else:
+                out.append(dict(setup=S1, setup_ar=NAMES[S1], level=round(lvl, 3), entry=None,
+                                stop=None, target=None, rr=None, state='watch',
+                                why='اخترق المستوى ومستني شمعة التأكيد'))
+
+    # ---- 3) reversal off a level (support, or a broken level now acting as support)
+    sup, res = L3.levels(seq, close)
+    cands = [v for v in (sup + [r for r in res if r <= close]) if v <= close and (close - v) / close <= LEVEL_NEAR]
+    for lvl in sorted(cands, reverse=True):
+        fresh = last['l'] <= lvl * (1 + TOUCH)
+        two = (prev['c'] > prev['o'] and prev['l'] <= lvl * (1 + TOUCH)
+               and last['c'] > prev['c'] and last['c'] > last['o']
+               and L3.body(prev) >= 0.3 * L3.rng(prev) and L3.body(last) >= 0.3 * L3.rng(last))
+        if not (fresh or two):
+            continue
+        strong = fresh and L3.reversal_candle(last, lvl)
+        near = (close - lvl) / close <= 0.03
+        if not (strong or two) and not near:
+            continue
+        if strong or two:
+            stop = min(lvl * STOP_BELOW, last['l'] * 0.995)
+            tgt = next_res(seq, close)
+            out.append(card(S3, lvl, close, stop, tgt,
+                            'شمعة شرائية قوية ارتدت من المستوى' if strong else 'شمعتين شرا ارتدوا من المستوى', seq))
+        else:
+            out.append(dict(setup=S3, setup_ar=NAMES[S3], level=round(lvl, 3), entry=None,
+                            stop=None, target=None, rr=None, state='watch',
+                            why='لمس المستوى ومستني شمعة رد فعل'))
+        break
+
+    if not out:
+        return None
+    rank = {S1: 0, S2: 1, S3: 2}
+    ready = [c for c in out if c['state'] == 'ready']
+    if ready:
+        ready.sort(key=lambda c: (-(c['rr'] or 0), rank[c['setup']]))
+        return ready[0]
+    return out[0]
+
+
+def anchored(seq, r):
+    """Ahmed's rule (28 Dec 09:19): no signal counts unless it sits AT a level.
+    True only if the level exists and the last two candles either closed above it
+    (breakout) or touched it within TOUCH (reversal). Nothing mid-range passes."""
+    lvl = r.get('level')
+    if lvl is None or lvl <= 0:
+        return False
+    last, prev = seq[-1], seq[-2]
+    if r['setup'] in (S1, S2):
+        return last['c'] > lvl and (prev['c'] > lvl or last['c'] > lvl)
+    touched = last['l'] <= lvl * (1 + TOUCH) or prev['l'] <= lvl * (1 + TOUCH)
+    return touched
+
+
+
+def write_compact(payload, path):
+    """pa-sniper.json — the shape pa-sniper.js reads (small, served with the app)."""
+    def row(r):
+        o = dict(s=r['sym'], t=r['setup_ar'], st=r['state'], l=r['level'])
+        if r['state'] != 'watch':
+            o.update(n=r.get('name_ar') or '', e=r['entry'], x=r['stop'], g=r['target'],
+                     rr=r.get('rr'), w=r.get('why') or '', r=r.get('reason') or '')
+        else:
+            o.update(w=r.get('why') or '')
+        return o
+    out = dict(v='4.7.305', session=payload['session'],
+               ready=[row(r) for r in payload['rows'] if r['state'] == 'ready'],
+               weak=[row(r) for r in payload['rows'] if r['state'] == 'weak'],
+               watch=[row(r) for r in payload['rows'] if r['state'] == 'watch'])
+    json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
+    return path
+
+
+def main():
+    sess, data = load_bars()
+    nm = names()
+    rows = []
+    DROPPED = []
+    for sym, seq in data.items():
+        try:
+            c = screen(seq)
+        except Exception as e:
+            print('ERR', sym, e, file=sys.stderr)
+            continue
+        if c and not anchored(seq, c):
+            DROPPED.append(sym)
+            continue
+        if c:
+            c['sym'] = sym
+            c['name_ar'] = nm.get(sym, '')
+            c['price'] = round(seq[-1]['c'], 3)
+            c['last'] = seq[-1]['d']
+            rows.append(c)
+    order = {'ready': 0, 'weak': 1, 'watch': 2}
+    rows.sort(key=lambda r: (order[r['state']], -(r.get('rr') or 0), r['sym']))
+    payload = dict(session=sess, dropped_midrange=len(DROPPED), dropped=DROPPED, ready=sum(1 for r in rows if r['state'] == 'ready'),
+                   weak=sum(1 for r in rows if r['state'] == 'weak'),
+                   watch=sum(1 for r in rows if r['state'] == 'watch'), rows=rows)
+    json.dump(payload, open(out_path, 'w'), ensure_ascii=False, indent=1)
+    cp = os.path.join(ROOT, 'pa-sniper.json')
+    write_compact(payload, cp)
+    print('compact', cp, os.path.getsize(cp), 'bytes')
+    print('session', sess, 'matched', len(rows), 'ready', payload['ready'],
+          'weak', payload['weak'], 'watch', payload['watch'],
+          'midrange_dropped', payload['dropped_midrange'])
+    for r in rows[:15]:
+        print(r['state'], r['sym'], r['setup_ar'], 'lvl', r['level'], 'entry', r['entry'],
+              'stop', r['stop'], 'tgt', r['target'], 'rr', r['rr'])
+
+
+if __name__ == '__main__':
+    main()
