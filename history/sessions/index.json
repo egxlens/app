@@ -26,7 +26,7 @@
      "close": null,
      "pct": null,
      "last_close": 2.05,
-     "last_date": "2026-12-27",
+     "last_date": "2026-12-28",
      "last_pct": 1.49
     },
     {
@@ -41,9 +41,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 0.308,
-     "last_date": "2026-12-27",
-     "last_pct": 2.67
+     "last_close": 0.309,
+     "last_date": "2026-12-28",
+     "last_pct": 3.0
     },
     {
      "sym": "HRHO",
@@ -57,9 +57,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 25.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.32
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
     },
     {
      "sym": "MBSC",
@@ -73,9 +73,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 314.95,
-     "last_date": "2026-12-27",
-     "last_pct": 1.6
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
     },
     {
      "sym": "UEGC",
@@ -89,9 +89,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 1.4,
-     "last_date": "2026-12-27",
-     "last_pct": 2.94
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
     },
     {
      "sym": "SIPC",
@@ -105,9 +105,9 @@
      "outcome_date": "2026-12-21",
      "close": 4.2,
      "pct": -1.41,
-     "last_close": 4.28,
-     "last_date": "2026-12-27",
-     "last_pct": 0.47
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
     },
     {
      "sym": "INFI",
@@ -121,9 +121,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 141.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.7
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
     },
     {
      "sym": "SVCE",
@@ -137,9 +137,9 @@
      "outcome_date": "2026-12-27",
      "close": 8.77,
      "pct": 5.03,
-     "last_close": 8.77,
-     "last_date": "2026-12-27",
-     "last_pct": 5.03
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
     },
     {
      "sym": "ETEL",
@@ -153,9 +153,9 @@
      "outcome_date": "2026-12-21",
      "close": 145.85,
      "pct": 2.35,
-     "last_close": 143.02,
-     "last_date": "2026-12-27",
-     "last_pct": 0.36
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
     }
    ]
   },
@@ -183,9 +183,9 @@
      "outcome_date": "2026-12-22",
      "close": 146.22,
      "pct": 2.61,
-     "last_close": 143.02,
-     "last_date": "2026-12-27",
-     "last_pct": 0.36
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
     },
     {
      "sym": "HRHO",
@@ -199,9 +199,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 25.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.32
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
     },
     {
      "sym": "INFI",
@@ -215,9 +215,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 141.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.7
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
     },
     {
      "sym": "MBSC",
@@ -231,9 +231,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 314.95,
-     "last_date": "2026-12-27",
-     "last_pct": 1.6
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
     },
     {
      "sym": "PRMH",
@@ -248,7 +248,7 @@
      "close": null,
      "pct": null,
      "last_close": 2.05,
-     "last_date": "2026-12-27",
+     "last_date": "2026-12-28",
      "last_pct": 1.49
     },
     {
@@ -263,9 +263,9 @@
      "outcome_date": "2026-12-22",
      "close": 4.27,
      "pct": 0.23,
-     "last_close": 4.28,
-     "last_date": "2026-12-27",
-     "last_pct": 0.47
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
     },
     {
      "sym": "SVCE",
@@ -279,9 +279,9 @@
      "outcome_date": "2026-12-27",
      "close": 8.77,
      "pct": 5.03,
-     "last_close": 8.77,
-     "last_date": "2026-12-27",
-     "last_pct": 5.03
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
     },
     {
      "sym": "UEGC",
@@ -295,9 +295,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 1.4,
-     "last_date": "2026-12-27",
-     "last_pct": 2.94
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
     },
     {
      "sym": "UNIP",
@@ -311,9 +311,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 0.308,
-     "last_date": "2026-12-27",
-     "last_pct": 2.67
+     "last_close": 0.309,
+     "last_date": "2026-12-28",
+     "last_pct": 3.0
     }
    ]
   },
@@ -341,9 +341,9 @@
      "outcome_date": "2026-12-23",
      "close": 145.5,
      "pct": 2.11,
-     "last_close": 143.02,
-     "last_date": "2026-12-27",
-     "last_pct": 0.36
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
     },
     {
      "sym": "HRHO",
@@ -357,9 +357,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 25.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.32
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
     },
     {
      "sym": "INFI",
@@ -373,9 +373,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 141.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.7
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
     },
     {
      "sym": "MBSC",
@@ -389,9 +389,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 314.95,
-     "last_date": "2026-12-27",
-     "last_pct": 1.6
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
     },
     {
      "sym": "PRMH",
@@ -406,7 +406,7 @@
      "close": null,
      "pct": null,
      "last_close": 2.05,
-     "last_date": "2026-12-27",
+     "last_date": "2026-12-28",
      "last_pct": 1.49
     },
     {
@@ -421,9 +421,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 4.28,
-     "last_date": "2026-12-27",
-     "last_pct": 0.47
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
     },
     {
      "sym": "SVCE",
@@ -437,9 +437,9 @@
      "outcome_date": "2026-12-27",
      "close": 8.77,
      "pct": 5.03,
-     "last_close": 8.77,
-     "last_date": "2026-12-27",
-     "last_pct": 5.03
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
     },
     {
      "sym": "UEGC",
@@ -453,9 +453,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 1.4,
-     "last_date": "2026-12-27",
-     "last_pct": 2.94
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
     },
     {
      "sym": "UNIP",
@@ -469,9 +469,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 0.308,
-     "last_date": "2026-12-27",
-     "last_pct": 2.67
+     "last_close": 0.309,
+     "last_date": "2026-12-28",
+     "last_pct": 3.0
     }
    ]
   },
@@ -481,9 +481,9 @@
    "source": "sniper",
    "counts": {
     "target": 1,
-    "stop": 0,
+    "stop": 1,
     "both": 0,
-    "open": 10,
+    "open": 9,
     "nodata": 0
    },
    "ideas": [
@@ -499,9 +499,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 47.26,
-     "last_date": "2026-12-27",
-     "last_pct": -1.75
+     "last_close": 46.88,
+     "last_date": "2026-12-28",
+     "last_pct": -2.54
     },
     {
      "sym": "ETEL",
@@ -515,9 +515,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 143.02,
-     "last_date": "2026-12-27",
-     "last_pct": 0.36
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
     },
     {
      "sym": "HRHO",
@@ -531,9 +531,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 25.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.32
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
     },
     {
      "sym": "IEEC",
@@ -543,13 +543,13 @@
      "t2": 0.7652,
      "rr": 4.81,
      "method": "pinned",
-     "outcome": "open",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": 0.623,
-     "last_date": "2026-12-27",
-     "last_pct": -2.96
+     "outcome": "stop",
+     "outcome_date": "2026-12-28",
+     "close": 0.631,
+     "pct": -1.71,
+     "last_close": 0.631,
+     "last_date": "2026-12-28",
+     "last_pct": -1.71
     },
     {
      "sym": "INFI",
@@ -563,9 +563,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 141.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.7
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
     },
     {
      "sym": "MBSC",
@@ -579,9 +579,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 314.95,
-     "last_date": "2026-12-27",
-     "last_pct": 1.6
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
     },
     {
      "sym": "PRMH",
@@ -596,7 +596,7 @@
      "close": null,
      "pct": null,
      "last_close": 2.05,
-     "last_date": "2026-12-27",
+     "last_date": "2026-12-28",
      "last_pct": 0.49
     },
     {
@@ -611,9 +611,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 4.28,
-     "last_date": "2026-12-27",
-     "last_pct": 0.47
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
     },
     {
      "sym": "SVCE",
@@ -627,9 +627,9 @@
      "outcome_date": "2026-12-27",
      "close": 8.77,
      "pct": 5.03,
-     "last_close": 8.77,
-     "last_date": "2026-12-27",
-     "last_pct": 5.03
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
     },
     {
      "sym": "UEGC",
@@ -643,9 +643,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 1.4,
-     "last_date": "2026-12-27",
-     "last_pct": 2.94
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
     },
     {
      "sym": "UNIP",
@@ -659,9 +659,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 0.308,
-     "last_date": "2026-12-27",
-     "last_pct": 2.67
+     "last_close": 0.309,
+     "last_date": "2026-12-28",
+     "last_pct": 3.0
     }
    ]
   },
@@ -670,10 +670,10 @@
    "published_at": 1798381218,
    "source": "sniper",
    "counts": {
-    "target": 0,
+    "target": 1,
     "stop": 0,
     "both": 0,
-    "open": 11,
+    "open": 10,
     "nodata": 0
    },
    "ideas": [
@@ -689,9 +689,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 47.26,
-     "last_date": "2026-12-27",
-     "last_pct": -1.75
+     "last_close": 46.88,
+     "last_date": "2026-12-28",
+     "last_pct": -2.54
     },
     {
      "sym": "ETEL",
@@ -705,9 +705,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 143.02,
-     "last_date": "2026-12-27",
-     "last_pct": 0.36
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
     },
     {
      "sym": "HRHO",
@@ -721,9 +721,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 25.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.32
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
     },
     {
      "sym": "IEEC",
@@ -737,9 +737,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 0.623,
-     "last_date": "2026-12-27",
-     "last_pct": -0.64
+     "last_close": 0.631,
+     "last_date": "2026-12-28",
+     "last_pct": 0.64
     },
     {
      "sym": "INFI",
@@ -753,9 +753,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 141.0,
-     "last_date": "2026-12-27",
-     "last_pct": -0.7
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
     },
     {
      "sym": "MBEG",
@@ -769,9 +769,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 5.66,
-     "last_date": "2026-12-27",
-     "last_pct": -0.88
+     "last_close": 5.59,
+     "last_date": "2026-12-28",
+     "last_pct": -2.1
     },
     {
      "sym": "MBSC",
@@ -785,9 +785,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 314.95,
-     "last_date": "2026-12-27",
-     "last_pct": 1.6
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
     },
     {
      "sym": "PRMH",
@@ -802,7 +802,7 @@
      "close": null,
      "pct": null,
      "last_close": 2.05,
-     "last_date": "2026-12-27",
+     "last_date": "2026-12-28",
      "last_pct": 0.49
     },
     {
@@ -817,9 +817,9 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 4.28,
-     "last_date": "2026-12-27",
-     "last_pct": 0.47
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
     },
     {
      "sym": "SVCE",
@@ -829,13 +829,13 @@
      "t2": 9.1043,
      "rr": 0.58,
      "method": "pinned",
-     "outcome": "open",
-     "outcome_date": null,
-     "close": null,
-     "pct": null,
-     "last_close": 8.77,
-     "last_date": "2026-12-27",
-     "last_pct": 5.03
+     "outcome": "target",
+     "outcome_date": "2026-12-28",
+     "close": 8.6,
+     "pct": 2.99,
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
     },
     {
      "sym": "UEGC",
@@ -849,9 +849,215 @@
      "outcome_date": null,
      "close": null,
      "pct": null,
-     "last_close": 1.4,
-     "last_date": "2026-12-27",
-     "last_pct": 2.94
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
+    }
+   ]
+  },
+  {
+   "date": "2026-12-28",
+   "published_at": 1798467009,
+   "source": "sniper",
+   "counts": {
+    "target": 0,
+    "stop": 0,
+    "both": 0,
+    "open": 12,
+    "nodata": 0
+   },
+   "ideas": [
+    {
+     "sym": "AFDI",
+     "entry": 48.1,
+     "stop": 46.2337,
+     "t1": 54.6155,
+     "t2": null,
+     "rr": 3.49,
+     "method": "course",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 46.88,
+     "last_date": "2026-12-28",
+     "last_pct": -2.54
+    },
+    {
+     "sym": "ETEL",
+     "entry": 142.5,
+     "stop": 139.023,
+     "t1": 146.265,
+     "t2": 148.056,
+     "rr": 1.08,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 143.51,
+     "last_date": "2026-12-28",
+     "last_pct": 0.71
+    },
+    {
+     "sym": "HRHO",
+     "entry": 25.08,
+     "stop": 24.4003,
+     "t1": 26.875,
+     "t2": 32.12,
+     "rr": 2.64,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 24.77,
+     "last_date": "2026-12-28",
+     "last_pct": -1.24
+    },
+    {
+     "sym": "IEEC",
+     "entry": 0.627,
+     "stop": 0.6,
+     "t1": 0.7224,
+     "t2": null,
+     "rr": 3.53,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 0.631,
+     "last_date": "2026-12-28",
+     "last_pct": 0.64
+    },
+    {
+     "sym": "INFI",
+     "entry": 142.0,
+     "stop": 136.0076,
+     "t1": 150.1455,
+     "t2": 177.3587,
+     "rr": 1.36,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 140.48,
+     "last_date": "2026-12-28",
+     "last_pct": -1.07
+    },
+    {
+     "sym": "MBEG",
+     "entry": 5.71,
+     "stop": 5.42,
+     "t1": 6.0496,
+     "t2": 6.64,
+     "rr": 1.17,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 5.59,
+     "last_date": "2026-12-28",
+     "last_pct": -2.1
+    },
+    {
+     "sym": "MBSC",
+     "entry": 309.98,
+     "stop": 300.2156,
+     "t1": 328.35,
+     "t2": 395.9105,
+     "rr": 1.88,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 315.54,
+     "last_date": "2026-12-28",
+     "last_pct": 1.79
+    },
+    {
+     "sym": "MHOT",
+     "entry": 15.46,
+     "stop": 15.2103,
+     "t1": 16.0195,
+     "t2": 16.3081,
+     "rr": 2.24,
+     "method": "course",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 16.03,
+     "last_date": "2026-12-28",
+     "last_pct": 3.69
+    },
+    {
+     "sym": "PRMH",
+     "entry": 2.04,
+     "stop": 1.988,
+     "t1": 2.1094,
+     "t2": 2.388,
+     "rr": 1.33,
+     "method": "course",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 2.05,
+     "last_date": "2026-12-28",
+     "last_pct": 0.49
+    },
+    {
+     "sym": "SIPC",
+     "entry": 4.26,
+     "stop": 4.1661,
+     "t1": 4.378,
+     "t2": 5.7411,
+     "rr": 1.26,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 4.29,
+     "last_date": "2026-12-28",
+     "last_pct": 0.7
+    },
+    {
+     "sym": "SVCE",
+     "entry": 8.35,
+     "stop": 8.0703,
+     "t1": 8.7361,
+     "t2": 9.1043,
+     "rr": 1.38,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 8.6,
+     "last_date": "2026-12-28",
+     "last_pct": 2.99
+    },
+    {
+     "sym": "UEGC",
+     "entry": 1.36,
+     "stop": 1.3132,
+     "t1": 1.4527,
+     "t2": 1.4726,
+     "rr": 1.98,
+     "method": "pinned",
+     "outcome": "open",
+     "outcome_date": null,
+     "close": null,
+     "pct": null,
+     "last_close": 1.39,
+     "last_date": "2026-12-28",
+     "last_pct": 2.21
     }
    ]
   }

@@ -160,7 +160,7 @@ KNOWN_BAD = {'MPRC'}  # ORAS's series was replaced with real sessions on 2026-12
 # whole older series on the wrong scale, so every level read off it is wrong (RUBX
 # kept 13-19 as "resistances" after a capital increase took it to 6.95). These get
 # no plan at all, with the reason on the card, and keep their chart (owner, 28 Dec).
-UNTRUSTED_HISTORY = {'RUBX', 'EASB', 'GTWL', 'MPRC'}
+UNTRUSTED_HISTORY = {'RUBX', 'RUBX_r2', 'EASB', 'GTWL', 'MPRC'}
 
 
 def history_ok(rows):
@@ -324,9 +324,19 @@ def cards(root, out):
         except Exception:
             ladder = []
         if not ladder:
+            # a plan target is only usable when it really is a resistance in the bars:
+            # a stored target above every resistance is not a level, and publishing it
+            # is what the pre-publish check refuses (MMAT, 28 Dec)
+            _allres = []
+            try:
+                _allres = cp.resistances(rows, len(rows) - 1)
+            except Exception:
+                _allres = []
             for _c in (t10, lvl_res, t20):
                 if isinstance(_c, (int, float)) and not isinstance(_c, bool) and _c * (1 - SELL_BEFORE) > e * (1 + MIN_T1_GAP):
-                    ladder.append(float(_c) * (1 - SELL_BEFORE))
+                    _p = float(_c) * (1 - SELL_BEFORE)
+                    if any(abs(_r - _p) <= _p * 0.005 for _r in _allres):
+                        ladder.append(_p)
                     break
         if not ladder:
             res[sym] = {'ok': False, 'state': 'wait', 'why': _nolevel('مفيش مقاومة محسوبة فوق السعر', e)}
