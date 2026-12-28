@@ -42,6 +42,13 @@ input[dir=ltr]{direction:ltr;text-align:right}
 .steps{margin-top:12px;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
 .steps .sh{font-size:12px;font-weight:800;color:#FFD400;margin-bottom:4px}
 .steps .tot{border-top:1px dashed rgba(255,255,255,.18);margin-top:4px}
+.mine{margin-top:12px}
+.mine.hide{display:none}
+.mh{font-size:11.5px;color:var(--dim);margin:0 2px 6px}
+.mgrid{display:flex;gap:8px;flex-wrap:wrap}
+.mc{flex:1 1 45%;min-width:120px;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;color:#f2ecff;font-family:inherit;cursor:pointer}
+.mc b{display:block;font-size:13px;color:#FFD400}
+.mc small{display:block;font-size:10.5px;color:#c9bce4;margin-top:2px}
 .again{display:block;width:100%;margin:10px 0 2px;background:rgba(255,255,255,.06);color:#e9e2f5;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}
 .calm{font-size:11.5px;color:#b9a9d4;line-height:1.85;margin:14px 6px 0;text-align:center;font-weight:600}
 .foot{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.42);line-height:1.9}
@@ -69,6 +76,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
     <button class="btn" id="go">اعرض خطة الخروج</button>
   </div>
 
+  <div id="mine" class="mine hide"></div>
+
   <div id="out"></div>
 
   <div class="cta" id="cta">
@@ -93,8 +102,22 @@ input[dir=ltr]{direction:ltr;text-align:right}
   function el(id){ return document.getElementById(id); }
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function arDate(s){ if(!s) return ''; var p=String(s).slice(0,10).split('-'); var m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; return Number(p[2])+' '+m[Number(p[1])-1]; }
-  function used(){ try{ var v=JSON.parse(localStorage.getItem(LIMIT_KEY)||'null'); return (v&&v.d===today())?v:null; }catch(e){ return null; } }
-  function markUsed(sym){ try{ localStorage.setItem(LIMIT_KEY, JSON.stringify({d:today(),sym:sym})); }catch(e){} }
+  var LIMIT=2;
+  function store(){
+    try{
+      var v=JSON.parse(localStorage.getItem(LIMIT_KEY)||'null');
+      if(!v||v.d!==today()||!v.items||!v.items.length) return {d:today(),items:[]};
+      return {d:today(),items:v.items};
+    }catch(e){ return {d:today(),items:[]}; }
+  }
+  function persist(S){ try{ localStorage.setItem(LIMIT_KEY, JSON.stringify(S)); }catch(e){} }
+  function sameItem(it,sym,buy,qty){ return it.sym===sym&&(it.buy||null)===(buy||null)&&(it.qty||null)===(qty||null); }
+  function addItem(sym,buy,qty){
+    var S=store();
+    for(var i=0;i<S.items.length;i++){ if(sameItem(S.items[i],sym,buy,qty)) return S; }
+    S.items.push({sym:sym,buy:buy||null,qty:qty||null});
+    persist(S); return S;
+  }
 
   function plan(sym,buy){
     var r=D.d[sym]; if(!r) return null;
@@ -215,10 +238,56 @@ input[dir=ltr]{direction:ltr;text-align:right}
     el('out').innerHTML=html;
   }
 
-  function showLimit(prev){
+  function showLimit(){
     el('formCard').classList.add('hide');
-    el('out').innerHTML='<div class="card" style="margin-top:12px"><div class="row"><span>سهمك النهاردة</span><b dir="ltr">'+prev.sym+'</b></div>'
-      +'<div class="note">النسخة المجانية بتسمح بسهم واحد في اليوم. القائمة الكاملة وكل الصفقات الجاهزة للمشتركين.</div></div>';
+    el('out').innerHTML='<div class="card" style="margin-top:12px"><div class="note">النسخة المجانية بتسمح بسهمين في اليوم. القائمة الكاملة وكل الصفقات الجاهزة للمشتركين.</div></div>';
+  }
+
+  function openSaved(it){
+    el('sym').value=it.sym;
+    el('buy').value=(it.buy!=null?it.buy:'');
+    el('qty').value=(it.qty!=null?it.qty:'');
+    el('formCard').classList.remove('hide');
+    render(plan(it.sym,it.buy),it.qty);
+    paintAgain();
+  }
+
+  function renderMine(){
+    var S=store(), box=el('mine');
+    if(!S.items.length){ box.innerHTML=''; box.classList.add('hide'); return; }
+    box.classList.remove('hide');
+    var h='<div class="mh">أسهمي النهاردة</div><div class="mgrid">';
+    for(var i=0;i<S.items.length;i++){
+      var it=S.items[i], sub=[];
+      if(it.buy) sub.push('متوسط '+fmt(it.buy));
+      if(it.qty) sub.push(Math.round(it.qty).toLocaleString('en-US')+' سهم');
+      h+='<button class="mc" data-i="'+i+'"><b dir="ltr">'+it.sym+'</b><small>'+(sub.length?sub.join(' · '):'المستويات بس')+'</small></button>';
+    }
+    box.innerHTML=h+'</div>';
+    var bs=box.querySelectorAll('.mc');
+    for(var j=0;j<bs.length;j++){
+      bs[j].addEventListener('click',function(){
+        var k=Number(this.getAttribute('data-i'));
+        var S2=store();
+        if(S2.items[k]) openSaved(S2.items[k]);
+      });
+    }
+  }
+
+  function paintAgain(){
+    var old=el('again'); if(old) old.remove();
+    var S=store();
+    if(S.items.length<LIMIT||TEST_MODE){
+      var btn=document.createElement('button');
+      btn.className='again'; btn.id='again'; btn.textContent='جرّب سهم تاني';
+      btn.addEventListener('click',function(){
+        el('out').innerHTML='';
+        el('formCard').classList.remove('hide');
+        el('sym').value=''; el('buy').value=''; el('qty').value='';
+        try{ el('sym').focus(); }catch(e){}
+      });
+      el('out').appendChild(btn);
+    }
   }
 
   el('go').addEventListener('click',function(){
@@ -230,19 +299,10 @@ input[dir=ltr]{direction:ltr;text-align:right}
     if(!(q>0)) q=null;
     var p=plan(s,b);
     if(!p){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
-    render(p,q); markUsed(s);
-    if(TEST_MODE){
-      var btn=document.createElement('button');
-      btn.className='again'; btn.id='again'; btn.textContent='جرّب سهم تاني';
-      btn.addEventListener('click',function(){
-        try{ localStorage.removeItem(LIMIT_KEY); }catch(e){}
-        el('out').innerHTML='';
-        el('formCard').classList.remove('hide');
-        el('sym').value=''; el('buy').value=''; el('qty').value='';
-        el('sym').focus();
-      });
-      el('out').appendChild(btn);
-    }
+    render(p,q);
+    addItem(s,q,b);
+    renderMine();
+    paintAgain();
   });
 
   if(QS.get('reset')==='1'){ try{ localStorage.removeItem(LIMIT_KEY); }catch(e){} }
@@ -255,7 +315,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var keys=Object.keys(j.d).sort();
     for(var i=0;i<keys.length;i++){ var k=keys[i], n=j.d[k].n||''; html+='<option value="'+k+'">'+n+'</option>'; }
     list.innerHTML=html;
-    var u=used(); if(u) showLimit(u);
+    renderMine();
+    if(store().items.length>=LIMIT&&!TEST_MODE) showLimit();
   }).catch(function(){ el('sess').textContent='مش قادر أقرا البيانات دلوقتي'; });
 })();
 </script>
