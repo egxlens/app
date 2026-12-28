@@ -8,7 +8,7 @@
   var MAX_PER_STOCK = 0.15;    // سقف السهم الواحد من رأس المال
   var MIN_PRICE = 1;           // السهم اللي سعره أقل من جنيه يستبعد
   var MAX_PER_SECTOR = 2;      // أقصى سهمين من نفس القطاع
-  var COST_MULT = 3;           // مكسب الهدف لازم ≥ ٣ أضعاف تكلفة الدورة
+  var MIN_POS = 0.04;          // أقل حصة مقبولة = ٤٪ من رأس المال (عشان مفيش حصص رمزية)
   var LV = {
     low:  { pct: 0.005, max: 6, label: 'حذر' },
     mid:  { pct: 0.01,  max: 8, label: 'متوازن' },
@@ -32,11 +32,9 @@
       var shares = Math.min(sharesRisk, sharesCap);
       if (shares < 1) { out.filtered++; return; }
       var cost = shares * e;
-      var feeSide = Math.max(minFee, cost * rate);
-      var feeRT = feeSide * 2;
       var profit = shares * (g - e);
-      if (profit < COST_MULT * feeRT) { out.filtered++; return; }
-      cands.push({ s: s, shares: shares, cost: cost, risk: shares * (e - x), profit: profit, fee: feeRT, rr: (+s.rr || 0) });
+      /* العمولة مش داخلة في الحساب خالص (قرار أحمد) — الأرقام قبل عمولة الوسيط. */
+      cands.push({ s: s, shares: shares, cost: cost, risk: shares * (e - x), profit: profit, fee: 0, rr: (+s.rr || 0) });
     });
     cands.sort(function (a, b) { return b.rr - a.rr; });
     var secCount = {}, chosen = [], used = 0;
@@ -48,10 +46,8 @@
         var fit = Math.floor((cap - used) / c.s.e);
         if (fit < 1) continue;
         var cost2 = fit * c.s.e;
-        var feeRT2 = Math.max(minFee, cost2 * rate) * 2;
-        var profit2 = fit * (c.s.g - c.s.e);
-        if (profit2 < COST_MULT * feeRT2) continue;
-        c = { s: c.s, shares: fit, cost: cost2, risk: fit * (c.s.e - c.s.x), profit: profit2, fee: feeRT2, rr: c.rr };
+        if (cost2 < cap * MIN_POS) continue;   /* حصة صغيرة أوي مش بنحطها */
+        c = { s: c.s, shares: fit, cost: cost2, risk: fit * (c.s.e - c.s.x), profit: fit * (c.s.g - c.s.e), fee: 0, rr: c.rr };
       }
       secCount[sec] = (secCount[sec] || 0) + 1;
       chosen.push(c); used += c.cost;
@@ -162,8 +158,7 @@
     var host = document.getElementById('pdOut');
     if (!host) return;
     var cap = num((document.getElementById('pdAmt') || {}).value);
-    var rate = num((document.getElementById('pdRate') || {}).value) / 100;
-    var minFee = num((document.getElementById('pdMin') || {}).value);
+    var rate = 0, minFee = 0;   /* العمولة خارج الحساب */
     var qs = document.querySelectorAll('#pdWrap .pd-q button');
     for (var i = 0; i < qs.length; i++) qs[i].classList.toggle('on', num(qs[i].getAttribute('data-amt')) === cap);
     var ls = document.querySelectorAll('#pdWrap .pd-seg button');
@@ -171,11 +166,11 @@
     if (!DATA) { host.innerHTML = ''; return; }
     var p = calc(cap, LVL, rate, minFee, DATA);
     if (p.small) {
-      host.innerHTML = '<div class="pd-warn"><b>المبلغ صغير.</b> تحت ' + fm(MIN_CAP) + ' جنيه العمولة (حد أدنى ' + fm(minFee) + ' جنيه للأمر) بتاكل المكسب، فمفيش خطة.</div>';
+      host.innerHTML = '<div class="pd-warn"><b>المبلغ صغير.</b> أقل مبلغ للخطة ' + fm(MIN_CAP) + ' جنيه.</div>';
       return;
     }
     if (!p.ok) {
-      host.innerHTML = '<div class="pd-warn"><b>مفيش سهم عدّى الفلتر.</b> مفيش سهم مكسبه للهدف ١ يساوي ' + COST_MULT + ' أضعاف تكلفة الدورة عند المبلغ ده.</div>';
+      host.innerHTML = '<div class="pd-warn"><b>مفيش سهم يتحسب.</b> مفيش سهم بسعر ووقف وهدف صالحين عند المبلغ ده.</div>';
       return;
     }
     var h = '<div class="pd-card"><div class="pd-lbl">الخطة — ' + p.rows.length + ' سهم · ' + p.lv.label + '</div>';
@@ -193,7 +188,7 @@
       + '<div class="k"><span>المبلغ</span><b>' + fm(p.cap) + ' ج</b></div>'
       + '<div class="k"><span>المستخدم</span><b>' + fm(p.used) + ' ج</b></div>'
       + '<div class="k"><span>الكاش الفاضل</span><b>' + fm(p.cash) + ' ج</b></div>'
-      + '<div class="k"><span>العمولة الكلية (شرا وبيع)</span><b>' + fm(p.fee) + ' ج</b></div>'
+      + '<div class="k"><span>العمولة</span><b>مش محسوبة</b></div>'
       + '<div class="k big"><span>المخاطرة لو كل الأوقاف ضربت</span><b>' + fm(p.risk) + ' ج · ' + (p.risk / p.cap * 100).toFixed(1) + '٪</b></div>'
       + '</div>';
     if (p.cash > p.cap * 0.25) {
@@ -217,15 +212,13 @@
           + '<div class="pd-seg"><button data-lv="low">حذر<i>' + L('٠.٥٪') + ' للسهم · ' + L('٦') + ' أسهم</i></button>'
           + '<button data-lv="mid" class="on">متوازن<i>' + L('١٪') + ' للسهم · ' + L('٨') + ' أسهم</i></button>'
           + '<button data-lv="high">هجومي<i>' + L('٢٪') + ' للسهم · ' + L('٥') + ' أسهم</i></button></div>'
-          + '<div class="pd-row2"><div class="f"><div class="pd-lbl">عمولة الطرف (٪)</div><input id="pdRate" type="text" inputmode="decimal" value="0.4"></div>'
-          + '<div class="f"><div class="pd-lbl">حد أدنى للأمر (ج)</div><input id="pdMin" type="text" inputmode="numeric" value="5"></div></div>'
+          + '<div class="pd-note" style="margin-top:10px">العمولة مش محسوبة — بتتضاف على حساب وسيطك.</div>'
           + '</div><div id="pdOut"></div>'
           + '<div class="pd-note">الأسعار من لقطة الجلسة، والوقف والهدف من كارت السهم. الوقف بيتحسب الأول لو الهدف والوقف حصلوا في نفس الجلسة. تعليمي، مش توصية.</div>';
         document.body.appendChild(w);
         document.getElementById('pdClose').addEventListener('click', closeScreen);
         document.getElementById('pdAmt').addEventListener('input', renderScreen);
-        document.getElementById('pdRate').addEventListener('input', renderScreen);
-        document.getElementById('pdMin').addEventListener('input', renderScreen);
+
         var qb = w.querySelectorAll('.pd-q button');
         for (var i = 0; i < qb.length; i++) qb[i].addEventListener('click', function () { document.getElementById('pdAmt').value = this.getAttribute('data-amt'); renderScreen(); });
         var lb = w.querySelectorAll('.pd-seg button');
