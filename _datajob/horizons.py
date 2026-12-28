@@ -30,6 +30,11 @@ MIN_TURN = 250000.0  # average daily traded value under this (EGP) cannot carry 
 MIN_T1_GAP = 0.01    # target 1 must sit at least 1% over the entry
 MAX_T1_PCT = 0.15    # only for the no-history card: 15% over the entry
 MAX_RR = 6.0         # reported, never used to move a target (Ahmed, 24 Dec)
+# A first target further than this over the entry is not a trade: after a fall the
+# 60-session ladder can leave a peak far above the price (RUBX: entry 6.95, nearest
+# resistance 13.14 = +89%). The card then says there is no near target instead of
+# printing a number nobody can reach (owner, 28 Dec).
+MAX_T1_SESSION = 0.30
 DEFAULT_ATR_PCT = 2.5
 
 
@@ -318,6 +323,9 @@ def cards(root, out):
             res[sym] = {'ok': False, 'state': 'wait', 'why': _nolevel('مفيش مقاومة محسوبة فوق السعر', e)}
             continue
         t1 = ladder[0]
+        if (t1 - e) / e > MAX_T1_SESSION:
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش هدف قريب — استنى'}
+            continue
         t2 = ladder[1] if len(ladder) > 1 else None
         t3 = ladder[2] if len(ladder) > 2 else None
         rr = (t1 - e) / (e - s)
