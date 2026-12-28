@@ -56,8 +56,7 @@
       el.className = 'egxmacd';
       el.innerHTML = '<div class="h"><b>الماكد</b><span>12 · 26 · 9</span></div>'
         + '<div class="v"><i>الماكد<b>' + fmt(r.m) + '</b></i><i>الإشارة<b>' + fmt(r.s) + '</b></i><i>الهيستوجرام<b>' + fmt(r.h) + '</b></i></div>'
-        + '<div class="j ' + cls + '">' + j + '</div>'
-        + '<div class="j fl" style="margin-top:3px">قيمة الماكد الحالية: ' + fmt(r.m) + '</div>';
+        + '<div class="j ' + cls + '">' + j + '</div>';
       var del = box.querySelector('#egx-pfdel');
       if (del && del.parentNode === box) box.insertBefore(el, del); else box.appendChild(el);
     });
