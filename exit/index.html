@@ -116,11 +116,11 @@ input[dir=ltr]{direction:ltr;text-align:right}
         +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>'
         +'<div class="row"><span>الهدف الأول</span><b class="g" dir="ltr">'+fmt(o.t1)+'</b></div>'
         +(o.t2!=null?('<div class="row"><span>الهدف التاني</span><b class="g" dir="ltr">'+fmt(o.t2)+'</b></div>'):'')
-        +'<div class="row"><span>الخطر من سعر شرائك</span><b class="'+(o.risk>0?'r':'g')+'">'+(o.risk>0?('−'+Math.abs(o.risk).toFixed(2)+'٪'):'سعرك تحت الوقف')+'</b></div>'
+        +'<div class="row"><span>الخطر من سعر شرائك</span><b class="'+(o.risk>0?'r':'g')+'">'+(o.risk>0?(o.risk.toFixed(2)+'٪'):'سعرك تحت الوقف')+'</b></div>'
         +'<div class="row"><span>المكسب المتوقع للهدف الأول</span><b class="g">'+pct(o.gain1)+'</b></div>'
         +(o.gain2!=null?('<div class="row"><span>المكسب المتوقع للهدف التاني</span><b class="g">'+pct(o.gain2)+'</b></div>'):'');
       html+='<div class="line">بيع نص الكمية عند المقاومة '+fmt(o.t1)+(o.t2!=null?('، والباقي عند '+fmt(o.t2)):'، وارفع الوقف على الباقي عند سعر شرائك')+' — ووقفك '+fmt(o.stop)+'.</div>';
-      if(o.risk>0&&o.risk<=2) html+='<div class="note">الخطر على ٢٪ من سعر شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
+      if(o.risk>0&&o.risk<=3) html+='<div class="note">الخطر '+o.risk.toFixed(2)+'٪ من سعر شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
       if(o.risk>6) html+='<div class="warn">الخطر عالي: الفرق بين سعر شرائك والوقف '+o.risk.toFixed(2)+'٪. راجع حجم الكمية قبل أي قرار.</div>';
     } else {
       html+='<div class="row"><span>إغلاق الجلسة</span><b dir="ltr">'+fmt(r.c)+'</b></div>';
