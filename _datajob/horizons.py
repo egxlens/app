@@ -156,6 +156,11 @@ MAX_JUMP = 0.40       # one session moving more than 40% = units / split error
 MAX_OUTSIDE = 0.02    # close this far outside its own high-low = broken row
 # symbols the old chart guard already refuses to extend: their bars are not real prices
 KNOWN_BAD = {'MPRC'}  # ORAS's series was replaced with real sessions on 2026-12-22
+# A close-to-close gap our source does not adjust for a corporate action leaves the
+# whole older series on the wrong scale, so every level read off it is wrong (RUBX
+# kept 13-19 as "resistances" after a capital increase took it to 6.95). These get
+# no plan at all, with the reason on the card, and keep their chart (owner, 28 Dec).
+UNTRUSTED_HISTORY = {'RUBX', 'EASB', 'GTWL', 'MPRC'}
 
 
 def history_ok(rows):
@@ -221,6 +226,9 @@ def cards(root, out):
             res[sym] = {'ok': False, 'state': 'nodata', 'why': 'مفيش سعر إغلاق للسهم'}
             continue
         rows = bars.get(sym) or []
+        if sym in UNTRUSTED_HISTORY:
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش خطة — بيانات تحتاج مراجعة'}
+            continue
         bad = 'تاريخ السهم مش سليم' if sym in KNOWN_BAD else (
             'تاريخ السهم أقل من ٣٠ جلسة' if len(rows) < MIN_BARS else history_ok(rows))
         c = cst.get(sym) or {}
