@@ -1,7 +1,7 @@
 {
  "v": 1,
  "date": "2026-12-28",
- "generated": "2026-12-28T14:18:24Z",
+ "generated": "2026-12-28T14:33:30Z",
  "market": {
   "median_chg": -0.17,
   "up": 75,
@@ -80,7 +80,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -106,9 +105,7 @@
    "ret5": 6.7,
    "prev_vol_x": 1.3,
    "tags": [],
-   "promoted_rule_hits": [
-    "green_upper_vol1"
-   ]
+   "promoted_rule_hits": []
   },
   {
    "sym": "HELI",
@@ -217,7 +214,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -234,7 +230,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -252,7 +247,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -328,7 +322,6 @@
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
-    "green_upper_vol1",
     "green_upper_vol15"
    ]
   },
@@ -393,7 +386,6 @@
  "contrarian_risers": [],
  "promoted_rule_hits": [
   "OFH",
-  "CLHO",
   "COSG",
   "EGBE",
   "CCAP",
