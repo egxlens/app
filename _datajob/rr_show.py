@@ -42,8 +42,12 @@ def apply(snap):
                 break
         c['near'] = round(old1, 4)
         if new1 is None:
-            c['t1'] = None
+            # مفيش مستوى يحقق ١:١: الكارت ميبقاش خطة بدل ما يعرض «هدف 0»
+            c['t1'] = round(old1, 4)
             c['t2'] = None
+            c['ok'] = False
+            c['state'] = 'wait'
+            c['why'] = 'مفيش هدف ١:١ من الوقف'
             dropped.append(sym)
         else:
             c['t1'] = round(new1, 4)
