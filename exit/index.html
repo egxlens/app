@@ -42,6 +42,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 .steps{margin-top:12px;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
 .steps .sh{font-size:12px;font-weight:800;color:#FFD400;margin-bottom:4px}
 .steps .tot{border-top:1px dashed rgba(255,255,255,.18);margin-top:4px}
+.again{display:block;width:100%;margin:10px 0 2px;background:rgba(255,255,255,.06);color:#e9e2f5;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}
 .calm{font-size:11.5px;color:#b9a9d4;line-height:1.85;margin:14px 6px 0;text-align:center;font-weight:600}
 .foot{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.42);line-height:1.9}
 .hide{display:none}
@@ -85,6 +86,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
 <script>
 (function(){
   var D=null, LIMIT_KEY='egxexit_v1';
+  var QS=(function(){ try{ return new URLSearchParams(location.search); }catch(e){ return {get:function(){return null;}}; } })();
+  var TEST_MODE=(QS.get('test')==='1');
   function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
   function pct(x){ if(x==null||!isFinite(x)) return '—'; var v=Math.round(x*100)/100; return (v>0?'+':'')+v.toFixed(2)+'٪'; }
   function el(id){ return document.getElementById(id); }
@@ -228,7 +231,21 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var p=plan(s,b);
     if(!p){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
     render(p,q); markUsed(s);
+    if(TEST_MODE){
+      var btn=document.createElement('button');
+      btn.className='again'; btn.id='again'; btn.textContent='جرّب سهم تاني';
+      btn.addEventListener('click',function(){
+        try{ localStorage.removeItem(LIMIT_KEY); }catch(e){}
+        el('out').innerHTML='';
+        el('formCard').classList.remove('hide');
+        el('sym').value=''; el('buy').value=''; el('qty').value='';
+        el('sym').focus();
+      });
+      el('out').appendChild(btn);
+    }
   });
+
+  if(QS.get('reset')==='1'){ try{ localStorage.removeItem(LIMIT_KEY); }catch(e){} }
 
   fetch('data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
     D=j;
