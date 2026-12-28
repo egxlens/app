@@ -300,7 +300,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var p=plan(s,b);
     if(!p){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
     render(p,q);
-    addItem(s,q,b);
+    addItem(s,b,q);
     renderMine();
     paintAgain();
   });
