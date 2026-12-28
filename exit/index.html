@@ -135,6 +135,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var out={sym:sym,r:r};
     if(r.x!=null&&r.t1!=null){
       var R=function(v){ return (v==null)?null:(Math.round(Number(v)*100)/100); };
+      out.stopRaw=Number(r.x); out.t1Raw=Number(r.t1);
       out.stop=R(r.x); out.t1=R(r.t1); out.t2=R(r.t2); out.t3=R(r.t3);
       if(buy>0){
         out.buy=R(buy);
@@ -163,7 +164,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 
 
   function sheetBranches(o, qty, px){
-    var stop=o.stop, t1=o.t1, A=o.buy, S=Math.round(qty);
+    var stop=(o.stopRaw!=null?o.stopRaw:o.stop), t1=(o.t1Raw!=null?o.t1Raw:o.t1), A=o.buy, S=Math.round(qty);
     var qSell=Math.max(1, Math.round(S/2)); if(qSell>S) qSell=S;
     var cash=qSell*px, rest=S-qSell;
     var qAdd=Math.max(1, Math.round(S/2));
@@ -241,6 +242,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
           if(px!=null&&px>o.stop) html+='<div class="row"><span>الخطر المتبقي من سعر النهاردة</span><b class="r">'+((px-o.stop)/px*100).toFixed(2)+'٪</b></div>';
           else if(px!=null) html+='<div class="row"><span>السعر تحت الوقف</span><b class="r">الخطة انتهت</b></div>';
           if(px!=null&&buy>px) html+='<div class="row"><span>فاضل للتعافي لمتوسط شرائك</span><b>'+((buy-px)/px*100).toFixed(2)+'٪</b></div>';
+        } else if(buy<o.stop){
+          html+='<div class="row"><span>الوقف فوق متوسط شرائك</span><b class="g" dir="ltr">'+(hasQty?egp((o.stop-buy)*Math.round(qty)):('+'+((o.stop-buy)/buy*100).toFixed(2)+'٪'))+' لو ضرب الوقف</b></div>';
         } else if(o.risk>0){
           html+='<div class="row"><span>الخطر من متوسط شرائك</span><b class="r" dir="ltr">'+o.risk.toFixed(2)+'٪'+(hasQty?(' · '+egp(-(buy-o.stop)*qty)):'')+'</b></div>';
         } else {
