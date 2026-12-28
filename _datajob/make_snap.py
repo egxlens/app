@@ -589,6 +589,18 @@ try:
             print('history refresh: hist %s is ahead of bars %s -- cards follow hist' % (_hist_date, _bars_date))
     except Exception as _e5:
         print('history refresh: skipped', repr(_e5)[:160])
+    # شاشة برايس أكشن: نفس جلسة السنابشوت تبني pa-sniper.json من نفس bars.json.
+    # متوقفة على EGX_PA_BUILD=1 لحد ما نسخة pa_setups اللي بتطلع cf/conf/score
+    # ونسخة pa-sniper.js اللي بتعرض شيب الحجم ينزلوا مع بعض في نفس النشرة.
+    if os.environ.get('EGX_PA_BUILD') == '1':
+        try:
+            _pa_out = os.path.join(_r0, 'pa-sniper.json')
+            _pa = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pa_setups.py'),
+                                  os.path.join(_r0, 'bars.json'), _pa_out],
+                                 cwd=_r0, capture_output=True, text=True, timeout=180)
+            print('pa_setups: rc=%d %s' % (_pa.returncode, ((_pa.stdout or '') + (_pa.stderr or '')).strip().splitlines()[-1:]))
+        except Exception as _e6:
+            print('pa_setups: skipped', repr(_e6)[:160])
     try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

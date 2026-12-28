@@ -64,7 +64,7 @@ def next_res(bars, entry):
     return min(above) if above else None
 
 
-def card(setup, lvl, entry, stop, target, why, bars):
+def card(setup, lvl, entry, stop, target, why, bars, conf=1):
     rr = None
     if target and entry > stop:
         rr = (target - entry) / (entry - stop)
@@ -79,9 +79,11 @@ def card(setup, lvl, entry, stop, target, why, bars):
         reason = 'العائد/المخاطرة أقل من ١٫٢'
     else:
         reason = 'الدخول مش فوق المستوى'
+    score = (rr if rr is not None else 0.0) + 0.5 * conf + 0.5
     return dict(setup=setup, setup_ar=NAMES[setup], level=round(lvl, 3), entry=round(entry, 3),
                 stop=round(stop, 3), target=round(target, 3) if target else None,
                 rr=round(rr, 2) if rr is not None else None,
+                conf=conf, score=round(score, 3),
                 state='ready' if ready else 'weak', why=why, reason=reason)
 
 
@@ -111,7 +113,7 @@ def screen(seq):
                 # engulfing + close above the level is already the confirmation itself
                 tgt = next_res(seq, close)
                 out.append(card(S2, lvl, close, lvl * STOP_BELOW, tgt,
-                                'شمعة ابتلاعية شرائية قفلت فوق المستوى', seq))
+                                'شمعة ابتلاعية شرائية قفلت فوق المستوى', seq, conf=1))
             else:
                 out.append(dict(setup=S1, setup_ar=NAMES[S1], level=round(lvl, 3), entry=None,
                                 stop=None, target=None, rr=None, state='watch', why=st))
@@ -120,7 +122,7 @@ def screen(seq):
             if conf['c'] > b['c'] and conf['c'] > lvl and conf['c'] > conf['o']:
                 tgt = next_res(seq, conf['c'])
                 out.append(card(S1, lvl, conf['c'], lvl * STOP_BELOW, tgt,
-                                'اختراق قفل فوق المستوى وشمعة التأكيد قفلت فوقه', seq))
+                                'اختراق قفل فوق المستوى وشمعة التأكيد قفلت فوقه', seq, conf=2))
             else:
                 out.append(dict(setup=S1, setup_ar=NAMES[S1], level=round(lvl, 3), entry=None,
                                 stop=None, target=None, rr=None, state='watch',
@@ -144,7 +146,8 @@ def screen(seq):
             stop = min(lvl * STOP_BELOW, last['l'] * 0.995)
             tgt = next_res(seq, close)
             out.append(card(S3, lvl, close, stop, tgt,
-                            'شمعة شرائية قوية ارتدت من المستوى' if strong else 'شمعتين شرا ارتدوا من المستوى', seq))
+                            'شمعة شرائية قوية ارتدت من المستوى' if strong else 'شمعتين شرا ارتدوا من المستوى',
+                            seq, conf=(1 if strong else 2)))
         else:
             out.append(dict(setup=S3, setup_ar=NAMES[S3], level=round(lvl, 3), entry=None,
                             stop=None, target=None, rr=None, state='watch',
@@ -156,7 +159,7 @@ def screen(seq):
     rank = {S1: 0, S2: 1, S3: 2}
     ready = [c for c in out if c['state'] == 'ready']
     if ready:
-        ready.sort(key=lambda c: (-(c['rr'] or 0), rank[c['setup']]))
+        ready.sort(key=lambda c: (-(c.get('score') or 0), -(c['rr'] or 0), rank[c['setup']]))
         return ready[0]
     return out[0]
 
@@ -182,7 +185,8 @@ def write_compact(payload, path):
         o = dict(s=r['sym'], t=r['setup_ar'], st=r['state'], l=r['level'])
         if r['state'] != 'watch':
             o.update(n=r.get('name_ar') or '', e=r['entry'], x=r['stop'], g=r['target'],
-                     rr=r.get('rr'), w=r.get('why') or '', r=r.get('reason') or '')
+                     rr=r.get('rr'), w=r.get('why') or '', r=r.get('reason') or '', sc=r.get('score'),
+                     cf=r.get('conf'))
         else:
             o.update(w=r.get('why') or '')
         return o

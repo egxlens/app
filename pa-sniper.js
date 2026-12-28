@@ -1,54 +1,10 @@
-/* 4.7.307 — قسم «برايس أكشن» جوه شاشة القناص نفسها:
-   فوق: فرص الدخول اللي جاية من مستوى فعلي.
-   القناص القديم زي ما هو (الخطط المثبتة + فرص النهاردة + سطر تحت المراقبة) — مفيش أي لمس ليه.
-   تحت: الإعدادات الكاملة اللي مستنية سعر أحسن، وبعدها اللي مستنية شمعة.
-   إضافة بس: مفيش شاشة ولا دالة موجودة اتعدلت. الأرقام بتيجي جاهزة من pa-sniper.json. */
+/* 4.7.308 — قسم «فرص برايس أكشن» بنفس كومبوننت كروت القناص (نفس الكلاسات: egx-strow / egx-st / n / egx-rr / egx-why / lv)
+   عشان مفيش شكل مميز ولا ستايل مختلف. الترتيب بالقوة: عائد/مخاطرة + نص لكل تأكيد + نص لأنها على مستوى.
+   إضافة بس: مفيش شاشة ولا دالة موجودة اتعدلت، ومفيش CSS جديد للكروت. */
 (function () {
   'use strict';
   if (window.__egxPA) return; window.__egxPA = 1;
   var DATA = null, LOADING = false, FAILED = false, MOUNTED_KEY = '';
-
-  function css() {
-    if (document.getElementById('egxpa-css')) return;
-    var s = document.createElement('style');
-    s.id = 'egxpa-css';
-    s.textContent = ''
-      + 'body #egxPAready,body #egxPAwatch{direction:rtl;font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}'
-      + 'body #egxPAready{margin:0 0 12px}'
-      + 'body #egxPAwatch{margin:10px 0 0}'
-      + 'body #egxPAready .pa-sec,body #egxPAwatch .pa-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px 8px}'
-      + 'body #egxPAready .pa-sec b,body #egxPAwatch .pa-sec b{font-size:14.5px;font-weight:900;color:#e3b95b}'
-      + 'body #egxPAready .pa-sec em,body #egxPAwatch .pa-sec em{font-style:normal;font-size:11px;color:#a99bc4;font-weight:700}'
-      + 'body #egxPAready .pa-card{padding:11px 13px;margin:0 0 9px;border:1px solid rgba(227,185,91,.45);border-radius:17px;'
-      + 'background:linear-gradient(135deg,rgba(227,185,91,.13),rgba(227,185,91,.04))}'
-      + 'body #egxPAready .pa-top{display:flex;align-items:center;justify-content:space-between;gap:8px}'
-      + 'body #egxPAready .pa-sym{font-size:16px;font-weight:900;letter-spacing:.4px}'
-      + 'body #egxPAready .pa-tag{font-size:10px;font-weight:800;color:#ffd60a;background:rgba(255,214,10,.10);'
-      + 'border:1px solid rgba(255,214,10,.35);border-radius:999px;padding:3px 8px;white-space:nowrap}'
-      + 'body #egxPAready .pa-name{font-size:10.5px;color:#a99bc4;margin:2px 0 8px}'
-      + 'body #egxPAready .pa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}'
-      + 'body #egxPAready .pa-grid div{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:5px 7px}'
-      + 'body #egxPAready .pa-grid i{display:block;font-style:normal;font-size:9.5px;color:#a99bc4;margin-bottom:2px}'
-      + 'body #egxPAready .pa-grid b{display:block;font-size:13px;font-weight:800;direction:ltr;unicode-bidi:isolate;text-align:right;font-variant-numeric:tabular-nums}'
-      + 'body #egxPAready .pa-grid .ok b{color:#3ddc84}'
-      + 'body #egxPAready .pa-why{margin-top:6px;font-size:10px;color:#a99bc4;line-height:1.55}'
-      + 'body #egxPAwatch .pa-mini{padding:8px 10px;margin:0 0 6px;border:1px solid rgba(255,255,255,.10);border-radius:12px;background:#150f22}'
-      + 'body #egxPAwatch .pa-mrow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}'
-      + 'body #egxPAwatch .pa-sym{font-size:13.5px;font-weight:900}'
-      + 'body #egxPAwatch .pa-tag{font-size:9.5px;font-weight:800;color:#ffd60a;background:rgba(255,214,10,.10);'
-      + 'border:1px solid rgba(255,214,10,.35);border-radius:999px;padding:2px 7px;white-space:nowrap}'
-      + 'body #egxPAwatch .pa-rr{margin-inline-start:auto;font-size:10px;font-weight:800;color:#ffb020;direction:ltr;font-variant-numeric:tabular-nums}'
-      + 'body #egxPAwatch .pa-nums{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:10px;color:#a99bc4}'
-      + 'body #egxPAwatch .pa-nums b{color:#f2eefb;font-size:11.5px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;margin-inline-start:5px}'
-      + 'body #egxPAwatch .pa-reason{margin-top:4px;font-size:9.5px;color:#ffb020}'
-      + 'body #egxPAwatch .pa-w{display:flex;gap:6px;align-items:baseline;padding:5px 9px;margin:0 0 4px;'
-      + 'border:1px solid rgba(255,255,255,.09);border-radius:9px;background:#120d1e;font-size:10.5px}'
-      + 'body #egxPAwatch .pa-w .pa-sym{font-size:11.5px}'
-      + 'body #egxPAwatch .pa-lvl{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}'
-      + 'body #egxPAwatch .pa-why2{margin-inline-start:auto;color:#a99bc4;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + 'body #egxPAwatch .pa-empty{font-size:11px;color:#a99bc4;padding:6px 2px}';
-    document.head.appendChild(s);
-  }
 
   function px(v) {
     if (v == null || !isFinite(v)) return '—';
@@ -60,41 +16,80 @@
     var m = { '01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': 'أبريل', '05': 'مايو', '06': 'يونيو', '07': 'يوليو', '08': 'أغسطس', '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر' };
     return (+p[2]) + ' ' + (m[p[1]] || p[1]);
   }
+  function L(x) { return '\u2066' + x + '\u2069'; }
 
-  function card(r) {
-    return '<div class="pa-card"><div class="pa-top"><span class="pa-sym">' + r.s + '</span>'
-      + '<span class="pa-tag">' + (r.t || '') + '</span></div>'
-      + '<div class="pa-name">' + (r.n || '') + '</div><div class="pa-grid">'
-      + '<div><i>المستوى</i><b>' + px(r.l) + '</b></div>'
-      + '<div><i>دخول</i><b>' + px(r.e) + '</b></div>'
-      + '<div><i>وقف</i><b>' + px(r.x) + '</b></div>'
-      + '<div><i>هدف</i><b>' + px(r.g) + '</b></div>'
-      + '<div class="ok"><i>عائد/مخاطرة</i><b>' + (r.rr == null ? '—' : (Math.round(r.rr * 100) / 100).toFixed(2)) + '</b></div>'
-      + '</div><div class="pa-why">' + (r.w || '') + '</div></div>';
+  /* حجم الصفقة: السهم السلبي عند التطبيق = حجم صغير ٤–٥٪، غير كده عادي (٢٠٪ بتأكيدين، ١٠٪ بتأكيد واحد) */
+  function sizeTxt(sym, cf) {
+    var neg = false;
+    try { var cs = window.__egxCS && window.__egxCS[sym]; if (cs && cs.st === 'dn') neg = true; } catch (e) {}
+    if (neg) return { t: 'حجم صغير ٤–٥٪', c: 'dn' };
+    return { t: 'حجم عادي ' + ((cf != null && cf >= 2) ? '٢٠٪' : '١٠٪'), c: 'up' };
   }
-  function mini(r) {
-    return '<div class="pa-mini"><div class="pa-mrow"><span class="pa-sym">' + r.s + '</span>'
-      + '<span class="pa-tag">' + (r.t || '') + '</span>'
-      + '<span class="pa-rr">RR ' + (r.rr == null ? '—' : (Math.round(r.rr * 100) / 100).toFixed(2)) + '</span></div>'
-      + '<div class="pa-nums"><span>مستوى<b>' + px(r.l) + '</b></span><span>دخول<b>' + px(r.e) + '</b></span>'
-      + '<span>وقف<b>' + px(r.x) + '</b></span><span>هدف<b>' + px(r.g) + '</b></span></div>'
-      + (r.r ? '<div class="pa-reason">' + r.r + '</div>' : '') + '</div>';
+  function sizeChip(sym, cf) {
+    var z = sizeTxt(sym, cf);
+    return '<span class="egx-cst egx-pz ' + z.c + '" data-sym="' + sym + '" data-cf="' + (cf == null ? 1 : cf) + '">' + z.t + '</span>';
   }
-  function wrow(r) {
-    return '<div class="pa-w"><span class="pa-sym">' + r.s + '</span><span class="pa-tag">' + (r.t || '') + '</span>'
-      + '<span class="pa-lvl">' + px(r.l) + '</span><span class="pa-why2">' + (r.w || '') + '</span></div>';
+  function fixSizes() {
+    try {
+      var els = document.querySelectorAll('.egx-pz');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i], sym = el.getAttribute('data-sym'), cf = +(el.getAttribute('data-cf') || 1);
+        var z = sizeTxt(sym, cf);
+        if (el.textContent !== z.t) { el.textContent = z.t; el.className = 'egx-cst egx-pz ' + z.c; }
+      }
+    } catch (e) {}
+  }
+
+  /* نفس ماركب row() بتاع التطبيق بالحرف */
+  function readyRow(r) {
+    var up = (r.e && r.g != null) ? (r.g - r.e) / r.e * 100 : null;
+    var dn = (r.e && r.x != null) ? (r.e - r.x) / r.e * 100 : null;
+    var rrTxt = (r.rr == null) ? '—' : (Math.round(r.rr * 100) / 100).toFixed(2);
+    return '<div class="egx-strow rd"><div class="t"><b>' + r.s + '</b>'
+      + '<span class="egx-cst up">' + (r.t || '') + '</span>'
+      + '<span class="egx-st ready">جاهز للدخول</span>' + sizeChip(r.s, r.cf) + '</div>'
+      + '<div class="egx-why">' + (r.w || '') + '</div>'
+      + '<div class="n"><span>دخول <b>' + px(r.e) + '</b></span>'
+      + '<span>هدف 1 <b>' + (r.g == null ? '—' : px(r.g)) + '</b></span>'
+      + '<span>وقف <b>' + px(r.x) + '</b></span></div>'
+      + (up == null ? '' : '<div class="egx-rr">ربح متوقع <b>' + L(up.toFixed(1) + '٪') + '</b> · خسارة متوقعة <b>'
+        + L(dn.toFixed(1) + '٪') + '</b> · العائد/المخاطرة <b>' + L(rrTxt) + '</b></div>')
+      + '</div>';
+  }
+  function weakRow(r) {
+    var up = (r.e && r.g != null) ? (r.g - r.e) / r.e * 100 : null;
+    var dn = (r.e && r.x != null) ? (r.e - r.x) / r.e * 100 : null;
+    var rrTxt = (r.rr == null) ? '—' : (Math.round(r.rr * 100) / 100).toFixed(2);
+    return '<div class="egx-strow"><div class="t"><b>' + r.s + '</b>'
+      + '<span class="egx-cst">' + (r.t || '') + '</span>'
+      + '<span class="egx-st wait">مستني سعر أحسن</span>' + sizeChip(r.s, r.cf) + '</div>'
+      + '<div class="egx-why">' + (r.r || '') + '</div>'
+      + '<div class="n"><span>دخول <b>' + px(r.e) + '</b></span>'
+      + '<span>هدف 1 <b>' + (r.g == null ? '—' : px(r.g)) + '</b></span>'
+      + '<span>وقف <b>' + px(r.x) + '</b></span></div>'
+      + (up == null ? '' : '<div class="egx-rr">ربح متوقع <b>' + L(up.toFixed(1) + '٪') + '</b> · خسارة متوقعة <b>'
+        + L(dn.toFixed(1) + '٪') + '</b> · العائد/المخاطرة <b>' + L(rrTxt) + '</b></div>')
+      + '</div>';
+  }
+  function watchRow(r) {
+    return '<div class="egx-strow"><div class="t"><b>' + r.s + '</b>'
+      + '<span class="egx-st none">مستني شمعة</span></div>'
+      + '<div class="lv">المستوى ' + px(r.l) + '</div>'
+      + '<div class="egx-why">' + (r.t || '') + ' · ' + (r.w || '') + '</div></div>';
   }
 
   function build(d) {
-    var ready = '<div class="pa-sec"><b>فرص برايس أكشن</b><em>' + ((d.ready || []).length) + ' فرصة · جلسة ' + arDate(d.session) + '</em></div>';
-    ready += (d.ready && d.ready.length) ? d.ready.map(card).join('')
-      : '<div class="pa-empty">مفيش فرصة مكتملة على آخر جلسة</div>';
-
-    var watch = '<div class="pa-sec"><b>تحت المراقبة — الإعداد كامل ومستني سعر أحسن</b><em>' + ((d.weak || []).length) + ' سهم</em></div>';
-    watch += (d.weak && d.weak.length) ? d.weak.map(mini).join('') : '<div class="pa-empty">مفيش</div>';
-    watch += '<div class="pa-sec"><b>تحت المراقبة — مستني شمعة</b><em>' + ((d.watch || []).length) + ' سهم</em></div>';
-    watch += (d.watch && d.watch.length) ? d.watch.map(wrow).join('') : '<div class="pa-empty">مفيش</div>';
-    return { ready: ready, watch: watch };
+    var ready = (d.ready || []).slice().sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); });
+    var weak = (d.weak || []).slice().sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); });
+    var watch = (d.watch || []).slice().sort(function (a, b) { return (b.l || 0) - (a.l || 0); });
+    var h = '<div class="egx-stsec"><b>فرص برايس أكشن</b><em>' + ready.length + ' فرصة · جلسة ' + arDate(d.session) + '</em></div>';
+    h += '<div class="egx-why">الترتيب بالأقوى: عائد/مخاطرة + نص لكل تأكيد + نص لأن الإشارة على مستوى</div>';
+    h += ready.length ? ready.map(readyRow).join('') : '<div class="egx-why">مفيش فرصة مكتملة على آخر جلسة</div>';
+    var w = '<div class="egx-stsec"><b>تحت المراقبة — الإعداد كامل ومستني سعر أحسن</b><em>' + weak.length + ' سهم</em></div>';
+    w += weak.length ? weak.map(weakRow).join('') : '<div class="egx-why">مفيش</div>';
+    w += '<div class="egx-stsec"><b>تحت المراقبة — مستني شمعة</b><em>' + watch.length + ' سهم</em></div>';
+    w += watch.length ? watch.map(watchRow).join('') : '<div class="egx-why">مفيش</div>';
+    return { ready: h, watch: w };
   }
 
   function load(cb) {
@@ -110,7 +105,6 @@
   }
 
   function mount() {
-    css();
     var box = document.getElementById('egx-states');
     if (!box || !box.parentNode) return;
     var pane = box.parentNode;
@@ -118,7 +112,7 @@
     var app = bar ? bar.parentNode : null;
     var key = box.getAttribute('data-k') || '';
     var top0 = document.getElementById('egxPAready');
-    var placed = bar && app ? (top0 && top0.parentNode === app && top0.previousElementSibling === bar)
+    var placed = (bar && app) ? (top0 && top0.parentNode === app && top0.previousElementSibling === bar)
       : (top0 && pane.firstChild === top0);
     if (top0 && document.getElementById('egxPAwatch') && MOUNTED_KEY === key && placed
       && box.nextSibling && box.nextSibling.id === 'egxPAwatch') return;
@@ -127,6 +121,7 @@
       var top = document.getElementById('egxPAready');
       if (!top) { top = document.createElement('div'); top.id = 'egxPAready'; }
       top.innerHTML = html.ready;
+      fixSizes();
       if (bar && app) {
         if (top.parentNode !== app || top.previousElementSibling !== bar) app.insertBefore(top, bar.nextSibling);
       } else if (pane.firstChild !== top) pane.insertBefore(top, pane.firstChild);
@@ -134,12 +129,14 @@
       var bot = document.getElementById('egxPAwatch');
       if (!bot) { bot = document.createElement('div'); bot.id = 'egxPAwatch'; }
       bot.innerHTML = html.watch;
-      if (box.nextSibling !== bot) box.parentNode.insertBefore(bot, box.nextSibling);
+      fixSizes();
+      if (box.nextSibling !== bot) pane.insertBefore(bot, box.nextSibling);
       MOUNTED_KEY = box.getAttribute('data-k') || '';
     });
   }
 
   setInterval(mount, 900);
+  setInterval(fixSizes, 1500);
   document.addEventListener('DOMContentLoaded', mount);
   window.addEventListener('popstate', function () { MOUNTED_KEY = ''; setTimeout(mount, 300); });
 })();

@@ -1309,9 +1309,14 @@ var PL=null;
       if(isClosed()){ var _cd=lastSession().split('-'); label=Number(_cd[2])+' '+MONTHS[Number(_cd[1])-1]; }
       if(!isClosed() && at.length>=10){ var pp=at.slice(0,10).split('-'); label=Number(pp[2])+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][Number(pp[1])-1]; }
       var _cl=isClosed();
-      var txt = _cl ? ('السوق مقفول — إغلاق '+label) : ('الأسعار واقفة — آخر تحديث '+label);
+      // بلا لايف خالص: البانر يسمّي آخر إغلاق من السنابشوت، مش «الأسعار واقفة» من غير تاريخ
+      var _noLive=(!at);
+      if(_noLive){
+        try{ var _ns=String(lastSession()||'').split('-'); if(_ns.length===3){ label=Number(_ns[2])+' '+MONTHS[Number(_ns[1])-1]; } }catch(e){}
+      }
+      var txt = _noLive ? ('آخر إغلاق '+label) : (_cl ? ('السوق مقفول — إغلاق '+label) : ('الأسعار واقفة — آخر تحديث '+label));
       if(!el){ el=document.createElement('div'); el.id='egx-stale'; el.className='egx-stale'; document.body.appendChild(el); }
-      var _cls = _cl ? 'egx-stale egx-closed' : 'egx-stale';
+      var _cls = (_cl||_noLive) ? 'egx-stale egx-closed' : 'egx-stale';
       if(el.className!==_cls) el.className=_cls;
       if(el.textContent!==txt) el.textContent=txt;
       if(!el){ el=document.createElement('div'); el.id='egx-stale'; el.className='egx-stale'; document.body.appendChild(el); }
@@ -1333,7 +1338,15 @@ var PL=null;
       var _now=Date.now();
       if(window.__maP && _now-(window.__maT||0)<30000){ apply(window.__maP); return; }
       fetch('/app/live.json?x='+Math.floor(_now/30000),{cache:'default'}).then(function(r){return r.json();}).then(function(j){
-        var pr=(j&&j.prices)||{}; window.__maP=pr; window.__maT=Date.now(); apply(pr); }).catch(function(){});
+        var pr=(j&&j.prices)||{}; window.__maP=pr; window.__maT=Date.now(); apply(pr); }).catch(function(){
+        // بلا لايف: حالة الصف تتحسب من إغلاق السنابشوت، مش تسكت وتسيب الصف على حالته القديمة
+        try{
+          var _sp={}, _SP=(window.__EGX_SNAPD&&window.__EGX_SNAPD.EGX_SNAPSHOT_PRICES)||{};
+          for(var _k in _SP){ var _c=_SP[_k]&&_SP[_k].closePrice; if(typeof _c==='number'&&_c>0) _sp[_k+'.CA']={p:_c}; }
+          if(!window.__maP||!Object.keys(window.__maP).length){ window.__maP=_sp; window.__maT=Date.now(); }
+          apply(_sp);
+        }catch(e){}
+      });
       function apply(pr){
         rows.forEach(function(row){
           var sym=(row.querySelector('.t>b')||{}).textContent; if(!sym) return;
