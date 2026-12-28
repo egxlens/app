@@ -845,6 +845,38 @@ def check_card_numbers(root, p):
         p.tick()
 
 
+
+def check_plan_sources(root, p):
+    """حارس المصدر الواحد: أي شاشة بتعرض دخول أو وقف أو هدف لازم تقرا CARDS.
+    بيفشل النشر لو رجع محرك تاني بيحسب لوحده (زي «الإغلاق ناقص تِك» أو «الدعم × 0.995»)،
+    أو لو كارت القناص اتشال منه ربطه بـCARDS."""
+    before = len(p.items)
+    try:
+        js = open(os.path.join(root, 'app.js'), encoding='utf-8').read()
+    except OSError:
+        p.add('plan-src', 'app.js', 'مش لاقي app.js')
+        return
+    if '__EGX_SNAPD.CARDS[r]' not in js:
+        p.add('plan-src', 'سيناريو الشارت', 'سيناريو الشارت مش بيقرا CARDS — يعني فيه محرك تاني بيرجع')
+    if 'to.v*.995' in js:
+        p.add('plan-src', 'app.js', 'حساب الوقف القديم (دعم × 0.995) رجع في app.js')
+    if 'q>2?.01:.001' in js:
+        p.add('plan-src', 'app.js', 'حساب الدخول القديم (الإغلاق ناقص تِك) رجع في app.js')
+    try:
+        idx = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+    except OSError:
+        idx = ''
+    if 'cards-sync.js' not in idx:
+        p.add('plan-src', 'index.html', 'كارت القناص مش محمّل cards-sync.js')
+    cs = os.path.join(root, 'cards-sync.js')
+    if not os.path.exists(cs):
+        p.add('plan-src', 'cards-sync.js', 'ملف ربط كارت القناص مش موجود')
+    elif 'CARDS[sym]' not in open(cs, encoding='utf-8').read():
+        p.add('plan-src', 'cards-sync.js', 'كارت القناص مش بيقرا CARDS')
+    if len(p.items) == before:
+        p.tick()
+
+
 def run(root, opts):
     if getattr(opts, 'only', 'all') == 'drop':
         # the 11:00 liquidity job: this card only
@@ -874,6 +906,7 @@ def run(root, opts):
         check_plans(arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
         check_card_numbers(root, p)
+        check_plan_sources(root, p)
         check_drop(arts['drop'], feed, p, feed_write)
         check_livlog(arts['livlog'], feed, session, p)
     return p, session
