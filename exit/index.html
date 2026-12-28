@@ -39,6 +39,9 @@ input[dir=ltr]{direction:ltr;text-align:right}
 .cta{margin-top:14px;background:linear-gradient(180deg,rgba(123,59,255,.18),rgba(123,59,255,.06));border:1px solid rgba(123,59,255,.45);border-radius:16px;padding:13px;text-align:center}
 .cta b{display:block;font-size:13.5px;margin-bottom:8px}
 .cta a{display:inline-block;background:linear-gradient(135deg,#FFD400,#f0b400);color:#241a00;text-decoration:none;font-weight:800;font-size:13.5px;padding:10px 18px;border-radius:12px}
+.steps{margin-top:12px;border-top:1px solid rgba(255,255,255,.10);padding-top:10px}
+.steps .sh{font-size:12px;font-weight:800;color:#FFD400;margin-bottom:4px}
+.steps .tot{border-top:1px dashed rgba(255,255,255,.18);margin-top:4px}
 .calm{font-size:11.5px;color:#b9a9d4;line-height:1.85;margin:14px 6px 0;text-align:center;font-weight:600}
 .foot{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.42);line-height:1.9}
 .hide{display:none}
@@ -57,8 +60,11 @@ input[dir=ltr]{direction:ltr;text-align:right}
     <div class="lbl">كود السهم</div>
     <input id="sym" list="syms" placeholder="مثال: ISMQ" dir="ltr" autocomplete="off" autocapitalize="characters">
     <datalist id="syms"></datalist>
-    <div class="lbl">سعر الشراء (جنيه)</div>
+    <div class="lbl">متوسط الشراء (جنيه) — اختياري</div>
     <input id="buy" type="number" inputmode="decimal" step="any" placeholder="مثال: 6.40" dir="ltr">
+    <div class="lbl">عدد الأسهم — اختياري</div>
+    <input id="qty" type="number" inputmode="numeric" step="1" placeholder="مثال: 200" dir="ltr">
+    <div class="note">سايبهم فاضيين يعني نص الكمية.</div>
     <button class="btn" id="go">اعرض خطة الخروج</button>
   </div>
 
@@ -91,14 +97,16 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var r=D.d[sym]; if(!r) return null;
     var c=r.c;
     var out={sym:sym,r:r};
-    if(r.x!=null&&r.t1!=null&&buy>0){
+    if(r.x!=null&&r.t1!=null){
       var R=function(v){ return (v==null)?null:(Math.round(Number(v)*100)/100); };
       out.stop=R(r.x); out.t1=R(r.t1); out.t2=R(r.t2); out.t3=R(r.t3);
-      out.buy=R(buy);
-      out.risk=(out.buy-out.stop)/out.buy*100;
-      out.gain1=(out.t1-out.buy)/out.buy*100;
-      out.gain2=(out.t2!=null)?((out.t2-out.buy)/out.buy*100):null;
-      out.gain3=(out.t3!=null)?((out.t3-out.buy)/out.buy*100):null;
+      if(buy>0){
+        out.buy=R(buy);
+        out.risk=(out.buy-out.stop)/out.buy*100;
+        out.gain1=(out.t1-out.buy)/out.buy*100;
+        out.gain2=(out.t2!=null)?((out.t2-out.buy)/out.buy*100):null;
+        out.gain3=(out.t3!=null)?((out.t3-out.buy)/out.buy*100):null;
+      }
     }
     return out;
   }
@@ -113,65 +121,93 @@ input[dir=ltr]{direction:ltr;text-align:right}
     return 'السعر جوه منطقة الدخول ('+fmt(e)+').';
   }
 
-  function render(o){
+  function egp(x){ var v=Math.round(x); return (v<0?'−':'+')+Math.abs(v).toLocaleString('en-US')+' جنيه'; }
+
+  function render(o, qty){
     var r=o.r, html='', buy=o.buy, px=(r.c!=null?Number(r.c):null);
     var chg=(r.c!=null&&r.p)?((r.c-r.p)/r.p*100):null;
-    var loser=(px!=null&&buy>px);
+    var hasBuy=(buy!=null&&buy>0), hasQty=(qty!=null&&qty>0);
+    var loser=(hasBuy&&px!=null&&buy>px);
     html+='<div class="card" style="margin-top:12px"><div class="head"><div><div class="sym">'+o.sym+'</div><div class="nm">'+(r.n||'')+'</div></div>'
       +'<div style="text-align:left"><div class="px">'+fmt(r.c)+'</div><div class="chg '+(chg==null?'':(chg>=0?'g':'r'))+'">'+(chg==null?'':pct(chg))+'</div></div></div>';
 
     if(loser){
       var lp=(buy-px)/buy*100;
-      html+='<div class="lossline">انت خاسر <b>'+lp.toFixed(2)+'٪</b> من سعر شرائك ('+fmt(buy)+' ← '+fmt(px)+')</div>';
+      var ltxt='انت خاسر <b>'+lp.toFixed(2)+'٪</b> من متوسط شرائك ('+fmt(buy)+' ← '+fmt(px)+')';
+      if(hasQty) ltxt+=' — يعني <b>'+egp(-(buy-px)*qty)+'</b>';
+      html+='<div class="lossline">'+ltxt+'</div>';
     }
 
     if(o.stop!=null){
       var t2=o.t2, t3=o.t3, dupNote='';
       if(t2!=null&&t3!=null&&Math.abs(t3-t2)/t2*100<0.5){ t3=null; dupNote='الهدف التاني والتالت نفس المستوى.'; }
+      if(hasBuy) html+='<div class="row"><span>متوسط الشراء</span><b dir="ltr">'+fmt(buy)+'</b></div>';
+      if(hasQty) html+='<div class="row"><span>عدد الأسهم</span><b dir="ltr">'+Math.round(qty).toLocaleString('en-US')+'</b></div>';
+      html+='<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>';
+
       var tg=[['الهدف الأول',o.t1],['الهدف التاني',t2],['الهدف التالت',t3]];
-      html+='<div class="row"><span>سعر الشراء</span><b dir="ltr">'+fmt(buy)+'</b></div>'
-        +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>';
       for(var i=0;i<tg.length;i++){
         var lab=tg[i][0], t=tg[i][1];
         if(t==null) continue;
-        if(!loser){
+        if(!hasBuy){
+          var dz=(px!=null&&px>0)?((t-px)/px*100):null;
+          html+='<div class="row"><span>'+lab+'</span><b class="g" dir="ltr">'+fmt(t)+(dz!=null?(' · '+(dz>=0?'+':'')+dz.toFixed(2)+'٪ من سعر النهاردة'):'')+'</b></div>';
+        } else if(!loser){
           var g=(t-buy)/buy*100;
-          html+='<div class="row"><span>المكسب المتوقع لل'+lab.replace(/^ال/,'')+'</span><b class="g" dir="ltr">'+pct(g)+'</b></div>';
+          html+='<div class="row"><span>المكسب المتوقع لل'+lab.replace(/^ال/,'')+'</span><b class="g" dir="ltr">'+pct(g)+(hasQty?(' · '+egp((t-buy)*qty)):'')+'</b></div>';
         } else {
           var d=(t-buy)/buy*100;
-          var txt=(d>=0)?('أعلى من سعر شرائك بـ'+d.toFixed(2)+'٪'):('أقل من سعر شرائك بـ'+Math.abs(d).toFixed(2)+'٪');
+          var txt=(d>=0)?('أعلى من متوسط شرائك بـ'+d.toFixed(2)+'٪'):('أقل من متوسط شرائك بـ'+Math.abs(d).toFixed(2)+'٪');
           html+='<div class="row"><span>'+lab+'</span><b dir="ltr" class="'+(d>=0?'g':'r')+'">'+fmt(t)+' · '+txt+'</b></div>';
         }
       }
-      if(loser){
-        if(px!=null&&o.stop!=null&&px>o.stop){
-          html+='<div class="row"><span>الخطر المتبقي من سعر النهاردة</span><b class="r">'+((px-o.stop)/px*100).toFixed(2)+'٪</b></div>';
-        } else if(px!=null&&o.stop!=null){
-          html+='<div class="row"><span>السعر تحت الوقف</span><b class="r">الخطة انتهت</b></div>';
+
+      if(hasBuy){
+        if(loser){
+          if(px!=null&&px>o.stop) html+='<div class="row"><span>الخطر المتبقي من سعر النهاردة</span><b class="r">'+((px-o.stop)/px*100).toFixed(2)+'٪</b></div>';
+          else if(px!=null) html+='<div class="row"><span>السعر تحت الوقف</span><b class="r">الخطة انتهت</b></div>';
+          if(px!=null&&buy>px) html+='<div class="row"><span>فاضل للتعافي لمتوسط شرائك</span><b>'+((buy-px)/px*100).toFixed(2)+'٪</b></div>';
+        } else if(o.risk>0){
+          html+='<div class="row"><span>الخطر من متوسط شرائك</span><b class="r">'+o.risk.toFixed(2)+'٪'+(hasQty?(' · '+egp(-(buy-o.stop)*qty)):'')+'</b></div>';
+        } else {
+          html+='<div class="warn">متوسط شرائك عند الوقف — مفيش مساحة للخطر.</div>';
         }
-        if(px!=null&&buy>px){
-          html+='<div class="row"><span>فاضل للتعافي لسعر شرائك</span><b>'+((buy-px)/px*100).toFixed(2)+'٪</b></div>';
-        }
-      } else {
-        if(o.risk>0) html+='<div class="row"><span>الخطر من سعر شرائك</span><b class="r">'+o.risk.toFixed(2)+'٪</b></div>';
-        else html+='<div class="warn">سعرك عند الوقف — مفيش مساحة للخطر.</div>';
       }
+
+      /* خطوات الخروج بكميات حقيقية */
+      if(hasQty){
+        var q=Math.round(qty), q1, q2, q3;
+        if(q===1){ q1=1; q2=0; q3=0; }
+        else { q1=Math.floor(q/2); var restQ=q-q1; q2=Math.floor(restQ/2); q3=restQ-q2; }
+        var total=0, rows='', n=0;
+        function srow(label, lvl, qn){
+          var val='';
+          if(hasBuy){ var p=(lvl-buy)*qn; total+=p; val='<b class="'+(p>=0?'g':'r')+'" dir="ltr">'+egp(p)+'</b>'; }
+          return '<div class="row"><span>'+label+'</span>'+val+'</div>';
+        }
+        html+='<div class="steps"><div class="sh">خطوات الخروج</div>';
+        if(q1>0) rows+=srow('بيع '+q1.toLocaleString('en-US')+' سهم عند '+fmt(o.t1), o.t1, q1);
+        if(q2>0&&t2!=null) rows+=srow('بيع '+q2.toLocaleString('en-US')+' سهم عند '+fmt(t2), t2, q2);
+        if(q3>0) rows+=srow('الباقي '+q3.toLocaleString('en-US')+' سهم وقفه '+fmt(o.stop), o.stop, q3);
+        html+=rows;
+        if(hasBuy) html+='<div class="row tot"><span>الإجمالي لو الخطة اتنفذت</span><b class="'+(total>=0?'g':'r')+'" dir="ltr">'+egp(total)+'</b></div>';
+        html+='</div>';
+      }
+
       if(dupNote) html+='<div class="note">'+dupNote+'</div>';
       if(loser&&px!=null&&px<o.t1){
         html+='<div class="line">السهم تحت كل أهدافه — دي خطة خروج بأقل خسارة، مش فرصة تعويض. لو رجع للمقاومة '+fmt(o.t1)+' بيع ثلث'
           +(t2!=null?('، و'+fmt(t2)+' بيع ثلث تاني'):'')+'. لو كسر '+fmt(o.stop)+' اخرج بالباقي.</div>';
-      } else if(loser){
-        html+='<div class="line">بيع ثلث الكمية عند '+fmt(o.t1)+(t2!=null?('، وثلث عند '+fmt(t2)):'')+(t3!=null?('، والباقي عند '+fmt(t3)):'')+' — ووقفك '+fmt(o.stop)+'.</div>';
-      } else {
+      } else if(!hasQty){
         html+='<div class="line">بيع ثلث الكمية عند الهدف الأول '+fmt(o.t1)+(t2!=null?('، وثلث عند '+fmt(t2)):'')+(t3!=null?('، والباقي عند '+fmt(t3)):'')+' — ووقفك '+fmt(o.stop)+'.</div>';
       }
-      if(!loser&&o.risk>0&&o.risk<=3) html+='<div class="note">الخطر '+o.risk.toFixed(2)+'٪ من سعر شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
-      if(!loser&&o.risk>6) html+='<div class="warn">الخطر عالي: الفرق بين سعر شرائك والوقف '+o.risk.toFixed(2)+'٪. راجع حجم الكمية قبل أي قرار.</div>';
+      if(!loser&&hasBuy&&o.risk>0&&o.risk<=3&&!hasQty) html+='<div class="note">الخطر '+o.risk.toFixed(2)+'٪ من متوسط شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
+      if(!loser&&hasBuy&&o.risk>6) html+='<div class="warn">الخطر عالي: الفرق بين متوسط شرائك والوقف '+o.risk.toFixed(2)+'٪. راجع حجم الكمية قبل أي قرار.</div>';
     } else {
       html+='<div class="row"><span>إغلاق الجلسة</span><b dir="ltr">'+fmt(r.c)+'</b></div>';
       html+='<div class="warn">مفيش خطة خروج جاهزة للسهم ده في جلسة اليوم — مفيش وقف وهدف معتمدين.</div>';
     }
-    var sl=stateLine(r,r.c); if(sl&&!loser) html+='<div class="note">'+sl+'</div>';
+    var sl=stateLine(r,r.c); if(sl&&!loser&&hasBuy) html+='<div class="note">'+sl+'</div>';
     html+='</div>';
     el('out').innerHTML=html;
   }
@@ -186,9 +222,12 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var s=(el('sym').value||'').trim().toUpperCase();
     var b=parseFloat((el('buy').value||'').replace(/,/g,''));
     if(!s||!D||!D.d[s]){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
-    if(!(b>0)){ el('out').innerHTML='<div class="warn">اكتب سعر الشراء بالأرقام.</div>'; return; }
-    var p=plan(s,b); if(!p.buy) p.buy=Math.round(b*100)/100;
-    render(p); markUsed(s);
+    if(!(b>0)) b=null;
+    var q=parseFloat((el('qty').value||'').replace(/,/g,''));
+    if(!(q>0)) q=null;
+    var p=plan(s,b);
+    if(!p){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
+    render(p,q); markUsed(s);
   });
 
   fetch('data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
