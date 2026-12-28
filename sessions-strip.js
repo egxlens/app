@@ -29,6 +29,7 @@
     var s = document.createElement('style');
     s.id = 'egxss-css';
     s.textContent = ''
+      + 'body #egxNear{margin:8px 2px 0;font-size:11px;color:#a99bc4}'
       + 'body #egxSess{margin:12px 0 4px;border:1px solid rgba(255,255,255,.10);border-radius:16px;background:#150f22;overflow:hidden;direction:rtl}'
       + 'body #egxSess .ss-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}'
       + 'body #egxSess .ss-h b{font-size:13.5px;font-weight:800;color:#ffd84a}'
@@ -72,6 +73,29 @@
     box.innerHTML = h;
     return box;
   }
+
+  /* سطر «مقاومة قريبة» تحت مستويات الخطة: رقم ومسمّى بس، من CARDS[sym].near */
+  function nearLine(sym, plan) {
+    var old = document.getElementById('egxNear');
+    if (old) old.remove();
+    var snap = window.__EGX_SNAPD || null;
+    var c = snap && snap.CARDS ? snap.CARDS[sym] : null;
+    if (!c) {
+      // التطبيق ممكن يكون لسه ما حمّلش اللقطة: بنجيبها مرة وندخل تاني
+      if (!window.__egxSnapFetch) {
+        window.__egxSnapFetch = fetch('snap.json?x=' + Date.now()).then(function (r) { return r.json(); })
+          .then(function (d) { window.__EGX_SNAPD = window.__EGX_SNAPD || d; setTimeout(function () { LASTKEY = ''; mount(); }, 50); })
+          .catch(function () {});
+      }
+      return;
+    }
+    if (!c.near) return;
+    var el = document.createElement('div');
+    el.id = 'egxNear';
+    el.textContent = 'مقاومة قريبة: ' + px(c.near);
+    plan.parentElement.insertBefore(el, plan.nextSibling);
+  }
+
   function mount() {
     var sym = curSym();
     if (!sym) { var old = document.getElementById('egxSess'); if (old) old.remove(); LASTKEY = ''; return; }
@@ -91,6 +115,7 @@
       var old = document.getElementById('egxSess');
       if (old) old.remove();
       css();
+      nearLine(sym, plan);
       var el = build(sym, recs);
       plan.parentElement.insertBefore(el, plan.nextSibling);
       LASTKEY = sym;
