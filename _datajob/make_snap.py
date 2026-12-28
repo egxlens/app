@@ -682,7 +682,16 @@ if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusi
 # sees the corrected snapshot, and rewrites snap.json/pa-sniper.json in place.
 try:
     import candle_guard as _cg
-    _cbad, _cmarked, _cdrop, _cpadrop = _cg.apply_fix(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import shutil as _cgsh, tempfile as _cgtf
+    # الحارس لازم يشتغل على اللقطة الجديدة نفسها (sys.argv[1]) مش على نسخة الريبو القديمة،
+    # وإلا الفحص يشوف كروت جديدة من غير تعليم ويرفض النشر.
+    _cgdir = _cgtf.mkdtemp(prefix='egx-cg-')
+    _cgsh.copy(sys.argv[1], os.path.join(_cgdir, 'snap.json'))
+    _cgbars = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bars.json')
+    if os.path.exists(_cgbars):
+        _cgsh.copy(_cgbars, os.path.join(_cgdir, 'bars.json'))
+    _cbad, _cmarked, _cdrop, _cpadrop = _cg.apply_fix(_cgdir)
+    _cgsh.copy(os.path.join(_cgdir, 'snap.json'), sys.argv[1])
     print('candle guard: %d bad candles, %d cards marked, %d states dropped, %d sniper rows dropped'
           % (len(_cbad), _cmarked, len(_cdrop), _cpadrop))
 except BaseException as _cge:
@@ -705,7 +714,7 @@ else:
     # Card guard (Ahmed, 27 Dec 16:23): check_cards.py reads the app itself — index.html's plan
     # source and plan-override.js — so the stage must carry them, otherwise the guard cannot run
     # and the check degrades into a "guard missing" refusal instead of a real one.
-    for _f in ('index.html', 'plan-override.js'):
+    for _f in ('index.html', 'plan-override.js', 'app.js', 'cards-sync.js', 'version.json'):
         _src = os.path.join(_gd, '..', _f)
         if os.path.exists(_src):
             _sh.copy(_src, os.path.join(_stage, _f))
