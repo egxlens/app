@@ -90,9 +90,14 @@
   .chip.on { background: linear-gradient(180deg,#9A5CFF,#6C2BD9); border-color: rgba(255,255,255,0.35); color: #fff; }
   .chip.locked { opacity: 0.35; }
   .foot { margin-top: 12px; font-size: 10.5px; color: rgba(255,255,255,0.4); text-align: center; }
+  .modebar { display: flex; gap: 6px; margin: 0 0 10px; }
+  .mbtn { flex: 1; min-height: 38px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75); font-size: 13px; font-weight: 800; }
+  .mbtn.on { background: linear-gradient(180deg,#9A5CFF,#6C2BD9); color: #fff; border-color: rgba(255,255,255,0.35); }
+  #buyerApp canvas#bChart { display: block; width: 100%; height: 300px; border-radius: 12px; touch-action: none; }
 </style>
 </head>
 <body>
+<div id="makerApp">
 
 <div class="top">
   <h1>الميكر</h1>
@@ -892,6 +897,411 @@
     requestAnimationFrame(demoFrame);
   }
 })();
+</script>
+</div>
+<div class="modebar">
+  <button class="mbtn on" id="modeMaker">الميكر</button>
+  <button class="mbtn" id="modeBuyer">المشتري</button>
+</div>
+
+<div id="buyerApp" class="hidden">
+  <div class="top">
+    <h1>المشتري</h1>
+    <p class="slogan">دلوقتي انت اللي بيتصاد.</p>
+    <p>انت المشتري. الميكر هو اللي بيحرك السعر. اشترى في الوقت الصح، وحطّ ستوبك بعيد عن زحمة الستوبات، واقفل قبل ما ياخدك.</p>
+  </div>
+
+  <div class="game">
+    <div class="head-row">
+      <span class="lv-no" id="bLvNo">مستوى 1</span>
+      <span class="lv-name" id="bLvName">ستوبك مكشوف</span>
+      <button class="mute" id="bMute">♪</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>سعر الدخول</span><b id="bEntry">—</b></div>
+      <div class="stat main"><span>مكسبك <i>ج.م</i></span><b id="bPnl">+0</b></div>
+      <div class="stat"><span>الهدف</span><b id="bTarget">10,000</b></div>
+    </div>
+    <div class="delta" id="bDelta">آخر حركة: <b>0</b> ج.م</div>
+
+    <div class="wrap">
+      <canvas id="bChart"></canvas>
+      <div class="overlay" id="bOverlay">
+        <p id="bBrief"></p>
+        <button class="btn main" id="bStart">ابدأ</button>
+      </div>
+    </div>
+
+    <div class="coach" id="bCoach"></div>
+    <div class="feed" id="bFeed"></div>
+    <div class="btnrow" id="bRow">
+      <button class="btn main" id="bBuy">اشتري</button>
+      <button class="btn gold" id="bClose">اقفل</button>
+    </div>
+
+    <div class="resultbox hidden" id="bResult">
+      <div class="rline" id="bRLine"></div>
+      <div class="rbig" id="bRBig"></div>
+      <div class="rsub" id="bRSub"></div>
+      <p class="rreason" id="bRReason"></p>
+      <div class="debrief">
+        <div class="row"><span>إيه اللي الميكر عمله</span><p id="bL1"></p></div>
+        <div class="row"><span>ليه عمل كده</span><p id="bL2"></p></div>
+        <div class="row rule"><span>اللي تعمله المرة الجاية</span><p id="bL3"></p></div>
+      </div>
+      <div class="ractions">
+        <button class="btn" id="bRetry">جرّب تاني</button>
+        <button class="btn main hidden" id="bNext">المستوى اللي بعده</button>
+      </div>
+    </div>
+
+    <div class="levels" id="bLevels"></div>
+  </div>
+  <div class="foot">اللعبة دي للتعليم — مش نصيحة استثمارية.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var PER_CENT = 400;
+
+  function mk(id, name, brief, start, vmin, vmax, path, notes, target, lesson) {
+    return { id: id, name: name, brief: brief, start: start, viewMin: vmin, viewMax: vmax,
+      path: path, notes: notes, target: target, lesson: lesson };
+  }
+
+  var LV = [
+    mk(1, "ستوبك مكشوف",
+      "السعر عند 10.00 وفيه ستوبات كتير تحت 9.80. اشترى، وشوف الميكر هيعمل فيك إيه.",
+      1000, 960, 1032,
+      [[0,1000],[2,1000],[5,994],[8,988],[11,982],[14,975],[16,970],[19,982],[23,996],[27,1002]],
+      [[5,"الميكر نزّل السعر — بيجرّ الستوبات اللي تحت"],[14,"الميكر ضرب زحمة الستوبات تحت 9.80"],[19,"الميكر رفع تاني بعد ما خد اللي عايزه"]],
+      10000,
+      { what: "نزّل السعر لتحت الدعم عشان يضرب ستوبات اللي اشتروا زييك.",
+        why: "هو عارف إن الستوبات متكدسة تحت 9.80 — ده أسهل مكان يجيب منه فلوس.",
+        avoid: "متشتريش وستوبك في نفس زحمة الستوبات. استنى دخول قريب من القاع، أو حط الستوب بعيد عن الزحمة." }),
+
+    mk(2, "اختراق كاذب",
+      "السعر بيقرب من 10.40 والميكر بيدفع لفوق. متجريش وراه.",
+      1000, 980, 1052,
+      [[0,1000],[4,1012],[8,1026],[11,1038],[14,1044],[16,1042],[20,1028],[24,1010],[28,998]],
+      [[11,"الميكر كسر المقاومة — القطيع جاي يجري وراه"],[16,"الميكر وقف يشترى… الاختراق ضعيف"],[22,"الميكر نزّل بيهم — اللي اشترى فوق خسر"]],
+      10000,
+      { what: "رفع السعر فوق المقاومة بشوية عشان يجرّ الناس تشتري في القمة.",
+        why: "مش عايز يبيع غالي وبس — عايز حد يشتري منه وهو طالع.",
+        avoid: "متشتريش أول ما تشوف كسر. استنى السعر يثبت فوق المقاومة ويبعد عنها، وإلا ده فخ." }),
+
+    mk(3, "كسر كاذب تحت",
+      "الميكر بينزل بالسعر تحت الدعم. اللي بيبيع من الخوف هو اللي بيدفع التمن.",
+      1000, 955, 1022,
+      [[0,1000],[4,992],[8,982],[12,972],[15,966],[17,968],[21,982],[25,996],[29,1004]],
+      [[8,"الميكر كسر الدعم — الكل بقي خايف"],[15,"الميكر بيلمّ اللي بيبيع رخيص"],[21,"الميكر رفع تاني — اللي باع تحت خسر"]],
+      10000,
+      { what: "كسر الدعم لتحت عشان يخوّف الناس ويلمّ منهم رخيص.",
+        why: "البيع من الخوف تحت هو أرخص شرا يقدر يلاقيه.",
+        avoid: "لو معاك سهم ومش بايع، الكسر الضعيف مش سبب تبيع. حكم على السيولة مش على الشكل." }),
+
+    mk(4, "التجميع",
+      "السعر بيدور في نطاق ضيق. الميكر بيشتري في الهدوء — وانت مستنى إيه؟",
+      1000, 968, 1026,
+      [[0,1000],[4,994],[8,986],[12,978],[16,974],[19,980],[23,992],[27,1004],[30,1014]],
+      [[8,"الميكر بيشتري في الهدوء — من غير ما حد يحس"],[16,"التذبذب قل — الميكر لسه بيلمّ"],[24,"الميكر بدأ يطلع بالسعر"]],
+      10000,
+      { what: "فضل يشتري في نطاق ضيق من غير ما يحرّك السعر كتير.",
+        why: "لو حرّك السعر بسرعة، الناس هتصحى وتشترى معاه وتغلي عليه.",
+        avoid: "التجميع بيتعرف من الهدوء: تذبذب قليل وبيع تحت. ده وقت الدخول مش وقت الخوف." }),
+
+    mk(5, "مصيدة الخبر",
+      "خبر قوي نزل والسعر فتح على قفزة. الميكر مستنيك تشتري على الخبر.",
+      1030, 1000, 1062,
+      [[0,1032],[4,1042],[8,1050],[11,1052],[14,1044],[18,1030],[22,1016],[26,1006]],
+      [[8,"الميكر بيبيع في وش اللي بيشتري على الخبر"],[14,"الخبر خفت — السيولة اختفت"],[20,"الميكر نزّل بالسعر على اللي اشترى فوق"]],
+      10000,
+      { what: "استغل الخبر ورفع السعر بسرعة عشان يبيع للناس اللي جريت تشتري.",
+        why: "الخبر بيعمل ضجة، والضجة دي أرخص طريقة يلاقي مشترين بسعر عالي.",
+        avoid: "مشتريش على أول شمعة بعد خبر. استنى تشوف السيولة الحقيقية داخلة ولا دي مجرد ضجة." }),
+
+    mk(6, "آخر الجلسة",
+      "آخر دقايق في الجلسة. أوامر الإغلاق بتتجمع — والميكر عارف كده.",
+      1000, 980, 1046,
+      [[0,1000],[4,1008],[8,1016],[12,1022],[15,1026],[18,1020],[22,1008],[26,996],[30,988]],
+      [[12,"الميكر بيشد السعر لفوق قبل الجرس"],[18,"الميكر بدأ يبيع على أوامر الإغلاق"],[24,"الجلسة بتقفل — اللي فضل معلّق بيدفع"]],
+      10000,
+      { what: "شدّ السعر لفوق في آخر الجلسة عشان يبيع على أوامر الإغلاق.",
+        why: "آخر الجلسة فيه أوامر كتير مستعجلة — أسهل سوق يبيع فيه غالي.",
+        avoid: "متشتريش في آخر نص ساعة على الحركة. اقفل مركزك قبل الجرس بدل ما تستنى." })
+  ];
+
+  var canvas = document.getElementById("bChart"), ctx = canvas.getContext("2d");
+  var idx = 0, sim = null, screen = "brief", muted = false, last = 0;
+
+  function el(id) { return document.getElementById(id); }
+  function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function px(p) { return (p / 100).toFixed(2); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var AC = null;
+  function audio() {
+    try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; }
+  }
+  function beep(f, d, t, v, delay) {
+    var a = audio(); if (!a || muted) return;
+    var t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = t || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v || 0.05, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  }
+  function sfxTick() { beep(220, 0.06, "triangle", 0.05); }
+  function sfxWin() { beep(523, 0.1, "sine", 0.06); beep(659, 0.1, "sine", 0.06, 0.09); beep(784, 0.16, "sine", 0.06, 0.18); }
+  function sfxLose() { beep(196, 0.15, "sine", 0.06); beep(147, 0.2, "sine", 0.05, 0.13); }
+  function buzz(p) { try { if (navigator.vibrate && !muted) navigator.vibrate(p); } catch (e) {} }
+  function coach(t) { el("bCoach").textContent = t; }
+  function feed(t, k) {
+    var d = document.createElement("div");
+    d.className = "fi " + (k || "warn");
+    d.innerHTML = "<i></i><span>" + t + "</span>";
+    var f = el("bFeed"); f.insertBefore(d, f.firstChild);
+    while (f.children.length > 4) f.removeChild(f.lastChild);
+  }
+
+  function level() { return LV[idx]; }
+
+  function priceAt(t) {
+    var P = level().path, s = t / 1000;
+    if (s <= P[0][0]) return P[0][1];
+    for (var i = 1; i < P.length; i++) {
+      if (s <= P[i][0]) {
+        var a = P[i - 1], b = P[i], k = (s - a[0]) / Math.max(0.001, b[0] - a[0]);
+        k = k * k * (3 - 2 * k);
+        return a[1] + (b[1] - a[1]) * k;
+      }
+    }
+    return P[P.length - 1][1];
+  }
+
+  function setup(i) {
+    idx = clamp(i, 0, LV.length - 1);
+    var L = level();
+    sim = { t: 0, price: L.start, pos: false, entry: 0, stop: 0, ended: null,
+      candles: [], cur: { o: L.start, h: L.start, l: L.start, c: L.start },
+      lastCandle: 0, noteIx: 0, pnl: 0 };
+    el("bLvNo").textContent = "مستوى " + L.id;
+    el("bLvName").textContent = L.name;
+    el("bBrief").textContent = L.brief;
+    el("bTarget").textContent = money(L.target);
+    el("bEntry").textContent = "—";
+    el("bPnl").textContent = "+0";
+    el("bDelta").innerHTML = "آخر حركة: <b>0</b> ج.م";
+    el("bOverlay").classList.remove("hidden");
+    el("bResult").classList.add("hidden");
+    el("bRow").classList.remove("hidden");
+    el("bFeed").innerHTML = "";
+    coach("");
+    screen = "brief";
+    renderChips();
+    draw();
+  }
+
+  function start() {
+    setup(idx);
+    screen = "play";
+    el("bOverlay").classList.add("hidden");
+    coach("دوس «اشتري» لما تشوف سعر كويس — وبعدها اسحب الخط الأحمر تحدد ستوبك");
+    feed("السوق فتح. الميكر مستني", "warn");
+    last = 0;
+  }
+
+  function setHud(pnl) {
+    var L = level();
+    el("bPnl").innerHTML = (pnl > 0 ? "+" : "") + money(pnl);
+    el("bPnl").className = pnl < 0 ? "loss" : "";
+    el("bDelta").innerHTML = "آخر حركة: <b>" + (pnl > 0 ? "+" : "") + money(pnl) + "</b> ج.م";
+    var pct = clamp(pnl / L.target, 0, 1);
+    if (sim.pos) el("bEntry").textContent = px(sim.entry);
+  }
+
+  function end(ok, pnl, line, reason) {
+    if (!sim || sim.ended) return;
+    sim.ended = { ok: ok, pnl: pnl };
+    screen = "result";
+    var L = level();
+    el("bRLine").textContent = line;
+    el("bRBig").innerHTML = (pnl > 0 ? "+" : "") + money(pnl) + "<i>ج.م</i>";
+    el("bRBig").className = pnl < 0 ? "rbig loss" : "rbig";
+    el("bRSub").textContent = "الهدف كان " + money(L.target) + " ج.م";
+    el("bRReason").textContent = reason;
+    el("bL1").textContent = L.lesson.what;
+    el("bL2").textContent = L.lesson.why;
+    el("bL3").textContent = L.lesson.avoid;
+    el("bResult").classList.remove("hidden");
+    el("bRow").classList.add("hidden");
+    el("bNext").classList.toggle("hidden", !(ok && idx < LV.length - 1));
+    if (ok) { sfxWin(); buzz([18, 40, 18]); } else { sfxLose(); buzz(60); }
+    draw();
+  }
+
+  function buy() {
+    if (!sim || sim.ended || sim.pos) return;
+    sim.pos = true; sim.entry = sim.price;
+    sim.stop = Math.round(sim.price) - 15;
+    el("bEntry").textContent = px(sim.entry);
+    coach("دخلت شرا من " + px(sim.entry) + " — الخط الأحمر ده ستوبك. اسحبه على الشارت");
+    feed("انت اشتريت من " + px(sim.entry), "buy");
+    sfxTick(); buzz(12);
+  }
+
+  function closePos() {
+    if (!sim || sim.ended) return;
+    var pnl = sim.pos ? (sim.price - sim.entry) * PER_CENT : 0;
+    end(pnl >= level().target, pnl, pnl >= level().target ? "المستوى عدّى" : "قفلت المركز",
+      pnl >= level().target ? "دخلت صح وقفلت في الوقت الصح." : "قفلت على " + (pnl >= 0 ? "مكسب" : "خسارة") + " قبل ما الميكر ياخدك.");
+  }
+
+  function yOf(p, h) { var L = level(); return clamp(22 + ((L.viewMax - p) / (L.viewMax - L.viewMin)) * (h - 44), 4, h - 4); }
+  function priceOfY(y, h) { var L = level(); return L.viewMax - ((y - 22) / (h - 44)) * (L.viewMax - L.viewMin); }
+
+  function draw() {
+    if (!canvas || !sim) return;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    var dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var L = level(), font = 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
+    var bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#1a0f2e"); bg.addColorStop(1, "#0e0819");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1; ctx.font = "9.5px " + font; ctx.textAlign = "left";
+    for (var p = Math.ceil(L.viewMin / 20) * 20; p <= L.viewMax; p += 20) {
+      var gy = Math.round(yOf(p, h)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.26)"; ctx.fillText(px(p), 5, gy - 3);
+    }
+
+    // candles
+    var all = sim.candles.concat([sim.cur]);
+    var maxBars = Math.floor((w - 80) / 6.4);
+    var bars = all.slice(Math.max(0, all.length - maxBars));
+    var slot = (w - 80) / Math.max(1, bars.length), bwid = Math.max(2.2, slot * 0.62);
+    bars.forEach(function (c, i) {
+      var x = w - 76 - (bars.length - 1 - i) * slot - bwid;
+      var up = c.c >= c.o, col = up ? "#22E06A" : "#FF3B4E";
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x + bwid / 2, yOf(c.h, h)); ctx.lineTo(x + bwid / 2, yOf(c.l, h)); ctx.stroke();
+      var yo = yOf(c.o, h), yc = yOf(c.c, h), top = Math.min(yo, yc), hgt = Math.max(1.5, Math.abs(yc - yo));
+      ctx.globalAlpha = 0.92; ctx.fillRect(x, top, bwid, hgt); ctx.globalAlpha = 1;
+    });
+
+    // entry + stop lines
+    if (sim.pos) {
+      var ey = Math.round(yOf(sim.entry, h)) + 0.5;
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,212,0,0.75)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w, ey); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = "rgba(255,212,0,0.9)"; ctx.font = "600 9.5px " + font; ctx.fillText("دخولك " + px(sim.entry), 40, ey - 5);
+
+      var sy = Math.round(yOf(sim.stop, h)) + 0.5;
+      ctx.save(); ctx.setLineDash([6, 3]); ctx.strokeStyle = "#FF3B4E"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = "#FF6B7A"; ctx.font = "700 10px " + font; ctx.fillText("ستوبك " + px(sim.stop) + " ← اسحبه", 40, sy + 12);
+    }
+
+    // price tag
+    var py = Math.round(yOf(sim.price, h));
+    ctx.fillStyle = "rgba(255,212,0,0.95)"; ctx.fillRect(w - 70, py - 8, 64, 16);
+    ctx.fillStyle = "#1a0f2e"; ctx.font = "700 10.5px " + font; ctx.textAlign = "center";
+    ctx.fillText(px(sim.price), w - 38, py + 3.5); ctx.textAlign = "left";
+  }
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!sim) return;
+    if (screen !== "play" || sim.ended) { draw(); return; }
+    if (!last) last = ts;
+    var dt = Math.min(90, ts - last); last = ts;
+    sim.t += dt;
+    sim.price = priceAt(sim.t);
+    sim.cur.c = sim.price; sim.cur.h = Math.max(sim.cur.h, sim.price); sim.cur.l = Math.min(sim.cur.l, sim.price);
+    if (sim.t - sim.lastCandle > 900) {
+      sim.candles.push({ o: sim.cur.o, h: sim.cur.h, l: sim.cur.l, c: sim.cur.c });
+      sim.cur = { o: sim.price, h: sim.price, l: sim.price, c: sim.price };
+      sim.lastCandle = sim.t;
+    }
+    var L = level();
+    while (sim.noteIx < L.notes.length && sim.t / 1000 >= L.notes[sim.noteIx][0]) {
+      feed(L.notes[sim.noteIx][1], "sell"); coach(L.notes[sim.noteIx][1]);
+      beep(140, 0.09, "triangle", 0.05); buzz(18);
+      sim.noteIx++;
+    }
+    var pnl = sim.pos ? (sim.price - sim.entry) * PER_CENT : 0;
+    sim.pnl = pnl;
+    setHud(pnl);
+    if (sim.pos && sim.price <= sim.stop) { end(false, (sim.stop - sim.entry) * PER_CENT, "ستوبك ضرب", "الميكر وصّل السعر لستوبك وخد اللي انت حاططه."); return; }
+    if (sim.pos && pnl >= L.target) { end(true, pnl, "المستوى عدّى", "دخلت صح وقفلت في الوقت الصح."); return; }
+    draw();
+  }
+
+  // input: drag the stop line
+  var dragging = false;
+  canvas.addEventListener("pointerdown", function (e) {
+    if (!sim || sim.ended || screen !== "play" || !sim.pos) return;
+    dragging = true; e.preventDefault();
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging || !sim || !sim.pos || sim.ended) return;
+    e.preventDefault();
+    var r = canvas.getBoundingClientRect();
+    var p = priceOfY(e.clientY - r.top, canvas.clientHeight);
+    sim.stop = Math.round(p);
+    if (sim.stop >= sim.price) sim.stop = Math.round(sim.price) - 1;
+    draw();
+  });
+  function endDrag() { if (!dragging) return; dragging = false; coach("ستوبك عند " + px(sim.stop) + " — كل ما تقرّبه من السعر تخسر أقل، وكل ما تبعّده تستحمل أكتر"); }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  function renderChips() {
+    var box = el("bLevels"); box.innerHTML = "";
+    LV.forEach(function (L, i) {
+      var b = document.createElement("button");
+      b.className = "chip" + (i === idx ? " on" : "");
+      b.textContent = L.id;
+      b.onclick = function () { setup(i); };
+      box.appendChild(b);
+    });
+  }
+
+  el("bStart").onclick = start;
+  el("bBuy").onclick = buy;
+  el("bClose").onclick = closePos;
+  el("bRetry").onclick = start;
+  el("bNext").onclick = function () { setup(idx + 1); screen = "brief"; };
+  el("bMute").onclick = function () { muted = !muted; el("bMute").textContent = muted ? "✕" : "♪"; el("bMute").className = "mute" + (muted ? " off" : ""); };
+
+  // mode switch
+  function showMode(which) {
+    var maker = document.getElementById("makerApp"), buyer = document.getElementById("buyerApp");
+    if (which === "buyer") {
+      maker.classList.add("hidden"); buyer.classList.remove("hidden");
+      el("modeBuyer").classList.add("on"); el("modeMaker").classList.remove("on");
+      if (!sim) setup(0);
+      draw();
+    } else {
+      buyer.classList.add("hidden"); maker.classList.remove("hidden");
+      el("modeMaker").classList.add("on"); el("modeBuyer").classList.remove("on");
+    }
+  }
+  el("modeMaker").onclick = function () { showMode("maker"); };
+  el("modeBuyer").onclick = function () { showMode("buyer"); };
+  if (/mode=buyer/.test(location.search)) showMode("buyer");
+
+  window.addEventListener("resize", function () { draw(); });
+  requestAnimationFrame(loop);
+})();
+
 </script>
 </body>
 </html>
