@@ -47,8 +47,10 @@
   }
 
   function noPlan(row, box, c) {
-    if (box.querySelector('.egx-noplan')) return;
-    box.innerHTML = '<span class="egx-noplan">'+((c&&c.why)?c.why:'مفيش خطة جاهزة')+'</span>';
+    var txt = (c && c.why) ? c.why : 'مفيش خطة جاهزة';
+    if (box.getAttribute('data-csync') === 'none' && box.textContent === txt) return;
+    box.setAttribute('data-csync', 'none');
+    box.innerHTML = '<span class="egx-noplan">' + txt + '</span>';
     var st = row.querySelector('.t .egx-st');
     if (st && st.textContent && st.textContent.indexOf('جاهز للدخول') >= 0) { st.textContent = 'مستني خطة'; st.className = 'egx-st wait'; }
     var rr = row.querySelector('.egx-rr'); if (rr) rr.style.display = 'none';
@@ -79,6 +81,7 @@
   }
 
   function plan(row, box, sym, c) {
+    if (box.getAttribute('data-csync') === 'none') { box.removeAttribute('data-csync'); }
     var e = r2(c.e), t1 = r2(c.t1), st = r2(c.s);
     var spans = box.querySelectorAll('span'), i;
     for (i = 0; i < spans.length; i++) {
