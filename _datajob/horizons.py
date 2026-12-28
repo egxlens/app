@@ -227,7 +227,8 @@ def cards(root, out):
             continue
         rows = bars.get(sym) or []
         if sym in UNTRUSTED_HISTORY:
-            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش خطة — بيانات تحتاج مراجعة'}
+            # the review note stays in the file (review: True), never on a customer screen
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'مفيش دعم مؤكد تحت السعر', 'review': True}
             continue
         bad = 'تاريخ السهم مش سليم' if sym in KNOWN_BAD else (
             'تاريخ السهم أقل من ٣٠ جلسة' if len(rows) < MIN_BARS else history_ok(rows))
