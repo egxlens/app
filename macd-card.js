@@ -16,7 +16,9 @@
       + '#egx-pfbody .egxmacd .v i{flex:1;font-style:normal;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:5px 4px;text-align:center;font-size:10.5px;color:rgba(255,255,255,.55)}'
       + '#egx-pfbody .egxmacd .v i b{display:block;font-size:12.5px;margin-top:2px;color:#fff;direction:ltr}'
       + '#egx-pfbody .egxmacd .j{font-size:11.5px;line-height:1.6;font-weight:700}'
-      + '#egx-pfbody .egxmacd .j.up{color:#4ade80}#egx-pfbody .egxmacd .j.dn{color:#ff6b81}#egx-pfbody .egxmacd .j.fl{color:rgba(255,255,255,.72)}';
+      + '#egx-pfbody .egxmacd .j.up{color:#4ade80}#egx-pfbody .egxmacd .j.dn{color:#ff6b81}#egx-pfbody .egxmacd .j.fl{color:rgba(255,255,255,.72)}'
+      + '#egx-pfbody .egxmacd .d{font-size:10.5px;color:rgba(255,255,255,.55);margin:-3px 0 6px;direction:ltr;text-align:right}'
+      + '#egx-pfbody .egxmacd .t{font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.5);margin-top:4px;border-top:1px solid rgba(255,255,255,.08);padding-top:5px}';
     document.head.appendChild(s);
   }
 
@@ -55,8 +57,10 @@
       var el = document.createElement('div');
       el.className = 'egxmacd';
       el.innerHTML = '<div class="h"><b>الماكد</b><span>12 · 26 · 9</span></div>'
-        + '<div class="v"><i>الماكد<b>' + fmt(r.m) + '</b></i><i>الإشارة<b>' + fmt(r.s) + '</b></i><i>الهيستوجرام<b>' + fmt(r.h) + '</b></i></div>'
-        + '<div class="j ' + cls + '">' + j + '</div>';
+        + '<div class="v"><i>الماكد<b>' + fmt(r.m) + '</b></i><i>متوسطه<b>' + fmt(r.s) + '</b></i></div>'
+        + '<div class="d">الفرق بينهم: ' + fmt(r.h) + '</div>'
+        + '<div class="j ' + cls + '">' + j + '</div>'
+        + '<div class="t">فوق الصفر = السهم قوي · تحت الصفر = السهم ضعيف</div>';
       var del = box.querySelector('#egx-pfdel');
       if (del && del.parentNode === box) box.insertBefore(el, del); else box.appendChild(el);
     });
