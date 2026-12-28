@@ -877,6 +877,30 @@ def check_plan_sources(root, p):
         p.tick()
 
 
+
+def check_candles(root, p):
+    """حارس الشموع: أي سهم شمعته الأخيرة مستحيلة (فتح/إغلاق برّه [الأدنى, الأعلى]، أعلى أقل من
+    أدنى، أو قيمة ≤ 0) ممنوع يكون له خطة منشورة في CARDS. الشمعة دي لو عدّت، الخطط كلها بتبقى غلط."""
+    before = len(p.items)
+    try:
+        sys.path.insert(0, os.path.join(root, '_datajob'))
+        import candle_guard
+        bad = candle_guard.bad_symbols(load_json(os.path.join(root, 'bars.json')))
+    except Exception as e:
+        p.add('candles', 'bars.json', 'مقدرتش أفحص الشموع: %s' % e)
+        return
+    cards = (load_json(os.path.join(root, 'snap.json')) or {}).get('CARDS') or {}
+    leaked = []
+    for sym in bad:
+        c = cards.get(sym) or {}
+        if c.get('ok') is not False and (c.get('e') is not None or c.get('t1') is not None):
+            leaked.append(sym)
+    for sym in sorted(leaked):
+        p.add('candles', sym, 'شمعة غير سليمة ولسه عليها خطة في CARDS')
+    if len(p.items) == before:
+        p.tick()
+
+
 def run(root, opts):
     if getattr(opts, 'only', 'all') == 'drop':
         # the 11:00 liquidity job: this card only
@@ -907,6 +931,7 @@ def run(root, opts):
         check_cards_targets(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)
+        check_candles(root, p)
         check_drop(arts['drop'], feed, p, feed_write)
         check_livlog(arts['livlog'], feed, session, p)
     return p, session

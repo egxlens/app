@@ -676,6 +676,18 @@ print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN']
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
 if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusing to publish: previous-session plans would be lost')
 
+
+# Candle guard (29 Dec): a symbol whose last candle is impossible (close/open outside [low, high],
+# high < low, or any value <= 0) must not carry a plan anywhere. Runs before the gate so the gate
+# sees the corrected snapshot, and rewrites snap.json/pa-sniper.json in place.
+try:
+    import candle_guard as _cg
+    _cbad, _cmarked, _cdrop, _cpadrop = _cg.apply_fix(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    print('candle guard: %d bad candles, %d cards marked, %d states dropped, %d sniper rows dropped'
+          % (len(_cbad), _cmarked, len(_cdrop), _cpadrop))
+except BaseException as _cge:
+    print('candle guard skipped:', repr(_cge)[:160])
+
 # Pre-publish gate (Ahmed: "the numbers must come out right, 100%"). Every number this
 # snapshot would put on a screen is re-read from its source and compared; one difference
 # exits non-zero here, so the workflow stops before it commits anything.
@@ -686,7 +698,7 @@ else:
     _gd = os.path.dirname(os.path.abspath(__file__))
     _stage = _tf.mkdtemp(prefix='egx-gate-')
     _sh.copy(sys.argv[1], os.path.join(_stage, 'snap.json'))
-    for _f in ('drop.json', 'engine.json', 'livlog.json'):
+    for _f in ('drop.json', 'engine.json', 'livlog.json', 'bars.json'):
         _src = os.path.join(_gd, '..', _f)
         if os.path.exists(_src):
             _sh.copy(_src, os.path.join(_stage, _f))
@@ -702,6 +714,9 @@ else:
     _cc = os.path.join(_gd, 'check_cards.py')
     if os.path.exists(_cc):
         _sh.copy(_cc, os.path.join(_dj, 'check_cards.py'))
+    _cgf = os.path.join(_gd, 'candle_guard.py')
+    if os.path.exists(_cgf):
+        _sh.copy(_cgf, os.path.join(_dj, 'candle_guard.py'))
     _rc = _sub.call([sys.executable, os.path.join(_gd, 'verify_publish.py'),
                      '--root', _stage, '--jobs', '8'])
     if _rc != 0:

@@ -46,9 +46,9 @@
     }
   }
 
-  function noPlan(row, box) {
+  function noPlan(row, box, c) {
     if (box.querySelector('.egx-noplan')) return;
-    box.innerHTML = '<span class="egx-noplan">مفيش خطة جاهزة</span>';
+    box.innerHTML = '<span class="egx-noplan">'+((c&&c.why)?c.why:'مفيش خطة جاهزة')+'</span>';
     var st = row.querySelector('.t .egx-st');
     if (st && st.textContent && st.textContent.indexOf('جاهز للدخول') >= 0) { st.textContent = 'مستني خطة'; st.className = 'egx-st wait'; }
     var rr = row.querySelector('.egx-rr'); if (rr) rr.style.display = 'none';
@@ -119,7 +119,7 @@
       var box = row.querySelector('.n'); if (!box) continue;
       var c = s.CARDS[sym];
       var ok = c && c.ok !== false && c.e != null && c.s != null && c.t1 != null;
-      if (!ok) { noPlan(row, box); continue; }
+      if (!ok) { noPlan(row, box, c); continue; }
       plan(row, box, sym, c);
     }
   }
