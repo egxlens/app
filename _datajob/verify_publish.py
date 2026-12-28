@@ -431,8 +431,18 @@ def check_cards_targets(snap, p, root):
             p.add('cards', sym + '.t1', 'no resistance over the entry %s in the bars' % e)
             continue
         if not close_enough(t1, ladder[0], 0.0005, 0.002):
-            p.add('cards', sym + '.t1', 'target1 %s is not the first resistance over the entry (%s)'
-                  % (t1, round(ladder[0], 4)))
+            # قاعدة العرض (٢٨ ديسمبر): ممنوع كارت يعرض هدف أول أقرب من الوقف.
+            # لما أول مقاومة متحقّقش ١:١، الكارت بيعرض أول مقاومة بتحققه من نفس السلم.
+            _risk = float(e) - float(s)
+            _need = float(e) + _risk
+            _ok = False
+            for _lv in ladder[1:]:
+                if close_enough(t1, _lv, 0.0005, 0.002) and _lv >= _need:
+                    _ok = True
+                    break
+            if not _ok:
+                p.add('cards', sym + '.t1', 'target1 %s is not the first resistance over the entry (%s)'
+                      % (t1, round(ladder[0], 4)))
         t2 = c.get('t2')
         if t2 is not None and _num(t2) and t2 <= t1:
             p.add('cards', sym + '.t2', 'target2 %s is not above target1 %s' % (t2, t1))

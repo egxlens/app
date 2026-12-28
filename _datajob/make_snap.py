@@ -592,6 +592,12 @@ try:
     try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        # قاعدة العرض: ممنوع كارت يعرض هدف أول أقرب من الوقف (rr<1)
+        try:
+            import rr_show
+            print('rr_show:', rr_show.apply(out))
+        except Exception as _re:
+            print('rr_show: skipped', repr(_re)[:160])
         print('horizons:', _hc)
         try:  # never carry a zone for a symbol whose stored history is not sound
             _bad = set(out.get('BAD_HIST') or [])
