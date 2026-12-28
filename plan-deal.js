@@ -102,7 +102,7 @@
           if (tayari[r.s] || BAD_HISTORY[r.s]) return;
           if (+r.rr < MIN_RR) return;
           if (r.r && String(r.r).trim()) return;
-          list.push({ s: r.s, n: r.n || nameOf(r.s), sec: sectorOf(r.s), e: r.e, x: r.x, g: r.g, rr: r.rr });
+          list.push({ s: r.s, n: r.n || nameOf(r.s), sec: sectorOf(r.s), e: r.e, x: r.x, g: r.g, rr: r.rr, t: r.t, w: r.w, l: r.l });
         });
         DATA = list; cb(DATA);
       })
@@ -119,6 +119,7 @@
     + '#pdWrap.on{display:block}'
     + '#pdWrap .pd-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}'
     + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1;line-height:1.6;padding:2px 0}'
+    + '#pdWrap .pd-why{font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.72);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:6px 9px;margin:2px 0 8px}'
     + '#pdWrap .pd-histwrap{margin:2px 0 10px}'
     + '#pdWrap .pd-hist{display:flex;gap:6px}'
     + '#pdWrap .pd-box{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer}'
@@ -262,6 +263,24 @@
     try { document.documentElement.style.overflow = ''; } catch (e) {}
   }
 
+
+  /* «ليه اخترناه» — كلام بسيط من نوع الإعداد وسببه، من غير مصطلحات ولا مصادر. */
+  function fmtPrice(x) {
+    var n = +x; if (!isFinite(n)) return '';
+    return (n >= 1 ? Math.round(n * 100) / 100 : Math.round(n * 1000) / 1000).toString();
+  }
+  function whyLine(s) {
+    var t = String(s.t || ''), w = String(s.w || ''), lv = fmtPrice(s.l != null ? s.l : s.x);
+    if (t.indexOf('ارتداد') === 0) {
+      var why = w.replace('ارتدت من المستوى', '').replace('ارتدوا من المستوى', '').trim();
+      return 'ارتد من مستوى ' + lv + (why ? ' — ' + why : '');
+    }
+    if (t.indexOf('اختراق') === 0) {
+      if (t.indexOf('ابتلاعية') >= 0 || w.indexOf('ابتلاعية') >= 0) return 'اخترق مستوى ' + lv + ' بشمعة ابتلاعية شرائية قفلت فوقه';
+      return 'اخترق مستوى ' + lv + ' وقفل فوقه، وشمعة التأكيد قفلت فوقه';
+    }
+    return w || t;
+  }
   function renderScreen() {
     var host = document.getElementById('pdOut');
     if (!host) return;
@@ -290,7 +309,9 @@
         + '<div class="pd-n"><span>الفلوس</span><b>' + fm(c.cost) + '</b></div>'
         + '<div class="pd-n loss"><span>خسارة الوقف</span><b>-' + fm(c.risk) + '</b></div>'
         + '<div class="pd-n win"><span>مكسب الهدف</span><b>+' + fm(c.profit) + '</b></div>'
-        + '</div>';
+        + '</div>'
+        + '<div class="pd-why">ليه اخترناه: ' + whyLine(c.s)
+        + (+c.s.rr > 1 ? ' · مكسب متوقع ' + c.s.rr + ' ضعف الخسارة' : '') + '</div>';
     });
     h += '</div>'
       + '<div class="pd-sum">'
