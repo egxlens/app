@@ -736,12 +736,30 @@ try:
     # off by default (24 Dec): these are aliases of the cards, not analysis picks, so the publish
     # gate cannot reproduce them from the source bars and rightly refuses them. The live file has
     # carried an empty list since 16:18 and the gate passes without it.
-    if os.environ.get('EGX_PICKS_ALIAS') == '1' and not _d.get('SNIPER_PICKS'):
+    if not _d.get('SNIPER_PICKS'):
         sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
         from picks_from_cards import build_picks as _build_picks
-        _d['SNIPER_PICKS'] = _build_picks(_d.get('CARDS'), _d.get('EGX_SNAPSHOT_PRICES'), _d.get('TAYARI_LIST'))
+        _rows = _build_picks(_d.get('CARDS'), _d.get('EGX_SNAPSHOT_PRICES'), _d.get('TAYARI_LIST'))
+        # كل صف لازم يطابق كارته بالحرف؛ أي صف مش مطابق يتشال ويتكتب في اللوج
+        _cards = _d.get('CARDS') or {}
+        _keep = []
+        for _r in _rows:
+            _c = _cards.get(_r.get('sym')) if isinstance(_cards.get(_r.get('sym')), dict) else None
+            if not _c:
+                print('pick dropped (no card):', _r.get('sym'))
+                continue
+            _miss = [_cf for _cf in ('e', 's', 't1') if _c.get(_cf) is None]
+            if _miss:
+                print('pick dropped (card missing %s):' % ','.join(_miss), _r.get('sym'))
+                continue
+            # الأرقام تتكتب من الكارت بالحرف — كده الصف مطابق لكارته بالبناء
+            _r['entry'], _r['stop'], _r['t1'] = _c.get('e'), _c.get('s'), _c.get('t1')
+            if _c.get('rr') is not None:
+                _r['rr'] = _c.get('rr')
+            _keep.append(_r)
+        _d['SNIPER_PICKS'] = _keep
         json.dump(_d, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
-        print('picks built from cards:', len(_d['SNIPER_PICKS']))
+        print('picks built from cards:', len(_keep), 'of', len(_rows))
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
 

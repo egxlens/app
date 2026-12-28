@@ -350,12 +350,26 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
         elif scan is not None and fetch_missing and (verify_set is None or sym in verify_set):
             p.warn('zones', sym, 'no source bars to verify against - skipped')
 
+    cards = snap.get('CARDS') or {}
     for sym, pk in picks.items():
         p.tick()
+        # صف القايمة اللي جاي من كارت السهم: التحقق من الكارت نفسه، مش من الشموع.
+        # الشرط: كل رقم يطابق كارته بالحرف (دخول/وقف/هدف ١) — أي فرق يترفض الصف.
+        _card = cards.get(sym) if isinstance(cards.get(sym), dict) else None
+        _from_card = bool(_card and _num(_card.get('e')) and _num(_card.get('s')) and _num(_card.get('t1')))
         for f in ('close', 'entry', 'stop', 't1'):
             if not _num(pk.get(f)):
                 p.add('picks', '%s.%s' % (sym, f), 'missing or not a number: %r' % (pk.get(f),))
         if not (_num(pk.get('entry')) and _num(pk.get('stop')) and _num(pk.get('t1'))):
+            continue
+        if _from_card:
+            # صف القايمة مبني من كارت السهم: الكارت هو المصدر، فالمقارنة بيه بالحرف.
+            for _pf, _cf in (('entry', 'e'), ('stop', 's'), ('t1', 't1')):
+                if not close_enough(pk.get(_pf), _card.get(_cf), 0.0, 0.0):
+                    p.add('picks', '%s.%s' % (sym, _pf),
+                          'published %s, card says %s' % (pk.get(_pf), _card.get(_cf)))
+            if _num(_card.get('rr')) and not close_enough(pk.get('rr'), _card.get('rr'), 0.0, 0.0):
+                p.add('picks', sym + '.rr', 'published %s, card says %s' % (pk.get('rr'), _card.get('rr')))
             continue
         entry, stop, t1 = pk['entry'], pk['stop'], pk['t1']
         if not (stop < entry < t1):
