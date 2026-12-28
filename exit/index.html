@@ -166,7 +166,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
       html+='<div class="row"><span>إغلاق الجلسة</span><b dir="ltr">'+fmt(r.c)+'</b></div>';
       html+='<div class="warn">مفيش خطة خروج جاهزة للسهم ده في جلسة اليوم — مفيش وقف وهدف معتمدين.</div>';
     }
-    var sl=stateLine(r,r.c); if(sl) html+='<div class="note">'+sl+'</div>';
+    var sl=stateLine(r,r.c); if(sl&&!loser) html+='<div class="note">'+sl+'</div>';
     html+='</div>';
     el('out').innerHTML=html;
   }
