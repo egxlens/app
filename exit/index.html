@@ -73,7 +73,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 <script>
 (function(){
   var D=null, LIMIT_KEY='egxexit_v1';
-  function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?4:d)}); }
+  function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
   function pct(x){ if(x==null||!isFinite(x)) return '—'; var v=Math.round(x*100)/100; return (v>0?'+':'')+v.toFixed(2)+'٪'; }
   function el(id){ return document.getElementById(id); }
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -86,11 +86,13 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var c=r.c;
     var out={sym:sym,r:r};
     if(r.x!=null&&r.t1!=null&&buy>0){
-      out.stop=r.x; out.t1=r.t1; out.t2=r.t2; out.t3=r.t3;
-      out.risk=(buy-r.x)/buy*100;
-      out.gain1=(r.t1-buy)/buy*100;
-      out.gain2=(r.t2!=null)?((r.t2-buy)/buy*100):null;
-      out.gain3=(r.t3!=null)?((r.t3-buy)/buy*100):null;
+      var R=function(v){ return (v==null)?null:(Math.round(Number(v)*100)/100); };
+      out.stop=R(r.x); out.t1=R(r.t1); out.t2=R(r.t2); out.t3=R(r.t3);
+      out.buy=R(buy);
+      out.risk=(out.buy-out.stop)/out.buy*100;
+      out.gain1=(out.t1-out.buy)/out.buy*100;
+      out.gain2=(out.t2!=null)?((out.t2-out.buy)/out.buy*100):null;
+      out.gain3=(out.t3!=null)?((out.t3-out.buy)/out.buy*100):null;
     }
     return out;
   }
@@ -144,7 +146,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var b=parseFloat((el('buy').value||'').replace(/,/g,''));
     if(!s||!D||!D.d[s]){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
     if(!(b>0)){ el('out').innerHTML='<div class="warn">اكتب سعر الشراء بالأرقام.</div>'; return; }
-    var p=plan(s,b); p.buy=b;
+    var p=plan(s,b); if(!p.buy) p.buy=Math.round(b*100)/100;
     render(p); markUsed(s);
   });
 
