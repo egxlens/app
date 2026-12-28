@@ -83,7 +83,16 @@
   function nearLine(sym, plan) {
     var old = document.getElementById('egxNear');
     if (old) old.remove();
-    var host = plan || document.querySelector('.egx-pane');
+    var host = plan;
+    if (!host) {
+      // سهم من غير خطة: السطر يتحط جنب رسالة «مفيش خطة» نفسها
+      var cands = document.querySelectorAll('div,p');
+      for (var i = 0; i < cands.length; i++) {
+        var tx = cands[i].textContent || '';
+        if (tx.indexOf('مفيش خطة') >= 0 && tx.length < 300) { host = cands[i]; break; }
+      }
+    }
+    if (!host) host = document.querySelector('.egx-pane');
     if (!host || !host.parentElement) return;
     var snap = window.__EGX_SNAPD || null;
     var c = snap && snap.CARDS ? snap.CARDS[sym] : null;
