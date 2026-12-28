@@ -118,7 +118,7 @@
     + '#pdWrap{position:fixed;inset:0;z-index:2147483000;background:#0d0717;overflow-y:auto;display:none;padding:34px 12px 26px}'
     + '#pdWrap.on{display:block}'
     + '#pdWrap .pd-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}'
-    + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1}'
+    + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1;line-height:1.6;padding:2px 0}'
     + '#pdWrap .pd-histwrap{margin:2px 0 10px}'
     + '#pdWrap .pd-hist{display:flex;gap:6px}'
     + '#pdWrap .pd-box{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer}'
@@ -173,7 +173,7 @@
 
 
   /* ===== سجل الصفقات: نفس تخزين المحفظة السحابي (مفاتيح egxu:<user>: بتتزامن لوحدها) ===== */
-  var BARS = null;
+  var BARS = null, LASTP = null;
   function uid() { try { var g = JSON.parse(localStorage.getItem('egx_license_v1') || 'null'); return g && g.u ? String(g.u).trim().toLowerCase() : ''; } catch (e) { return ''; } }
   function dkey() { var u = uid(); return (u ? 'egxu:' + u + ':' : '') + 'egx_deals_v1'; }
   function loadDeals() { try { var a = JSON.parse(localStorage.getItem(dkey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -243,8 +243,6 @@
     });
     h += '<div class="pd-note">المقارنة بسعر الإغلاق الرسمي يوم الصفقة، مش آخر تيك.</div></div>';
     host.innerHTML = h;
-    var tb = document.getElementById('pdTake');
-    if (tb) tb.addEventListener('click', function () { saveDeal(p); });
     paintHist();
   }
   function saveDeal(p) {
@@ -275,6 +273,7 @@
     for (var j = 0; j < ls.length; j++) ls[j].classList.toggle('on', ls[j].getAttribute('data-lv') === LVL);
     if (!DATA) { host.innerHTML = ''; return; }
     var p = calc(cap, LVL, rate, minFee, DATA);
+    LASTP = p;
     if (p.small) {
       host.innerHTML = '<div class="pd-warn"><b>المبلغ صغير.</b> أقل مبلغ للخطة ' + fm(MIN_CAP) + ' جنيه.</div>';
       return;
@@ -331,6 +330,9 @@
           + '<div class="pd-note">الأسعار من لقطة الجلسة، والوقف والهدف من كارت السهم. الوقف بيتحسب الأول لو الهدف والوقف حصلوا في نفس الجلسة. تعليمي، مش توصية.</div>';
         document.body.appendChild(w);
         document.getElementById('pdClose').addEventListener('click', closeScreen);
+        w.addEventListener('click', function (ev) {
+          if (ev.target && ev.target.id === 'pdTake' && LASTP) saveDeal(LASTP);
+        });
         document.getElementById('pdAmt').addEventListener('input', renderScreen);
 
         var qb = w.querySelectorAll('.pd-q button');
