@@ -57,6 +57,9 @@ def build(snap_path=None):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    names = {k: (v.get('n') or '') for k, v in d.items() if v.get('n')}
+    with open(os.path.join(ROOT, 'exit', 'names.json'), 'w', encoding='utf-8') as f:
+        json.dump(names, f, ensure_ascii=False, separators=(',', ':'))
     plans = sum(1 for v in d.values() if v['x'] is not None and v['t1'] is not None)
     print('exit/data.json: session %s, %d symbols, %d with a plan' % (session, len(d), plans))
     return out
