@@ -53,6 +53,8 @@
   .hand .trail { position: absolute; left: 50%; top: 0; width: 2px; margin-left: -1px; background: linear-gradient(180deg, rgba(255,212,0,0), rgba(255,212,0,0.75)); border-radius: 2px; }
   .hand.down { animation: handDown 1.5s ease-in-out infinite; }
   .hand.up { animation: handUp 1.5s ease-in-out infinite; }
+  .hand.big span { font-size: 40px; line-height: 44px; }
+  .hand.big .trail { width: 3px; margin-left: -1.5px; background: linear-gradient(180deg, rgba(255,212,0,0), rgba(255,212,0,0.95)); }
   @keyframes handDown { 0% { transform: translateY(-38px); } 55% { transform: translateY(42px); } 100% { transform: translateY(-38px); } }
   @keyframes handUp { 0% { transform: translateY(38px); } 55% { transform: translateY(-42px); } 100% { transform: translateY(38px); } }
   button { font-family: inherit; cursor: pointer; }
@@ -387,6 +389,8 @@
     } catch (e) {}
   }
 
+  var tipTimer = null, draggedOnce = false;
+
   function start() {
     window.__starts = (window.__starts || 0) + 1;
     setup(idx);
@@ -396,6 +400,17 @@
     coach(level().dir === 1 ? "دلوقتي انت بترفع السعر عشان توصل لأوامر الشراء اللي فوق" : "دلوقتي انت بتنزل السعر عشان تضرب وقف الخسارة اللي تحت الدعم");
     feedAdd("السوق فتح. القطيع مستني عند الدعم", "warn");
     showHand(level().dir === 1 ? "up" : "down");
+    draggedOnce = false;
+    if (tipTimer) clearTimeout(tipTimer);
+    tipTimer = setTimeout(function () {
+      if (!sim || sim.ended || sim.dragging || draggedOnce) return;
+      var h = el("hand"); if (!h) return;
+      var d = level().dir === 1 ? "up" : "down";
+      h.className = "hand on big " + d;
+      h.style.top = (d === "up" ? "58%" : "34%");
+      var ic = h.querySelector("span"); if (ic) ic.textContent = d === "up" ? "\uD83D\uDC46" : "\uD83D\uDC47";
+      coach(level().dir === 1 ? "اسحب السعر لفوق بإيدك — دوس على الشارت واسحب" : "اسحب السعر لتحت بإيدك — دوس على الشارت واسحب");
+    }, 10000);
     ambience(true);
     lastFrame = 0; nextChatter = 0;
     draw();
@@ -753,6 +768,8 @@
     if (!sim || sim.ended || screen !== "play") return;
     e.preventDefault();
     var L = level();
+    draggedOnce = true;
+    if (tipTimer) clearTimeout(tipTimer);
     hideHand();
     sim.dragging = true; sim.bounce = null;
     sim.grabY = localY(e) - yOf(sim.price, L, canvas.clientHeight);
