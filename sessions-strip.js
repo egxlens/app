@@ -86,12 +86,12 @@
     var host = plan;
     if (!host) {
       // سهم من غير خطة: السطر يتحط جنب رسالة «مفيش خطة» نفسها
-      var cands = document.querySelectorAll('div,p');
+      var cands = document.querySelectorAll('div,p,span');
       var best = 1e9;
       for (var i = 0; i < cands.length; i++) {
-        var tx = cands[i].textContent || '';
-        // أصغر عنصر فيه الرسالة = الرسالة نفسها، والسطر يتحط تحتها على طول
-        if (tx.indexOf('مفيش خطة') >= 0 && tx.length < best) { best = tx.length; host = cands[i]; }
+        var tx = (cands[i].textContent || '').trim();
+        // أصغر عنصر بيبدأ بالرسالة = الرسالة نفسها، والسطر يتحط تحتها على طول
+        if (tx.indexOf('مفيش خطة') === 0 && tx.length < best) { best = tx.length; host = cands[i]; }
       }
     }
     if (!host) host = document.querySelector('.egx-pane');
