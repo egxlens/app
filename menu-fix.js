@@ -131,19 +131,16 @@
     runScroll(spec);
   }
 
-  function openSess(tries) {
-    tries = tries || 0;
-    var t = document.getElementById('egxSessTile');
-    if (t) {
-      try { t.click(); } catch (e) {}
-      setTimeout(function () {
-        var p = document.getElementById('egxSessPage');
-        if (p && p.classList && p.classList.contains('on')) { try { sessionStorage.removeItem(SESS_KEY); } catch (e2) {} return; }
-        if (tries < 14) openSess(tries + 1);
-      }, 260);
-      return;
+  function openSess(clicks, until) {
+    clicks = clicks || 0;
+    until = until || (Date.now() + 20000);
+    var p = document.getElementById('egxSessPage');
+    if (p && p.classList && p.classList.contains('on')) { try { sessionStorage.removeItem(SESS_KEY); } catch (e) {} return; }
+    if (clicks < 5) {
+      var t = document.getElementById('egxSessTile');
+      if (t) { try { t.click(); } catch (e2) {} }
     }
-    if (tries < 24) setTimeout(function () { openSess(tries + 1); }, 250);
+    if (Date.now() < until) setTimeout(function () { openSess(clicks + 1, until); }, 1900);
   }
 
   function pendingSess() {
