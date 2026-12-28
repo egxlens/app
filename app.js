@@ -1297,9 +1297,9 @@ var PL=null;
     try{
       var el=document.getElementById('egx-stale');
       var t0=Date.now();
-      if(!window.__liveT || t0-window.__liveT>120000){
-        window.__liveT=t0;
-        fetch('/app/live.json?x='+t0,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ window.__liveAt=(j&&j.at)||''; staleBanner(); }).catch(function(){ window.__liveAt=''; });
+      /* 4.7.334: مفيش لايف — التاريخ من سنابشوت الجلسة، مفيش طلب شبكة. */
+      if(typeof window.__liveAt==='undefined'){
+        window.__liveAt=(window.__EGX_SNAPD&&window.__EGX_SNAPD.SNIPER_LAST_DATE)||'';
       }
       if(typeof window.__liveAt==='undefined') return;
       var at=window.__liveAt||'';
@@ -1337,16 +1337,13 @@ var PL=null;
       var RECTXT='\u0627\u0631\u062a\u062f\u0627\u062f \u2014 \u062f\u062e\u0648\u0644 \u0628\u062d\u062c\u0645 \u0635\u063a\u064a\u0631';
       var _now=Date.now();
       if(window.__maP && _now-(window.__maT||0)<30000){ apply(window.__maP); return; }
-      fetch('/app/live.json?x='+Math.floor(_now/30000),{cache:'default'}).then(function(r){return r.json();}).then(function(j){
-        var pr=(j&&j.prices)||{}; window.__maP=pr; window.__maT=Date.now(); apply(pr); }).catch(function(){
-        // بلا لايف: حالة الصف تتحسب من إغلاق السنابشوت، مش تسكت وتسيب الصف على حالته القديمة
-        try{
-          var _sp={}, _SP=(window.__EGX_SNAPD&&window.__EGX_SNAPD.EGX_SNAPSHOT_PRICES)||{};
-          for(var _k in _SP){ var _c=_SP[_k]&&_SP[_k].closePrice; if(typeof _c==='number'&&_c>0) _sp[_k+'.CA']={p:_c}; }
-          if(!window.__maP||!Object.keys(window.__maP).length){ window.__maP=_sp; window.__maT=Date.now(); }
-          apply(_sp);
-        }catch(e){}
-      });
+      /* 4.7.334: مفيش لايف — حالة الصف من إغلاق سنابشوت الجلسة، مفيش طلب شبكة. */
+      try{
+        var _sp={}, _SP=(window.__EGX_SNAPD&&window.__EGX_SNAPD.EGX_SNAPSHOT_PRICES)||{};
+        for(var _k in _SP){ var _c=_SP[_k]&&_SP[_k].closePrice; if(typeof _c==='number'&&_c>0) _sp[_k+'.CA']={p:_c}; }
+        window.__maP=_sp; window.__maT=Date.now();
+        apply(_sp);
+      }catch(e){}
       function apply(pr){
         rows.forEach(function(row){
           var sym=(row.querySelector('.t>b')||{}).textContent; if(!sym) return;
@@ -2072,10 +2069,16 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(_hero&&_hero.parentNode===host) host.insertBefore(d,_hero.nextSibling); else host.insertBefore(d,host.firstChild);
   }
   var _LP=null,_LPT=0,_LAT='';
+  /* 4.7.334: مفيش سعر لحظي. الأسعار من سنابشوت إغلاق الجلسة بس، ومفيش أي طلب شبكة. */
   function getLive(cb){
-    var t0=Date.now();
-    if(_LP&&t0-_LPT<60000){ cb(_LP); return; }
-    fetch('/app/live.json?x='+t0,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ _LP=(j&&j.prices)||{}; _LAT=(j&&j.at)||''; _LPT=Date.now(); cb(_LP); }).catch(function(){ cb(_LP||{}); });
+    try{
+      var out={};
+      var sd=window.__EGX_SNAPD||null;
+      var P=(sd&&sd.EGX_SNAPSHOT_PRICES)||{};
+      for(var k in P){ if(!Object.prototype.hasOwnProperty.call(P,k)) continue; var c=P[k]&&Number(P[k].closePrice); if(isFinite(c)&&c>0) out[k+'.CA']={p:c}; }
+      _LP=out; _LPT=Date.now();
+      if(cb) cb(out);
+    }catch(e){ if(cb) cb({}); }
   }
   function chartLabel(){
     try{
@@ -2087,59 +2090,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(!ex){ ex=document.createElement('div'); ex.id='egx-scenlbl'; ex.className='egx-scenlbl'; }
       ex.textContent='\u0633\u064a\u0646\u0627\u0631\u064a\u0648 \u0627\u0644\u0634\u0627\u0631\u062a';
       box.insertBefore(ex, box.firstChild);
-    }catch(e){}
-  }
-  function heroLive(){
-    try{
-      var L=function(x){ return '\u2066'+x+'\u2069'; };
-      var vv=null; try{ vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){}
-      var hero=document.querySelector('.egx-hero');
-      if(!hero||!vv||vv.tab!=='chart'||!vv.sym) return;
-      var sym=vv.sym;
-      var lbl=hero.querySelector('.egx-hero-sym');
-      if(!lbl||String(lbl.textContent||'').trim()!==sym) return;
-      var pb=hero.querySelector('.egx-hero-price b');
-      var ch=hero.querySelector('.egx-change');
-      var dt=hero.querySelector('.egx-hero-date');
-      if(!pb) return;
-      if(hero.getAttribute('data-sym')!==sym){
-        hero.removeAttribute('data-close'); hero.removeAttribute('data-chg'); hero.removeAttribute('data-chgcls'); hero.removeAttribute('data-date');
-        hero.setAttribute('data-sym', sym);
-      }
-      if(hero.getAttribute('data-close')===null){
-        hero.setAttribute('data-close', String(pb.textContent||'').trim());
-        hero.setAttribute('data-chg', ch?String(ch.textContent||''):'');
-        hero.setAttribute('data-chgcls', ch?String(ch.className||''):'');
-        var dn=dt?dt.firstChild:null;
-        hero.setAttribute('data-date', (dn&&dn.nodeType===3)?String(dn.nodeValue||''):'');
-      }
-      var closeTxt=hero.getAttribute('data-close')||'';
-      var closeN=parseFloat(String(closeTxt).replace(/,/g,''));
-      var restore=function(){
-        if(pb.textContent!==closeTxt) pb.textContent=closeTxt;
-        var c0=hero.getAttribute('data-chg')||'', cc0=hero.getAttribute('data-chgcls')||'';
-        if(ch&&c0&&ch.textContent!==c0) ch.textContent=c0;
-        if(ch&&cc0&&ch.className!==cc0) ch.className=cc0;
-        var d0=hero.getAttribute('data-date')||'';
-        if(dt&&d0&&dt.firstChild&&dt.firstChild.nodeType===3&&dt.firstChild.nodeValue!==d0) dt.firstChild.nodeValue=d0;
-      };
-      getLive(function(pr){
-        var p=pr&&pr[sym+'.CA']&&pr[sym+'.CA'].p;
-        if(p==null||!isFinite(closeN)||closeN<=0||!_LAT||_LAT<cairoStamp(-35)){ restore(); return; }
-        var v=Number(p).toFixed(2);
-        if(pb.textContent!==v) pb.textContent=v;
-        var d=p-closeN, pct=d/closeN*100, sign=d>0?'+':'';
-        if(ch){
-          var cls='egx-change '+(d>=0?'up':'dn'); if(ch.className!==cls) ch.className=cls;
-          var t=sign+d.toFixed(2)+' ('+L(sign+pct.toFixed(2)+'%')+')'; if(ch.textContent!==t) ch.textContent=t;
-        }
-        if(dt&&dt.firstChild&&dt.firstChild.nodeType===3){
-          var d0=hero.getAttribute('data-date')||'';
-          var rest=d0.replace(/^\u0625\u063a\u0644\u0627\u0642\s*/,'');
-          var nt='\u0622\u062e\u0631 \u0625\u063a\u0644\u0627\u0642 '+rest+' \u2014 '+L(closeTxt);
-          if(dt.firstChild.nodeValue!==nt) dt.firstChild.nodeValue=nt;
-        }
-      });
     }catch(e){}
   }
   function entryLine(){
@@ -2403,7 +2353,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       }).catch(function(){});
     }catch(e){}
     var _hT=0;
-    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; heroLive(); chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
     new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){render();keyNote();staleBanner();toolsVer();markAbove();entryLine();heroLive();chartLabel();mktWords();dedupePlan();planNotice();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
