@@ -132,7 +132,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
         if(t==null) continue;
         if(!loser){
           var g=(t-buy)/buy*100;
-          html+='<div class="row"><span>المكسب المتوقع ل'+lab+'</span><b class="g" dir="ltr">'+pct(g)+'</b></div>';
+          html+='<div class="row"><span>المكسب المتوقع لل'+lab.replace(/^ال/,'')+'</span><b class="g" dir="ltr">'+pct(g)+'</b></div>';
         } else {
           var d=(t-buy)/buy*100;
           var txt=(d>=0)?('أعلى من سعر شرائك بـ'+d.toFixed(2)+'٪'):('أقل من سعر شرائك بـ'+Math.abs(d).toFixed(2)+'٪');
