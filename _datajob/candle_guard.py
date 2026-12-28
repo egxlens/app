@@ -79,19 +79,9 @@ def apply_fix(root=ROOT):
     with open(snap_p, 'w', encoding='utf-8') as f:
         json.dump(snap, f, ensure_ascii=False, separators=(',', ':'))
 
-    pa_p = os.path.join(root, 'pa-sniper.json')
-    pa_dropped = 0
-    if os.path.exists(pa_p):
-        pa = json.load(open(pa_p, encoding='utf-8'))
-        for key in ('ready', 'weak', 'watch'):
-            rows = pa.get(key)
-            if isinstance(rows, list):
-                keep = [r for r in rows if (r.get('s') or '').upper() not in bad]
-                pa_dropped += len(rows) - len(keep)
-                pa[key] = keep
-        with open(pa_p, 'w', encoding='utf-8') as f:
-            json.dump(pa, f, ensure_ascii=False, separators=(',', ':'))
-    return bad, marked, dropped, pa_dropped
+    # الكارت بيفضل في القايمة (طلب أحمد: يتشال من الخطط ويظهر له «بيانات غير سليمة» في الكارت)،
+    # والقايمة نفسها مش بتتغير — الحارس بيمسح أرقام الخطة بس.
+    return bad, marked, dropped, 0
 
 
 def report(root=ROOT):
