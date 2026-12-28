@@ -9,7 +9,7 @@
     if (document.getElementById(CSSID)) return;
     var s = document.createElement('style'); s.id = CSSID;
     s.textContent =
-      '#egx-pfbody .egxmacd{margin:10px 0 4px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px 12px;direction:rtl;text-align:right}'
+      '#egx-pfbody .egxmacd{margin:10px 0 14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px 12px;direction:rtl;text-align:right}'
       + '#egx-pfbody .egxmacd .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.6);margin-bottom:6px}'
       + '#egx-pfbody .egxmacd .h b{font-size:12.5px;color:#f3ecff}'
       + '#egx-pfbody .egxmacd .v{display:flex;gap:6px;margin-bottom:7px}'
@@ -17,7 +17,7 @@
       + '#egx-pfbody .egxmacd .v i b{display:block;font-size:12.5px;margin-top:2px;color:#fff;direction:ltr}'
       + '#egx-pfbody .egxmacd .j{font-size:11.5px;line-height:1.6;font-weight:700}'
       + '#egx-pfbody .egxmacd .j.up{color:#4ade80}#egx-pfbody .egxmacd .j.dn{color:#ff6b81}#egx-pfbody .egxmacd .j.fl{color:rgba(255,255,255,.72)}'
-      + '#egx-pfbody .egxmacd .d{font-size:10.5px;color:rgba(255,255,255,.55);margin:-3px 0 6px;direction:ltr;text-align:right}'
+      + '#egx-pfbody .egxmacd .d{font-size:11.5px;color:rgba(255,255,255,.72);margin:0 0 7px;direction:rtl;text-align:right}'
       + '#egx-pfbody .egxmacd .t{font-size:10.5px;line-height:1.6;color:rgba(255,255,255,.5);margin-top:4px;border-top:1px solid rgba(255,255,255,.08);padding-top:5px}';
     document.head.appendChild(s);
   }
@@ -56,9 +56,9 @@
       else { j = pos ? 'مفيش تقاطع — الماكد فوق الصفر' : 'مفيش تقاطع — الماكد تحت الصفر'; cls = 'fl'; }
       var el = document.createElement('div');
       el.className = 'egxmacd';
-      el.innerHTML = '<div class="h"><b>الماكد</b><span>12 · 26 · 9</span></div>'
+      el.innerHTML = '<div class="h"><b>الماكد</b><span dir="ltr" style="unicode-bidi:isolate">12 · 26 · 9</span></div>'
         + '<div class="v"><i>الماكد<b>' + fmt(r.m) + '</b></i><i>متوسطه<b>' + fmt(r.s) + '</b></i></div>'
-        + '<div class="d">الفرق بينهم: ' + fmt(r.h) + '</div>'
+        + '<div class="d">الفرق بينهم: <b dir="ltr" style="unicode-bidi:isolate">' + fmt(r.h) + '</b></div>'
         + '<div class="j ' + cls + '">' + j + '</div>'
         + '<div class="t">فوق الصفر = السهم قوي · تحت الصفر = السهم ضعيف</div>';
       var del = box.querySelector('#egx-pfdel');
