@@ -1,4 +1,4 @@
-/* 4.7.311 — إصلاح لينكات شاشة «مضاربة» (تكملة 4.7.309): التنقّل بالميكانيزم اللي التطبيق
+/* 4.7.312 — إصلاح لينكات شاشة «مضاربة» (تكملة 4.7.309): التنقّل بالميكانيزم اللي التطبيق
    نفسه بيستخدمه (egx_view_v1 + الهاش)، والتمرير للقسم المطلوب بيدور عليه بنص العنوان
    ويعيد المحاولة لحد ما الرندر يخلص. إضافة بس: مفيش تعديل على أي دالة موجودة. */
 (function () {
@@ -41,7 +41,7 @@
       var txt = list[k];
       for (var i = 0; i < els.length; i++) {
         var e = els[i];
-        if (e.children && e.children.length > 2) continue;
+        if (e.children && e.children.length > 4) continue;
         var t = (e.textContent || '').trim();
         if (t.indexOf(txt) === 0 && t.length < 60) return e;
       }
@@ -50,7 +50,7 @@
   }
 
   function runScroll(spec) {
-    var ticks = 0, steady = 0;
+    var ticks = 0;
     var iv = setInterval(function () {
       ticks++;
       var t = null;
@@ -58,14 +58,11 @@
       else t = findAnchor(spec.texts || []);
       if (t) {
         var r = t.getBoundingClientRect();
-        if (r.top >= -24 && r.top <= 150) { steady++; }
-        else {
-          steady = 0;
+        if (r.top < -24 || r.top > 150) {
           try { t.scrollIntoView({ block: 'start' }); } catch (e) { t.scrollIntoView(); }
         }
-        if (steady >= 3) { clearInterval(iv); return; }
       }
-      if (ticks > 140) clearInterval(iv);
+      if (ticks > 72) clearInterval(iv);
     }, 250);
   }
 
