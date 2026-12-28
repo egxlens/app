@@ -128,6 +128,7 @@
     css();
     try { var mo = new MutationObserver(function () { paint(); }); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
     setTimeout(paint, 1200); setTimeout(paint, 3500); setTimeout(paint, 7000);
+    setInterval(paint, 2000);   /* الشاشة بتعيد الرسم لوحدها — بنثبّت الأرقام */
     paint();
   }
 
