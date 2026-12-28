@@ -119,6 +119,19 @@
     + '#pdWrap.on{display:block}'
     + '#pdWrap .pd-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}'
     + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1}'
+    + '#pdWrap .pd-histwrap{margin:2px 0 10px}'
+    + '#pdWrap .pd-hist{display:flex;gap:6px}'
+    + '#pdWrap .pd-box{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:7px 4px;text-align:center;cursor:pointer}'
+    + '#pdWrap .pd-box span{display:block;font-size:10px;color:rgba(255,255,255,.6)}'
+    + '#pdWrap .pd-box b{display:block;font-size:12px;margin-top:3px}'
+    + '#pdWrap .pd-b-win{border-color:rgba(60,220,130,.55);background:rgba(60,220,130,.10)}#pdWrap .pd-b-win b{color:#4ade80}'
+    + '#pdWrap .pd-b-loss{border-color:rgba(255,90,110,.55);background:rgba(255,90,110,.10)}#pdWrap .pd-b-loss b{color:#ff6b81}'
+    + '#pdWrap .pd-b-open{border-color:rgba(255,212,0,.45);background:rgba(255,212,0,.08)}#pdWrap .pd-b-open b{color:#FFD400}'
+    + '#pdWrap .pd-sum2{margin-top:10px;background:rgba(255,212,0,.08);border:1px solid rgba(255,212,0,.35);border-radius:12px;padding:9px 12px}'
+    + '#pdWrap .pd-sum2 .k{display:flex;justify-content:space-between;font-size:12.5px}'
+    + '#pdWrap .pd-sum2 b{color:#FFD400}'
+    + '#pdWrap .pd-take{width:100%;margin-top:10px;background:linear-gradient(135deg,#FFD400,#f0b400);border:0;border-radius:13px;color:#241a00;font-size:15px;font-weight:800;padding:12px 0}'
+    + '#pdWrap .pd-ok{margin:8px 0;background:rgba(60,220,130,.12);border:1px solid rgba(60,220,130,.5);color:#4ade80;border-radius:11px;padding:8px 12px;font-size:12.5px;font-weight:700}'
     + '#pdWrap .pd-x{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:16px}'
     + '#pdWrap .pd-sub{font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:10px}'
     + '#pdWrap .pd-card{background:radial-gradient(120% 90% at 50% 0%,#22142f 0%,#150c24 55%,#100a1a 100%);border:1px solid rgba(123,59,255,.30);border-radius:16px;padding:12px}'
@@ -156,6 +169,92 @@
     var st = document.createElement('style');
     st.id = 'pdCss'; st.textContent = CSS;
     document.head.appendChild(st);
+  }
+
+
+  /* ===== سجل الصفقات: نفس تخزين المحفظة السحابي (مفاتيح egxu:<user>: بتتزامن لوحدها) ===== */
+  var BARS = null;
+  function uid() { try { var g = JSON.parse(localStorage.getItem('egx_license_v1') || 'null'); return g && g.u ? String(g.u).trim().toLowerCase() : ''; } catch (e) { return ''; } }
+  function dkey() { var u = uid(); return (u ? 'egxu:' + u + ':' : '') + 'egx_deals_v1'; }
+  function loadDeals() { try { var a = JSON.parse(localStorage.getItem(dkey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function saveDeals(a) { try { localStorage.setItem(dkey(), JSON.stringify(a.slice(0, 40))); } catch (e) {} }
+  function today() { var d = new Date(); var m = ('0' + (d.getMonth() + 1)).slice(-2); var dd = ('0' + d.getDate()).slice(-2); return d.getFullYear() + '-' + m + '-' + dd; }
+  function barsReady(cb) {
+    if (BARS) { cb(BARS); return; }
+    fetch('bars.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (d) { BARS = d && d.bars ? d.bars : {}; cb(BARS); }).catch(function () { BARS = {}; cb(BARS); });
+  }
+  function closeOn(bars, sym, iso) {
+    var arr = bars[sym]; if (!arr || !arr.length) return null;
+    var want = +String(iso).replace(/-/g, '');
+    for (var i = arr.length - 1; i >= 0; i--) { if (+arr[i][0] === want) return +arr[i][4]; }
+    return null;
+  }
+  function dealState(d, bars) {
+    var cost = 0, val = 0, open = false, stop = false;
+    (d.rows || []).forEach(function (r) {
+      var c = closeOn(bars, r.s, d.d);
+      if (c == null) { open = true; return; }
+      cost += r.sh * r.e; val += r.sh * c;
+      if (c <= r.x) stop = true;
+    });
+    if (!cost) return { st: 'open', pct: null };
+    var pct = (val - cost) / cost * 100;
+    return { st: open ? 'open' : (pct >= 0 ? 'win' : 'loss'), pct: pct, stop: stop };
+  }
+  function histStrip() {
+    var list = loadDeals().slice(0, 7);
+    if (!list.length) return '';
+    var h = '<div class="pd-hist">';
+    list.forEach(function (d, i) {
+      h += '<div class="pd-box pd-b-open" data-i="' + i + '"><span>' + d.d.slice(8) + '/' + d.d.slice(5, 7) + '</span><b>···</b></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+  function paintHist() {
+    var wrap = document.getElementById('pdHist');
+    if (!wrap) return;
+    var list = loadDeals().slice(0, 7);
+    barsReady(function (bars) {
+      var h = '';
+      list.forEach(function (d, i) {
+        var st = dealState(d, bars);
+        var cls = st.st === 'win' ? 'pd-b-win' : (st.st === 'loss' ? 'pd-b-loss' : 'pd-b-open');
+        var lbl = st.pct == null ? 'مفتوحة' : ((st.pct >= 0 ? '+' : '') + st.pct.toFixed(1) + '٪');
+        h += '<div class="pd-box ' + cls + '" data-i="' + i + '"><span>' + d.d.slice(8) + '/' + d.d.slice(5, 7) + '</span><b>' + lbl + '</b></div>';
+      });
+      wrap.innerHTML = h || '<div class="pd-lbl">مفيش صفقات محفوظة بعد.</div>';
+      var bs = wrap.querySelectorAll('.pd-box');
+      for (var i = 0; i < bs.length; i++) bs[i].addEventListener('click', function () { showDeal(+this.getAttribute('data-i'), bars); });
+    });
+  }
+  function showDeal(i, bars) {
+    var host = document.getElementById('pdDeal');
+    if (!host) return;
+    var d = loadDeals()[i];
+    if (!d) { host.innerHTML = ''; return; }
+    var st = dealState(d, bars);
+    var h = '<div class="pd-card"><div class="pd-lbl">صفقة ' + d.d + ' · ' + (st.st === 'win' ? 'كسب' : st.st === 'loss' ? 'خسارة' : 'مفتوحة') + (st.pct == null ? '' : ' · ' + (st.pct >= 0 ? '+' : '') + st.pct.toFixed(1) + '٪') + '</div>';
+    (d.rows || []).forEach(function (r) {
+      var c = closeOn(bars, r.s, d.d);
+      h += '<div class="pd-srow"><div class="sym">' + r.s + '</div><div class="nm">' + fm(r.sh) + ' سهم · دخول ' + r.e + '</div>'
+        + '<div class="sh">' + (c == null ? '—' : c) + '</div></div>';
+    });
+    h += '<div class="pd-note">المقارنة بسعر الإغلاق الرسمي يوم الصفقة، مش آخر تيك.</div></div>';
+    host.innerHTML = h;
+    var tb = document.getElementById('pdTake');
+    if (tb) tb.addEventListener('click', function () { saveDeal(p); });
+    paintHist();
+  }
+  function saveDeal(p) {
+    var a = loadDeals();
+    a.unshift({ d: today(), cap: p.cap, lv: p.lv.label, risk: Math.round(p.risk), used: Math.round(p.used), at: Date.now(),
+      rows: p.rows.map(function (c) { return { s: c.s.s, sh: c.shares, e: c.s.e, x: c.s.x, g: c.s.g }; }) });
+    saveDeals(a);
+    paintHist();
+    var host = document.getElementById('pdDeal');
+    if (host) host.innerHTML = '<div class="pd-ok">اتسجلت في صفقاتك ✓</div>';
   }
 
   function closeScreen() {
@@ -202,6 +301,8 @@
       + '<div class="k"><span>العمولة</span><b>مش محسوبة</b></div>'
       + '<div class="k big"><span>المخاطرة لو كل الأوقاف ضربت</span><b>' + fm(p.risk) + ' ج · ' + (p.risk / p.cap * 100).toFixed(1) + '٪</b></div>'
       + '</div>';
+    h += '<div class="pd-sum2"><div class="k big"><span>لو التزمت بالوقف</span><b>أقصى خسارة ' + fm(p.risk) + ' ج = ' + (p.risk / p.cap * 100).toFixed(1) + '٪ من فلوسك</b></div></div>';
+    h += '<button class="pd-take" id="pdTake">خدت الصفقة</button>';
     if (p.rows.length < p.lv.max) {
       h += '<div class="pd-warn"><b>النهاردة فيه ' + p.rows.length + ' سهم إعدادهم مكتمل بس</b> — الباقي كاش أحسن من سهم مش جاهز.</div>';
     } else if (p.cash > p.cap * 0.25) {
@@ -226,7 +327,7 @@
           + '<button data-lv="mid" class="on">متوازن<i>' + L('١٪') + ' للسهم · ' + L('٨') + ' أسهم</i></button>'
           + '<button data-lv="high">هجومي<i>' + L('٢٪') + ' للسهم · ' + L('٥') + ' أسهم</i></button></div>'
           + '<div class="pd-note" style="margin-top:10px">العمولة مش محسوبة — بتتضاف على حساب وسيطك.</div>'
-          + '</div><div id="pdOut"></div>'
+          + '</div><div id="pdHist" class="pd-histwrap"></div><div id="pdDeal"></div><div id="pdOut"></div>'
           + '<div class="pd-note">الأسعار من لقطة الجلسة، والوقف والهدف من كارت السهم. الوقف بيتحسب الأول لو الهدف والوقف حصلوا في نفس الجلسة. تعليمي، مش توصية.</div>';
         document.body.appendChild(w);
         document.getElementById('pdClose').addEventListener('click', closeScreen);
