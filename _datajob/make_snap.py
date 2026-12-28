@@ -776,3 +776,13 @@ try:
         print('archive', _date, 'sessions kept', min(len(_dirs), 7))
 except Exception as _e:
     print('archive failed', repr(_e)[:120])
+
+# Visitor exit-plan page (Ahmed, 28 Dec): exit/data.json is rebuilt from this session's
+# snapshot so the page never shows an old session date. Best effort: never blocks the snap.
+try:
+    import subprocess as _sp3, os as _os3
+    _rc3 = _sp3.run([sys.executable, _os3.path.join(_os3.path.dirname(_os3.path.abspath(__file__)), 'make_exit.py')],
+                    capture_output=True, text=True, timeout=60)
+    print((_rc3.stdout or _rc3.stderr or '').strip()[:160])
+except BaseException as _e:
+    print('exit page skipped:', repr(_e)[:160])
