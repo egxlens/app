@@ -6,6 +6,11 @@ on:
     - cron: '45 13 * * 0-4'
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'rebuild and publish even when the session date is unchanged'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -32,7 +37,7 @@ jobs:
             echo "no new session from the scan (market closed) - nothing to publish"
             exit 0
           fi
-          EGX_SNIPER_TS="$RUNNER_TEMP/out/sniper.ts" python _datajob/make_snap.py "$RUNNER_TEMP/snap.json"
+          EGX_SNIPER_TS="$RUNNER_TEMP/out/sniper.ts" EGX_FORCE="${{ github.event.inputs.force }}" python _datajob/make_snap.py "$RUNNER_TEMP/snap.json"
           python - <<'PY'
           import json, os, sys
           d = json.load(open(os.environ['RUNNER_TEMP'] + '/snap.json'))
@@ -44,7 +49,7 @@ jobs:
                 'plans', len((d.get('PLANS') or {}).get('plans') or {}),
                 'prices', len(d['EGX_SNAPSHOT_PRICES']))
           PY
-          python - <<'PY'
+          EGX_FORCE="${{ github.event.inputs.force }}" python - <<'PY'
           import json, os, sys
           new = json.load(open(os.environ['RUNNER_TEMP'] + '/snap.json'))
           try:
@@ -53,7 +58,8 @@ jobs:
               old = {}
           nd = str(new.get('SNIPER_LAST_DATE') or '')[:10]
           od = str(old.get('SNIPER_LAST_DATE') or '')[:10]
-          if nd and od and nd <= od:
+          force = str(os.environ.get('EGX_FORCE', '')).lower() in ('1', 'true', 'yes')
+          if nd and od and nd <= od and not force:
               print('no newer session (%s <= %s) - nothing to publish' % (nd, od))
               open(os.environ['RUNNER_TEMP'] + '/skip', 'w').write('1')
           else:
