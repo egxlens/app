@@ -122,7 +122,9 @@
       css();
       nearLine(sym, plan);
       var el = build(sym, recs);
-      plan.parentElement.insertBefore(el, plan.nextSibling);
+      var nearEl = document.getElementById('egxNear');
+      // الشريط يتزحزح تحت سطر «مقاومة قريبة» عشان السطر يفضل ملزوق في المستويات
+      plan.parentElement.insertBefore(el, nearEl ? nearEl.nextSibling : plan.nextSibling);
       LASTKEY = sym;
     });
   }
