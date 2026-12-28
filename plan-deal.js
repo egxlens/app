@@ -8,7 +8,8 @@
   var MAX_PER_STOCK = 0.15;    // سقف السهم الواحد من رأس المال
   var MIN_PRICE = 1;           // السهم اللي سعره أقل من جنيه يستبعد
   var MAX_PER_SECTOR = 2;      // أقصى سهمين من نفس القطاع
-  var MIN_POS = 0.04;          // أقل حصة مقبولة = ٤٪ من رأس المال (عشان مفيش حصص رمزية)
+  var MIN_RR = 1;              // إعداد ضعيف (rr أقل من ١) مش بيدخل الخطة
+  var BAD_HISTORY = { RUBX: 1, EASB: 1, GTWL: 1, MPRC: 1 };   // نفس UNTRUSTED_HISTORY في بناء البيانات
   var LV = {
     low:  { pct: 0.005, max: 6, label: 'حذر' },
     mid:  { pct: 0.01,  max: 8, label: 'متوازن' },
@@ -46,7 +47,6 @@
         var fit = Math.floor((cap - used) / c.s.e);
         if (fit < 1) continue;
         var cost2 = fit * c.s.e;
-        if (cost2 < cap * MIN_POS) continue;   /* حصة صغيرة أوي مش بنحطها */
         c = { s: c.s, shares: fit, cost: cost2, risk: fit * (c.s.e - c.s.x), profit: fit * (c.s.g - c.s.e), fee: 0, rr: c.rr };
       }
       secCount[sec] = (secCount[sec] || 0) + 1;
@@ -88,10 +88,21 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var list = [];
-        ['ready', 'weak'].forEach(function (grp) {
-          (d[grp] || []).forEach(function (r) {
-            list.push({ s: r.s, n: r.n || nameOf(r.s), sec: sectorOf(r.s), e: r.e, x: r.x, g: r.g, rr: r.rr });
+        /* الجودة الأول: بناخد من «جاهز للدخول» بس (إعداد مكتمل)، مش من weak ولا watch،
+           والترتيب زي ما هو (نفس ترتيب قوة القناص). */
+        var tayari = {};
+        try {
+          (window.__EGX_SNAPD && window.__EGX_SNAPD.TAYARI_LIST || []).forEach(function (t) {
+            var sym = typeof t === 'string' ? t : (t && (t.sym || t.s));
+            if (sym) tayari[sym] = 1;
           });
+        } catch (e) {}
+        (d.ready || []).forEach(function (r) {
+          /* استبعاد الأسهم الخطرة والبيانات المشكوك فيها والإعداد الناقص */
+          if (tayari[r.s] || BAD_HISTORY[r.s]) return;
+          if (+r.rr < MIN_RR) return;
+          if (r.r && String(r.r).trim()) return;
+          list.push({ s: r.s, n: r.n || nameOf(r.s), sec: sectorOf(r.s), e: r.e, x: r.x, g: r.g, rr: r.rr });
         });
         DATA = list; cb(DATA);
       })
@@ -104,7 +115,7 @@
     + '.pd-open .tx{flex:1;min-width:0}.pd-open .tx b{display:block;font-size:14px;color:#FFD400}'
     + '.pd-open .tx span{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}'
     + '.pd-open .go{font-size:18px;color:rgba(255,255,255,.5)}'
-    + '#pdWrap{position:fixed;inset:0;z-index:2147483000;background:#0d0717;overflow-y:auto;display:none;padding:22px 12px 26px}'
+    + '#pdWrap{position:fixed;inset:0;z-index:2147483000;background:#0d0717;overflow-y:auto;display:none;padding:34px 12px 26px}'
     + '#pdWrap.on{display:block}'
     + '#pdWrap .pd-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}'
     + '#pdWrap .pd-h b{font-size:18px;font-weight:800;flex:1}'
@@ -191,7 +202,9 @@
       + '<div class="k"><span>العمولة</span><b>مش محسوبة</b></div>'
       + '<div class="k big"><span>المخاطرة لو كل الأوقاف ضربت</span><b>' + fm(p.risk) + ' ج · ' + (p.risk / p.cap * 100).toFixed(1) + '٪</b></div>'
       + '</div>';
-    if (p.cash > p.cap * 0.25) {
+    if (p.rows.length < p.lv.max) {
+      h += '<div class="pd-warn"><b>النهاردة فيه ' + p.rows.length + ' سهم إعدادهم مكتمل بس</b> — الباقي كاش أحسن من سهم مش جاهز.</div>';
+    } else if (p.cash > p.cap * 0.25) {
       h += '<div class="pd-warn"><b>مفيش أسهم كافية تستاهل النهاردة.</b> الباقي ' + fm(p.cash) + ' ج سايب كاش — مش بنحطك في سهم مكسبه مش مستاهل عمولته.</div>';
     }
     host.innerHTML = h;
