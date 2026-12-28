@@ -1,4 +1,4 @@
-/* 4.7.337 — أرقام كارت السهم في القناص تبقى نفس أرقام شيت «خطة الخروج».
+/* 4.7.338 — أرقام كارت السهم في القناص تبقى نفس أرقام شيت «خطة الخروج».
    إضافة بس: ملف مستقل بيقرا CARDS من سنابشوت الجلسة (window.__EGX_SNAPD) —
    نفس المصدر اللي شيت خطة الخروج بيقرا منه — ويكتب الدخول والهدف ١ والوقف
    على الكارت بالحرف. عضوية السهم في القوائم (ready/weak/watch) مش بتتغير هنا.
@@ -11,7 +11,12 @@
   function css() {
     if (document.getElementById(CSSID)) return;
     var s = document.createElement('style'); s.id = CSSID;
-    s.textContent = '.egx-noplan{font-size:12.5px;opacity:.85}';
+    s.textContent = '.egx-noplan{font-size:12.5px;opacity:.85}'
+      + '.egx-csm{font-size:10.5px;line-height:1.55;color:#ffd7a1;background:rgba(255,180,60,.10);'
+      + 'border:1px solid rgba(255,180,60,.35);border-radius:9px;padding:5px 8px;margin:5px 2px 0;'
+      + 'direction:rtl;text-align:right;font-weight:700}'
+      + '.egx-csm b{direction:ltr;unicode-bidi:isolate}'
+      + '.egx-csm.hot{color:#ffb3b8;background:rgba(255,90,110,.10);border-color:rgba(255,90,110,.35)}';
     document.head.appendChild(s);
   }
 
@@ -20,6 +25,14 @@
   function f2(v) { return r2(v).toFixed(2); }
   function f1(v) { return (Math.round(Number(v) * 10) / 10).toFixed(1); }
   function iso(t) { return '\u2066' + t + '\u2069'; }
+
+  function closePx(sym) {
+    try {
+      var s = snap(), p = s && s.EGX_SNAPSHOT_PRICES ? s.EGX_SNAPSHOT_PRICES[sym] : null;
+      var c = p ? Number(p.closePrice) : null;
+      return (c && isFinite(c) && c > 0) ? c : null;
+    } catch (e) { return null; }
+  }
 
   function setText(node, txt) { if (node && node.textContent !== txt) node.textContent = txt; }
 
@@ -36,7 +49,33 @@
   function noPlan(row, box) {
     if (box.querySelector('.egx-noplan')) return;
     box.innerHTML = '<span class="egx-noplan">مفيش خطة جاهزة</span>';
+    var st = row.querySelector('.t .egx-st');
+    if (st && st.textContent && st.textContent.indexOf('جاهز للدخول') >= 0) { st.textContent = 'مستني خطة'; st.className = 'egx-st wait'; }
     var rr = row.querySelector('.egx-rr'); if (rr) rr.style.display = 'none';
+  }
+
+  function missLine(row, sym, e, t1) {
+    var px = closePx(sym);
+    var old = row.querySelector('.egx-csm');
+    if (px == null || !isFinite(t1) || px <= e) { if (old) old.remove(); return; }
+    var over = (px - e) / e * 100;
+    var rest = (t1 - px) / px * 100;
+    var restTxt = (rest < 0.5) ? 'الهدف الأول عدّى' : ('فاضل للهدف الأول ' + f2(rest) + '٪');
+    var html, cls = '';
+    if (over <= 1) {
+      html = 'فات الدخول · كان <b>' + f2(e) + '</b> · السعر <b>' + f2(px) + '</b> · لسه تقدر تدخل · ' + restTxt;
+    } else {
+      cls = ' hot';
+      html = 'فات الدخول · متجريش وراه · ' + restTxt;
+    }
+    if (!old) {
+      old = document.createElement('div');
+      old.className = 'egx-csm' + cls;
+      var macd = row.querySelector('.egx-macdln');
+      if (macd && macd.nextSibling) row.insertBefore(old, macd.nextSibling);
+      else row.appendChild(old);
+    } else { old.className = 'egx-csm' + cls; }
+    if (old.innerHTML !== html) old.innerHTML = html;
   }
 
   function plan(row, box, sym, c) {
@@ -67,6 +106,7 @@
         + (ratio != null ? ' · العائد/المخاطرة <b>' + iso(r2(ratio).toFixed(2)) + '</b>' : '');
       if (rr.innerHTML !== html) rr.innerHTML = html;
     }
+    missLine(row, sym, e, t1);
   }
 
   function paint() {
