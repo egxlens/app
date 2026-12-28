@@ -134,7 +134,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     if(loser){
       var lp=(buy-px)/buy*100;
       var ltxt='انت خاسر <b>'+lp.toFixed(2)+'٪</b> من متوسط شرائك ('+fmt(buy)+' ← '+fmt(px)+')';
-      if(hasQty) ltxt+=' — يعني <b>'+egp(-(buy-px)*qty)+'</b>';
+      if(hasQty) ltxt+=' — يعني <b dir="ltr">'+egp(-(buy-px)*qty)+'</b>';
       html+='<div class="lossline">'+ltxt+'</div>';
     }
 
@@ -168,7 +168,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
           else if(px!=null) html+='<div class="row"><span>السعر تحت الوقف</span><b class="r">الخطة انتهت</b></div>';
           if(px!=null&&buy>px) html+='<div class="row"><span>فاضل للتعافي لمتوسط شرائك</span><b>'+((buy-px)/px*100).toFixed(2)+'٪</b></div>';
         } else if(o.risk>0){
-          html+='<div class="row"><span>الخطر من متوسط شرائك</span><b class="r">'+o.risk.toFixed(2)+'٪'+(hasQty?(' · '+egp(-(buy-o.stop)*qty)):'')+'</b></div>';
+          html+='<div class="row"><span>الخطر من متوسط شرائك</span><b class="r" dir="ltr">'+o.risk.toFixed(2)+'٪'+(hasQty?(' · '+egp(-(buy-o.stop)*qty)):'')+'</b></div>';
         } else {
           html+='<div class="warn">متوسط شرائك عند الوقف — مفيش مساحة للخطر.</div>';
         }
