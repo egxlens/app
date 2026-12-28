@@ -1,4 +1,4 @@
-/* 4.7.305 — قسم «برايس أكشن» جوه شاشة القناص نفسها:
+/* 4.7.306 — قسم «برايس أكشن» جوه شاشة القناص نفسها:
    فوق: فرص الدخول اللي جاية من مستوى فعلي.
    القناص القديم زي ما هو (الخطط المثبتة + فرص النهاردة + سطر تحت المراقبة) — مفيش أي لمس ليه.
    تحت: الإعدادات الكاملة اللي مستنية سعر أحسن، وبعدها اللي مستنية شمعة.
@@ -113,16 +113,17 @@
     css();
     var box = document.getElementById('egx-states');
     if (!box || !box.parentNode) return;
+    var pane = box.parentNode;
     var key = box.getAttribute('data-k') || '';
     if (document.getElementById('egxPAready') && document.getElementById('egxPAwatch')
-      && MOUNTED_KEY === key && box.previousSibling && box.previousSibling.id === 'egxPAready'
+      && MOUNTED_KEY === key && pane.firstChild && pane.firstChild.id === 'egxPAready'
       && box.nextSibling && box.nextSibling.id === 'egxPAwatch') return;
     load(function (d) {
       var html = build(d);
       var top = document.getElementById('egxPAready');
       if (!top) { top = document.createElement('div'); top.id = 'egxPAready'; }
       top.innerHTML = html.ready;
-      if (box.previousSibling !== top) box.parentNode.insertBefore(top, box);
+      if (pane.firstChild !== top) pane.insertBefore(top, pane.firstChild);
       var bot = document.getElementById('egxPAwatch');
       if (!bot) { bot = document.createElement('div'); bot.id = 'egxPAwatch'; }
       bot.innerHTML = html.watch;
