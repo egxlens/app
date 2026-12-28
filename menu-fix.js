@@ -12,7 +12,7 @@
     'bubble:الشارت الحي': { tab: 'chart' },
     'bubble:نتيجة الفرص': { tab: 'sniper', texts: ['فرص النهاردة', 'نتيجة الفرص'] },
     'id:egxSessTile': { tab: 'home', id: 'egxSess', texts: ['الجلسات الخمسة'] },
-    'bubble:الطياري': { tab: 'sniper', texts: ['فرص برايس أكشن'] },
+    'bubble:الطياري': { tab: 'tools', texts: ['أسهم الطياري'] },
     'bubble:أدوات': { tab: 'tools' }
   };
   var KEY = 'egxd_scroll', MAX_MS = 30000, STABLE_MS = 2000, FRESH_MS = 180000;
@@ -89,7 +89,8 @@
         if (r.top < -24 || r.top > 150) {
           try { t.scrollIntoView({ block: 'start' }); } catch (e) { t.scrollIntoView(); }
         }
-        if (Date.now() - lastChange > STABLE_MS) { stop(); return; }
+        /* مبنقفلش بدري: التطبيق بيعمل رندر تاني وبيرجّع الصفحة لفوق، فبنفضل نراقب
+           ونعيد التمرير لحد سقف ٣٠ ثانية أو لحد ما المستخدم يلمس الشاشة. */
       }
     }
 
@@ -101,7 +102,7 @@
 
     try {
       mo = new MutationObserver(schedule);
-      mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
+      mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
     } catch (e) {}
     window.addEventListener('resize', schedule);
     iv = setInterval(apply, 400);
@@ -126,9 +127,22 @@
     runScroll(spec);
   }
 
+  function openPlan(tries) {
+    tries = tries || 0;
+    if (typeof window.__egxPlanOpen === 'function') { try { window.__egxPlanOpen(); return; } catch (e) {} }
+    if (tries < 12) setTimeout(function () { openPlan(tries + 1); }, 250);
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('.egxd-links a[data-dest]') : null;
     if (!a) return;
+    if (a.getAttribute('data-dest') === 'pd:open') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      openPlan(0);
+      return;
+    }
     var plan = MAP[a.getAttribute('data-dest')];
     if (!plan) return;
     e.preventDefault();
