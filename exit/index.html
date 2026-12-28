@@ -165,6 +165,9 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var q = parseFloat((el('qty').value || '').replace(/,/g, ''));
     if (s && BAD[s]) { warn('السهم ده بياناته مش سليمة النهاردة، فمش بنعرضله أرقام. جرّب سهم تاني.'); return; }
     if (!s || !D || !D.d[s]) { warn('اكتب كود سهم موجود في القائمة.'); return; }
+    if (isFinite(q) && q !== Math.round(q)) { warn('عدد الأسهم لازم يكون رقم صحيح — من غير كسور.'); return; }
+    if (b > 50000) { warn('متوسط الشراء ده مش منطقي. اتأكد من الرقم.'); return; }
+    if (q > 5000000) { warn('عدد الأسهم ده مش منطقي. اتأكد من الرقم.'); return; }
     openSheet(s, (b > 0 ? b : null), (q > 0 ? Math.round(q) : null));
   });
 
