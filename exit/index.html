@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>خطة الخروج — ديب مصر</title>
+<title>خطة الخروج — محو أمية المتداولين</title>
 <meta name="description" content="اكتب كود السهم وسعر شرائك، واعرف وقفك وهدفك وخطة خروجك بالأرقام.">
 <style>
 :root{--bg:#0b0714;--card:#170f24;--line:rgba(255,255,255,.10);--gold:#FFD400;--mauve:#7B3BFF;--txt:#f4efff;--dim:rgba(255,255,255,.6)}
@@ -44,7 +44,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 <div class="wrap">
   <div class="top">
     <img src="/app/logo-doors.png" alt="">
-    <div><b>ديب مصر — محو أمية المتداولين</b><small id="sess">إغلاق جلسة —</small></div>
+    <div><b>محو أمية المتداولين</b><small id="sess">إغلاق جلسة —</small></div>
   </div>
   <h1>خطة الخروج</h1>
   <div class="sub">اكتب كود السهم وسعر الشراء اللي اشتريت بيه، وهنقولك وقفك وهدفك وخطة الخروج بالأرقام — من غير أي توصية شراء.</div>
@@ -62,7 +62,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 
   <div class="cta" id="cta">
     <b>عايز خطة كل سهم في السوق؟ اشترك</b>
-    <a href="https://egxlens.github.io/app/" id="subLink">اشترك في ديب مصر</a>
+    <a href="https://egxlens.github.io/app/" id="subLink">اشترك</a>
   </div>
 
   <div class="foot">
@@ -73,7 +73,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 <script>
 (function(){
   var D=null, LIMIT_KEY='egxexit_v1';
-  function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
+  function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?4:d)}); }
   function pct(x){ if(x==null||!isFinite(x)) return '—'; var v=Math.round(x*100)/100; return (v>0?'+':'')+v.toFixed(2)+'٪'; }
   function el(id){ return document.getElementById(id); }
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -85,12 +85,12 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var r=D.d[sym]; if(!r) return null;
     var c=r.c;
     var out={sym:sym,r:r};
-    if(r.x!=null&&r.g!=null&&buy>0){
-      out.stop=r.x; out.t1=r.g; out.t2=r.t2;
+    if(r.x!=null&&r.t1!=null&&buy>0){
+      out.stop=r.x; out.t1=r.t1; out.t2=r.t2; out.t3=r.t3;
       out.risk=(buy-r.x)/buy*100;
-      out.gain1=(r.g-buy)/buy*100;
+      out.gain1=(r.t1-buy)/buy*100;
       out.gain2=(r.t2!=null)?((r.t2-buy)/buy*100):null;
-      out.rr=(r.x<buy)?((r.g-buy)/(buy-r.x)):null;
+      out.gain3=(r.t3!=null)?((r.t3-buy)/buy*100):null;
     }
     return out;
   }
@@ -116,10 +116,12 @@ input[dir=ltr]{direction:ltr;text-align:right}
         +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>'
         +'<div class="row"><span>الهدف الأول</span><b class="g" dir="ltr">'+fmt(o.t1)+'</b></div>'
         +(o.t2!=null?('<div class="row"><span>الهدف التاني</span><b class="g" dir="ltr">'+fmt(o.t2)+'</b></div>'):'')
+        +(o.t3!=null?('<div class="row"><span>الهدف التالت</span><b class="g" dir="ltr">'+fmt(o.t3)+'</b></div>'):'')
         +'<div class="row"><span>الخطر من سعر شرائك</span><b class="'+(o.risk>0?'r':'g')+'">'+(o.risk>0?(o.risk.toFixed(2)+'٪'):'سعرك تحت الوقف')+'</b></div>'
         +'<div class="row"><span>المكسب المتوقع للهدف الأول</span><b class="g">'+pct(o.gain1)+'</b></div>'
-        +(o.gain2!=null?('<div class="row"><span>المكسب المتوقع للهدف التاني</span><b class="g">'+pct(o.gain2)+'</b></div>'):'');
-      html+='<div class="line">بيع نص الكمية عند المقاومة '+fmt(o.t1)+(o.t2!=null?('، والباقي عند '+fmt(o.t2)):'، وارفع الوقف على الباقي عند سعر شرائك')+' — ووقفك '+fmt(o.stop)+'.</div>';
+        +(o.gain2!=null?('<div class="row"><span>المكسب المتوقع للهدف التاني</span><b class="g">'+pct(o.gain2)+'</b></div>'):'')
+        +(o.gain3!=null?('<div class="row"><span>المكسب المتوقع للهدف التالت</span><b class="g">'+pct(o.gain3)+'</b></div>'):'');
+      html+='<div class="line">بيع ثلث الكمية عند الهدف الأول '+fmt(o.t1)+(o.t2!=null?('، وثلث عند '+fmt(o.t2)):'')+(o.t3!=null?('، والباقي عند '+fmt(o.t3)):'')+' — ووقفك '+fmt(o.stop)+'.</div>';
       if(o.risk>0&&o.risk<=3) html+='<div class="note">الخطر '+o.risk.toFixed(2)+'٪ من سعر شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
       if(o.risk>6) html+='<div class="warn">الخطر عالي: الفرق بين سعر شرائك والوقف '+o.risk.toFixed(2)+'٪. راجع حجم الكمية قبل أي قرار.</div>';
     } else {
