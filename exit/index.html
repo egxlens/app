@@ -24,6 +24,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 .row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .row:last-child{border-bottom:0}
 .row b{font-weight:800}
+.row{gap:10px}.row span{flex:1 1 auto;min-width:0}.row b{flex:0 1 auto;text-align:left}
 .g{color:#4ade80}.r{color:#ff6b81}.y{color:var(--gold)}
 .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
 .sym{font-size:17px;font-weight:800;direction:ltr}
@@ -149,7 +150,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
           html+='<div class="row"><span>فاضل للتعافي لسعر شرائك</span><b>'+((buy-px)/px*100).toFixed(2)+'٪</b></div>';
         }
       } else {
-        html+='<div class="row"><span>الخطر من سعر شرائك</span><b class="'+(o.risk>0?'r':'g')+'">'+(o.risk>0?(o.risk.toFixed(2)+'٪'):'سعرك عند الوقف')+'</b></div>';
+        if(o.risk>0) html+='<div class="row"><span>الخطر من سعر شرائك</span><b class="r">'+o.risk.toFixed(2)+'٪</b></div>';
+        else html+='<div class="warn">سعرك عند الوقف — مفيش مساحة للخطر.</div>';
       }
       if(dupNote) html+='<div class="note">'+dupNote+'</div>';
       if(loser&&px!=null&&px<o.t1){
