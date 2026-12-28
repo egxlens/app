@@ -1,4 +1,4 @@
-/* 4.7.306 — قسم «برايس أكشن» جوه شاشة القناص نفسها:
+/* 4.7.307 — قسم «برايس أكشن» جوه شاشة القناص نفسها:
    فوق: فرص الدخول اللي جاية من مستوى فعلي.
    القناص القديم زي ما هو (الخطط المثبتة + فرص النهاردة + سطر تحت المراقبة) — مفيش أي لمس ليه.
    تحت: الإعدادات الكاملة اللي مستنية سعر أحسن، وبعدها اللي مستنية شمعة.
@@ -114,16 +114,23 @@
     var box = document.getElementById('egx-states');
     if (!box || !box.parentNode) return;
     var pane = box.parentNode;
+    var bar = document.querySelector('.egx-appbar');
+    var app = bar ? bar.parentNode : null;
     var key = box.getAttribute('data-k') || '';
-    if (document.getElementById('egxPAready') && document.getElementById('egxPAwatch')
-      && MOUNTED_KEY === key && pane.firstChild && pane.firstChild.id === 'egxPAready'
+    var top0 = document.getElementById('egxPAready');
+    var placed = bar && app ? (top0 && top0.parentNode === app && top0.previousElementSibling === bar)
+      : (top0 && pane.firstChild === top0);
+    if (top0 && document.getElementById('egxPAwatch') && MOUNTED_KEY === key && placed
       && box.nextSibling && box.nextSibling.id === 'egxPAwatch') return;
     load(function (d) {
       var html = build(d);
       var top = document.getElementById('egxPAready');
       if (!top) { top = document.createElement('div'); top.id = 'egxPAready'; }
       top.innerHTML = html.ready;
-      if (pane.firstChild !== top) pane.insertBefore(top, pane.firstChild);
+      if (bar && app) {
+        if (top.parentNode !== app || top.previousElementSibling !== bar) app.insertBefore(top, bar.nextSibling);
+      } else if (pane.firstChild !== top) pane.insertBefore(top, pane.firstChild);
+      top.style.paddingTop = document.getElementById('egx-cu-zone') ? '38px' : '0';
       var bot = document.getElementById('egxPAwatch');
       if (!bot) { bot = document.createElement('div'); bot.id = 'egxPAwatch'; }
       bot.innerHTML = html.watch;
