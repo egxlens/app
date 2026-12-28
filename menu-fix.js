@@ -15,7 +15,7 @@
     'bubble:الطياري': { tab: 'tools', texts: ['أسهم الطياري'] },
     'bubble:أدوات': { tab: 'tools' }
   };
-  var KEY = 'egxd_scroll', MAX_MS = 30000, STABLE_MS = 2000, FRESH_MS = 180000;
+  var KEY = 'egxd_scroll', SESS_KEY = 'egxd_sess', MAX_MS = 30000, STABLE_MS = 2000, FRESH_MS = 180000;
 
   function setView(tab) {
     try {
@@ -131,6 +131,30 @@
     runScroll(spec);
   }
 
+  function openSess(tries) {
+    tries = tries || 0;
+    var t = document.getElementById('egxSessTile');
+    if (t) {
+      try { t.click(); } catch (e) {}
+      setTimeout(function () {
+        var p = document.getElementById('egxSessPage');
+        if (p && p.classList && p.classList.contains('on')) { try { sessionStorage.removeItem(SESS_KEY); } catch (e2) {} return; }
+        if (tries < 14) openSess(tries + 1);
+      }, 260);
+      return;
+    }
+    if (tries < 24) setTimeout(function () { openSess(tries + 1); }, 250);
+  }
+
+  function pendingSess() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(SESS_KEY); } catch (e) {}
+    if (!raw) return;
+    var at = parseInt(raw, 10) || 0;
+    if (Date.now() - at > FRESH_MS) { try { sessionStorage.removeItem(SESS_KEY); } catch (e) {} return; }
+    openSess(0);
+  }
+
   function openPlan(tries) {
     tries = tries || 0;
     if (typeof window.__egxPlanOpen === 'function') { try { window.__egxPlanOpen(); return; } catch (e) {} }
@@ -147,6 +171,17 @@
       openPlan(0);
       return;
     }
+    if (a.getAttribute('data-dest') === 'id:egxSessTile') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      try { sessionStorage.setItem(SESS_KEY, String(Date.now())); } catch (e3) {}
+      if (location.hash !== '#/home') {
+        setView('home');
+        location.href = location.pathname.replace(/[^\/]*$/, '') + '#/home';
+      } else { openSess(0); }
+      return;
+    }
     var plan = MAP[a.getAttribute('data-dest')];
     if (!plan) return;
     e.preventDefault();
@@ -155,6 +190,7 @@
     go(plan);
   }, true);
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pendingScroll);
-  else pendingScroll();
+  function boot() { pendingScroll(); pendingSess(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
