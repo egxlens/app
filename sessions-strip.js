@@ -18,7 +18,12 @@
     if (v == null || v === '') return '—';
     var n = Number(v);
     if (!isFinite(n)) return '—';
-    return n >= 1 ? n.toFixed(2) : n.toFixed(3);
+    // تقريب لنصين عشريين زي كروت التطبيق (48.745 → 48.75)، وبعدها نشيل الأصفار الزايدة
+    var dp = n >= 1 ? 2 : 3;
+    var f = Math.pow(10, dp);
+    var r = Math.round(n * f) / f;
+    var out = r.toFixed(dp).replace(/\.?0+$/, '');
+    return out === '' || out === '-' ? '0' : out;
   }
   function curSym() {
     var m = /[?&]s=([A-Za-z0-9._]+)/.exec(location.search || '');
