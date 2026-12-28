@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خطة الخروج — ديب مصر</title>
+<meta name="description" content="اكتب كود السهم وسعر شرائك، واعرف وقفك وهدفك وخطة خروجك بالأرقام.">
+<style>
+:root{--bg:#0b0714;--card:#170f24;--line:rgba(255,255,255,.10);--gold:#FFD400;--mauve:#7B3BFF;--txt:#f4efff;--dim:rgba(255,255,255,.6)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#241436 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:430px;margin:0 auto;padding:16px 14px 34px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top img{width:44px;height:44px;border-radius:12px}
+.top b{display:block;font-size:15px}
+.top small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+h1{font-size:20px;margin:6px 0 4px}
+.sub{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:12px}
+.card{background:linear-gradient(180deg,#1d1329 0%,#140d1f 100%);border:1px solid rgba(123,59,255,.30);border-radius:16px;padding:13px}
+.lbl{font-size:11px;color:var(--dim);margin:10px 0 5px}
+input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:11px;color:#fff;font-size:16px;font-weight:700;padding:11px 12px}
+input[dir=ltr]{direction:ltr;text-align:right}
+.btn{width:100%;margin-top:12px;background:linear-gradient(135deg,#FFD400,#f0b400);border:0;border-radius:13px;color:#241a00;font-size:15px;font-weight:800;padding:13px 0}
+.row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.row:last-child{border-bottom:0}
+.row b{font-weight:800}
+.g{color:#4ade80}.r{color:#ff6b81}.y{color:var(--gold)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.sym{font-size:17px;font-weight:800;direction:ltr}
+.nm{font-size:11px;color:var(--dim);margin-top:2px}
+.px{font-size:22px;font-weight:800;direction:ltr}
+.chg{font-size:11.5px;text-align:left;direction:ltr}
+.line{background:rgba(255,212,0,.09);border:1px solid rgba(255,212,0,.35);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.8;margin-top:10px}
+.warn{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.40);color:#ffd7db;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.8;margin-top:10px}
+.note{font-size:11.5px;color:var(--dim);line-height:1.8;margin-top:10px}
+.cta{margin-top:14px;background:linear-gradient(180deg,rgba(123,59,255,.18),rgba(123,59,255,.06));border:1px solid rgba(123,59,255,.45);border-radius:16px;padding:13px;text-align:center}
+.cta b{display:block;font-size:13.5px;margin-bottom:8px}
+.cta a{display:inline-block;background:linear-gradient(135deg,#FFD400,#f0b400);color:#241a00;text-decoration:none;font-weight:800;font-size:13.5px;padding:10px 18px;border-radius:12px}
+.foot{margin-top:16px;text-align:center;font-size:11px;color:rgba(255,255,255,.42);line-height:1.9}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="/app/logo-doors.png" alt="">
+    <div><b>ديب مصر — محو أمية المتداولين</b><small id="sess">إغلاق جلسة —</small></div>
+  </div>
+  <h1>خطة الخروج</h1>
+  <div class="sub">اكتب كود السهم وسعر الشراء اللي اشتريت بيه، وهنقولك وقفك وهدفك وخطة الخروج بالأرقام — من غير أي توصية شراء.</div>
+
+  <div class="card" id="formCard">
+    <div class="lbl">كود السهم</div>
+    <input id="sym" list="syms" placeholder="مثال: ISMQ" dir="ltr" autocomplete="off" autocapitalize="characters">
+    <datalist id="syms"></datalist>
+    <div class="lbl">سعر الشراء (جنيه)</div>
+    <input id="buy" type="number" inputmode="decimal" step="any" placeholder="مثال: 6.40" dir="ltr">
+    <button class="btn" id="go">اعرض خطة الخروج</button>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="cta" id="cta">
+    <b>عايز خطة كل سهم في السوق؟ اشترك</b>
+    <a href="https://egxlens.github.io/app/" id="subLink">اشترك في ديب مصر</a>
+  </div>
+
+  <div class="foot">
+    تعليم وليس توصية استثمارية<br>
+    الأسعار من إغلاق الجلسة المعلنة، مش أسعار لحظية
+  </div>
+</div>
+<script>
+(function(){
+  var D=null, LIMIT_KEY='egxexit_v1';
+  function fmt(x,d){ if(x==null||!isFinite(x)) return '—'; var n=Number(x); return n.toLocaleString('en-US',{minimumFractionDigits:(d==null?2:d),maximumFractionDigits:(d==null?2:d)}); }
+  function pct(x){ if(x==null||!isFinite(x)) return '—'; var v=Math.round(x*100)/100; return (v>0?'+':'')+v.toFixed(2)+'٪'; }
+  function el(id){ return document.getElementById(id); }
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function arDate(s){ if(!s) return ''; var p=String(s).slice(0,10).split('-'); var m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; return Number(p[2])+' '+m[Number(p[1])-1]; }
+  function used(){ try{ var v=JSON.parse(localStorage.getItem(LIMIT_KEY)||'null'); return (v&&v.d===today())?v:null; }catch(e){ return null; } }
+  function markUsed(sym){ try{ localStorage.setItem(LIMIT_KEY, JSON.stringify({d:today(),sym:sym})); }catch(e){} }
+
+  function plan(sym,buy){
+    var r=D.d[sym]; if(!r) return null;
+    var c=r.c;
+    var out={sym:sym,r:r};
+    if(r.x!=null&&r.g!=null&&buy>0){
+      out.stop=r.x; out.t1=r.g; out.t2=r.t2;
+      out.risk=(buy-r.x)/buy*100;
+      out.gain1=(r.g-buy)/buy*100;
+      out.gain2=(r.t2!=null)?((r.t2-buy)/buy*100):null;
+      out.rr=(r.x<buy)?((r.g-buy)/(buy-r.x)):null;
+    }
+    return out;
+  }
+
+  function stateLine(r,c){
+    if(r.e==null&&r.l==null) return '';
+    if(r.l!=null&&r.e==null) return 'السهم مستني اختراق مستوى '+fmt(r.l)+' — مش داخل خطة تنفيذ دلوقتي.';
+    if(r.e==null) return '';
+    var e=Number(r.e);
+    if(c>e*1.01) return 'السعر فوق منطقة الدخول ('+fmt(e)+') — الدخول اتأخر، والوقف والهدف محسوبين على '+fmt(e)+'.';
+    if(c<e*0.99) return 'السعر تحت منطقة الدخول ('+fmt(e)+') — الخطة لسه ما اتنفذتش.';
+    return 'السعر جوه منطقة الدخول ('+fmt(e)+').';
+  }
+
+  function render(o){
+    var r=o.r, html='';
+    var chg=(r.c!=null&&r.p)?((r.c-r.p)/r.p*100):null;
+    html+='<div class="card" style="margin-top:12px"><div class="head"><div><div class="sym">'+o.sym+'</div><div class="nm">'+(r.n||'')+'</div></div>'
+      +'<div style="text-align:left"><div class="px">'+fmt(r.c)+'</div><div class="chg '+(chg==null?'':(chg>=0?'g':'r'))+'">'+(chg==null?'':pct(chg))+'</div></div></div>';
+
+    if(o.stop!=null){
+      html+='<div class="row"><span>سعر الشراء</span><b dir="ltr">'+fmt(o.buy)+'</b></div>'
+        +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>'
+        +'<div class="row"><span>الهدف الأول</span><b class="g" dir="ltr">'+fmt(o.t1)+'</b></div>'
+        +(o.t2!=null?('<div class="row"><span>الهدف التاني</span><b class="g" dir="ltr">'+fmt(o.t2)+'</b></div>'):'')
+        +'<div class="row"><span>الخطر من سعر شرائك</span><b class="'+(o.risk>0?'r':'g')+'">'+(o.risk>0?('−'+Math.abs(o.risk).toFixed(2)+'٪'):'سعرك تحت الوقف')+'</b></div>'
+        +'<div class="row"><span>المكسب المتوقع للهدف الأول</span><b class="g">'+pct(o.gain1)+'</b></div>'
+        +(o.gain2!=null?('<div class="row"><span>المكسب المتوقع للهدف التاني</span><b class="g">'+pct(o.gain2)+'</b></div>'):'');
+      html+='<div class="line">بيع نص الكمية عند المقاومة '+fmt(o.t1)+(o.t2!=null?('، والباقي عند '+fmt(o.t2)):'، وارفع الوقف على الباقي عند سعر شرائك')+' — ووقفك '+fmt(o.stop)+'.</div>';
+      if(o.risk>0&&o.risk<=2) html+='<div class="note">الخطر على ٢٪ من سعر شرائك — لو الوقف اتضرب خسارتك محدودة.</div>';
+      if(o.risk>6) html+='<div class="warn">الخطر عالي: الفرق بين سعر شرائك والوقف '+o.risk.toFixed(2)+'٪. راجع حجم الكمية قبل أي قرار.</div>';
+    } else {
+      html+='<div class="row"><span>إغلاق الجلسة</span><b dir="ltr">'+fmt(r.c)+'</b></div>';
+      html+='<div class="warn">مفيش خطة خروج جاهزة للسهم ده في جلسة اليوم — مفيش وقف وهدف معتمدين.</div>';
+    }
+    var sl=stateLine(r,r.c); if(sl) html+='<div class="note">'+sl+'</div>';
+    html+='</div>';
+    el('out').innerHTML=html;
+  }
+
+  function showLimit(prev){
+    el('formCard').classList.add('hide');
+    el('out').innerHTML='<div class="card" style="margin-top:12px"><div class="row"><span>سهمك النهاردة</span><b dir="ltr">'+prev.sym+'</b></div>'
+      +'<div class="note">النسخة المجانية بتسمح بسهم واحد في اليوم. القائمة الكاملة وكل الصفقات الجاهزة للمشتركين.</div></div>';
+  }
+
+  el('go').addEventListener('click',function(){
+    var s=(el('sym').value||'').trim().toUpperCase();
+    var b=parseFloat((el('buy').value||'').replace(/,/g,''));
+    if(!s||!D||!D.d[s]){ el('out').innerHTML='<div class="warn">اكتب كود سهم موجود في القائمة.</div>'; return; }
+    if(!(b>0)){ el('out').innerHTML='<div class="warn">اكتب سعر الشراء بالأرقام.</div>'; return; }
+    var p=plan(s,b); p.buy=b;
+    render(p); markUsed(s);
+  });
+
+  fetch('data.json?t='+Date.now()).then(function(r){return r.json();}).then(function(j){
+    D=j;
+    var s=j.session?('إغلاق جلسة '+arDate(j.session)):'إغلاق آخر جلسة';
+    el('sess').textContent=s;
+    var list=el('syms'), html='';
+    var keys=Object.keys(j.d).sort();
+    for(var i=0;i<keys.length;i++){ var k=keys[i], n=j.d[k].n||''; html+='<option value="'+k+'">'+n+'</option>'; }
+    list.innerHTML=html;
+    var u=used(); if(u) showLimit(u);
+  }).catch(function(){ el('sess').textContent='مش قادر أقرا البيانات دلوقتي'; });
+})();
+</script>
+</body>
+</html>
