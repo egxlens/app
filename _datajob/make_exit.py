@@ -16,6 +16,8 @@ def build(snap_path=None):
     snap_path = snap_path or os.path.join(ROOT, 'snap.json')
     snap = json.load(open(snap_path, encoding='utf-8'))
     cards = snap.get('CARDS') or {}
+    # 12 سهم شمعتهم مش سليمة: مايطلعش لهم رقم على صفحة الزوار خالص
+    bad = set(snap.get('BAD_CANDLES') or []) | set(snap.get('BAD_HIST') or [])
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     session = str(snap.get('SNIPER_LAST_DATE') or '')
     if not session:
@@ -37,6 +39,8 @@ def build(snap_path=None):
         entry = num(c.get('e'))
         stop = num(c.get('s'))
         t1, t2, t3 = num(c.get('t1')), num(c.get('t2')), num(c.get('t3'))
+        if sym in bad:
+            continue
         ok = c.get('ok') is not False
         if not ok:
             entry = stop = t1 = t2 = t3 = None

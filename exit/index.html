@@ -57,6 +57,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     <input id="qty" type="number" inputmode="numeric" step="1" placeholder="مثال: 200" dir="ltr">
     <div class="note">سايبهم فاضيين يعني نص الكمية.</div>
     <button class="btn" id="go" disabled>اعرض خطة الخروج</button>
+    <div class="warn hide" id="limwarn" role="status"></div>
   </div>
 
   <div id="mine" class="mine hide"></div>
@@ -82,9 +83,16 @@ input[dir=ltr]{direction:ltr;text-align:right}
   var LIMIT = 2, KEY = 'egxexit_v1';
   var QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
   var TEST = (QS.get('test') === '1');
+  var BAD = {};
   var D = null, ready = false;
 
   function el(id) { return document.getElementById(id); }
+  function warn(msg) {
+    var w = el('limwarn');
+    if (!w) return;
+    if (!msg) { w.textContent = ''; w.classList.add('hide'); return; }
+    w.textContent = msg; w.classList.remove('hide');
+  }
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fmt(x) { if (x == null || !isFinite(x)) return '—'; return (Math.round(Number(x) * 100) / 100).toFixed(2); }
   function store() {
@@ -102,7 +110,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
     for (var i = 0; i < S.items.length; i++) if (S.items[i].sym === sym) known = S.items[i];
     if (!known) {
       if (!TEST && S.items.length >= LIMIT) {
-        el('mine').insertAdjacentHTML('afterbegin', '<div class="warn" id="limwarn">النسخة المجانية بتسمح بسهمين في اليوم. القائمة الكاملة وكل الصفقات الجاهزة للمشتركين.</div>');
+        warn('وصلت لحد سهمين في اليوم. جرّب تاني بكرة، أو اشترك وشوف كل الأسهم وخططها.');
         return;
       }
       S.items.push({ sym: sym, buy: buy || null, qty: qty || null });
@@ -112,6 +120,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
       if (qty) known.qty = qty;
       persist(S);
     }
+    warn('');
     renderMine();
     if (!window.__egxExitOpen) { alert('الشيت لسه بيحمّل، جرب تاني بعد لحظة.'); return; }
     window.__egxExitOpen(sym);
@@ -154,7 +163,8 @@ input[dir=ltr]{direction:ltr;text-align:right}
     var s = (el('sym').value || '').trim().toUpperCase();
     var b = parseFloat((el('buy').value || '').replace(/,/g, ''));
     var q = parseFloat((el('qty').value || '').replace(/,/g, ''));
-    if (!s || !D || !D.d[s]) { el('mine').insertAdjacentHTML('afterbegin', '<div class="warn">اكتب كود سهم موجود في القائمة.</div>'); return; }
+    if (s && BAD[s]) { warn('السهم ده بياناته مش سليمة النهاردة، فمش بنعرضله أرقام. جرّب سهم تاني.'); return; }
+    if (!s || !D || !D.d[s]) { warn('اكتب كود سهم موجود في القائمة.'); return; }
     openSheet(s, (b > 0 ? b : null), (q > 0 ? Math.round(q) : null));
   });
 
@@ -162,6 +172,9 @@ input[dir=ltr]{direction:ltr;text-align:right}
 
   fetch('data.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
     D = j;
+    try {
+      Object.keys(BAD).forEach(function (k) { delete j.d[k]; });
+    } catch (e) {}
     var prices = {};
     Object.keys(j.d).forEach(function (k) {
       var v = j.d[k];
@@ -184,6 +197,21 @@ input[dir=ltr]{direction:ltr;text-align:right}
     el('go').disabled = false;
     renderMine();
   }).catch(function () { el('sess').textContent = 'مش قادر أقرا البيانات دلوقتي'; });
+
+  /* الأسهم اللي شمعتها مش سليمة (12 سهم) مايطلعش لها رقم هنا */
+  fetch('/app/snap.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (s) {
+    var list = (s && s.BAD_CANDLES) || [];
+    var hist = (s && s.BAD_HIST) || [];
+    (list || []).concat(hist || []).forEach(function (k) { BAD[k] = 1; });
+    if (D && D.d) {
+      Object.keys(BAD).forEach(function (k) { delete D.d[k]; });
+      var dd = el('syms'); if (dd) {
+        Array.prototype.slice.call(dd.querySelectorAll('option')).forEach(function (o) {
+          if (BAD[o.value]) o.parentNode.removeChild(o);
+        });
+      }
+    }
+  }).catch(function () {});
 })();
 </script>
 <script defer src="/app/exit.js?v=4.7.339"></script>
