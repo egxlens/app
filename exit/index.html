@@ -115,7 +115,7 @@ input[dir=ltr]{direction:ltr;text-align:right}
 
     if(o.stop!=null){
       html+='<div class="row"><span>سعر الشراء</span><b dir="ltr">'+fmt(o.buy)+'</b></div>'
-        +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop)+'</b></div>'
+        +'<div class="row"><span>الوقف</span><b class="r" dir="ltr">'+fmt(o.stop,(Math.abs(o.buy-o.stop)<0.005?3:2))+'</b></div>'
         +'<div class="row"><span>الهدف الأول</span><b class="g" dir="ltr">'+fmt(o.t1)+'</b></div>'
         +(o.t2!=null?('<div class="row"><span>الهدف التاني</span><b class="g" dir="ltr">'+fmt(o.t2)+'</b></div>'):'')
         +(o.t3!=null?('<div class="row"><span>الهدف التالت</span><b class="g" dir="ltr">'+fmt(o.t3)+'</b></div>'):'')
