@@ -3312,7 +3312,7 @@ function paint(){
    لا رمز ولا اسم ولا سعر. دلوقتي الهيرو بيتبني من أسعار اللقطة لأي سهم ليه سعر،
    والترتيب: هيرو → حالة الشارت → صفقتك في السهم. */
 (function(){
-  var snap=null, snapAt=0, busy=false, since=0;
+  var snap=null, snapKey='', busy=false, since=0;
   function sym(){ try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); return (v&&v.tab==='chart'&&v.sym)?String(v.sym):null; }catch(e){ return null; } }
   function fmt(n){ var x=Number(n); return isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:3}):''; }
   function adate(d){ try{ var t=new Date(d+'T00:00:00'); return t.toLocaleDateString('ar-EG',{day:'numeric',month:'long'}); }catch(e){ return d; } }
@@ -3327,10 +3327,11 @@ function paint(){
       if(!since) since=Date.now();
       if(Date.now()-since<1800) return;
       kill();
-      if(!snap || Date.now()-snapAt>300000){
+      var _sk=''; try{ var _sd=window.__EGX_SNAPD||null; _sk=(_sd&&_sd.SNIPER_LAST_DATE)?String(_sd.SNIPER_LAST_DATE):''; }catch(e0){}
+      if(!snap || snapKey!==_sk){
         if(!busy){ busy=true;
-          fetch('snap.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
-            .then(function(j){ if(j&&j.EGX_SNAPSHOT_PRICES){ snap=j; snapAt=Date.now(); kill(); since=0; } })
+          fetch('snap.json?d='+encodeURIComponent(_sk||'x')).then(function(r){return r.json();})
+            .then(function(j){ if(j&&j.EGX_SNAPSHOT_PRICES){ snap=j; snapKey=_sk; kill(); since=0; } })
             .catch(function(){}).then(function(){ busy=false; });
         }
         if(!snap) return;
