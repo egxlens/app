@@ -47,14 +47,23 @@ def build(snap, bars):
     cards = snap.get('CARDS') or {}
     px = snap.get('EGX_SNAPSHOT_PRICES') or {}
     out = {'added': [], 'skipped_short': [], 'kept': 0, 'cards': {}}
+    _bad = set(snap.get('BAD_CANDLES') or []) | set(snap.get('BAD_HIST') or [])
+    _bad |= set((snap.get('STALE_SESSION') or {}).get('syms') or [])
     for sym, row in px.items():
         card = cards.get(sym)
-        if card and card.get('ok'):
+        if sym in _bad:
+            continue                      # price and marker only, never a plan card
+        if card and card.get('ok') and not card.get('fb'):
             out['kept'] += 1
-            continue
+            continue          # a working card is never rewritten; a fallback one is rebuilt
         seq = [b for b in (bars.get(sym) or bars.get(sym.replace('_', '').upper()) or [])
                if valid_bar(b) and (not want or int(b[0]) <= want)]
         from_base = False
+        if '_' in sym:
+            # a rights/alias symbol is described by the stock it belongs to, and says so
+            base = sym.split('_')[0]
+            seq = [b for b in (bars.get(base) or []) if valid_bar(b) and (not want or int(b[0]) <= want)]
+            from_base = bool(seq)
         if not seq:
             # a rights symbol with no candles of its own borrows the range of the stock it is a
             # right on, and the card says so
@@ -102,11 +111,15 @@ def build(snap, bars):
         if from_base:
             short_tag = (short_tag + ' · ' if short_tag else '') + 'من نطاق السهم الأصلي %s' % sym.split('_')[0]
         out['cards'][sym] = {
-            'ok': True, 'fb': True, 'kind': kind, 'src': src, 'tag': tag,
+            'ok': True, 'fb': True, 'basis': 'range', 'kind': kind, 'src': src, 'tag': tag,
             'e': rnd(entry), 's': rnd(stop), 't1': rnd(t1), 't2': rnd(t2), 'why': '',
-            'sessions': short_n, 'tag2': short_tag,
+            'sessions': short_n, 'tag2': short_tag, 'from_base': from_base,
         }
         out['added'].append(sym)
+    # a fallback card for a symbol that is stale or unsound is wrong: drop it
+    for sym in list(cards):
+        if cards[sym].get('fb') and sym in _bad:
+            out.setdefault('drop', []).append(sym)
     return out
 
 
@@ -128,6 +141,8 @@ def main():
     for sym in res['added'][:5]:
         print('  sample', sym, json.dumps(res['cards'][sym], ensure_ascii=False))
     if write:
+        for sym in res.get('drop') or []:
+            (snap.get('CARDS') or {}).pop(sym, None)
         snap.setdefault('CARDS', {}).update(res['cards'])
         json.dump(snap, open(snap_p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print('written to', snap_p)

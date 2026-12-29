@@ -468,6 +468,30 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
 # 4. stock-page plans
 # --------------------------------------------------------------------------
 
+def _ohlc(b):
+    """bars arrive as [date, o, h, l, c, v] or as dicts {d|date, o, h, l, c}"""
+    try:
+        if isinstance(b, dict):
+            _o = b.get('o', b.get('open'))
+            return (float(_o) if _o is not None else None, float(b.get('h', b.get('high'))),
+                    float(b.get('l', b.get('low'))), float(b.get('c', b.get('close'))))
+        return (float(b[1]), float(b[2]), float(b[3]), float(b[4]))
+    except Exception:
+        return None
+
+
+def _sound(b):
+    v = _ohlc(b)
+    if not v:
+        return False
+    o, h, l, c = v
+    if o is None:                      # a stored bar may carry no open: judge close and range
+        return min(h, l, c) > 0 and h >= l and l - 1e-9 <= c <= h + 1e-9
+    if min(o, h, l, c) <= 0 or h < l:
+        return False
+    return l - 1e-9 <= c <= h + 1e-9 and l - 1e-9 <= o <= h + 1e-9
+
+
 def check_cards_targets(snap, p, root):
     """Targets are the resistance ladder (Ahmed, 24 Dec): target 1 is the first resistance
     over the entry minus the small margin, target 2 the next one. The ATR sizes the stop
@@ -501,10 +525,43 @@ def check_cards_targets(snap, p, root):
         except Exception as e:
             p.add('cards', 'bars', 'cannot read the bars for the target check: %s' % e)
             return
+    _alt = {}
+    try:
+        _alt = (json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bars.json'), encoding='utf-8')) or {}).get('bars') or {}
+    except Exception:
+        _alt = {}
     for sym, c in cards.items():
         if not isinstance(c, dict) or not c.get('ok'):
             continue
         if c.get('basis') == 'range':
+            if not c.get('fb'):
+                continue          # a legacy rights-symbol card: unchanged rule, unchanged check
+            # a fallback card is built from the range of the last sound sessions, not from the
+            # resistance ladder. It is checked on its invariants and on its own source:
+            # a stop under the entry and no further than 8%, targets inside their ceilings, and
+            # a named source on the card. A card built from the base symbol must say so.
+            _sym = c.get('from_base') and sym.split('_')[0] or sym
+            seq = [b for b in (_alt.get(_sym) or _alt.get(_sym.replace('_', '').upper())
+                              or bars.get(_sym) or bars.get(_sym.replace('_', '').upper()) or [])
+                   if _sound(b)]
+            if not seq:
+                p.add('cards', '%s.basis' % sym, 'range card but no sound bars to check it against')
+                continue
+            e, st, t1, t2 = c.get('e'), c.get('s'), c.get('t1'), c.get('t2')
+            if not all(_num(x) for x in (e, st, t1, t2)):
+                p.add('cards', '%s.basis' % sym, 'range card with a missing number')
+                continue
+            e = float(e)
+            if abs(_ohlc(seq[-1])[3] - e) > max(1e-4, e * 0.001):
+                p.add('cards', '%s.e' % sym, 'range card entry %s, last close %s' % (e, _ohlc(seq[-1])[3]))
+            if not (e * 0.918 - 1e-9 <= float(st) < e):
+                p.add('cards', '%s.s' % sym, 'range card stop %s not under the entry within 8%%' % st)
+            if not (e < float(t1) <= e * 1.3001):
+                p.add('cards', '%s.t1' % sym, 'range card target %s outside (entry, +30%%]' % t1)
+            if not (float(t1) < float(t2) <= e * 1.6001):
+                p.add('cards', '%s.t2' % sym, 'range card target 2 %s outside (t1, +60%%]' % t2)
+            if not c.get('src'):
+                p.add('cards', '%s.src' % sym, 'fallback card without a named source')
             continue
         e, s, t1 = c.get('e'), c.get('s'), c.get('t1')
         if not all(_num(x) for x in (e, s, t1)) or not (s < e < t1):

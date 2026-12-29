@@ -141,6 +141,54 @@ def main():
         for sec in ('TREND', 'TOUCH'):
             if isinstance(d.get(sec), dict):
                 d[sec].pop(sym, None)
+    # (أ) main, 29 Dec 17:16: a bad-candle symbol also appears in the app with its last valid
+    # close and the marker — but it never gets a plan card.
+    extra = []
+    for sym in (d.get('BAD_CANDLES') or []):
+        if sym in px:
+            continue
+        lv = last_valid(bars, sym, session)
+        if not lv:
+            continue
+        seq = bars.get(sym) or []
+        prev = None
+        for b in seq:
+            try:
+                bd = int(b[0])
+            except Exception:
+                continue
+            if bd < int(lv[0]) and valid_bar(b):
+                prev = b
+        name = sym
+        try:
+            h = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hist', sym + '.json'), encoding='utf-8'))
+            name = h.get('name_ar') or name
+        except Exception:
+            pass
+        px[sym] = {
+            'closePrice': float(lv[4]), 'openPrice': float(lv[1]), 'high': float(lv[2]),
+            'low': float(lv[3]), 'volume': int(lv[5]) if len(lv) > 5 else None,
+            'prevClose': float(prev[4]) if prev else float(lv[4]),
+            'lastTradeDate': '%s-%s-%sT00:00:00' % (str(lv[0])[:4], str(lv[0])[4:6], str(lv[0])[6:8]),
+            'nameA': name, 'rebuiltFromBars': True, 'stale': True, 'carried': True, 'noTrade': True,
+            'carriedFrom': '%s-%s-%s' % (str(lv[0])[:4], str(lv[0])[4:6], str(lv[0])[6:8]),
+            'staleWhy': 'candle not sound', 'sessionDate': session, 'lastValidDate': '%s-%s-%s' % (str(lv[0])[:4], str(lv[0])[4:6], str(lv[0])[6:8]),
+        }
+        extra.append(sym)
+    if extra:
+        # a zone is built on that session's price: without a sound session it cannot stand
+        _z = d.get('ZONES')
+        if isinstance(_z, dict):
+            for _k in ('z', 'ext', 't'):
+                if isinstance(_z.get(_k), dict):
+                    for _s in extra:
+                        _z[_k].pop(_s, None)
+        for _sec in ('TREND', 'TOUCH', 'HORIZONS'):
+            if isinstance(d.get(_sec), dict):
+                for _s in extra:
+                    d[_sec].pop(_s, None)
+        print('bad-candle symbols shown with their last valid close: %s' % ' '.join(sorted(extra)))
+        d['EGX_SNAPSHOT_PRICES'] = px
     if names:
         d['STALE_SESSION'] = {'session': session, 'syms': sorted(names),
                               'why': {s: w for s, w in stale}}
