@@ -37,7 +37,7 @@ jobs:
             echo "no new session from the scan (market closed) - nothing to publish"
             exit 0
           fi
-          EGX_SNIPER_TS="$RUNNER_TEMP/out/sniper.ts" EGX_FORCE="${{ github.event.inputs.force }}" python _datajob/make_snap.py "$RUNNER_TEMP/snap.json"
+          EGX_SNIPER_TS="$RUNNER_TEMP/out/sniper.ts" EGX_FORCE="${{ github.event.inputs.force }}" EGX_PA_BUILD=1 python _datajob/make_snap.py "$RUNNER_TEMP/snap.json"
           python - <<'PY'
           import json, os, sys
           d = json.load(open(os.environ['RUNNER_TEMP'] + '/snap.json'))
