@@ -4,6 +4,6 @@
   'use strict';
   if (window.__egxRowStable) return; window.__egxRowStable = 1;
   var st = document.createElement('style'); st.id = 'egx-rowstable-css';
-  st.textContent = '.egx-pane .egx-above{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-height:17px;line-height:1.4}';
+  st.textContent = '.egx-above{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-height:17px;line-height:1.4}';
   document.head.appendChild(st);
 })();
