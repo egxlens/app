@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.353';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-nojina">(function(){try{
+var isJ=function(u){try{var s=(typeof u==='string')?u:String((u&&u.url)||u);return s.indexOf('r.jina.ai')>-1;}catch(e){return false;}};
+var f=window.fetch;
+if(f){window.fetch=function(u,o){if(isJ(u))return Promise.reject(new TypeError('offline'));return f.apply(this,arguments);};}
+var X=window.XMLHttpRequest;
+if(X&&X.prototype){var op=X.prototype.open,se=X.prototype.send;
+X.prototype.open=function(m,u){try{this.__egxNoJ=isJ(u);}catch(e){}return op.apply(this,arguments);};
+X.prototype.send=function(){var self=this;if(this.__egxNoJ){setTimeout(function(){try{var e=new Event('error');self.dispatchEvent(e);if(typeof self.onerror==='function')self.onerror(e);}catch(x){}},0);return;}return se.apply(this,arguments);};}
+}catch(e){}})();</script><script id="egx-verconst">window.EGX_VER='4.7.353';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
