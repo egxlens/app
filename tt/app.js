@@ -1054,7 +1054,7 @@ var PL=null;
         h=hs[i]; if(!h||!h.queue||!h.queue.dispatch) continue; v=h.memoizedState;
         if(typeof v!=='string') continue;
         if(TABS.indexOf(v)>=0){ if(!tabH) tabH=h; }
-        else if(!symH && /^[A-Z0-9]{1,12}$/.test(v)) symH=h;
+        else if(!symH && /^[A-Za-z0-9_]{1,16}$/.test(v)) symH=h;
       }
       if(!symH||!tabH) return false;
       NAVDONE=true;
