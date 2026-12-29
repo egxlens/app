@@ -1396,10 +1396,10 @@ var PL=null;
             return;
           }
           var txt = state==='near' ? '\u0641\u0648\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0642\u0644\u064a\u0644\u064b\u0627 \u2014 \u0644\u0633\u0647 \u0635\u0627\u0644\u062d' : (state==='past' ? '\u0633\u0628\u0642\u062a \u2014 \u0627\u0633\u062a\u0646\u0649 \u0631\u062c\u0648\u0639 \u0644\u0644\u0633\u0639\u0631' : '\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f');
-          if(badge) badge.textContent=(DEFER?DEFTXT:(RECOVER?RECTXT:txt));
+          if(badge){ var _bt=(DEFER?DEFTXT:(RECOVER?RECTXT:txt)); if(badge.textContent!==_bt) badge.textContent=_bt; }
           if(!line){ line=document.createElement('div'); line.className='egx-above'; row.appendChild(line); }
           var pct = (p==null) ? null : Math.round(Math.abs(p)*100);
-          line.textContent='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e);
+          var _lt='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e); if(line.textContent!==_lt) line.textContent=_lt;
         });
         var _n={ready:0,near:0,past:0,under:0};
         rows.forEach(function(r){ var _b=r.querySelector('.egx-st'); var _t=_b?_b.textContent:'';
