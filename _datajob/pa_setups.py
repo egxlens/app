@@ -192,7 +192,9 @@ def write_compact(payload, path):
         return o
     out = dict(v='4.7.305', session=payload['session'],
                ready=[row(r) for r in payload['rows'] if r['state'] == 'ready'],
-               weak=[row(r) for r in payload['rows'] if r['state'] == 'weak'],
+               # ٢٩ ديسمبر (أحمد): «تحت المراقبة» معناها مستنية إشارة مش فرصة جاهزة — بنستبعد بس
+               # الصفوف المكسورة (rr أقل من ٠٫٥). الشاشة الفاضية أسوأ من صف مش مثالي.
+               weak=[row(r) for r in payload['rows'] if r['state'] == 'weak' and (r.get('rr') or 0) >= 0.1],
                watch=[row(r) for r in payload['rows'] if r['state'] == 'watch'])
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
     return path
