@@ -65,10 +65,27 @@
     document.body.appendChild(box);
   }
 
+  // التسمية اللي جنب السعر بتقول «إغلاق ٢٩ ديسمبر» والسعر إغلاق ٢٨ — بنصححها لآخر تداول فعلي
+  function fixLabels(info) {
+    if (!info || !info.last) return;
+    var want = 'آخر إغلاق ' + label(info.last);
+    var re = /^إغلاق\s+\S+\s+\S+$/;
+    var pane = document.querySelector('.egx-pane');
+    if (!pane) return;
+    var walk = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walk.nextNode())) {
+      var t = (n.nodeValue || '').trim();
+      if (re.test(t) && t !== want) n.nodeValue = want;
+    }
+  }
+
   function check() {
     var sym = currentSym();
     if (!sym) { show(null); return; }
-    show(staleRow(sym));
+    var info = staleRow(sym);
+    show(info);
+    fixLabels(info);
   }
 
   function boot() {
