@@ -6,11 +6,11 @@
   var st = document.createElement('style'); st.id = 'egx-so-css';
   st.textContent =
     '.egx-pane .egx-st{white-space:nowrap!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle;line-height:1.5!important;padding:2px 10px!important}' +
-    '.egx-pane .egx-st.sq-wait{font-size:0!important;background:rgba(255,216,74,.13)!important;color:#ffd84a!important;border-color:rgba(255,216,74,.42)!important}' +
-    '.egx-pane .egx-st.sq-wait::after{content:"استنى تأكيد";font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.5}' +
-    '.egx-pane .egx-st.sq-ready{background:rgba(61,220,132,.16)!important;color:#3ddc84!important;border-color:rgba(61,220,132,.5)!important}' +
-    '.egx-pane .egx-st.sq-weak{background:rgba(233,185,73,.12)!important;color:#e9b949!important;border-color:rgba(233,185,73,.38)!important}' +
-    '.egx-pane .egx-st.sq-watch{background:rgba(255,255,255,.07)!important;color:#cfc4dd!important;border-color:rgba(255,255,255,.18)!important}';
+    '.egx-pane .egx-st[data-sq="wait"]{font-size:0!important;background:rgba(255,216,74,.13)!important;color:#ffd84a!important;border-color:rgba(255,216,74,.42)!important}' +
+    '.egx-pane .egx-st[data-sq="wait"]::after{content:"استنى تأكيد";font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.5}' +
+    '.egx-pane .egx-st[data-sq="ready"]{background:rgba(61,220,132,.16)!important;color:#3ddc84!important;border-color:rgba(61,220,132,.5)!important}' +
+    '.egx-pane .egx-st[data-sq="weak"]{background:rgba(233,185,73,.12)!important;color:#e9b949!important;border-color:rgba(233,185,73,.38)!important}' +
+    '.egx-pane .egx-st[data-sq="watch"]{background:rgba(255,255,255,.07)!important;color:#cfc4dd!important;border-color:rgba(255,255,255,.18)!important}';
   document.head.appendChild(st);
   function rank(t) {
     if (/جاهز للدخول/.test(t)) return 0;
@@ -29,11 +29,8 @@
       for (i = 0; i < rows.length; i++) {
         r = rows[i]; c = r.querySelector('.egx-st');
         t = c ? (c.textContent || '') : ''; k = rank(t);
-        want = k === 0 ? 'sq-ready' : (k === 1 ? 'sq-weak' : (k === 2 ? 'sq-watch' : 'sq-wait'));
-        if (c && !c.classList.contains(want)) {
-          c.classList.remove('sq-wait', 'sq-ready', 'sq-weak', 'sq-watch');
-          c.classList.add(want);
-        }
+        want = k === 0 ? 'ready' : (k === 1 ? 'weak' : (k === 2 ? 'watch' : 'wait'));
+        if (c && c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
         var p = r.parentElement;
         if (p && conts.indexOf(p) < 0) { conts.push(p); caps.push(0); }
         if (p) caps[conts.indexOf(p)]++;
@@ -59,8 +56,8 @@
       var cs = document.querySelectorAll('.egx-pane .egx-st');
       for (var i = 0; i < cs.length; i++) {
         var c = cs[i], t = c.textContent || '';
-        var k = rank(t), want = k === 0 ? 'sq-ready' : (k === 1 ? 'sq-weak' : (k === 2 ? 'sq-watch' : 'sq-wait'));
-        if (!c.classList.contains(want)) { c.classList.remove('sq-wait', 'sq-ready', 'sq-weak', 'sq-watch'); c.classList.add(want); }
+        var k = rank(t), want = k === 0 ? 'ready' : (k === 1 ? 'weak' : (k === 2 ? 'watch' : 'wait'));
+        if (c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
       }
     } catch (e) {}
   }
@@ -69,10 +66,10 @@
     apply();
     try { new MutationObserver(function (ms) {
       var fast = false;
-      for (var j = 0; j < ms.length; j++) { var tg = ms[j].target; if (ms[j].type === 'characterData' || (tg && tg.classList && tg.classList.contains('egx-st'))) { fast = true; break; } }
+      for (var j = 0; j < ms.length; j++) { var tg = ms[j].target; if (ms[j].type === 'characterData' || ms[j].type === 'attributes' || (tg && tg.classList && tg.classList.contains('egx-st'))) { fast = true; break; } }
       if (fast) quick();
       for (var i = 0; i < ms.length; i++) { if (ms[i].type === 'childList' && ms[i].addedNodes.length) { setTimeout(tick, 150); return; } }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
     try { setInterval(tick, 1200); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
