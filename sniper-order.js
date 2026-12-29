@@ -120,7 +120,7 @@
       var sniperOn = pane.getBoundingClientRect().height > 0;
       var keep = ['egxso', 'egxPastPlansBtn', 'egxStandingBtn', 'egxInvBar', 'egxSess', 'egxLiq2', 'egx-tt-foot'];
       for (var ki = 0; ki < keep.length; ki++) hideOnSniper(document.getElementById(keep[ki]) || document.querySelector('.' + keep[ki]), sniperOn);
-      var extra = pane.querySelectorAll('.egx-stamp, .egx-sec-intro');
+      var extra = pane.querySelectorAll('.egx-stamp, .egx-sec-intro, .egx-mstate');
       for (var ei = 0; ei < extra.length; ei++) hideOnSniper(extra[ei], sniperOn);
       var dirEls = app.querySelectorAll('div');
       for (var di2 = 0; di2 < dirEls.length; di2++) {
