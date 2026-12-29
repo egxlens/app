@@ -582,7 +582,7 @@ try:
         if _bars_date and _hist_date and _bars_date > _hist_date:
             print('history refresh: bars %s is ahead of hist %s -- rebuilding history first' % (_bars_date, _hist_date))
             for _cmd in (['make_hist_files.py'], ['make_zones_hist.py']):
-                _rr = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), _cmd[0])] + _cmd[1:],
+                _rr = __import__('subprocess').run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), _cmd[0])] + _cmd[1:],
                                      cwd=_r0, capture_output=True, text=True)
                 print('  %s rc=%d %s' % (_cmd[0], _rr.returncode, ((_rr.stdout or '') + (_rr.stderr or '')).strip().splitlines()[-1:] or ''))
         elif _bars_date and _bars_date < _hist_date:
@@ -606,7 +606,8 @@ try:
         try:
             _snap_now = json.load(open(sys.argv[1], encoding='utf-8'))
             _bad_pa = set(_snap_now.get('BAD_CANDLES') or []) | set(_snap_now.get('BAD_HIST') or [])
-            _pap = os.path.join(_r0, 'pa-sniper.json')
+            _r0b = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            _pap = os.path.join(_r0b, 'pa-sniper.json')
             if _bad_pa and os.path.exists(_pap):
                 _paj = json.load(open(_pap, encoding='utf-8'))
                 _cut = 0
@@ -618,7 +619,7 @@ try:
                 json.dump(_paj, open(_pap, 'w'), ensure_ascii=False, separators=(',', ':'))
                 print('pa-sniper: dropped %d bad-candle rows' % _cut)
         except Exception as _e7:
-            print('pa-sniper prune skipped', repr(_e7)[:120])
+            print('pa-sniper prune skipped', repr(_e7)[:200], 'argv1=', str(sys.argv[1] if len(sys.argv)>1 else None)[:120])
     try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

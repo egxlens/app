@@ -79,4 +79,7 @@ jobs:
           git add snap.json exit/data.json pa-sniper.json
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "snap $(date -u +%Y%m%d-%H%M)"
+          # السباق مع أي دفعة يدوية: نسحب ونعيد الرندر فوق آخر main قبل الدفع
+          git -c rebase.autoStash=true fetch -q origin main
+          git -c rebase.autoStash=true rebase -q origin/main || git rebase --abort || true
           git push
