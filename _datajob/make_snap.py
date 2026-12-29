@@ -508,8 +508,19 @@ try:
         _arr = _v.get('spec') or _v.get('swing') or _v.get('inv')
         if not _arr or _st.get('entry') is None or _st.get('stop') is None or _st.get('target') is None:
             continue
-        if abs(float(_arr[0]) - float(_st['entry'])) > 1e-9:
-            _v['spec'] = [float(_st['entry']), float(_st['stop']), float(_st['target']), None]
+        # any of the three numbers drifting is a disagreement: the card wins all three,
+        # otherwise a stale stop from plans.json survives next to a fresh card stop.
+        _off = False
+        for _i, _k in ((0, 'entry'), (1, 'stop'), (2, 'target')):
+            _a, _b = _arr[_i], _st.get(_k)
+            if _a is None or _b is None:
+                continue
+            if abs(float(_a) - float(_b)) > 1e-6:
+                _off = True
+                break
+        if _off:
+            _v['spec'] = [float(_st['entry']), float(_st['stop']), float(_st['target']),
+                          (float(_st['t2']) if _st.get('t2') is not None else None)]
             _fixed.append(_sym)
     if _fixed:
         print('plans aligned to the card numbers:', ','.join(_fixed[:20]))
