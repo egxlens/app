@@ -738,6 +738,15 @@ if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publ
 if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusing to publish: previous-session plans would be lost')
 
 
+# سجل القناص بالأيام: يُكتب من أرشيف الجلسات + bars.json، ملف مستقل يقرأه log/index.html.
+try:
+    _lg = __import__('subprocess').run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_log.py')],
+                                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                       capture_output=True, text=True, timeout=120)
+    print('log:', ((_lg.stdout or '') + (_lg.stderr or '')).strip().splitlines()[-1:])
+except BaseException as _lge:
+    print('log skipped:', repr(_lge)[:160])
+
 # Candle guard (29 Dec): a symbol whose last candle is impossible (close/open outside [low, high],
 # high < low, or any value <= 0) must not carry a plan anywhere. Runs before the gate so the gate
 # sees the corrected snapshot, and rewrites snap.json/pa-sniper.json in place.
