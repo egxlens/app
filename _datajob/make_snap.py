@@ -740,7 +740,8 @@ if prev and prev.get('PREV_PLANS') and 'PREV_PLANS' not in out: sys.exit('refusi
 
 # سجل القناص بالأيام: يُكتب من أرشيف الجلسات + bars.json، ملف مستقل يقرأه log/index.html.
 try:
-    _lg = __import__('subprocess').run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_log.py')],
+    _lg = __import__('subprocess').run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_log.py'),
+                                       os.path.join(os.path.dirname(os.path.abspath(__file__)), 'log.json')],
                                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                        capture_output=True, text=True, timeout=120)
     print('log:', ((_lg.stdout or '') + (_lg.stderr or '')).strip().splitlines()[-1:])

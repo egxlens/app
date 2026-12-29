@@ -11,7 +11,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'log', 'log.json')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_datajob', 'log.json')
 FIRST_DAY = '2026-12-27'   # the log opens on Sunday 27 Dec
 MAX_DAYS = 12
 
