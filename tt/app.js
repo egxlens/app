@@ -201,6 +201,7 @@ function homeButton(){
     try{
       var v={}; try{ v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}'); }catch(e){ v={}; }
       if(v.tab!=='sniper')return;
+      if(1)return; /* BISECT: notes interval disabled */
       var pane=document.querySelector('.egx-pane'); if(!pane)return;
       var cards=pane.querySelectorAll('.egx-pick');
       for(var i=0;i<cards.length;i++){
