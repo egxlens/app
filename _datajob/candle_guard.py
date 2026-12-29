@@ -65,6 +65,9 @@ def apply_fix(root=ROOT):
     # number to show. Removed, not zeroed.
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     gone = [s for s in bad if prices.pop(s, None) is not None]
+    # and their underscore aliases, or a bad row comes back under the alias name
+    for _s in bad:
+        prices.pop(_s.replace('_', '').upper(), None)
     snap['EGX_SNAPSHOT_PRICES'] = prices
     _tay = snap.get('TAYARI_LIST')
     if isinstance(_tay, list):
