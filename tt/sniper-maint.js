@@ -25,8 +25,8 @@
     var d = document.createElement('div');
     d.id = 'sn-maint';
     d.setAttribute('dir', 'rtl');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#150e1f;color:#f7f5f9;'
-      + 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;'
+    d.style.cssText = 'position:fixed !important;inset:0;z-index:2147483000;visibility:visible !important;opacity:1 !important;background:#150e1f;color:#f7f5f9;'
+      + 'display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:14px;'
       + 'padding:28px;text-align:center;font-family:Cairo,-apple-system,Tahoma,sans-serif';
     var t = document.createElement('div');
     t.textContent = MSG;
