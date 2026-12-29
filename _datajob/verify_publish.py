@@ -210,6 +210,17 @@ def check_prices(snap, feed, p, universe=None):
     if not prices:
         p.add('prices', 'EGX_SNAPSHOT_PRICES', 'empty: the cards would have no price')
         return
+    # رقم مستحيل ممنوع ينشر: أي إغلاق بره [أدنى، أعلى] — وده يشمل صفوف البدائل
+    for _sym0, _row0 in prices.items():
+        try:
+            _c0 = _row0.get('closePrice'); _h0 = _row0.get('high'); _l0 = _row0.get('low')
+            if _c0 is None or _h0 is None or _l0 is None:
+                continue
+            _c0, _h0, _l0 = float(_c0), float(_h0), float(_l0)
+            if _h0 < _l0 or _c0 > _h0 or _c0 < _l0:
+                p.add('prices', _sym0, 'close %.2f outside [low %.2f, high %.2f]' % (_c0, _l0, _h0))
+        except Exception:
+            continue
     universe = universe or []
     # alias keys (the app drops the underscore) are copies of their base symbol; the base is
     # verified against the feed, so the alias is only checked for equality

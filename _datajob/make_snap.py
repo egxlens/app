@@ -604,8 +604,9 @@ try:
         # 29 Dec: a bad-candle symbol must not appear in any of the three pa-sniper lists
         # (ready is the list a customer acts on).
         try:
-            _snap_now = json.load(open(sys.argv[1], encoding='utf-8'))
+            _snap_now = out if isinstance(out, dict) and out.get('EGX_SNAPSHOT_PRICES') is not None else json.load(open(sys.argv[1], encoding='utf-8'))
             _bad_pa = set(_snap_now.get('BAD_CANDLES') or []) | set(_snap_now.get('BAD_HIST') or [])
+            _bad_pa |= set(x.replace('_', '').upper() for x in list(_bad_pa))
             _r0b = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             _pap = os.path.join(_r0b, 'pa-sniper.json')
             if _bad_pa and os.path.exists(_pap):
@@ -720,6 +721,11 @@ except BaseException as _cge:
 # touch a card (horizons, rr_show), so the alias is always an exact copy of its base row.
 try:
     _d3 = json.load(open(sys.argv[1], encoding='utf-8'))
+    # البديل ممنوع يرجّع سهمًا شالهُ الحارس (DEIN_R1 -> DEINR1 كان بيرجّعه بإغلاق مستحيل)
+    _bad3 = set()
+    for _bk in ('BAD_CANDLES', 'BAD_HIST'):
+        for _x in (_d3.get(_bk) or []):
+            _bad3.add(str(_x)); _bad3.add(str(_x).replace('_', '').upper())
     _n3 = 0
     for _sec in ('EGX_SNAPSHOT_PRICES', 'CARDS'):
         _m = _d3.get(_sec) or {}
@@ -727,6 +733,9 @@ try:
             if '_' in _k:
                 _a = _k.replace('_', '').upper()
                 if _a and _a != _k:
+                    if _k in _bad3 or _a in _bad3:
+                        _m.pop(_a, None)
+                        continue
                     _m[_a] = json.loads(json.dumps(_m[_k]))
                     _n3 += 1
         _d3[_sec] = _m
@@ -815,6 +824,10 @@ except Exception as _e:
 # touch a card or a price row, so the alias is always an exact copy of its base.
 try:
     _d2 = json.load(open(sys.argv[1]))
+    _bad2 = set()
+    for _bk in ('BAD_CANDLES', 'BAD_HIST'):
+        for _x in (_d2.get(_bk) or []):
+            _bad2.add(str(_x)); _bad2.add(str(_x).replace('_', '').upper())
     _n = 0
     for _sec in ('EGX_SNAPSHOT_PRICES', 'CARDS'):
         _m = _d2.get(_sec) or {}
@@ -822,6 +835,9 @@ try:
             if '_' in _k:
                 _a = _k.replace('_', '').upper()
                 if _a and _a != _k:
+                    if _k in _bad2 or _a in _bad2:
+                        _m.pop(_a, None)
+                        continue
                     _m[_a] = json.loads(json.dumps(_m[_k]))
                     _n += 1
         _d2[_sec] = _m
