@@ -1,7 +1,7 @@
 {
  "v": 1,
  "date": "2026-12-28",
- "generated": "2026-12-29T03:31:24Z",
+ "generated": "2026-12-29T03:50:20Z",
  "market": {
   "median_chg": -0.26,
   "up": 76,
@@ -79,7 +79,9 @@
    "tags": [
     "green_upper_close_volume"
    ],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
   },
   {
    "sym": "EFID",
@@ -211,7 +213,9 @@
     "volume_spike_prev_day",
     "green_upper_close_volume"
    ],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
   },
   {
    "sym": "KABO",
@@ -225,7 +229,9 @@
     "extended_5d_gain_at_high",
     "green_upper_close_volume"
    ],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
   },
   {
    "sym": "ICID",
@@ -240,7 +246,9 @@
     "extended_5d_gain_at_high",
     "green_upper_close_volume"
    ],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
   },
   {
    "sym": "GMCI",
@@ -313,7 +321,9 @@
     "volume_spike_prev_day",
     "green_upper_close_volume"
    ],
-   "promoted_rule_hits": []
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
   },
   {
    "sym": "SEIG",
@@ -374,6 +384,18 @@
   }
  ],
  "contrarian_risers": [],
- "promoted_rule_hits": [],
+ "promoted_rule_hits": [
+  "OFH",
+  "COSG",
+  "EGBE",
+  "CCAP",
+  "OLFI",
+  "JUFO",
+  "SVCE",
+  "ELEC",
+  "ICID",
+  "KABO",
+  "SNFC"
+ ],
  "note": "Educational research log. Not advice. Not read by the app."
 }
