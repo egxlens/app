@@ -39,6 +39,15 @@
         want = k === 0 ? 'ready' : (k === 1 ? 'weak' : (k === 2 ? 'watch' : 'wait'));
         if (c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
       }
+      /* نفس السهم ما يتكررش مرتين: بنسيب أول كارت (الأقوى ترتيبًا) ونخفي اللي بعده */
+      var seen = {};
+      for (i = 0; i < rows.length; i++) {
+        var symEl = rows[i].querySelector('b');
+        var sym = symEl ? (symEl.textContent || '').trim() : '';
+        if (!sym) continue;
+        if (seen[sym]) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
+        else { seen[sym] = 1; if (rows[i].style.display === 'none') rows[i].style.display = ''; }
+      }
       /* الترتيب جوه كل بلوك لوحده — الصفوف ما بتتنقلش بين الأقسام */
       var conts = [];
       for (i = 0; i < rows.length; i++) { var p = rows[i].parentElement; if (p && conts.indexOf(p) < 0) conts.push(p); }
