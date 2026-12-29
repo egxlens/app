@@ -828,68 +828,19 @@ try:
 except Exception as _e8:
     print('alias refresh (pre-gate) skipped', repr(_e8)[:120])
 
-# Stale-session prune (Ahmed, 29 Dec 16:04): a symbol that did not trade this session must not
-# publish a price at all. The EGX feed keeps an old close next to the session high/low, which shows
-# up as a close outside [low, high] (UBEE 14.17 vs low 14.18, GTEX 0.041 vs high 0.039 on 29 Dec).
-# Rule: lastTradeDate must be the session date; otherwise the row, its card and its plan all come
-# out, and the symbols are listed in STALE_SESSION so the next build can put them back.
+# Stale / impossible session rows (Ahmed, 29 Dec 17:05): the symbol stays in the app with its
+# last valid close and a marker, but it comes out of CARDS / HORIZONS / STATES / PLANS / ZONES /
+# TREND / TOUCH, and GTEX/UBEE join the bad-candle list. One place does all of it: fix_stale.py.
 try:
-    _d4 = json.load(open(sys.argv[1], encoding='utf-8'))
-    _sess4 = str(_d4.get('SNIPER_LAST_DATE') or '')
-    _px4 = _d4.get('EGX_SNAPSHOT_PRICES') or {}
-    _stale = []
-    for _s4, _r4 in list(_px4.items()):
-        _lt4 = str((_r4 or {}).get('lastTradeDate') or '')[:10]
-        _why4 = None
-        if _sess4 and _lt4 and _lt4 < _sess4:
-            _why4 = 'did not trade this session'
-        else:
-            # the same fault the gate refuses on: a close that cannot belong to this session,
-            # which is the signature of a stale close carried next to a fresh high/low
-            try:
-                _c4, _h4, _l4 = (float(_r4.get('closePrice')), float(_r4.get('high')), float(_r4.get('low')))
-                if _h4 < _l4 or _c4 > _h4 or _c4 < _l4:
-                    _why4 = 'close %.3f outside [low %.3f, high %.3f]' % (_c4, _l4, _h4)
-            except Exception:
-                pass
-        if _why4:
-            _stale.append((_s4, _why4))
-            del _px4[_s4]
-    if _stale:
-        _names4 = sorted(x[0] for x in _stale)
-        for _sec4 in ('CARDS', 'HORIZONS'):
-            _m4 = _d4.get(_sec4) or {}
-            for _s4 in _names4:
-                _m4.pop(_s4, None)
-        _m4 = (_d4.get('STATES') or {}).get('s') or {}
-        for _s4 in _names4:
-            _m4.pop(_s4, None)
-        _m4 = (_d4.get('PLANS') or {}).get('plans') or {}
-        for _s4 in _names4:
-            _m4.pop(_s4, None)
-        # a zone is built against that session's price row: without the row it cannot stand.
-        # ZONES keeps its rows under z (app bars) and ext (imported history).
-        _z4 = _d4.get('ZONES')
-        if isinstance(_z4, dict):
-            for _sec4 in ('z', 'ext', 't'):
-                _m4 = _z4.get(_sec4)
-                if isinstance(_m4, dict):
-                    for _s4 in _names4:
-                        _m4.pop(_s4, None)
-        for _sec4 in ('TREND', 'TOUCH'):
-            _m4 = _d4.get(_sec4)
-            if isinstance(_m4, dict):
-                for _s4 in _names4:
-                    _m4.pop(_s4, None)
-        _names4 = sorted(x[0] for x in _stale)
-        _d4['STALE_SESSION'] = {'session': _sess4, 'syms': _names4,
-                                'why': {x[0]: x[1] for x in _stale}}
-        json.dump(_d4, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
-        print('price prune: %d symbol(s) dropped from %s: %s'
-              % (len(_stale), _sess4, '; '.join('%s (%s)' % x for x in _stale[:20])))
-except Exception as _e4:
+    import fix_stale as _fs
+    _saved = sys.argv[:]
+    sys.argv = ['fix_stale.py', sys.argv[1], os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bars.json')]
+    try:
+        _fs.main()
+    finally:
+        sys.argv = _saved
+except BaseException as _e4:
     print('stale-session prune skipped', repr(_e4)[:160])
-
 # Pre-publish gate (Ahmed: "the numbers must come out right, 100%"). Every number this
 # snapshot would put on a screen is re-read from its source and compared; one difference
 # exits non-zero here, so the workflow stops before it commits anything.

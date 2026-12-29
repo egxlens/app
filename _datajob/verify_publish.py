@@ -52,6 +52,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 PRICE_FIELDS = ('closePrice', 'prevClose', 'high', 'low', 'volume', 'value')
+BARS = {}
+SESSION = ''
 # A published price must equal the source to the tick. Anything else is a wrong
 # number on a screen, so the tolerance is zero for prices and half a tick for
 # derived levels (the scan rounds to 3 decimals).
@@ -203,9 +205,19 @@ def check_stamps(arts, session, p):
 # 2. official prices: every published price against the official feed
 # --------------------------------------------------------------------------
 
+def _bars_for_carried():
+    try:
+        return (json.load(open(os.path.join(ROOT, 'bars.json'), encoding='utf-8')) or {}).get('bars') or {}
+    except Exception:
+        return {}
+
+
 def check_prices(snap, feed, p, universe=None):
     if not feed:
         return  # offline run: there is no source to compare against
+    global BARS, SESSION
+    BARS = _bars_for_carried()
+    SESSION = str(snap.get('SNIPER_LAST_DATE') or '')[:10]
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     if not prices:
         p.add('prices', 'EGX_SNAPSHOT_PRICES', 'empty: the cards would have no price')
@@ -235,9 +247,35 @@ def check_prices(snap, feed, p, universe=None):
                 p.add('prices', sym, 'alias row differs from %s' % _alias[sym])
             continue
         src = (feed or {}).get(sym)
+        if row.get('carried') or row.get('noTrade'):
+            # a row carried from an earlier session (the symbol did not trade, or its session
+            # candle is impossible) must be the last valid close from bars.json, dated that day
+            _b = BARS.get(sym) or []
+            _want = None
+            for _bar in _b:
+                try:
+                    _bd = int(_bar[0])
+                except Exception:
+                    continue
+                if SESSION and _bd > int(str(SESSION).replace('-', '')[:8]):
+                    continue
+                try:
+                    _o, _h, _l, _c = float(_bar[1]), float(_bar[2]), float(_bar[3]), float(_bar[4])
+                except Exception:
+                    continue
+                if min(_o, _h, _l, _c) > 0 and _h >= _l and _l <= _c <= _h and _l <= _o <= _h:
+                    _want = (_bd, _c)
+            if _want is None:
+                p.add('prices', sym, 'carried row but bars.json has no valid bar for it')
+                continue
+            _wd = '%s-%s-%s' % (str(_want[0])[:4], str(_want[0])[4:6], str(_want[0])[6:8])
+            _pub = str(row.get('lastTradeDate') or '')[:10]
+            if _pub != _wd:
+                p.add('prices', sym, 'carried row dated %s, last valid bar is %s' % (_pub, _wd))
+            if _num(row.get('closePrice')) is None or abs(float(row['closePrice']) - _want[1]) > PRICE_TOL:
+                p.add('prices', sym, 'carried close %r, last valid close %r' % (row.get('closePrice'), _want[1]))
+            continue
         if src is None:
-            if row.get('carried') or row.get('noTrade'):
-                continue  # carried from the previous session on purpose, dated by asOf
             p.add('prices', sym, 'published but the official feed has no row for it')
             continue
         for f in PRICE_FIELDS:
