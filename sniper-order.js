@@ -32,46 +32,31 @@
     try {
       var rows = [].slice.call(document.querySelectorAll('.egx-strow'));
       if (!rows.length) { busy = false; return; }
-      var i, r, c, t, k, want, conts = [], caps = [], gs = [];
-      var sorted = [];
+      var i, r, c, t, k, want;
       for (i = 0; i < rows.length; i++) {
-        r = rows[i]; c = r.querySelector('.egx-st');
-        t = c ? (c.textContent || '') : ''; k = rank(t);
+        r = rows[i]; c = r.querySelector('.egx-st'); if (!c) continue;
+        t = c.textContent || ''; k = rank(t);
         want = k === 0 ? 'ready' : (k === 1 ? 'weak' : (k === 2 ? 'watch' : 'wait'));
-        if (c && c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
-        var g = gkey(r), p = r.parentElement;
-        if (p && conts.indexOf(p) < 0) { conts.push(p); caps.push(0); gs.push(g); }
-        if (p) caps[conts.indexOf(p)]++;
-        sorted.push({ r: r, k: k, i: i, g: g });
+        if (c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
       }
-      if (conts.length < 1) { busy = false; return; }
-      sorted.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
-      /* sort inside each group only: rows never move between tabs or blocks */
-      var groups = [];
-      for (i = 0; i < sorted.length; i++) {
-        var gi = groups.map(function (x) { return x.g; }).indexOf(sorted[i].g);
-        if (gi < 0) { groups.push({ g: sorted[i].g, rows: [sorted[i].r] }); }
-        else groups[gi].rows.push(sorted[i].r);
-      }
-      var changed = false;
-      for (var gi2 = 0; gi2 < groups.length; gi2++) {
-        var G = groups[gi2];
-        var cur = [].slice.call(rows).filter(function (x) { return gkey(x) === G.g; });
-        for (i = 0; i < G.rows.length; i++) { if (G.rows[i] !== cur[i]) { changed = true; break; } }
+      /* الترتيب جوه كل بلوك لوحده — الصفوف ما بتتنقلش بين الأقسام */
+      var conts = [];
+      for (i = 0; i < rows.length; i++) { var p = rows[i].parentElement; if (p && conts.indexOf(p) < 0) conts.push(p); }
+      var changed = false, plan = [];
+      for (var ci = 0; ci < conts.length; ci++) {
+        var kids = [].slice.call(conts[ci].children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
+        if (kids.length < 2) continue;
+        var sorted = kids.map(function (x, idx) {
+          var cc = x.querySelector('.egx-st');
+          return { x: x, k: rank(cc ? (cc.textContent || '') : ''), i: idx };
+        }).sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+        for (i = 0; i < sorted.length; i++) { if (sorted[i].x !== kids[i]) { changed = true; break; } }
+        plan.push({ c: conts[ci], order: sorted.map(function (o) { return o.x; }) });
       }
       if (!changed) { busy = false; return; }
       last = Date.now();
-      for (var gi3 = 0; gi3 < groups.length; gi3++) {
-        var G2 = groups[gi3];
-        var contsIn = [];
-        for (i = 0; i < G2.rows.length; i++) { var pp = G2.rows[i].parentElement; if (contsIn.indexOf(pp) < 0) contsIn.push(pp); }
-        var capsIn = contsIn.map(function (c) { return [].slice.call(c.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); }).length; });
-        var idx = 0;
-        for (var ci = 0; ci < contsIn.length; ci++) {
-          var end = idx + capsIn[ci];
-          for (i = idx; i < end; i++) contsIn[ci].appendChild(G2.rows[i]);
-          idx = end;
-        }
+      for (i = 0; i < plan.length; i++) {
+        for (var j = 0; j < plan[i].order.length; j++) plan[i].c.appendChild(plan[i].order[j]);
       }
     } catch (e) {}
     busy = false;
