@@ -211,8 +211,18 @@ def check_prices(snap, feed, p, universe=None):
         p.add('prices', 'EGX_SNAPSHOT_PRICES', 'empty: the cards would have no price')
         return
     universe = universe or []
+    # alias keys (the app drops the underscore) are copies of their base symbol; the base is
+    # verified against the feed, so the alias is only checked for equality
+    _alias = {}
+    for _k in list(prices):
+        if '_' in _k:
+            _alias[_k.replace('_', '')] = _k
     for sym, row in prices.items():
         p.tick()
+        if sym in _alias:
+            if prices.get(_alias[sym]) != row:
+                p.add('prices', sym, 'alias row differs from %s' % _alias[sym])
+            continue
         src = (feed or {}).get(sym)
         if src is None:
             if row.get('carried') or row.get('noTrade'):
