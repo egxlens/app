@@ -216,7 +216,7 @@ def check_prices(snap, feed, p, universe=None):
     _alias = {}
     for _k in list(prices):
         if '_' in _k:
-            _alias[_k.replace('_', '')] = _k
+            _alias[_k.replace('_', '').upper()] = _k
     for sym, row in prices.items():
         p.tick()
         if sym in _alias:

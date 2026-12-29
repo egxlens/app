@@ -86,13 +86,13 @@ def apply_fix(root=ROOT):
     _al = 0
     for _s in list(snap.get('EGX_SNAPSHOT_PRICES') or {}):
         if '_' in _s:
-            _a = _s.replace('_', '')
+            _a = _s.replace('_', '').upper()
             if _a and _a not in snap['EGX_SNAPSHOT_PRICES']:
                 snap['EGX_SNAPSHOT_PRICES'][_a] = dict(snap['EGX_SNAPSHOT_PRICES'][_s])
                 _al += 1
     for _s in list(snap.get('CARDS') or {}):
         if '_' in _s:
-            _a = _s.replace('_', '')
+            _a = _s.replace('_', '').upper()
             if _a and _a not in snap['CARDS']:
                 snap['CARDS'][_a] = dict(snap['CARDS'][_s])
                 _al += 1
