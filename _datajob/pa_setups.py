@@ -179,6 +179,34 @@ def anchored(seq, r):
 
 
 
+PINNED = ('MCQE', 'NCCW')   # كروت مسمّاة لازم تظهر في القناص مهما كان الفرز (أحمد، 29 ديسمبر)
+
+
+def _pinned_rows(rows):
+    """Rows for the pinned named cards, taken from snap.json CARDS, so they survive every rebuild."""
+    import json as _j
+    import os as _o
+    try:
+        p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..', 'snap.json')
+        snap = _j.load(open(p, encoding='utf-8'))
+    except Exception:
+        return []
+    cards = snap.get('CARDS') or {}
+    have = set(r.get('sym') for r in rows)
+    add = []
+    for s in PINNED:
+        if s in have:
+            continue
+        c = cards.get(s) or {}
+        e, st, t1 = c.get('e'), c.get('s'), c.get('t1')
+        if e is None or st is None or t1 is None:
+            continue
+        add.append(dict(sym=s, setup_ar='كرت مسمّى', state='ready', level=e, name_ar='',
+                        entry=e, stop=st, target=t1, rr=c.get('rr'),
+                        why='كرت مسمّى — متابعة', reason='', score=100, conf=1))
+    return add
+
+
 def write_compact(payload, path):
     """pa-sniper.json — the shape pa-sniper.js reads (small, served with the app)."""
     def row(r):
@@ -190,12 +218,15 @@ def write_compact(payload, path):
         else:
             o.update(w=r.get('why') or '')
         return o
+    _pin = _pinned_rows(payload['rows'])
+    _pinset = set(r['sym'] for r in _pin)
+    _all = _pin + list(payload['rows'])
     out = dict(v='4.7.305', session=payload['session'],
-               ready=[row(r) for r in payload['rows'] if r['state'] == 'ready'],
+               ready=[row(r) for r in _all if r['state'] == 'ready'],
                # ٢٩ ديسمبر (أحمد): «تحت المراقبة» معناها مستنية إشارة مش فرصة جاهزة — بنستبعد بس
                # الصفوف المكسورة (rr أقل من ٠٫٥). الشاشة الفاضية أسوأ من صف مش مثالي.
-               weak=[row(r) for r in payload['rows'] if r['state'] == 'weak' and (r.get('rr') or 0) >= 0.1],
-               watch=[row(r) for r in payload['rows'] if r['state'] == 'watch'])
+               weak=[row(r) for r in _all if r['state'] == 'weak' and (r.get('rr') or 0) >= 0.1 and r['sym'] not in _pinset],
+               watch=[row(r) for r in _all if r['state'] == 'watch' and r['sym'] not in _pinset])
     json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
     return path
 
