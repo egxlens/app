@@ -26,6 +26,7 @@
 
   function build() {
     var old = document.getElementById('egx-promo');
+    if (old && old.getAttribute('data-k') === 'v1') return;  /* مبني خلاص — مفيش إعادة بناء تخلّي الصفحة تنط */
     if (old) old.remove();
     var wrap = document.createElement('div');
     wrap.id = 'egx-promo';
@@ -56,6 +57,7 @@
       card.appendChild(nums);
       wrap.appendChild(card);
     });
+    wrap.setAttribute('data-k', 'v1');
     var host = document.querySelector('.egx-pane') || document.body;
     host.insertBefore(wrap, host.firstChild ? host.firstChild.nextSibling : null);
   }
