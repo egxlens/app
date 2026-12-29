@@ -691,6 +691,36 @@ try:
 except Exception as _e:
     print('card stop alignment: skipped', repr(_e)[:160])
 
+# PLANS.spec follows the card too (29 Dec 16:12). The alignment above the candle states ran
+# before publish_plans rebuilt STATES/PLANS from hist/, and rr_show / the card alignment move
+# the stop and the target afterwards, so PLANS.spec kept the stop from the day the plan was
+# issued (AFDI 45.4645 next to a card stop of 46.3155). One stock, one stop: re-align here,
+# after every step that can still touch a card, so the archive and the file carry one value.
+try:
+    _pf = (out.get('PLANS') or {}).get('plans') or {}
+    _sf = (out.get('STATES') or {}).get('s') or {}
+    _fx = []
+    for _sym, _st in _sf.items():
+        _v = _pf.get(_sym)
+        if not _v or _st.get('entry') is None or _st.get('stop') is None or _st.get('target') is None:
+            continue
+        _arr = _v.get('spec')
+        if not isinstance(_arr, list) or len(_arr) < 3:
+            _v['spec'] = [float(_st['entry']), float(_st['stop']), float(_st['target']),
+                          (float(_st['t2']) if _st.get('t2') is not None else None)]
+            _fx.append(_sym)
+            continue
+        _want = [float(_st['entry']), float(_st['stop']), float(_st['target']),
+                 (float(_st['t2']) if _st.get('t2') is not None else None)]
+        if any((_arr[_i] is None) != (_want[_i] is None) or
+               (_arr[_i] is not None and abs(float(_arr[_i]) - _want[_i]) > 1e-6) for _i in range(4)):
+            _v['spec'] = _want
+            _fx.append(_sym)
+    if _fx:
+        print('plans spec aligned to the card (final):', ','.join(sorted(_fx)[:20]))
+except Exception as _e:
+    print('final plan alignment: skipped', repr(_e)[:160])
+
 # one file per session: what went out for it, and how each idea ended so far.
 # Written next to the snapshot so the commit that publishes a session also archives it.
 try:
