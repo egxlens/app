@@ -5,9 +5,10 @@
   if (window.__egxAdsClear) return; window.__egxAdsClear = 1;
   var st = document.createElement('style'); st.id = 'egx-adclear-css';
   st.textContent =
-    '.egx-cu-h{background:#241539!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important}' +
+    'body .egx-cu-h{background:#241539!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important}' +
     '#egx-adband{position:fixed;left:0;right:0;height:0;display:none;z-index:9499;pointer-events:none}';
   document.head.appendChild(st);
+  try{ setInterval(function(){ if(document.head.lastElementChild!==st) document.head.appendChild(st); },1500); }catch(e){}
   function appbg() {
     try {
       var a = document.querySelector('.egx-app');
