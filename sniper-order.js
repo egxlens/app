@@ -43,6 +43,7 @@
       var seen = {};
       try {
         var dec = document.getElementById('egxso');
+        if (dec && dec.style.display === 'none') dec = null;
         if (dec) {
           var decRows = dec.querySelectorAll('.egx-strow');
           for (var di = 0; di < decRows.length; di++) { var db = decRows[di].querySelector('b'); if (db) seen[(db.textContent || '').trim()] = 2; }
@@ -83,6 +84,18 @@
     } catch (e) {}
     busy = false;
   }
+  function hideOnSniper(el, on) {
+    if (!el) return;
+    try {
+      if (on) {
+        if (el.getAttribute('data-sqdisp') === null) el.setAttribute('data-sqdisp', el.style.display || '');
+        if (el.style.display !== 'none') el.style.display = 'none';
+      } else if (el.getAttribute('data-sqdisp') !== null) {
+        el.style.display = el.getAttribute('data-sqdisp');
+        el.removeAttribute('data-sqdisp');
+      }
+    } catch (e) {}
+  }
   function restructure() {
     try {
       var app = document.querySelector('.egx-app');
@@ -103,9 +116,16 @@
         for (i = 0; i < rs.length; i++) { uni.appendChild(rs[i]); moved++; }
         if (rs.length && main.style.display !== 'none') main.style.display = 'none';
       }
-      /* محفظة استثمارية تحت القايمة */
-      if (inv && inv.parentElement === app && pane.nextElementSibling !== inv) {
-        app.insertBefore(inv, pane.nextElementSibling);
+      /* القناص = قايمة الأسهم بس: بنخفي كل حاجة تانية على تبويب القناص وترجع زي ما هي في باقي التبويبات */
+      var sniperOn = pane.getBoundingClientRect().height > 0;
+      var keep = ['egxso', 'egxPastPlansBtn', 'egxStandingBtn', 'egxInvBar', 'egxSess'];
+      for (var ki = 0; ki < keep.length; ki++) hideOnSniper(document.getElementById(keep[ki]), sniperOn);
+      var extra = pane.querySelectorAll('.egx-stamp, .egx-sec-intro');
+      for (var ei = 0; ei < extra.length; ei++) hideOnSniper(extra[ei], sniperOn);
+      var dirEls = app.querySelectorAll('div');
+      for (var di2 = 0; di2 < dirEls.length; di2++) {
+        var dt = (dirEls[di2].textContent || '').trim();
+        if (dt.length < 30 && /^اتجاه النهارده/.test(dt) && dirEls[di2].children.length <= 2) hideOnSniper(dirEls[di2], sniperOn);
       }
     } catch (e) {}
   }
