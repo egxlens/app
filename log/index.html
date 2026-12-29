@@ -92,7 +92,7 @@ details[open] summary:after{content:" ▴"}
     var c=el('div','day');
     var top=el('div','top');
     var dd=el('div','d',dl(d.date));
-    if(isToday) dd.appendChild(el('span',null,'النهاردة'));
+    if(isToday) dd.appendChild(el('span',null,' النهاردة'));
     top.appendChild(dd);
     var g=d.agg||{};
     top.appendChild(el('span','badge',(g.n||d.rows.length)+' سهم'));
@@ -145,7 +145,7 @@ details[open] summary:after{content:" ▴"}
     add('s','وقوف', String(t.stop||0));
     add('o','مفتوح', String(t.open||0));
     add('w','نجاح', t.win_pct==null?'—':(num(t.win_pct,1)+'%'));
-    document.getElementById('sesscap').textContent='جلسة '+D.session;
+    document.getElementById('sesscap').textContent='جلسة '+dl(D.session);
     var host=document.getElementById('days');
     (D.days||[]).forEach(function(d){ host.appendChild(dayCard(d, d.date===D.session)); });
     if(!(D.days||[]).length) host.appendChild(el('div','m','مفيش بيانات'));
