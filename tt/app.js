@@ -1314,13 +1314,13 @@ var PL=null;
       window._egxCairoNow=function(){ try{ var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()); var o={}; p.forEach(function(x){o[x.type]=x.value;}); var wd=String(o.weekday||''); return {d:o.year+'-'+o.month+'-'+o.day, mins:Number(o.hour)*60+Number(o.minute), work:(wd!=='Fri'&&wd!=='Sat')}; }catch(e){ return null; } };
       var _cnow=(window._egxCairoNow?window._egxCairoNow():null);
       var _inSess=!!(_cnow&&_cnow.work&&_cnow.mins>=600&&_cnow.mins<=870);
-      var _atDay=(at&&String(at).length>=10)?String(at).slice(0,10):null;
-      var _staleNow=!!(_inSess&&(!_atDay||_atDay!==_cnow.d));
+      var _sd=(at&&String(at).length>=10)?String(at).slice(0,10).split('-'):lastSession().split('-');
+      var _slabel=Number(_sd[2])+' '+MONTHS[Number(_sd[1])-1];
       var _noLive=(!at);
       if(_noLive){
         try{ var _ns=String(lastSession()||'').split('-'); if(_ns.length===3){ label=Number(_ns[2])+' '+MONTHS[Number(_ns[1])-1]; } }catch(e){}
       }
-      var txt = _staleNow ? 'بيانات النهاردة مش متاحة من البورصة' : (_noLive ? ('آخر إغلاق '+label) : (_cl ? ('السوق مقفول — إغلاق '+label) : ('الأسعار واقفة — آخر تحديث '+label)));
+      var txt = 'آخر جلسة '+_slabel+(_inSess?' · بيانات آخر جلسة، التحديث بعد إغلاق النهاردة':'');
       if(!el){ el=document.createElement('div'); el.id='egx-stale'; el.className='egx-stale'; document.body.appendChild(el); }
       var _cls = (_cl||_noLive) ? 'egx-stale egx-closed' : 'egx-stale';
       if(el.className!==_cls) el.className=_cls;
@@ -2600,8 +2600,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
                '<span class="n">'+x.n+' سهم</span></div>';
       }).join('');
       var _eodD=(d.eod||{}).date||d.date;
-      var _c2=(window._egxCairoNow?window._egxCairoNow():null); var _st2=!!(_c2&&_c2.work&&_c2.mins>=600&&_c2.mins<=870&&String(_eodD||'')!==_c2.d);
-      var _sub=_st2 ? ('بيانات النهاردة مش متاحة من البورصة') : ((_eodD!==d.date) ? ('بيانات جلسة '+String(Number(_eodD.slice(8,10)))+' — هتتحدث بعد الإغلاق') : ('آخر جلسة '+_eodD+(d.market==='closed'?' · السوق مقفول':' · الجلسة شغالة')));
+      var _c2=(window._egxCairoNow?window._egxCairoNow():null); var _in2=!!(_c2&&_c2.work&&_c2.mins>=600&&_c2.mins<=870);
+      var _sub='آخر جلسة '+String(Number(String(_eodD||d.date||'').slice(8,10)))+' '+MONTHS[Number(String(_eodD||d.date||'').slice(5,7))-1]+(_in2?' · بيانات آخر جلسة، التحديث بعد إغلاق النهاردة':'');
       document.getElementById('egxdSheetSub').textContent=_sub+' — القطاعات مرتبة بالسيولة';
       box.setAttribute('data-ready','1');
     }).catch(function(){ box.innerHTML='<p class="sub">مش قادر أقرا البيانات دلوقتي</p>'; });
