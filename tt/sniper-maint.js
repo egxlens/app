@@ -8,14 +8,16 @@
   var SUB = 'الفرص كلها موجودة في الكروت — نفس الأرقام ونفس الخطط.';
   var BTN = 'شوف الكروت';
   var want = false;
+  var KEY = 'sn_maint_v1';
 
   try {
     var q = new URLSearchParams(location.search);
     if (q.get('tab') === 'sniper') {
-      want = true;
+      sessionStorage.setItem(KEY, '1');
       q.set('tab', 'home');
       history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
     }
+    if (sessionStorage.getItem(KEY) === '1') want = true;
   } catch (e) {}
 
   function show() {
@@ -36,7 +38,7 @@
     b.textContent = BTN;
     b.style.cssText = 'margin-top:6px;background:#ffd60a;color:#1b1226;border:0;border-radius:14px;'
       + 'padding:13px 26px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer';
-    b.onclick = function () { d.remove(); location.href = '/app/tt/?tab=home'; };
+    b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} d.remove(); location.href = '/app/tt/?tab=home'; };
     d.appendChild(t); d.appendChild(s); d.appendChild(b);
     document.body.appendChild(d);
   }
@@ -53,6 +55,16 @@
     }
   }, true);
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (want) show(); });
-  else if (want) show();
+  function boot() {
+    if (!want) return;
+    show();
+    // لو التطبيق شال الشاشة أثناء إعادة الرسم، ترجع تظهر
+    try {
+      new MutationObserver(function () {
+        if (want && !document.getElementById('sn-maint')) show();
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
