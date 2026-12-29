@@ -118,8 +118,8 @@
       }
       /* القناص = قايمة الأسهم بس: بنخفي كل حاجة تانية على تبويب القناص وترجع زي ما هي في باقي التبويبات */
       var sniperOn = pane.getBoundingClientRect().height > 0;
-      var keep = ['egxso', 'egxPastPlansBtn', 'egxStandingBtn', 'egxInvBar', 'egxSess'];
-      for (var ki = 0; ki < keep.length; ki++) hideOnSniper(document.getElementById(keep[ki]), sniperOn);
+      var keep = ['egxso', 'egxPastPlansBtn', 'egxStandingBtn', 'egxInvBar', 'egxSess', 'egxLiq2', 'egx-tt-foot'];
+      for (var ki = 0; ki < keep.length; ki++) hideOnSniper(document.getElementById(keep[ki]) || document.querySelector('.' + keep[ki]), sniperOn);
       var extra = pane.querySelectorAll('.egx-stamp, .egx-sec-intro');
       for (var ei = 0; ei < extra.length; ei++) hideOnSniper(extra[ei], sniperOn);
       var dirEls = app.querySelectorAll('div');
