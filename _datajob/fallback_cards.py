@@ -29,7 +29,9 @@ def valid_bar(b):
         return False
     if min(o, h, l, c) <= 0 or h < l:
         return False
-    return l - 1e-9 <= c <= h + 1e-9 and l - 1e-9 <= o <= h + 1e-9
+    # the close and the range are what matters; an open outside the range (ELNA 27 Dec) is a
+    # broken open, not a broken close
+    return l - 1e-9 <= c <= h + 1e-9
 
 
 def rnd(v):

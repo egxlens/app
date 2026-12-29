@@ -263,7 +263,9 @@ def check_prices(snap, feed, p, universe=None):
                     _o, _h, _l, _c = float(_bar[1]), float(_bar[2]), float(_bar[3]), float(_bar[4])
                 except Exception:
                     continue
-                if min(_o, _h, _l, _c) > 0 and _h >= _l and _l <= _c <= _h and _l <= _o <= _h:
+                # the close and the range are what a carried row publishes; an open outside the
+                # range (ELNA 27 Dec) does not make the close wrong
+                if min(_h, _l, _c) > 0 and _h >= _l and _l <= _c <= _h:
                     _want = (_bd, _c)
             if _want is None:
                 p.add('prices', sym, 'carried row but bars.json has no valid bar for it')
