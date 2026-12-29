@@ -60,6 +60,29 @@ def apply_fix(root=ROOT):
         marked += 1
     snap['CARDS'] = cards
 
+    # 29 Dec: a bad-candle symbol must not exist in the data at all — no price row,
+    # no list row — so no screen (stock page, portfolio, valuation, tayari) has a
+    # number to show. Removed, not zeroed.
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    gone = [s for s in bad if prices.pop(s, None) is not None]
+    snap['EGX_SNAPSHOT_PRICES'] = prices
+    _tay = snap.get('TAYARI_LIST')
+    if isinstance(_tay, list):
+        snap['TAYARI_LIST'] = [x for x in _tay if (x.get('sym') if isinstance(x, dict) else x) not in bad]
+    _mv = snap.get('EGX_SNAPSHOT_MOVERS') or {}
+    if isinstance(_mv, dict):
+        for _k in ('up', 'dn'):
+            if isinstance(_mv.get(_k), list):
+                _mv[_k] = [x for x in _mv[_k] if (x.get('sym') if isinstance(x, dict) else x) not in bad]
+        snap['EGX_SNAPSHOT_MOVERS'] = _mv
+    _eg = snap.get('SNIPER_EGX')
+    if isinstance(_eg, dict):
+        for _s in list(_eg):
+            if _s in bad:
+                _eg.pop(_s, None)
+    print('candle guard: removed %d symbols from prices (%d left), %d from tayari, movers pruned'
+          % (len(gone), len(prices), len(snap.get('TAYARI_LIST') or [])))
+
     # the sniper screen and the states must not carry a plan for these either
     dropped = []
     st = (snap.get('STATES') or {}).get('s') or {}
