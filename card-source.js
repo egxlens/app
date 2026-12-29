@@ -35,10 +35,19 @@
     var old = pane.querySelector('.egx-fb-src');
     if (!card || !card.fb) { if (old) old.remove(); return; }
     if (old) return;
-    // كارت الخطة هو اللي فيه سطر .plf — بنضيف بعده سطر المصدر جواه
-    var plf = pane.querySelectorAll('.plf');
-    if (!plf.length) return;
-    var host = plf[plf.length - 1].parentNode;
+    // كارت الخطة = أصغر بلوك جوه الشاشة فيه الدخول والوقف والهدف — بنضيف سطر المصدر جواه
+    var host = null;
+    var best = 1e9;
+    var all = pane.querySelectorAll('div');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var t = el.innerText || '';
+      if (t.indexOf('الدخول') > -1 && t.indexOf('الوقف') > -1 && t.indexOf('الهدف') > -1) {
+        var n = el.getElementsByTagName('*').length;
+        if (n < best) { best = n; host = el; }
+      }
+    }
+    if (!host) return;
     var line = document.createElement('div');
     line.className = 'plf egx-fb-src';
     line.setAttribute('dir', 'rtl');
