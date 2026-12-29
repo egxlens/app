@@ -70,6 +70,32 @@
     } catch (e) {}
     busy = false;
   }
+  function restructure() {
+    try {
+      var app = document.querySelector('.egx-app');
+      var pane = document.querySelector('.egx-pane');
+      if (!app || !pane) return;
+      var uni = document.getElementById('egx-states');
+      var main = document.getElementById('egxPAwatch');
+      var pa = document.getElementById('egxPAready');
+      var inv = document.getElementById('egxInvBar');
+      if (uni && main) {
+        var moved = 0, i, rs;
+        if (pa) {
+          rs = [].slice.call(pa.querySelectorAll('.egx-strow'));
+          for (i = 0; i < rs.length; i++) { uni.appendChild(rs[i]); moved++; }
+          if (rs.length && pa.style.display !== 'none') pa.style.display = 'none';
+        }
+        rs = [].slice.call(main.querySelectorAll('.egx-strow'));
+        for (i = 0; i < rs.length; i++) { uni.appendChild(rs[i]); moved++; }
+        if (rs.length && main.style.display !== 'none') main.style.display = 'none';
+      }
+      /* محفظة استثمارية تحت القايمة */
+      if (inv && inv.parentElement === app && pane.nextElementSibling !== inv) {
+        app.insertBefore(inv, pane.nextElementSibling);
+      }
+    } catch (e) {}
+  }
   function hideStateHeads() {
     try {
       var els = document.querySelectorAll('.egx-pane div, .egx-pane section, .egx-pane summary, .egx-pane h3, .egx-pane h4, .egx-pane p, .egx-pane span, .egx-pane b');
@@ -78,7 +104,7 @@
         if (e.classList.contains('egx-strow') || e.closest('.egx-strow')) continue;
         var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
         if (t.length > 70 || e.children.length > 3) continue;
-        if (/^(أسهم )?تحت المراقبة/.test(t) || /^تحت المراقبة\s*—/.test(t)) {
+        if (/^(أسهم )?تحت المراقبة/.test(t) || /^تحت المراقبة\s*—/.test(t) || /^فرص النهاردة/.test(t)) {
           if (e.style.display !== 'none') e.style.display = 'none';
         }
       }
@@ -94,9 +120,9 @@
       }
     } catch (e) {}
   }
-  function tick() { keepLast(); hideStateHeads(); if (Date.now() - last < 400) return; apply(); }
+  function tick() { keepLast(); restructure(); hideStateHeads(); if (Date.now() - last < 400) return; apply(); }
   function boot() {
-    keepLast(); hideStateHeads(); apply();
+    keepLast(); restructure(); hideStateHeads(); apply();
     try { new MutationObserver(function (ms) {
       var fast = false;
       for (var j = 0; j < ms.length; j++) { var tg = ms[j].target; if (ms[j].type === 'characterData' || ms[j].type === 'attributes' || (tg && tg.classList && tg.classList.contains('egx-st'))) { fast = true; break; } }
