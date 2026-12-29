@@ -717,6 +717,38 @@ try:
 except BaseException as _cge:
     print('candle guard skipped:', repr(_cge)[:160])
 
+# pa-sniper: الصفوف اللي شالها الحارس تتشال من الملف كمان. لازم بعد الحارس، لأن قايمة
+# الأسهم الغلط بتتولد جواه (BAD_CANDLES/BAD_HIST) ومش موجودة قبل كده — عشان كده البرننج
+# اللي فوق كان بيعدّي من غير ما يشيل حاجة.
+try:
+    _paf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pa-sniper.json')
+    _badg = set()
+    try:
+        _badg |= set(_cbad or [])
+    except Exception:
+        pass
+    try:
+        _snapg = json.load(open(sys.argv[1], encoding='utf-8'))
+        for _bk in ('BAD_CANDLES', 'BAD_HIST'):
+            _badg |= set(_snapg.get(_bk) or [])
+    except Exception:
+        pass
+    _badg |= set(str(x).replace('_', '').upper() for x in list(_badg))
+    if _badg and os.path.exists(_paf):
+        _pj = json.load(open(_paf, encoding='utf-8'))
+        _cut = 0
+        for _key in ('ready', 'weak', 'watch'):
+            _rows = _pj.get(_key) or []
+            _keep = [r for r in _rows if str(r.get('s') or r.get('sym') or '') not in _badg
+                     and str(r.get('s') or r.get('sym') or '').replace('_', '').upper() not in _badg]
+            _cut += len(_rows) - len(_keep)
+            _pj[_key] = _keep
+        if _cut:
+            json.dump(_pj, open(_paf, 'w'), ensure_ascii=False, separators=(',', ':'))
+        print('pa-sniper: dropped %d bad-candle rows (bad set %d)' % (_cut, len(_badg)))
+except Exception as _e9:
+    print('pa-sniper prune (post-guard) skipped', repr(_e9)[:160])
+
 # Underscore aliases are refreshed right before the gate, after every step that can still
 # touch a card (horizons, rr_show), so the alias is always an exact copy of its base row.
 try:
