@@ -715,6 +715,26 @@ try:
 except BaseException as _cge:
     print('candle guard skipped:', repr(_cge)[:160])
 
+# Underscore aliases are refreshed right before the gate, after every step that can still
+# touch a card (horizons, rr_show), so the alias is always an exact copy of its base row.
+try:
+    _d3 = json.load(open(sys.argv[1], encoding='utf-8'))
+    _n3 = 0
+    for _sec in ('EGX_SNAPSHOT_PRICES', 'CARDS'):
+        _m = _d3.get(_sec) or {}
+        for _k in list(_m):
+            if '_' in _k:
+                _a = _k.replace('_', '').upper()
+                if _a and _a != _k:
+                    _m[_a] = json.loads(json.dumps(_m[_k]))
+                    _n3 += 1
+        _d3[_sec] = _m
+    if _n3:
+        json.dump(_d3, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
+        print('aliases refreshed before the gate:', _n3)
+except Exception as _e8:
+    print('alias refresh (pre-gate) skipped', repr(_e8)[:120])
+
 # Pre-publish gate (Ahmed: "the numbers must come out right, 100%"). Every number this
 # snapshot would put on a screen is re-read from its source and compared; one difference
 # exits non-zero here, so the workflow stops before it commits anything.
