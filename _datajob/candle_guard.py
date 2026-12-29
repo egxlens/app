@@ -68,10 +68,15 @@ def apply_fix(root=ROOT):
     # no list row — so no screen (stock page, portfolio, valuation, tayari) has a
     # number to show. Removed, not zeroed.
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
-    gone = [s for s in bad if prices.pop(s, None) is not None]
-    # and their underscore aliases, or a bad row comes back under the alias name
-    for _s in bad:
-        prices.pop(_s.replace('_', '').upper(), None)
+    # المفتاح ممكن ييجي بحالة حروف مختلفة (DEIN_R1 / DEIN_r1 / DEINR1) — المقارنة بالشكل المطبَّع
+    _bad_u = set()
+    for _b in bad:
+        _bad_u.add(str(_b)); _bad_u.add(str(_b).upper()); _bad_u.add(str(_b).replace('_', '').upper())
+    gone = []
+    for _s in list(prices):
+        if _s in _bad_u or str(_s).replace('_', '').upper() in _bad_u:
+            prices.pop(_s, None)
+            gone.append(_s)
     snap['EGX_SNAPSHOT_PRICES'] = prices
     _tay = snap.get('TAYARI_LIST')
     if isinstance(_tay, list):
@@ -92,7 +97,7 @@ def apply_fix(root=ROOT):
     # lands on "not in the list" even though it has a plan.
     _al = 0
     for _s in list(snap.get('EGX_SNAPSHOT_PRICES') or {}):
-        if '_' in _s and _s not in bad:
+        if '_' in _s and _s not in _bad_u and str(_s).replace('_', '').upper() not in _bad_u:
             _a = _s.replace('_', '').upper()
             if _a and _a not in snap['EGX_SNAPSHOT_PRICES']:
                 snap['EGX_SNAPSHOT_PRICES'][_a] = dict(snap['EGX_SNAPSHOT_PRICES'][_s])
