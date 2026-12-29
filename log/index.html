@@ -149,7 +149,7 @@ details[open] summary:after{content:" ▴"}
     var host=document.getElementById('days');
     (D.days||[]).forEach(function(d){ host.appendChild(dayCard(d, d.date===D.session)); });
     if(!(D.days||[]).length) host.appendChild(el('div','m','مفيش بيانات'));
-    document.getElementById('foot').textContent='أعلى رقم = أعلى نسبة وصلها سهم من أسهم اليوم بعد نشرها. إغلاق اليوم = متوسط إغلاق أسهم اليوم مقابل سعر الدخول. كل الأرقام على آخر إغلاق مسجّل.';
+    document.getElementById('foot').textContent='أعلى رقم = أعلى نسبة وصلها سهم من أسهم اليوم بعد نشرها. إغلاق اليوم = متوسط إغلاق أسهم اليوم مقابل سعر الدخول. نسبة النجاح = الأهداف اللي اتحققت من الأسهم اللي اتحلت (هدف أو وقف)، والأسهم المفتوحة مش داخلة فيها. كل الأرقام على آخر إغلاق مسجّل.';
   }).catch(function(){ document.getElementById('days').innerHTML='<div class="m" style="text-align:center;padding:20px 0">تعذّر التحميل — جرّب تحديث الصفحة</div>'; });
 })();
 </script>
