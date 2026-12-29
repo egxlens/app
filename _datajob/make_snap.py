@@ -772,6 +772,26 @@ try:
 except Exception as _e:
     print('picks alias failed', repr(_e)[:120])
 
+# Underscore aliases (DEIN_R1 -> DEINR1): refreshed last, after every step that can still
+# touch a card or a price row, so the alias is always an exact copy of its base.
+try:
+    _d2 = json.load(open(sys.argv[1]))
+    _n = 0
+    for _sec in ('EGX_SNAPSHOT_PRICES', 'CARDS'):
+        _m = _d2.get(_sec) or {}
+        for _k in list(_m):
+            if '_' in _k:
+                _a = _k.replace('_', '').upper()
+                if _a and _a != _k:
+                    _m[_a] = json.loads(json.dumps(_m[_k]))
+                    _n += 1
+        _d2[_sec] = _m
+    if _n:
+        json.dump(_d2, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
+        print('underscore aliases refreshed:', _n)
+except Exception as _e:
+    print('alias refresh failed', repr(_e)[:120])
+
 # Sector history: one compact row per sector per session, written down every build so
 # the history accumulates (Ahmed, 24 Dec). Best effort: never blocks the snapshot.
 try:
