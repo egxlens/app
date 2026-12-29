@@ -1312,7 +1312,8 @@ var PL=null;
       var _cl=isClosed();
       // بلا لايف خالص: البانر يسمّي آخر إغلاق من السنابشوت، مش «الأسعار واقفة» من غير تاريخ
       window._egxCairoNow=function(){ try{ var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()); var o={}; p.forEach(function(x){o[x.type]=x.value;}); var wd=String(o.weekday||''); return {d:o.year+'-'+o.month+'-'+o.day, mins:Number(o.hour)*60+Number(o.minute), work:(wd!=='Fri'&&wd!=='Sat')}; }catch(e){ return null; } };
-      var _cnow=(window._egxCairoNow?window._egxCairoNow():null); var _staleNow=!!(_cnow&&_cnow.work&&_cnow.mins>=600&&_cnow.mins<=870&&String(lastSession()||'')!==_cnow.d);
+      var _cnow=(window._egxCairoNow?window._egxCairoNow():null); var _atDay=null; try{ if(at){ _atDay=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(at)); } }catch(e){}
+      var _staleNow=!!(_cnow&&_cnow.work&&_cnow.mins>=600&&_cnow.mins<=870&&((_atDay&&_atDay!==_cnow.d)||(!_atDay&&String(lastSession()||'')!==_cnow.d)));
       var _noLive=(!at);
       if(_noLive){
         try{ var _ns=String(lastSession()||'').split('-'); if(_ns.length===3){ label=Number(_ns[2])+' '+MONTHS[Number(_ns[1])-1]; } }catch(e){}
