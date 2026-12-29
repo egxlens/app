@@ -19,13 +19,11 @@
     if (v1.tab === 'sniper') {
       v1.tab = 'home'; v1.menu = true; v1.mp = null;
       sessionStorage.setItem('egx_view_v1', JSON.stringify(v1));
-      want = true;
     }
     var v2 = readJSON(localStorage, 'egx_view_persist_v1');
     if (v2.tab === 'sniper') {
       v2.tab = 'home'; v2.menu = true; v2.mp = null;
       localStorage.setItem('egx_view_persist_v1', JSON.stringify(v2));
-      want = true;
     }
   } catch (e) {}
 
