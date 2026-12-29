@@ -601,6 +601,24 @@ try:
             print('pa_setups: rc=%d %s' % (_pa.returncode, ((_pa.stdout or '') + (_pa.stderr or '')).strip().splitlines()[-1:]))
         except Exception as _e6:
             print('pa_setups: skipped', repr(_e6)[:160])
+        # 29 Dec: a bad-candle symbol must not appear in any of the three pa-sniper lists
+        # (ready is the list a customer acts on).
+        try:
+            _snap_now = json.load(open(sys.argv[1], encoding='utf-8'))
+            _bad_pa = set(_snap_now.get('BAD_CANDLES') or []) | set(_snap_now.get('BAD_HIST') or [])
+            _pap = os.path.join(_r0, 'pa-sniper.json')
+            if _bad_pa and os.path.exists(_pap):
+                _paj = json.load(open(_pap, encoding='utf-8'))
+                _cut = 0
+                for _key in ('ready', 'weak', 'watch'):
+                    _rows = _paj.get(_key) or []
+                    _keep = [r for r in _rows if (r.get('s') or r.get('sym')) not in _bad_pa]
+                    _cut += len(_rows) - len(_keep)
+                    _paj[_key] = _keep
+                json.dump(_paj, open(_pap, 'w'), ensure_ascii=False, separators=(',', ':'))
+                print('pa-sniper: dropped %d bad-candle rows' % _cut)
+        except Exception as _e7:
+            print('pa-sniper prune skipped', repr(_e7)[:120])
     try:
         import horizons as _hz
         _hc = _hz.apply(out, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
