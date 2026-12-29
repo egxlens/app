@@ -251,6 +251,32 @@ def main():
             c['price'] = round(seq[-1]['c'], 3)
             c['last'] = seq[-1]['d']
             rows.append(c)
+    # A setup needs today's official price. Two cases must never reach the screen: a symbol the
+    # candle guard marked (impossible candle / untrusted history), and a symbol with no price row
+    # this session (did not trade, or its close was pruned as impossible).
+    try:
+        _snap = json.load(open(os.path.join(ROOT, 'snap.json'), encoding='utf-8'))
+        _px = _snap.get('EGX_SNAPSHOT_PRICES') or {}
+        _bad = set(str(x) for x in (_snap.get('BAD_CANDLES') or []))
+        _bad |= set(str(x) for x in (_snap.get('BAD_HIST') or []))
+        _bad |= set(x.replace('_', '').upper() for x in list(_bad))
+        _keep, _cut = [], []
+        for r in rows:
+            _sym = str(r['sym'])
+            if _sym in _bad or _sym.replace('_', '').upper() in _bad:
+                _cut.append((_sym, 'bad candle'))
+                continue
+            if _px and _sym not in _px:
+                _cut.append((_sym, 'no price this session'))
+                continue
+            _keep.append(r)
+        if _cut:
+            print('pa: dropped %d row(s) without a usable price: %s'
+                  % (len(_cut), ', '.join('%s (%s)' % x for x in _cut[:12])))
+        rows = _keep
+    except Exception as _e:
+        print('pa price filter skipped', repr(_e)[:120])
+
     order = {'ready': 0, 'weak': 1, 'watch': 2}
     rows.sort(key=lambda r: (order[r['state']], -(r.get('rr') or 0), r['sym']))
     payload = dict(session=sess, dropped_midrange=len(DROPPED), dropped=DROPPED, ready=sum(1 for r in rows if r['state'] == 'ready'),
