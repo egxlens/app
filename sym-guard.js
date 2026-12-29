@@ -59,30 +59,29 @@
   }
 
   function card(kind, sym) {
-    var pane = document.querySelector('.egx-pane');
-    if (!pane) return;
     var id = 'egx-sym-' + kind;
-    var old = document.querySelector('#' + id);
-    if (old) return;
+    if (document.getElementById(id)) return;
     var box = document.createElement('div');
     box.id = id;
     box.setAttribute('dir', 'rtl');
-    box.style.cssText = 'margin:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);'
-      + 'border:1px solid rgba(180,150,255,.28);font-size:13.5px;line-height:1.75;text-align:center';
+    box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:76px;z-index:99999;'
+      + 'padding:12px 14px;border-radius:14px;background:rgba(26,15,54,.97);'
+      + 'border:1px solid rgba(180,150,255,.35);box-shadow:0 10px 26px rgba(0,0,0,.45);'
+      + 'font-size:13px;line-height:1.7;text-align:center;color:#f2eef6';
     var t = document.createElement('div');
-    t.style.cssText = 'font-weight:800;font-size:15px;margin-bottom:3px';
-    var s = document.createElement('div');
-    s.style.cssText = 'opacity:.78;font-size:12.5px';
+    t.style.cssText = 'font-weight:800;font-size:14.5px;margin-bottom:2px';
+    var s2 = document.createElement('div');
+    s2.style.cssText = 'opacity:.8;font-size:12px';
     if (kind === 'na') {
       t.textContent = 'السهم مش متاح';
-      s.textContent = 'الرمز ' + sym + ' مفيش له بيانات في آخر جلسة.';
+      s2.textContent = 'الرمز ' + sym + ' مفيش له بيانات في آخر جلسة.';
     } else {
       t.textContent = 'المعروض: سهم ' + BASE;
-      s.textContent = 'الرمز ' + REQ + ' حقوق على سهم ' + BASE + ' — البيانات المعروضة للسهم الأصلي.';
+      s2.textContent = 'الرمز ' + REQ + ' حقوق على سهم ' + BASE + ' — البيانات المعروضة للسهم الأصلي.';
     }
     box.appendChild(t);
-    box.appendChild(s);
-    pane.insertBefore(box, pane.firstChild);
+    box.appendChild(s2);
+    document.body.appendChild(box);
   }
 
   function check() {
