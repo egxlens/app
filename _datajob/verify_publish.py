@@ -761,7 +761,7 @@ def read_sources(snap, opts, p):
     feed = scan.egx_market_watch() or {}
     if not feed:
         p.add('source', 'market-watch', 'the official feed returned nothing, so no price could be verified')
-        return feed, bars, '', set(), '', set()
+        return feed, bars, '', set()
     syms = sorted(set(list((snap.get('ZONES') or {}).get('z') or {}) +
                       [x.get('sym') for x in (snap.get('SNIPER_PICKS') or []) if isinstance(x, dict)]))
     if opts.limit:
