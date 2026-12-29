@@ -20,6 +20,21 @@
 
   if (!landed && p && p.get('tab') === 'sniper') { go(); return; }
 
+  // ٢) العرض المحفوظ: لو آخر تاب كان القناص، التطبيق بيقوم عليه ويهنّج قبل أي ضغطة.
+  //    بنمسح العرض المحفوظ قبل ما التطبيق يقرا (السكربت ده بيشتغل قبله) ونروح على #/qannas.
+  if (!landed) {
+    var bad = false;
+    try {
+      var v1 = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}') || {};
+      if (v1.tab === 'sniper') { sessionStorage.removeItem('egx_view_v1'); bad = true; }
+    } catch (e) {}
+    try {
+      var v2 = JSON.parse(localStorage.getItem('egx_view_persist_v1') || '{}') || {};
+      if (v2.tab === 'sniper') { localStorage.removeItem('egx_view_persist_v1'); bad = true; }
+    } catch (e) {}
+    if (bad) { go(); return; }
+  }
+
   document.addEventListener('click', function (e) {
     var el = e.target;
     for (var i = 0; el && el !== document.body && i < 6; i++, el = el.parentElement) {
