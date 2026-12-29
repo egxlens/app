@@ -41,11 +41,24 @@
       }
       /* نفس السهم ما يتكررش مرتين: بنسيب أول كارت (الأقوى ترتيبًا) ونخفي اللي بعده */
       var seen = {};
+      try {
+        var dec = document.getElementById('egxso');
+        if (dec) {
+          var decRows = dec.querySelectorAll('.egx-strow');
+          for (var di = 0; di < decRows.length; di++) { var db = decRows[di].querySelector('b'); if (db) seen[(db.textContent || '').trim()] = 2; }
+          var cands = dec.querySelectorAll('b,strong,span,div,em');
+          for (var ci2 = 0; ci2 < cands.length; ci2++) {
+            var ct = (cands[ci2].textContent || '').trim();
+            if (/^[A-Z]{2,5}$/.test(ct)) { seen[ct] = 2; break; }
+          }
+        }
+      } catch (e) {}
       for (i = 0; i < rows.length; i++) {
         var symEl = rows[i].querySelector('b');
         var sym = symEl ? (symEl.textContent || '').trim() : '';
         if (!sym) continue;
         if (seen[sym]) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
+        else if (seen[sym] === 2) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
         else { seen[sym] = 1; if (rows[i].style.display === 'none') rows[i].style.display = ''; }
       }
       /* الترتيب جوه كل بلوك لوحده — الصفوف ما بتتنقلش بين الأقسام */
@@ -103,7 +116,8 @@
         var e = els[i];
         if (e.classList.contains('egx-strow') || e.closest('.egx-strow')) continue;
         var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
-        if (t.length > 70 || e.children.length > 3) continue;
+        if (t.length > 45 || e.children.length > 3) continue;
+        if (e.querySelector && e.querySelector('.egx-strow')) continue;
         if (/^(أسهم )?تحت المراقبة/.test(t) || /^تحت المراقبة\s*—/.test(t) || /^فرص النهاردة/.test(t)) {
           if (e.style.display !== 'none') e.style.display = 'none';
         }
