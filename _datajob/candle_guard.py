@@ -88,7 +88,7 @@ def apply_fix(root=ROOT):
     # lands on "not in the list" even though it has a plan.
     _al = 0
     for _s in list(snap.get('EGX_SNAPSHOT_PRICES') or {}):
-        if '_' in _s:
+        if '_' in _s and _s not in bad:
             _a = _s.replace('_', '').upper()
             if _a and _a not in snap['EGX_SNAPSHOT_PRICES']:
                 snap['EGX_SNAPSHOT_PRICES'][_a] = dict(snap['EGX_SNAPSHOT_PRICES'][_s])

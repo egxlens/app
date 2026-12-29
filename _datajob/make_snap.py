@@ -595,7 +595,7 @@ try:
     if os.environ.get('EGX_PA_BUILD') == '1':
         try:
             _pa_out = os.path.join(_r0, 'pa-sniper.json')
-            _pa = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pa_setups.py'),
+            _pa = __import__('subprocess').run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pa_setups.py'),
                                   os.path.join(_r0, 'bars.json'), _pa_out],
                                  cwd=_r0, capture_output=True, text=True, timeout=180)
             print('pa_setups: rc=%d %s' % (_pa.returncode, ((_pa.stdout or '') + (_pa.stderr or '')).strip().splitlines()[-1:]))
