@@ -97,6 +97,28 @@ def main():
                 r['hi'] = None
                 r['hi_pct'] = None
                 r['touched'] = False
+            # the three numbers the private day sheet carries: the price before that session,
+            # the highest price it reached inside the session, and the move between them
+            pre = None
+            hi_day = None
+            for b in seq(sym):
+                try:
+                    bd = int(b[0])
+                except Exception:
+                    continue
+                if bd < _d2i(d):
+                    try:
+                        pre = float(b[4])
+                    except Exception:
+                        pass
+                elif bd == _d2i(d):
+                    try:
+                        hi_day = float(b[2])
+                    except Exception:
+                        pass
+            r['pre'] = pre
+            r['hi_day'] = hi_day
+            r['day_pct'] = round((hi_day / pre - 1.0) * 100.0, 2) if (pre and hi_day) else None
             r['last'] = last
             r['last_date'] = last_d[:4] + '-' + last_d[4:6] + '-' + last_d[6:8] if last_d else None
             r['last_pct'] = round((last / float(e) - 1.0) * 100.0, 2) if (last and e) else None
