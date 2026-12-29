@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سجل القناص</title>
+<style>
+:root{
+  --bg:#0f0820; --card:#1a0f36; --line:rgba(180,150,255,.18); --chip:rgba(180,150,255,.1);
+  --ink:#f2eef6; --mute:#b9aed6; --gold:#e3b95b; --up:#3ddc84; --dn:#ff7a9a; --accent:#ffe229;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(900px 520px at 78% 0%,#2b1066 0,#0f0820 60%) fixed #0f0820;
+  color:var(--ink);
+  font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.55;padding:14px 12px 40px;
+}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:21px;margin:4px 0 2px;font-weight:800}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.totals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tot .k{color:var(--mute);font-size:11.5px}
+.tot .v{font-size:19px;font-weight:800;margin-top:2px}
+.tot.t .v{color:var(--up)} .tot.s .v{color:var(--dn)} .tot.o .v{color:var(--gold)} .tot.w .v{color:var(--accent)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{
+  flex:0 0 auto;background:var(--chip);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;font-size:13px;font-family:inherit;font-weight:700;cursor:pointer
+}
+.days button.on{background:var(--accent);color:#1a0b33;border-color:var(--accent)}
+.dayhdr{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}
+.dayhdr .d{font-weight:800;font-size:15.5px}
+.dayhdr .c{color:var(--mute);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px}
+.nm{font-weight:800;font-size:14.5px}
+.sym{color:var(--mute);font-size:11.5px;margin-top:1px}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;border:1px solid}
+.badge.t{color:var(--up);border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.1)}
+.badge.s{color:var(--dn);border-color:rgba(255,122,154,.45);background:rgba(255,122,154,.1)}
+.badge.o{color:var(--gold);border-color:rgba(227,185,91,.4);background:rgba(227,185,91,.08)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.lv div{background:var(--chip);border-radius:10px;padding:6px 4px;text-align:center}
+.lv .k{color:var(--mute);font-size:10.5px}
+.lv .v{font-weight:800;font-size:13px;margin-top:1px;font-variant-numeric:tabular-nums}
+.now{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:12.5px}
+.now .b{color:var(--mute)}
+.now b{font-variant-numeric:tabular-nums}
+.g{color:var(--up)} .r{color:var(--dn)} .m{color:var(--mute)}
+.foot{color:var(--mute);font-size:11.5px;text-align:center;margin-top:14px;line-height:1.7}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>سجل القناص</h1>
+  <p class="sub" id="sub">يوم بيوم: كل سهم خرج في يوم، ووصل لفين بعدها</p>
+
+  <div class="totals" id="totals"></div>
+  <div class="days" id="days"></div>
+  <div id="body"><div class="empty">جارٍ التحميل…</div></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(function(){
+  var AR_D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var D=null, cur=null;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function n(v,d){ if(v==null||!isFinite(v)) return '—'; var s=Number(v).toFixed(d==null?2:d); return s.replace(/\.?0+$/,''); }
+  function pct(v){ if(v==null||!isFinite(v)) return '—'; var s=(v>0?'+':'')+Number(v).toFixed(2)+'%'; return s; }
+  function dayLabel(ds){
+    var p=ds.split('-').map(Number), dt=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+    return AR_D[dt.getUTCDay()]+' '+p[2]+' '+AR_M[p[1]-1];
+  }
+  function badge(r){
+    if(r.outcome==='target') return el('span','badge t','ضرب الهدف');
+    if(r.outcome==='stop') return el('span','badge s','ضرب الوقف');
+    if(r.outcome==='both') return el('span','badge s','هدف ووقف');
+    if(r.touched) return el('span','badge o','مفتوح');
+    return el('span','badge o','مستني الدخول');
+  }
+  function card(r){
+    var c=el('div','card');
+    var hd=el('div','hd');
+    var l=el('div'); l.appendChild(el('div','nm',r.name||r.sym)); l.appendChild(el('div','sym',r.sym));
+    hd.appendChild(l); hd.appendChild(badge(r)); c.appendChild(hd);
+
+    var lv=el('div','lv');
+    [['الدخول',r.entry],['الوقف',r.stop],['هدف ١',r.t1],['هدف ٢',r.t2]].forEach(function(x){
+      var b=el('div'); b.appendChild(el('div','k',x[0]));
+      var v=el('div','v', x[1]==null?'—':n(x[1], x[1]<1?4:(x[1]<10?3:2)));
+      b.appendChild(v); lv.appendChild(b);
+    });
+    c.appendChild(lv);
+
+    var now=el('div','now');
+    var left=el('div');
+    left.appendChild(el('span','b','أعلى نسبة '));
+    if(r.hi_pct==null){ left.appendChild(el('span','m','— لسه مفيش جلسة بعده')); }
+    else if(!r.touched){ left.appendChild(el('span','m',pct(r.hi_pct)+' (لسه ماوصلش للدخول)')); }
+    else { left.appendChild(el('span', r.hi_pct>=0?'g':'r', pct(r.hi_pct))); }
+    now.appendChild(left);
+
+    var right=el('div');
+    right.appendChild(el('span','b','دلوقتي '));
+    var cl=el('b', r.last_pct==null?'m':(r.last_pct>=0?'g':'r'), n(r.last, r.last<1?4:(r.last<10?3:2)));
+    right.appendChild(cl);
+    right.appendChild(el('span', r.last_pct==null?'m':(r.last_pct>=0?'g':'r'), ' '+(r.last_pct==null?'':pct(r.last_pct))));
+    now.appendChild(right);
+    c.appendChild(now);
+    return c;
+  }
+  function renderTotals(t){
+    var box=document.getElementById('totals'); box.innerHTML='';
+    function add(cls,k,v){var d=el('div','tot '+cls); d.appendChild(el('div','k',k)); d.appendChild(el('div','v',v)); box.appendChild(d);}
+    add('t','أهداف اتحققت', String(t.target||0));
+    add('s','وقوف اتضربت', String(t.stop||0));
+    add('o','لسه مفتوح', String(t.open||0));
+    add('w','نسبة النجاح', t.win_pct==null?'—':(n(t.win_pct,1)+'%'));
+  }
+  function renderDays(){
+    var box=document.getElementById('days'); box.innerHTML='';
+    D.days.forEach(function(d){
+      var b=el('button', d.date===cur?'on':'', dayLabel(d.date));
+      b.onclick=function(){ cur=d.date; renderDays(); renderBody(); };
+      box.appendChild(b);
+    });
+  }
+  function renderBody(){
+    var box=document.getElementById('body'); box.innerHTML='';
+    var d=null; D.days.forEach(function(x){ if(x.date===cur) d=x; });
+    if(!d){ box.appendChild(el('div','empty','مفيش بيانات')); return; }
+    var hdr=el('div','dayhdr');
+    hdr.appendChild(el('div','d',dayLabel(d.date)));
+    var c=d.counts||{};
+    hdr.appendChild(el('div','c',(d.rows.length)+' سهم · هدف '+(c.target||0)+' · وقف '+(c.stop||0)+' · مفتوح '+(c.open||0)));
+    box.appendChild(hdr);
+    d.rows.forEach(function(r){ box.appendChild(card(r)); });
+  }
+  fetch('log.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    D=j; if(!D.days||!D.days.length){ document.getElementById('body').innerHTML='<div class="empty">مفيش بيانات</div>'; return; }
+    cur=D.days[0].date;
+    renderTotals(D.totals||{});
+    renderDays(); renderBody();
+    document.getElementById('sub').textContent='كل يوم على حدة من '+dayLabel(D.days[0].date)+' — دخول ووقف وأهداف، وبعدهم السهم وصل لفين';
+    document.getElementById('foot').textContent='الأرقام على آخر إغلاق مسجّل — جلسة '+D.session+'. أعلى نسبة بتتحسب من سعر الدخول بعد نشر السهم، والسهم اللي لسه ماوصلش للدخول مش بيتحسب.';
+  }).catch(function(){ document.getElementById('body').innerHTML='<div class="empty">تعذّر التحميل — جرّب تحديث الصفحة</div>'; });
+})();
+</script>
+</body>
+</html>
