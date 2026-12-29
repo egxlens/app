@@ -82,6 +82,11 @@
       var line = document.querySelector('.egx-entryline');
       var old = document.getElementById('egx-targets');
       if (!line) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+      /* الكارت نفسه التطبيق بيعيد كتابة محتواه كل تحديث، فبنحط البلوك كأخ
+         للكارت جوه .egx-pane — مكان ثابت مش بيتمسح. */
+      var card = (line.closest && line.closest('.egx-cplan')) || line.parentNode;
+      var host = card && card.parentNode;
+      if (!host) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var sym = curSym();
       var S = snap();
       if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
@@ -101,10 +106,10 @@
         el = document.createElement('div');
         el.id = 'egx-targets';
         el.setAttribute('dir', 'rtl');
-        var host = line.parentNode;
-        if (!host) return;
-        if (line.nextSibling) host.insertBefore(el, line.nextSibling);
+        if (card.nextSibling) host.insertBefore(el, card.nextSibling);
         else host.appendChild(el);
+      } else if (el.parentNode !== host || el.previousSibling !== card) {
+        host.insertBefore(el, card.nextSibling);
       }
       if (el.innerHTML !== html) el.innerHTML = html;
       css();
