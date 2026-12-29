@@ -315,6 +315,14 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
         except Exception as e:
             p.add('levels', 'scan_sniper', 'cannot import the scan rules: %s' % e)
 
+    # alias keys (underscore dropped by the app) are copies of their base symbol
+    for _k in list(prices):
+        if '_' in _k:
+            _a = _k.replace('_', '')
+            if _a in prices:
+                p.tick()
+                if prices[_a] != prices[_k]:
+                    p.add('prices', _a, 'alias row differs from %s' % _k)
     for sym, z in zones.items():
         p.tick()
         if not isinstance(z, list) or len(z) < 3 or not all(_num(x) for x in z):
@@ -408,6 +416,16 @@ def check_cards_targets(snap, p, root):
     cards = snap.get('CARDS') or {}
     if not cards:
         return
+    # an alias card (underscore dropped by the app) is a copy of its base symbol: verify the
+    # base, and fail if the copy drifted
+    for _k in list(cards):
+        if '_' in _k:
+            _a = _k.replace('_', '')
+            if _a in cards:
+                p.tick()
+                if cards[_a] != cards[_k]:
+                    p.add('cards', _a, 'alias card differs from %s' % _k)
+                cards.pop(_a, None)
     try:
         import course_plan as _cp
     except Exception as e:

@@ -80,6 +80,24 @@ def apply_fix(root=ROOT):
         for _s in list(_eg):
             if _s in bad:
                 _eg.pop(_s, None)
+    # 29 Dec: the app normalises a typed symbol by dropping the underscore (DEIN_R1 -> DEINR1),
+    # so the underscore symbols get an alias key with the same rows — otherwise tapping the stock
+    # lands on "not in the list" even though it has a plan.
+    _al = 0
+    for _s in list(snap.get('EGX_SNAPSHOT_PRICES') or {}):
+        if '_' in _s:
+            _a = _s.replace('_', '')
+            if _a and _a not in snap['EGX_SNAPSHOT_PRICES']:
+                snap['EGX_SNAPSHOT_PRICES'][_a] = dict(snap['EGX_SNAPSHOT_PRICES'][_s])
+                _al += 1
+    for _s in list(snap.get('CARDS') or {}):
+        if '_' in _s:
+            _a = _s.replace('_', '')
+            if _a and _a not in snap['CARDS']:
+                snap['CARDS'][_a] = dict(snap['CARDS'][_s])
+                _al += 1
+    if _al:
+        print('candle guard: %d underscore aliases added (DEIN_R1 -> DEINR1 ...)' % _al)
     print('candle guard: removed %d symbols from prices (%d left), %d from tayari, movers pruned'
           % (len(gone), len(prices), len(snap.get('TAYARI_LIST') or [])))
 
