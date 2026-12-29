@@ -76,7 +76,7 @@ jobs:
         run: |
           git config user.name "egx-daily"
           git config user.email "egx-daily@users.noreply.github.com"
-          git add snap.json exit/data.json
+          git add snap.json exit/data.json pa-sniper.json
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "snap $(date -u +%Y%m%d-%H%M)"
           git push

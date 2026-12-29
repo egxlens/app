@@ -48,6 +48,10 @@ def apply_fix(root=ROOT):
     snap = json.load(open(snap_p, encoding='utf-8'))
     bars = json.load(open(bars_p, encoding='utf-8'))
     bad = bad_symbols(bars)
+    try:
+        bad = set(bad) | set(json.load(open(snap_p, encoding='utf-8')).get('BAD_CANDLES') or []) | set(json.load(open(snap_p, encoding='utf-8')).get('BAD_HIST') or [])
+    except Exception:
+        pass
 
     cards = snap.get('CARDS') or {}
     marked = 0
