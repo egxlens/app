@@ -49,7 +49,7 @@
           var cands = dec.querySelectorAll('b,strong,span,div,em');
           for (var ci2 = 0; ci2 < cands.length; ci2++) {
             var ct = (cands[ci2].textContent || '').trim();
-            if (/^[A-Z]{2,5}$/.test(ct)) { seen[ct] = 2; break; }
+            if (/^[A-Z]{3,5}$/.test(ct)) { seen[ct] = 2; break; }
           }
         }
       } catch (e) {}
@@ -118,6 +118,7 @@
         var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
         if (t.length > 45 || e.children.length > 3) continue;
         if (e.querySelector && e.querySelector('.egx-strow')) continue;
+        if (e.closest && e.closest('#egxso')) continue;
         if (/^(أسهم )?تحت المراقبة/.test(t) || /^تحت المراقبة\s*—/.test(t) || /^فرص النهاردة/.test(t)) {
           if (e.style.display !== 'none') e.style.display = 'none';
         }
