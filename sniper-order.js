@@ -122,6 +122,10 @@
       for (var ki = 0; ki < keep.length; ki++) hideOnSniper(document.getElementById(keep[ki]) || document.querySelector('.' + keep[ki]), sniperOn);
       var extra = pane.querySelectorAll('.egx-stamp, .egx-sec-intro, .egx-mstate');
       for (var ei = 0; ei < extra.length; ei++) hideOnSniper(extra[ei], sniperOn);
+      var wl = pane.querySelectorAll('.egx-wline');
+      for (var wi = 0; wi < wl.length; wi++) {
+        if (!wl[wi].closest('.egx-strow')) hideOnSniper(wl[wi], sniperOn);
+      }
       var dirEls = app.querySelectorAll('div');
       for (var di2 = 0; di2 < dirEls.length; di2++) {
         var dt = (dirEls[di2].textContent || '').trim();
