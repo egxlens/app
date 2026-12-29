@@ -42,10 +42,11 @@
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       var t = el.innerText || '';
-      if (t.indexOf('الدخول') > -1 && t.indexOf('الوقف') > -1 && t.indexOf('الهدف') > -1) {
-        var n = el.getElementsByTagName('*').length;
-        if (n < best) { best = n; host = el; }
-      }
+      if (t.indexOf('الدخول') < 0 || t.indexOf('الوقف') < 0) continue;
+      var r = el.getBoundingClientRect();
+      if (!el.offsetParent || r.height < 10) continue;      // the block the reader actually sees
+      var n = el.getElementsByTagName('*').length;
+      if (n < best) { best = n; host = el; }
     }
     if (!host) return;
     var line = document.createElement('div');
