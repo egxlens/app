@@ -1344,7 +1344,7 @@ var PL=null;
         window.__maP=_sp; window.__maT=Date.now();
         apply(_sp);
       }catch(e){}
-      function apply(pr){
+      function apply(pr){ return; /* BISECT: apply disabled */
         rows.forEach(function(row){
           var sym=(row.querySelector('.t>b')||{}).textContent; if(!sym) return;
           // شمعة السهم سلبية أو كسر دعم: مفيش «جاهز للدخول» مهما كان السعر الحالي
