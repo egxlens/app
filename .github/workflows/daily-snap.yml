@@ -3,7 +3,7 @@ name: daily-snap
 # Times are UTC. Sun-Thu after the EGX close, plus a pre-open refresh. Run it by hand from the Actions tab if needed.
 on:
   schedule:
-    - cron: '45 13 * * 0-4'
+    - cron: '55 13 * * 0-4'
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
