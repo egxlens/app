@@ -860,22 +860,35 @@ try:
     for _bk in ('BAD_CANDLES', 'BAD_HIST'):
         for _x in (_d2.get(_bk) or []):
             _bad2.add(str(_x)); _bad2.add(str(_x).replace('_', '').upper())
+    # 29 Dec (الأب): البدائل ممنوع تظهر كسهم تاني في أي قايمة. بنشيل مفتاح البديل من
+    # الأسعار والكروت ونحفظه في EGX_ALIAS (بحث بس) — الأصل هو اللي بيتعرض.
+    _al = _d2.get('EGX_ALIAS') or {}
     _n = 0
     for _sec in ('EGX_SNAPSHOT_PRICES', 'CARDS'):
         _m = _d2.get(_sec) or {}
+        _bases = {}
         for _k in list(_m):
             if '_' in _k:
                 _a = _k.replace('_', '').upper()
                 if _a and _a != _k:
-                    if _k in _bad2 or _a in _bad2:
-                        _m.pop(_a, None)
-                        continue
-                    _m[_a] = json.loads(json.dumps(_m[_k]))
-                    _n += 1
+                    _bases[_a] = _k
+        for _a, _k in list(_bases.items()):
+            if _k in _bad2 or _a in _bad2:
+                _m.pop(_a, None)
+                _al.pop(_a, None)
+                continue
+            if _a in _m:
+                _m.pop(_a, None)
+            _al[_a] = _k
+            _n += 1
+        # أي مفتاح بديل متسرب من غير أصل: يتشال
+        for _k in list(_m):
+            if '_' not in _k and _k in _al and _al[_k] not in _m:
+                _m.pop(_k, None)
         _d2[_sec] = _m
-    if _n:
-        json.dump(_d2, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
-        print('underscore aliases refreshed:', _n)
+    _d2['EGX_ALIAS'] = _al
+    json.dump(_d2, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('aliases moved out of lists into EGX_ALIAS:', _n, '| keys', len(_al))
 except Exception as _e:
     print('alias refresh failed', repr(_e)[:120])
 
