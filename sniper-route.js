@@ -70,7 +70,8 @@
     for (var i = 0; el && el !== document.body && i < 6; i++, el = el.parentElement) {
       if (el.tagName === 'BUTTON' || el.tagName === 'A') {
         var tx = (el.innerText || '').replace(/\s+/g, ' ').trim();
-        if (tx.indexOf('القناص') === 0) {
+        // المطابقة بالاسم بالحرف — «القناص خطط الجلسة» شاشة تانية وممنوع تتقفل
+        if (tx === 'القناص') {
           e.preventDefault(); e.stopPropagation();
           if (e.stopImmediatePropagation) e.stopImmediatePropagation();
           show(); return;
