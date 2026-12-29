@@ -105,7 +105,19 @@ def main():
                 totals.get(r['outcome'] if r['outcome'] in totals else 'open', 0) + 1
             totals['ideas'] += 1
         counts = dict(s.get('counts') or {})
-        days.append({'date': d, 'counts': counts, 'rows': rows})
+        # one line per day: how many stocks went out, the best move any of them reached, and
+        # where the day's stocks closed against their entry
+        top = None
+        for r in rows:
+            if r.get('touched') and r.get('hi_pct') is not None:
+                if top is None or r['hi_pct'] > top['hi_pct']:
+                    top = {'sym': r['sym'], 'name': r['name'], 'hi_pct': r['hi_pct']}
+        closes = [r['last_pct'] for r in rows if r.get('last_pct') is not None]
+        agg = {'n': len(rows), 'top': top,
+               'close_avg_pct': round(sum(closes) / len(closes), 2) if closes else None,
+               'up': sum(1 for c in closes if c > 0), 'down': sum(1 for c in closes if c < 0),
+               'flat': sum(1 for c in closes if c == 0)}
+        days.append({'date': d, 'counts': counts, 'agg': agg, 'rows': rows})
     days = days[-MAX_DAYS:]
 
     resolved = totals['target'] + totals['stop']
