@@ -37,6 +37,20 @@
     var other = document.getElementById(kind === 'ready' ? 'egx-sec-watch' : 'egx-sec-ready');
     if (other && other.parentElement === row) other.parentElement.removeChild(other);
   }
+  /* الفاصل المنوّر اللي أحمد بيحبه بين القسمين — خط رفيع متوهج مش عنوان */
+  function styleDivider() {
+    var el = document.getElementById('egx-sec-watch');
+    if (!el) return;
+    el.textContent = '';
+    el.style.setProperty('height', '2px', 'important');
+    el.style.setProperty('min-height', '2px', 'important');
+    el.style.setProperty('padding', '0', 'important');
+    el.style.setProperty('margin', '14px 4px', 'important');
+    el.style.setProperty('border', '0', 'important');
+    el.style.setProperty('border-radius', '2px', 'important');
+    el.style.setProperty('background', 'linear-gradient(90deg,rgba(255,214,10,0) 0%,rgba(255,214,10,.75) 18%,rgba(255,255,255,.95) 50%,rgba(255,214,10,.75) 82%,rgba(255,214,10,0) 100%)', 'important');
+    el.style.setProperty('box-shadow', '0 0 10px rgba(255,214,10,.55),0 0 22px rgba(255,214,10,.28)', 'important');
+  }
   var busy = false;
   function apply() {
     if (busy) return; busy = true;
@@ -79,18 +93,16 @@
         head1 = rows[0];
         head2 = rows.length > CAP ? rows[CAP] : null;
       }
-      put(head1, 'ready', 'القناص · أقوى ١٠');
+      put(head1, 'ready', 'فرص الدخول');
       put(head2, 'watch', 'تحت المراقبة');
+      try { styleDivider(); } catch (e) {}
       /* 30 Dec 2026 (أحمد): تاب القناص عشرة أسهم وبس. الصفوف اللي بعد العاشر بتتشال من العرض
          (display:none، مش من البيانات) وكلها موجودة في تاب السوق بالكامل — مفيش سهم اتشال من
          التطبيق. لو الأقل من عشرة، مفيش حاجة تتشال. */
+      /* 30 Dec 2026 9:41pm (أحمد): القناص صفحة واحدة — فرص الدخول فوق، فاصل منوّر، وبعديه
+         اللي تحت المراقبة. مفيش صف بيتشال من العرض؛ الترتيب والفواصل بس. */
       for (i = 0; i < rows.length; i++) {
-        var _hide = i >= CAP;
-        if (_hide) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
-        else if (rows[i].style.display === 'none' && rows[i].getAttribute('data-egx-hid') === '1') {
-          rows[i].style.display = '';
-        }
-        if (_hide && rows[i].getAttribute('data-egx-hid') !== '1') rows[i].setAttribute('data-egx-hid', '1');
+        if (rows[i].style.display === 'none' && rows[i].getAttribute('data-egx-hid') === '1') rows[i].style.display = '';
       }
       var keep = [head1, head2];
       for (i = 0; i < rows.length; i++) {
