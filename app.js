@@ -2719,7 +2719,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       for(var i=0;i<t.length;i++){ if(t[i].parentNode!==mkBox) mkBox.appendChild(t[i]); }
     }catch(e){}
   }
-  var HIDE_SYMS={MLIC:1,EGBKRSK01CV:1,EAST:1};
+  /* 30 Dec 2026: MLIC and EAST were hidden here and nowhere else, so two stocks with today's
+     price and a live plan never appeared in السوق at all. Restored: every stock with a price
+     shows in the market list. EGBKRSK01CV stays hidden because it has no price row. */
+  var HIDE_SYMS={EGBKRSK01CV:1};
   function loadMarket(){
     if(!mkBox) return;
     if(mkRows){ renderMk(); return; }

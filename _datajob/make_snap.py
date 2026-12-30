@@ -753,6 +753,10 @@ try:
     for _sym, _c in _cards.items():
         if not isinstance(_c, dict) or not _c.get('ok') or _c.get('e') is None:
             continue
+        # 30 Dec 2026: the ten must be names a customer can find in السوق. The market list drops
+        # the _r1/_r2 rights series, so a pick from that series was in القناص and nowhere else.
+        if re.search(r'_r\d+$', _sym, re.I):
+            continue
         _p = _px.get(_sym) or {}
         _close = _p.get('closePrice')
         _s = _st.get(_sym) or {}
