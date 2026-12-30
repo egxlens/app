@@ -1118,6 +1118,46 @@ def check_state_zones(snap, p):
         p.add('zone', 'CARDS', 'مفيش ولا كارت ok في السناب')
 
 
+def check_sniper_ten(root, snap, p):
+    """حارس القناص (٣٠ ديسمبر ٢٠٢٦): العشرة اللي التطبيق بيعرضها لازم تكون نفس العشرة المنشورة
+    في SNIPER_TEN — نفس الملف اللي صورة القناص بتقرا منه. الفحص بيتأكد إن كل واحد في العشرة
+    كارت ok بسعر (يعني الكلاينت يقدر يرسمه)، وإن عددهم صح، وإن sections.js بيقرا SNIPER_TEN
+    فعلًا. مقارنة الـDOM نفسها بتتعمل في المتصفح بالتقاط الشاشة؛ هنا بنقفل المصدر."""
+    ten = (snap.get('SNIPER_TEN') or {})
+    rows = ten.get('rows') or []
+    n = ten.get('n')
+    if not rows:
+        p.add('sniper-ten', 'SNIPER_TEN', 'مفيش عشرة منشورة في السناب')
+        return
+    if n is not None and int(n) != len(rows):
+        p.add('sniper-ten', 'SNIPER_TEN', 'n=%s والصفوف %d' % (n, len(rows)))
+    cards = snap.get('CARDS') or {}
+    prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
+    before = len(p.items)
+    seen = set()
+    for r in rows:
+        sym = str((r or {}).get('sym') or '').upper()
+        if not sym:
+            p.add('sniper-ten', 'SNIPER_TEN', 'صف من غير رمز')
+            continue
+        if sym in seen:
+            p.add('sniper-ten', sym, 'الرمز متكرر في العشرة')
+        seen.add(sym)
+        c = cards.get(sym) or {}
+        if not (isinstance(c, dict) and c.get('ok')):
+            p.add('sniper-ten', sym, 'في العشرة ومش كارت ok — الكلاينت مش هيرسمه')
+        if not (prices.get(sym) or {}).get('closePrice'):
+            p.add('sniper-ten', sym, 'في العشرة ومالوش سعر')
+    try:
+        js = open(os.path.join(root, 'sections.js'), encoding='utf-8').read()
+    except OSError:
+        js = ''
+    if 'SNIPER_TEN' not in js:
+        p.add('sniper-ten', 'sections.js', 'القناص مش بيقرا SNIPER_TEN — مش هيطابق الصورة')
+    if len(p.items) == before:
+        p.tick()
+
+
 def check_version_stamp(root, p):
     """حارس رقم النسخة (٣٠ ديسمبر ٢٠٢٦): الفوتر بيقرا EGX_VER من index.html، ولو ما اتحدّثش
     مع النسخة اللي في version.json الشاشة بتقول رقم قديم وأحمد بيحكم بيه. أي اختلاف = مفيش نشر."""
@@ -1194,6 +1234,7 @@ def run(root, opts):
         check_plans(arts['snap'], p)
         check_state_zones(arts['snap'], p)
         check_version_stamp(root, p)
+        check_sniper_ten(root, arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)

@@ -49,6 +49,32 @@
          (app.js.__egxOrder) هم القناص، والباقي تحت «تحت المراقبة». مفيش تغيير في الترتيب
          ولا في الفلاتر — بس مكان الخط. لو الأقل من عشرة، مفيش عنوان تاني ومفيش حشو. */
       var CAP = 10;
+      /* 30 Dec 2026 (أحمد): القناص = العشرة المنشورة في SNIPER_TEN، بنفس ترتيبها — نفس الملف
+         اللي صورة القناص اليومية بتقرا منه. لو العشرة مش كلها موجودة في الصفوف، منعملش حاجة
+         (بنسيب ترتيب التطبيق) بدل ما نعرض مجموعة غلط. */
+      try {
+        var _S = window.__EGX_SNAPD || {};
+        var _t = (_S.SNIPER_TEN && _S.SNIPER_TEN.rows) || null;
+        if (_t && _t.length) {
+          var _want = _t.map(function (r) { return String(r.sym || '').toUpperCase(); });
+          var _by = {};
+          for (i = 0; i < rows.length; i++) {
+            var _b = rows[i].querySelector('.t b');
+            if (_b) _by[(_b.textContent || '').trim().toUpperCase()] = rows[i];
+          }
+          var _pick = [], _ok = true;
+          for (i = 0; i < _want.length; i++) { if (_by[_want[i]]) _pick.push(_by[_want[i]]); else { _ok = false; break; } }
+          if (_ok && _pick.length === _want.length) {
+            var _same = true;
+            for (i = 0; i < _pick.length; i++) { if (rows[i] !== _pick[i]) { _same = false; break; } }
+            if (!_same) {
+              var _cont = rows[0].parentElement;
+              for (i = _pick.length - 1; i >= 0; i--) { _cont.insertBefore(_pick[i], _cont.firstChild); }
+              rows = [].slice.call(document.querySelectorAll('.egx-strow')).filter(vis);
+            }
+          }
+        }
+      } catch (e) {}
       if (rows.length) {
         head1 = rows[0];
         head2 = rows.length > CAP ? rows[CAP] : null;
