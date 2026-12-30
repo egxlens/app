@@ -3568,6 +3568,17 @@ function paint(){
     if (!box) return 0;
     var rows = rowsOf(box);
     if (!rows.length) return 0;
+    /* 31 Dec 2026 1:36am (أحمد): نفس السهم ممنوع يتكرر مرتين (كارت مثبّت + كارت القايمة) */
+    try {
+      var _seen = {}, _ri;
+      for (_ri = 0; _ri < rows.length; _ri++) {
+        var _bb = rows[_ri].querySelector('.t b');
+        var _ss = _bb ? (_bb.textContent || '').trim().toUpperCase() : '';
+        if (!_ss) continue;
+        if (_seen[_ss]) { if (rows[_ri].style.display !== 'none') rows[_ri].style.display = 'none'; }
+        else _seen[_ss] = 1;
+      }
+    } catch (e) {}
     css();
     var i, inn = 0, watch = 0;
     for (i = 0; i < rows.length; i++) {
@@ -3581,6 +3592,7 @@ function paint(){
       var neg = NEG.test(btxt(r)) && !FORCE_IN[symR];
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
       /* 31 Dec 2026: العدّ من الصفوف الفعلية كلها. */
+      if (r.style.display === 'none') continue;
       if (neg) watch++; else inn++;
     }
     /* 30 Dec 2026 11:15pm (أحمد): ممنوع الرقم يتغير بعد ظهوره. الزرارين مش بيظهروا
