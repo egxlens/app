@@ -49,7 +49,7 @@
       } catch (e) {}
       var fnum = function(x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
       var entryTxt = (zl != null && zh != null) ? (fnum(zl) + ' \u2013 ' + fnum(zh)) : v.entry;
-      var html = '<span>\u062f\u062e\u0648\u0644 <b>' + entryTxt + '</b></span><i>\u00b7</i><span>\u0625\u063a\u0644\u0627\u0642 <b>' + v.close + '</b></span>';
+      var html = '<span>\u0625\u063a\u0644\u0627\u0642 <b>' + v.close + '</b></span>';
       if (line.innerHTML !== html) line.innerHTML = html;
       var tgt = document.getElementById('egx-targets');
       var anchor = (tgt && tgt.parentNode === box.parentNode) ? tgt : box.nextSibling;
