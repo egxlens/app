@@ -1416,6 +1416,15 @@ var PL=null;
             else return;
             var _t1=parseFloat(_t1m[1]);
             var _ln=row.querySelector('.egx-above');
+            /* 4.7.401: شمعة السهم سلبية = استنى تأكيد، ومفيش سطر «فات الدخول» معاها.
+               نفس القاعدة اللي فوق، بس هنا بنطبّقها على البادج والسطر مع بعض. */
+            var _csV=null; try{ _csV=CS&&CS[_sym]; }catch(e){ _csV=null; }
+            if(_csV&&_csV.st==='dn'){
+              if((_st.textContent||'').trim()!==WAITLBL) _st.textContent=WAITLBL;
+              if(_st.className!=='egx-st wait') _st.className='egx-st wait';
+              if(_ln&&_ln.textContent!=='') _ln.textContent='';
+              return;
+            }
             if(_c>_hi){
               var _MISSED='\u0641\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644';
               if((_st.textContent||'').trim()!==_MISSED) _st.textContent=_MISSED;
