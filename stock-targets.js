@@ -15,8 +15,11 @@
 
   function iso(x) { return '\u2066' + x + '\u2069'; }
   function num(x) {
+    /* 4.7.390: القيمة الفاضية أو الصفر مش رقم — null كان بيتحول لـ 0 ويتطبع كهدف.
+       مفيش هدف ولا وقف بيتطبع غير لما يكون رقم أكبر من صفر. */
+    if (x === null || x === undefined || x === '') return null;
     var n = Number(x);
-    if (!isFinite(n)) return null;
+    if (!isFinite(n) || n <= 0) return null;
     return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000));
   }
   function snap() { return window.__EGX_SNAPD || window.SNAPD || null; }
