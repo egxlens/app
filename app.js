@@ -3464,9 +3464,6 @@ function paint(){
       if (!el.classList || !el.classList.contains('egx-strow') || el.style.display === 'none') continue;
       (after ? neg : pos).push(el);
     }
-    var sig = pos.map(sym).join(',') + '|' + neg.map(sym).join(',');
-    if (sig === window.__egxSplitSig) return 0;
-    window.__egxSplitSig = sig;
     var moved = 0, j;
     /* فوق لكن حالته سلبية → تحت (بنلف بالعكس عشان ترتيبهم يفضل زي ما هو، مش ينقلب) */
     var _down = [];
@@ -3483,6 +3480,9 @@ function paint(){
       if (POS.test(t) && !NEG.test(t) && t.indexOf('مستني') < 0) _up.push(neg[j]);
     }
     for (j = _up.length - 1; j >= 0; j--) { box.insertBefore(_up[j], anchor); moved++; }
+    /* مفيش حاجة مطلوب نقلها؟ بنخرج من غير أي كتابة — كده مفيش حركة ولا وميض،
+       ولو التطبيق أعاد رسم القايمة بترتيبه القديم الدالة بترجّع الصفوف تاني. */
+    if (!_down.length && !_up.length) return 0;
     /* الأرقام من العدد الفعلي */
     try {
       var p2 = [], n2 = [], af = false;
