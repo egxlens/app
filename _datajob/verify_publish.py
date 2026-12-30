@@ -39,6 +39,7 @@ Usage
   python3 _datajob/verify_publish.py --json out.json  # machine-readable report
 """
 import argparse
+import re
 import copy
 import datetime
 import json
