@@ -3473,7 +3473,7 @@ function paint(){
       var st = document.createElement('style');
       st.id = 'egx-split-static';
       st.textContent =
-        '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}' +
+        /* قواعد ثابتة بس — قاعدة الإظهار/الإخفاء بتاعة الزرارين في وسم egx-split-css لوحده */
         /* 30 Dec 2026 11:26pm (أحمد): كارت «نتيجة فكرة الجلسة السابقة» يتشال من القناص
            خلاص — بياناته بتفضل موجودة، بيتخفي على تاب القناص بس. */
         '#egx-states ~ .egx-prevgo,.egx-pane .egx-prevgo{display:none!important}' +
