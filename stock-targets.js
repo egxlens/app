@@ -105,6 +105,8 @@
       /* الكارت نفسه التطبيق بيعيد كتابة محتواه كل تحديث، فبنحط البلوك كأخ
          للكارت جوه .egx-pane — مكان ثابت مش بيتمسح. */
       var card = (line.closest && line.closest('.egx-cplan')) || line.parentNode;
+      /* 31 Dec 2026 1:55am (أحمد): كارت «السعر والدخول» القديم يتشال بالكامل — مكانه الأهداف. */
+      try { if (card && card.style && card.style.display !== 'none') card.style.display = 'none'; } catch (e) {}
       var host = card && card.parentNode;
       if (!host) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var sym = curSym();
