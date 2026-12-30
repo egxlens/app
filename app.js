@@ -3427,3 +3427,69 @@ function paint(){
     return 1;
   };
 })();
+
+/* 4.7.444 — 30 Dec 2026 10:43pm (أحمد): الفصل في القناص بالحالة مش بالعشرة.
+   فوق الفاصل: الكروت الإيجابية بس. أي كارت «سلبي» أو «تحت المتوسط» أو «ترند هابط»
+   بينزل تحت الفاصل في «تحت المراقبة» حتى لو من العشرة المنشورة، والعشرة كلها تفضل
+   موجودة في القناص. وأرقام العنوانين تتكتب من عدد الصفوف الفعلي مش نص ثابت.
+   كاتب واحد للفصل: الدالة دي بس. مفيش حركة لو مفيش داعي (بصمة) عشان مفيش وميض. */
+(function () {
+  'use strict';
+  if (window.__egxSplitOnce) return; window.__egxSplitOnce = 1;
+  var NEG = /سلبي|هابط|تحت المتوسط/;
+  function badge(r) {
+    var e = r.querySelector('.egx-st');
+    return e ? (e.textContent || '') : '';
+  }
+  function sym(r) {
+    var b = r.querySelector('.t b');
+    return b ? (b.textContent || '').trim().toUpperCase() : '';
+  }
+  window.__egxSplitState = function () {
+    var box = document.getElementById('egx-states');
+    if (!box) return 0;
+    var rows = [].slice.call(box.children).filter(function (x) {
+      return x.classList && x.classList.contains('egx-strow') && x.style.display !== 'none';
+    });
+    if (rows.length < 2) return 0;
+    var heads = [].slice.call(box.children).filter(function (x) {
+      return x.classList && x.classList.contains('egx-stsec');
+    });
+    var div = null;
+    for (var i = 0; i < heads.length; i++) {
+      if ((heads[i].textContent || '').indexOf('تحت المراقبة') >= 0) { div = heads[i]; break; }
+    }
+    if (!div) return 0;
+    var pos = [], neg = [];
+    for (i = 0; i < rows.length; i++) {
+      if (NEG.test(badge(rows[i]))) neg.push(rows[i]); else pos.push(rows[i]);
+    }
+    var sig = pos.map(sym).join(',') + '|' + neg.map(sym).join(',');
+    if (sig === window.__egxSplitSig) return 0;
+    window.__egxSplitSig = sig;
+    var first = heads[0] || null;
+    /* فوق: الإيجابي بعد عنوان «فرص النهاردة» مباشرة */
+    var anchor = first ? first.nextSibling : box.firstChild;
+    for (i = 0; i < pos.length; i++) box.insertBefore(pos[i], anchor);
+    /* تحت: السلبي بعد عنوان «تحت المراقبة» (وعنوان القايمة اللي بعده لو موجود) */
+    var after = div.nextSibling;
+    for (i = 0; i < neg.length; i++) box.insertBefore(neg[i], after);
+    /* الأرقام من العدد الفعلي */
+    try {
+      var ems = [].slice.call(box.children).filter(function (x) {
+        return x.classList && x.classList.contains('egx-stsec');
+      });
+      var posH = null, negH = null;
+      for (i = 0; i < ems.length; i++) {
+        var t = (ems[i].textContent || '');
+        if (t.indexOf('تحت المراقبة') >= 0) negH = ems[i]; else if (t.indexOf('فرص') >= 0) posH = ems[i];
+      }
+      if (posH) { var pe = posH.querySelector('em'); if (pe) pe.textContent = pos.length + ' سهم مختارين من السوق'; }
+      if (negH) { var ne = negH.querySelector('em'); if (ne) ne.textContent = neg.length + ' سهم'; }
+    } catch (e) {}
+    return 1;
+  };
+  function tick() { try { window.__egxSplitState(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  setInterval(tick, 2000);
+})();
