@@ -2722,17 +2722,21 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var _px=(r.p!=null)?Number(r.p):null;
         if(_c&&_c.ok&&_c.e!=null&&_c.s!=null&&Number(_c.s)<Number(_c.e)&&_px>0){
           var _lo=Number(_c.e)*0.995, _hi=Number(_c.e)*1.02;
-          if(_px>_hi*1.005){ bTxt='مستني ينزل للمنطقة'; bCls='wait'; }
+          try{ if(_c.zone&&_c.zone.length===2&&isFinite(Number(_c.zone[0]))&&isFinite(Number(_c.zone[1]))){ _lo=Number(_c.zone[0]); _hi=Number(_c.zone[1]); } }catch(e){}
+          /* 31 Dec 2026 1:11am (أحمد): السوق بيقول مكان السعر بثلاث حالات واضحة —
+             فوق المنطقة / جوّه المنطقة (بين الحدّين بالظبط) / تحت المنطقة. والجاهزية للقناص بس. */
+          if(_px>_hi){ bTxt='فوق المنطقة'; bCls='wait'; }
           else if(_px<Number(_c.s)){ bTxt='انتهت — اتضرب الوقف'; bCls='dn'; }
-          /* 31 Dec 2026 1:07am (أحمد): السوق بيقول مكان السعر مش جاهزية الصفقة. */
-          else { bTxt='في منطقة الدخول'; bCls='up'; }
+          else if(_px>=_lo&&_px<=_hi){ bTxt='في منطقة الدخول'; bCls='up'; }
+          else { bTxt='تحت المنطقة'; bCls='wait'; }
         } else {
           bTxt='مفيش خطة'; bCls='nu';
         }
       }catch(e){}
       if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':'مفيش خطة'; } }
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
-      return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
+      var _rdy=false; try{ var _D=(typeof DATA!=='undefined')?DATA:null; _rdy=!!(_D&&_D[r.s]&&_D[r.s].state==='ready'); }catch(e){}
+      return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
              '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span>'+
              (r.old?'<i class="old">مش متداول النهاردة</i>':'')+'</div>';
