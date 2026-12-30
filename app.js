@@ -2706,7 +2706,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
       return '<div class="egxd-tile" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
-             '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span></div>';
+             '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span>'+
+             (r.old?'<i class="old">مش متداول النهاردة</i>':'')+'</div>';
     }).join('');
     flattenMk();
     if(mkEmpty) mkEmpty.style.display=rows.length?'none':'block';
@@ -2731,12 +2732,17 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       mkSt=(d.STATES&&d.STATES.s)||{};
       mkCards=(d.CARDS)||{};
       fetch('states.json?t='+Date.now(),{cache:'no-store'}).then(function(x){return x.json()}).then(function(x){ mkStates=(x&&x.s)||{}; renderMk(); }).catch(function(){});
+      var _sess=String(d.SNIPER_LAST_DATE||'').slice(0,10);
       Object.keys(p).forEach(function(sym){
         if(/_r\d+$/i.test(sym)) return;
         if(HIDE_SYMS[sym]) return;
         var r=p[sym]||{}; var cl=r.closePrice, pv=r.prevClose;
         var ch=(cl!=null&&pv)?((cl-pv)/pv*100):null;
-        arr.push({s:sym,n:(r.nameA||'').trim(),p:cl,c:ch==null?null:Math.round(ch*100)/100});
+        /* 30 Dec 2026 (Ahmed): a price that is not this session's is never shown as if it were.
+           The row stays, the price stays, and the row says plainly it did not trade today. */
+        var _lt=String(r.lastTradeDate||'').slice(0,10);
+        var _old=!!(_sess&&_lt&&_lt!==_sess);
+        arr.push({s:sym,n:(r.nameA||'').trim(),p:cl,c:ch==null?null:Math.round(ch*100)/100,old:_old});
       });
       arr.sort(function(a,b){ return (b.c==null?-999:b.c)-(a.c==null?-999:a.c); });
       mkRows=arr; try{ window.__egxMkRows=arr; }catch(e){} renderMk();
