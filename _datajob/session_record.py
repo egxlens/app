@@ -34,14 +34,28 @@ def build(snap, session):
         if abs(e - close) < 1e-9:
             continue
         plans.append(sym)
+        # 30 Dec 2026: the entry is a zone, so the question is whether the session traded into
+        # the zone at all, not whether it touched one price. The zone is the one stored with the
+        # card at build time; a card from an older snapshot without a zone falls back to the point.
+        z = c.get('zone')
+        zlo = zhi = None
         try:
-            touched = lo is not None and hi is not None and float(lo) <= e <= float(hi)
+            if isinstance(z, list) and len(z) == 2:
+                zlo, zhi = float(z[0]), float(z[1])
+        except (TypeError, ValueError):
+            zlo = zhi = None
+        try:
+            if zlo is not None and zhi is not None:
+                touched = lo is not None and hi is not None and float(lo) <= zhi and float(hi) >= zlo
+            else:
+                touched = lo is not None and hi is not None and float(lo) <= e <= float(hi)
         except (TypeError, ValueError):
             touched = False
         if not touched:
             continue
         entered.append(sym)
-        rows.append(dict(sym=sym, entry=e, close=close, pct=round((close / e - 1) * 100, 2),
+        rows.append(dict(sym=sym, entry=e, zone=[zlo, zhi] if zlo is not None else None,
+                         close=close, pct=round((close / e - 1) * 100, 2),
                          t1=bool(c.get('t1') and hi is not None and float(hi) >= float(c['t1'])),
                          stop=bool(c.get('s') and lo is not None and float(lo) <= float(c['s']))))
     rows.sort(key=lambda r: -r['pct'])
@@ -57,7 +71,8 @@ def build(snap, session):
         rows=rows,
         not_entered=sorted(s for s in plans if s not in set(entered)),
         definitions={
-            'entered': 'an ok card whose entry sits inside that session low..high',
+            'entered': 'an ok card whose stored entry zone overlaps that session low..high'
+                       ' (from 2026-12-30 on; earlier records used the single entry price)',
             'plans': 'an ok card whose entry differs from that session close',
             'SNIPER_PICKS': 'meaning changes on 2026-12-29: 0/1 before, 31 from that session on',
             'open_plans': 'sensitive to a rebuild - never compare across two builds of one session',
