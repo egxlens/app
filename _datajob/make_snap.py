@@ -742,6 +742,47 @@ try:
 except Exception as _e:
     print('archive skipped:', repr(_e)[:200])
 
+# The ten in القناص, decided once at the close on the server (Ahmed 6:38 م: عشرة مش قايمة طويلة،
+# وثابتة مش بتترتب تحت إيده كل تيك). The app renders this list as given and the daily image draws
+# the same list, so the two can never disagree and the order cannot reshuffle during a session.
+try:
+    _px = out.get('EGX_SNAPSHOT_PRICES') or {}
+    _cards = out.get('CARDS') or {}
+    _st = (out.get('STATES') or {}).get('s') or {}
+    _pool = []
+    for _sym, _c in _cards.items():
+        if not isinstance(_c, dict) or not _c.get('ok') or _c.get('e') is None:
+            continue
+        _p = _px.get(_sym) or {}
+        _close = _p.get('closePrice')
+        _s = _st.get(_sym) or {}
+        _rr = _c.get('rr')
+        if _rr is None:
+            _rr = _s.get('rr')
+        try:
+            _rr = float(_rr)
+        except (TypeError, ValueError):
+            _rr = 0.0
+        # ready first (price already above the entry), then by reward/risk, then by symbol so the
+        # order is fully determined and never depends on dict iteration order
+        try:
+            _above = 1 if (_close is not None and float(_close) >= float(_c.get('e'))) else 0
+        except (TypeError, ValueError):
+            _above = 0
+        _pool.append((-_above, -_rr, _sym, _c, _p))
+    _pool.sort()
+    _ten = []
+    for _above, _rr, _sym, _c, _p in _pool[:10]:
+        _ten.append(dict(sym=_sym, e=_c.get('e'), s=_c.get('s'),
+                         t1=_c.get('t1') or _c.get('target'), rr=(-_rr) if _rr else None,
+                         close=_p.get('closePrice')))
+    out['SNIPER_TEN'] = dict(session=str(out.get('SNIPER_LAST_DATE') or '')[:10],
+                             rule='ready first (close >= entry), then reward/risk desc, then symbol',
+                             n=len(_ten), rows=_ten)
+    print('sniper ten:', ', '.join(r['sym'] for r in _ten))
+except Exception as _e10:
+    print('sniper ten skipped:', repr(_e10)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

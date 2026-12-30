@@ -43,7 +43,22 @@ def build_html(snap, root):
     px = snap.get('EGX_SNAPSHOT_PRICES') or {}
     sess = str(snap.get('SNIPER_LAST_DATE') or '')[:10]
     rows = []
-    for sym, v in st.items():
+    # 4.7.422 — الصورة والقايمة من مصدر واحد: العشرة المنشورة في snap.json.SNIPER_TEN،
+    # بنفس الترتيب، من غير أي إعادة اختيار أو ترتيب هنا.
+    _ten = (snap.get('SNIPER_TEN') or {}).get('rows') or []
+    if _ten:
+        for t in _ten:
+            sym = str(t.get('sym') or '')
+            if not sym:
+                continue
+            p = px.get(sym) or {}
+            close = t.get('close', p.get('closePrice'))
+            prev = p.get('prevClose')
+            chg = (close / prev - 1.0) * 100.0 if (close and prev) else None
+            rows.append({'sym': sym, 'name': p.get('nameA') or sym, 'e': t.get('e'), 's': t.get('s'),
+                         't1': t.get('t1'), 't2': (st.get(sym) or {}).get('t2'), 'close': close, 'chg': chg,
+                         'rr': t.get('rr') or 0})
+    for sym, v in ([] if rows else st.items()):
         p = px.get(sym) or {}
         close = p.get('closePrice')
         prev = p.get('prevClose')
@@ -58,7 +73,8 @@ def build_html(snap, root):
             n2 = _re.sub(r'\s*[A-Za-z][A-Za-z.\s]*$', '', n).strip()
             if len(n2) >= 6:
                 r['name'] = n2
-    rows.sort(key=lambda r: -r['rr'])
+    if not _ten:
+        rows.sort(key=lambda r: -r['rr'])
     icon = os.path.join(root, 'icon-192.png')
     icon_uri = 'file://' + icon if os.path.exists(icon) else ''
     tr = []
