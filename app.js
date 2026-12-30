@@ -2381,6 +2381,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       box.appendChild(bn);
       box.appendChild(planCard());
     }
+    try{ if(window.__egxSplitState) window.__egxSplitState(); }catch(e){}
     host.insertBefore(box,host.firstChild);
     try{ Array.prototype.forEach.call(host.querySelectorAll('.egx-empty'),function(e){e.style.display='none';}); }catch(e){}
     document.body.classList.add('egx-st-on');
@@ -3428,11 +3429,11 @@ function paint(){
   };
 })();
 
-/* 4.7.445 — 30 Dec 2026 10:45pm (أحمد): الفصل في القناص بالحالة مش بالعشرة.
-   الأساس هو مكان الصف الحالي (التطبيق بيفصل ready عن watch)، وبنصلّح الغلط بس:
-   صف فوق الفاصل وبادجه «سلبي» أو «هابط» أو «تحت المتوسط» ينزل تحت، وصف تحت الفاصل
-   وبادجه «إيجابي» (ومش مستني) يطلع فوق. العشرة كلها تفضل موجودة في القناص.
-   وأرقام العنوانين تتكتب من عدد الصفوف الفعلي. مفيش حركة لو مفيش داعي (بصمة). */
+/* 4.7.451 — 30 Dec 2026 11:05pm (أحمد): الفصل بالحالة بيحصل جوه كاتب الصفوف نفسه،
+   قبل ما القايمة تتحط في الصفحة — يعني مفيش لحظة بتظهر فيها بترتيب التطبيق القديم.
+   فوق: الجاهز/الإيجابي بس. أي «سلبي» أو «هابط» أو «تحت المتوسط» أو «مستني» بينزل تحت،
+   حتى لو من العشرة. العشرة كلها تفضل موجودة. وعناوين القسمين بتظهر بأعدادها الفعلية
+   وبينهم فاصل منوّر. الدالة آمنة تتنادى أكتر من مرة: لو مفيش نقل مطلوب مابتكتبش حاجة. */
 (function () {
   'use strict';
   if (window.__egxSplitOnce) return; window.__egxSplitOnce = 1;
@@ -3440,50 +3441,62 @@ function paint(){
   var POS = /إيجابي/;
   function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
   function sym(r) { var b = r.querySelector('.t b'); return b ? (b.textContent || '').trim().toUpperCase() : ''; }
-  function rowsOf(box) {
-    return [].slice.call(box.children).filter(function (x) {
-      return x.classList && x.classList.contains('egx-strow') && x.style.display !== 'none';
-    });
+  function heads(box) {
+    return [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
   }
   function divider(box) {
-    var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
+    var hs = heads(box);
     for (var i = 0; i < hs.length; i++) { if ((hs[i].textContent || '').indexOf('تحت المراقبة') >= 0) return hs[i]; }
     return null;
+  }
+  function posHead(box) {
+    var hs = heads(box);
+    for (var i = 0; i < hs.length; i++) { if ((hs[i].textContent || '').indexOf('فرص') >= 0) return hs[i]; }
+    return null;
+  }
+  function bar() {
+    var b = document.getElementById('egx-split-bar');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'egx-split-bar';
+      b.style.cssText = 'height:2px;margin:12px 2px 10px;border-radius:2px;' +
+        'background:linear-gradient(90deg,rgba(255,214,10,0),rgba(255,214,10,.75) 18%,rgba(255,255,255,.95) 50%,rgba(255,214,10,.75) 82%,rgba(255,214,10,0));' +
+        'box-shadow:0 0 10px rgba(255,214,10,.55),0 0 22px rgba(255,214,10,.28)';
+    }
+    return b;
   }
   window.__egxSplitState = function () {
     var box = document.getElementById('egx-states');
     if (!box) return 0;
     var div = divider(box);
     if (!div) return 0;
-    var all = rowsOf(box);
-    if (all.length < 2) return 0;
-    var after = false, pos = [], neg = [];
-    for (var i = 0; i < box.children.length; i++) {
+    var ph = posHead(box);
+    if (ph) { ph.classList.add('egx-keep'); ph.style.display = 'flex'; }
+    div.classList.add('egx-keep'); div.style.display = 'flex';
+    var rows = [].slice.call(box.children).filter(function (x) {
+      return x.classList && x.classList.contains('egx-strow') && x.style.display !== 'none';
+    });
+    if (rows.length < 2) return 0;
+    var pos = [], neg = [], after = false, i;
+    for (i = 0; i < box.children.length; i++) {
       var el = box.children[i];
       if (el === div) { after = true; continue; }
       if (!el.classList || !el.classList.contains('egx-strow') || el.style.display === 'none') continue;
       (after ? neg : pos).push(el);
     }
-    var moved = 0, j;
-    /* فوق لكن حالته سلبية → تحت (بنلف بالعكس عشان ترتيبهم يفضل زي ما هو، مش ينقلب) */
-    var _down = [];
-    for (j = 0; j < pos.length; j++) { if (NEG.test(btxt(pos[j]))) _down.push(pos[j]); }
-    for (j = _down.length - 1; j >= 0; j--) { box.insertBefore(_down[j], div.nextSibling); moved++; }
-    /* تحت لكن حالته إيجابية ومش مستني → فوق (بعد عنوان فرص النهاردة) */
-    var first = null;
-    var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
-    for (j = 0; j < hs.length; j++) { if ((hs[j].textContent || '').indexOf('فرص') >= 0) { first = hs[j]; break; } }
-    var anchor = first ? first.nextSibling : box.firstChild;
-    var _up = [];
+    var down = [], up = [], j;
+    for (j = 0; j < pos.length; j++) { if (NEG.test(btxt(pos[j]))) down.push(pos[j]); }
     for (j = 0; j < neg.length; j++) {
       var t = btxt(neg[j]);
-      if (POS.test(t) && !NEG.test(t) && t.indexOf('مستني') < 0) _up.push(neg[j]);
+      if (POS.test(t) && !NEG.test(t)) up.push(neg[j]);
     }
-    for (j = _up.length - 1; j >= 0; j--) { box.insertBefore(_up[j], anchor); moved++; }
-    /* مفيش حاجة مطلوب نقلها؟ بنخرج من غير أي كتابة — كده مفيش حركة ولا وميض،
-       ولو التطبيق أعاد رسم القايمة بترتيبه القديم الدالة بترجّع الصفوف تاني. */
-    if (!_down.length && !_up.length) return 0;
-    /* الأرقام من العدد الفعلي */
+    var b = bar();
+    if (div.previousElementSibling !== b) box.insertBefore(b, div);
+    var moved = 0;
+    for (j = down.length - 1; j >= 0; j--) { box.insertBefore(down[j], b); moved++; }
+    var anchor = ph ? ph.nextSibling : box.firstChild;
+    for (j = up.length - 1; j >= 0; j--) { box.insertBefore(up[j], anchor); moved++; }
+    if (!moved) return 0;
     try {
       var p2 = [], n2 = [], af = false;
       for (i = 0; i < box.children.length; i++) {
@@ -3492,21 +3505,12 @@ function paint(){
         if (!e2.classList || !e2.classList.contains('egx-strow') || e2.style.display === 'none') continue;
         (af ? n2 : p2).push(e2);
       }
-      var heads = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
-      for (j = 0; j < heads.length; j++) {
-        var ht = heads[j].textContent || '';
-        var em = heads[j].querySelector('em');
-        if (!em) continue;
-        if (ht.indexOf('تحت المراقبة') >= 0) em.textContent = n2.length + ' سهم';
-        else if (ht.indexOf('فرص') >= 0) em.textContent = p2.length + ' سهم مختارين من السوق';
-      }
+      if (ph) { var pe = ph.querySelector('em'); if (pe) pe.textContent = p2.length + ' سهم مختارين من السوق'; }
+      var ne = div.querySelector('em'); if (ne) ne.textContent = n2.length + ' سهم';
     } catch (e) {}
     return moved;
   };
   function tick() { try { window.__egxSplitState(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
-  /* أول ١٠ ثواني بنبص كل ٢٥٠ مللي عشان الفصل يظهر مع أول رسم ومفيش لحظة القايمة
-     بترتيبها القديم. الدالة بترجع فورًا لو مفيش تغيير (بصمة) فمفيش أي حركة زيادة. */
-  var _n = 0, _fast = setInterval(function () { tick(); if (++_n >= 40) clearInterval(_fast); }, 250);
   setInterval(tick, 2000);
 })();

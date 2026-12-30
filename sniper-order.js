@@ -155,6 +155,7 @@
         if (t.length > 45 || e.children.length > 3) continue;
         if (e.querySelector && e.querySelector('.egx-strow')) continue;
         if (e.closest && e.closest('#egxso')) continue;
+        if (e.classList.contains('egx-keep')) continue;
         if (/^(أسهم )?تحت المراقبة/.test(t) || /^تحت المراقبة\s*—/.test(t) || /^فرص النهاردة/.test(t)) {
           if (e.style.display !== 'none') e.style.display = 'none';
         }
