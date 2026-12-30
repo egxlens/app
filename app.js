@@ -1076,7 +1076,7 @@ var PL=null;
       return true;
     }catch(e){ return false; }
   }
-  function go(sym){ if(false&&nav(sym)) return; try{ sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'chart',sym:sym,menu:false,mp:null})); }catch(e){} try{ history.replaceState(null,'','#/chart'); }catch(e){} location.reload(); }
+  function go(sym){ if(false&&nav(sym)) return; try{ sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'chart',sym:sym,menu:false,mp:null})); }catch(e){} try{ var _u=new URL(location.href); _u.searchParams.set('tab','chart'); _u.searchParams.set('s',sym); history.replaceState(null,'',_u.toString()); }catch(e){} location.reload(); }
   function planCard(){
     var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
