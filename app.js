@@ -3582,7 +3582,7 @@ function paint(){
         var ztxt = '';
         if (cw && cw.zone && cw.zone.length === 2 && isFinite(Number(cw.zone[0])) && isFinite(Number(cw.zone[1]))) {
           var f5 = function (x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
-          ztxt = 'دخول ' + f5(cw.zone[0]) + ' – ' + f5(cw.zone[1]);
+          ztxt = 'دخول ' + '\u2066' + f5(cw.zone[0]) + ' – ' + f5(cw.zone[1]) + '\u2069';
         }
         if (!ztxt) { if (wz && wz.parentNode) wz.parentNode.removeChild(wz); continue; }
         if (!wz) {
