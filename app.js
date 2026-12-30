@@ -1849,7 +1849,11 @@ var PL=null;
       if(!cardsM.length) return;
       cardsM.sort(function(a,b){ if(b.s!==a.s) return b.s-a.s; if(b.rr!==a.rr) return b.rr-a.rr; return a.i-b.i; });
       var cur=arr.filter(function(n){ return n.classList.contains('rd'); });
-      var same=cardsM.every(function(m,k){ return cur[k]===m.n; }) && (!anchor || (cur.length && cur[cur.length-1].nextElementSibling===anchor));
+      /* 4.7.391: شرط «نفس الترتيب» كان بيفشل دايمًا بسبب شرط الـanchor، فالكروت كانت
+         بتتعاد بنفسها كل دورة رسم: نقل العقدة = mutation = رسم جديد = نقل تاني…
+         ده اللي كان بيخلي الكارت يقفل ويفتح والكلام يتغيّر لوحده. بنقارن الترتيب
+         الفعلي بس، ولو هو هو مفيش أي كتابة خالص. */
+      var same=(cur.length===cardsM.length)&&cardsM.every(function(m,k){ return cur[k]===m.n; });
       if(same) return;
       cardsM.forEach(function(m){ if(anchor&&anchor.parentNode===cont) cont.insertBefore(m.n,anchor); else cont.appendChild(m.n); });
     }catch(e){}
