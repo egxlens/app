@@ -3668,7 +3668,7 @@ function paint(){
         if (!sym4 || !C4 || !C4.ok) { if (old4 && old4.parentNode) old4.parentNode.removeChild(old4); }
         else {
           var fn = function (x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
-          var z = C4.zone && C4.zone.length === 2 ? (fn(C4.zone[0]) + ' – ' + fn(C4.zone[1])) : null;
+          var z = C4.zone && C4.zone.length === 2 ? ('\u2066' + fn(C4.zone[0]) + ' – ' + fn(C4.zone[1]) + '\u2069') : null;
           var cells = '';
           if (z) cells += '<div class="t4c in"><em>نطاق الدخول</em><b>' + z + '</b></div>';
           if (C4.t1 != null) cells += '<div class="t4c tg"><em>هدف ١</em><b>' + fn(C4.t1) + '</b></div>';
