@@ -57,10 +57,15 @@
     var scr = document.querySelector('.egxd-scr[data-scr="market"]');
     var old = document.getElementById('egx-mstrip');
     if (!scr) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    if (old) return;
     var S = window.__EGX_SNAPD || {};
     var list = readyList(S);
+    var sig = list.join(',');
+    if (old) {
+      if (window.__egxStripSig === sig) return;
+      if (old.parentNode) old.parentNode.removeChild(old);
+    }
     if (!list.length) return;
+    window.__egxStripSig = sig;
     css();
     var st = document.createElement('div'); st.id = 'egx-mstrip';
     var hd = document.createElement('div'); hd.className = 'egxms-h';

@@ -2709,7 +2709,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(!mkRows||!mkBox) return;
     var q=(mkQ&&mkQ.value||'').trim().toLowerCase();
     var rows=mkRows.filter(function(r){ if(!q) return true; return (r.s.toLowerCase().indexOf(q)>=0)||((r.n||'').toLowerCase().indexOf(q)>=0); });
-    var _sig=rows.slice(0,300).map(function(r){return r.s;}).join(',');
+    /* 31 Dec 2026 1:42am: البصمة فيها السعر والنسبة كمان — مش الرموز بس (كانت بتخلي الأسعار قديمة) */
+    var _sig=rows.slice(0,300).map(function(r){return r.s+':'+r.p+':'+r.c;}).join(',');
     if(mkBox.getAttribute('data-sig')===_sig){ if(mkEmpty) mkEmpty.style.display=rows.length?'none':'block'; return; }
     mkBox.setAttribute('data-sig',_sig);
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
