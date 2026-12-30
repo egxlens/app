@@ -1183,7 +1183,10 @@ var PL=null;
       var vr=VER[sym];
       if(vr&&vr.closeVerified==='unverified'){ var u=document.createElement('div'); u.className='egx-unv'; u.textContent='الإغلاق لسه مش متأكد'; d.appendChild(u); }
     }
-    d.addEventListener('click',function(){go(sym);});
+    /* 31 Dec 2026 12:37am (أحمد): الدوسة على الكارت تفتح السهم اللي اتضغط بالاسم،
+       وممنوع الحدث يطلع لأب فوقّ يفتح سهم تاني (كان بيفتح آخر سهم مخزّن). */
+    d.setAttribute('data-symbol', sym);
+    d.addEventListener('click',function(ev){ try{ ev.stopPropagation(); ev.preventDefault(); }catch(e){} go(d.getAttribute('data-symbol')||sym); });
     return d;
   }
   function t2num(v){ var r=Math.round(v*100)/100; return String(r); }
@@ -1874,7 +1877,8 @@ var PL=null;
           (meta.t2==null?'':'<span>\u0647\u062f\u0641 2 <b>'+meta.t2+'</b></span>')+
           '<span>\u0648\u0642\u0641 <b>'+meta.stop+'</b></span></div>'+
           (meta.rr==null?'':'<div class="egx-rr">\u0627\u0644\u0639\u0627\u0626\u062f/\u0627\u0644\u0645\u062e\u0627\u0637\u0631\u0629 <b>'+meta.rr+'</b></div>');
-        d.addEventListener('click',function(){ go(sym); });
+        d.setAttribute('data-symbol', sym);
+        d.addEventListener('click',function(ev){ try{ ev.stopPropagation(); ev.preventDefault(); }catch(e){} go(d.getAttribute('data-symbol')||sym); });
         var _last=null;
         Array.prototype.forEach.call(cont.children,function(n){ if(n.classList&&n.classList.contains('egx-strow')&&n.classList.contains('rd')) _last=n; });
         if(_last&&_last.parentNode===cont) cont.insertBefore(d,_last.nextSibling); else cont.appendChild(d);
