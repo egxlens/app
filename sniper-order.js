@@ -160,7 +160,7 @@
       if (fast) quick();
       for (var i = 0; i < ms.length; i++) { if (ms[i].type === 'childList' && ms[i].addedNodes.length) { setTimeout(tick, 150); return; } }
     }).observe(document.querySelector('.egx-app') || document.body, { childList: true, subtree: true }); } catch (e) {}
-    try { setInterval(tick, 3000); } catch (e) {}
+    /* 30 Dec 2026: مفيش tick كل ٣ ثواني — التغييرات بتيجي من المراقب تحت، والقايمة تترسم مرة */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

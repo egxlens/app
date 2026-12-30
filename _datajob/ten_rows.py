@@ -69,7 +69,7 @@ def run(root='.'):
             s=sym, t='خطة القناص', st='ready' if is_ready else 'weak',
             l=ee if ee is not None else close,
             n=(p.get('nameA') or '').strip(),
-            e=e, x=c.get('s'), g=c.get('t1'), rr=c.get('rr'),
+            e=e, x=c.get('s'), g=c.get('t1'), g2=c.get('t2'), rr=c.get('rr'),
             # sc orders the price-action section: the ten keep the published order at the top
             w='من العشرة المنشورة في القناص', r='من العشرة المنشورة في القناص',
             sc=1000 - _idx, cf=0)

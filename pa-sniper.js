@@ -51,6 +51,7 @@
       + '<div class="egx-why">' + (r.w || '') + '</div>'
       + '<div class="n"><span>دخول <b>' + px(r.e) + '</b></span>'
       + '<span>هدف 1 <b>' + (r.g == null ? '—' : px(r.g)) + '</b></span>'
+      + (r.g2 == null ? '' : '<span>هدف ٢ <b>' + px(r.g2) + '</b></span>')
       + '<span>وقف <b>' + px(r.x) + '</b></span></div>'
       + (up == null ? '' : '<div class="egx-rr">ربح متوقع <b>' + L(up.toFixed(1) + '٪') + '</b> · خسارة متوقعة <b>'
         + L(dn.toFixed(1) + '٪') + '</b> · العائد/المخاطرة <b>' + L(rrTxt) + '</b></div>')
@@ -66,6 +67,7 @@
       + '<div class="egx-why">' + (r.r || '') + '</div>'
       + '<div class="n"><span>دخول <b>' + px(r.e) + '</b></span>'
       + '<span>هدف 1 <b>' + (r.g == null ? '—' : px(r.g)) + '</b></span>'
+      + (r.g2 == null ? '' : '<span>هدف ٢ <b>' + px(r.g2) + '</b></span>')
       + '<span>وقف <b>' + px(r.x) + '</b></span></div>'
       + (up == null ? '' : '<div class="egx-rr">ربح متوقع <b>' + L(up.toFixed(1) + '٪') + '</b> · خسارة متوقعة <b>'
         + L(dn.toFixed(1) + '٪') + '</b> · العائد/المخاطرة <b>' + L(rrTxt) + '</b></div>')
