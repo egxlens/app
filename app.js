@@ -3519,7 +3519,9 @@ function paint(){
         + '#egx-states .egx-strow[data-egx-grp="watch"] .egx-note,#egx-states .egx-strow[data-egx-grp="watch"] .egx-above,'
         + '#egx-states .egx-strow[data-egx-grp="watch"] .egx-wzone{display:none!important}'
         + '#egx-states .egx-strow[data-egx-grp="watch"] .egx-cst{display:none!important}'
-        + '#egx-states .egx-strow[data-egx-grp="watch"] .n>span:not([data-ez]){display:none!important}';
+        + '#egx-states .egx-strow[data-egx-grp="watch"] .n>span:not([data-ez]){display:none!important}' +
+        '#egx-states .egx-h2{font-size:13.5px;font-weight:900;color:#FFD84A;margin:14px 2px 6px;direction:rtl;text-align:right}' +
+        '#egx-states #egx-div{height:1px;background:rgba(255,255,255,.16);margin:16px 2px}';
       (document.head || document.documentElement).appendChild(st);
       if (!document.getElementById('egx-split-css')) {
         var sw = document.createElement('style');
@@ -3585,27 +3587,39 @@ function paint(){
        غير لما عدد الصفوف يهدا (القايمة خلصت تحميل)، وساعتها الرقم بيتكتب مرة واحدة. */
     if (rows.length !== window.__egxN) { window.__egxN = rows.length; window.__egxStableAt = Date.now(); }
     var ready = (Date.now() - (window.__egxStableAt || 0)) > 650;
+    /* 31 Dec 2026 1:15am (أحمد): صفحة واحدة، والترتيب في الـDOM نفسه (مش CSS order):
+       عنوان ← كروت فرص الدخول ← خط فاصل ← عنوان تحت المراقبة ← كروتها.
+       إعادة الترتيب بتحصل مرة واحدة بس لما الأعداد تتغير (مفيش كتابة كل تِك). */
     var have = document.getElementById('egx-split-tabs');
-    if (!ready && !have) return 1;
-    var t = tabsEl(box);
-    if (ready) {
-      if (window.__egxShownIn !== inn || window.__egxShownWatch !== watch) {
-        window.__egxShownIn = inn; window.__egxShownWatch = watch;
-        btn(t, 'in', 'فرص دخول ' + inn);
-        btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
-      }
-    }
-    /* التبديل بقى بتبديل نص قاعدة CSS في <style> جوه <head> — مش بتغيير خاصية على
-       الحاوية، عشان مراقب التطبيق (على body) مايشوفهاش ويعيد بناء القايمة. */
+    if (!ready && !have && !document.getElementById('egx-h-in')) return 1;
+    if (have && have.parentNode) have.parentNode.removeChild(have);
     try {
-      var stEl = document.getElementById('egx-split-css');
-      if (stEl) {
-        var rules = SEL === 'in'
-          ? '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}'
-          : '#egx-states .egx-strow[data-egx-grp="in"]{display:none!important}';
-        if (stEl.textContent !== rules) stEl.textContent = rules;
-      }
+      var stEl0 = document.getElementById('egx-split-css');
+      if (stEl0 && stEl0.textContent !== '') stEl0.textContent = '';
     } catch (e) {}
+    if (ready) {
+      try {
+        var sig = inn + '/' + watch + '/' + rows.length;
+        if (window.__egxOrderSig !== sig) {
+          var hIn = document.getElementById('egx-h-in'), dv = document.getElementById('egx-div'), hW = document.getElementById('egx-h-watch');
+          if (!hIn) { hIn = document.createElement('div'); hIn.id = 'egx-h-in'; hIn.className = 'egx-h2'; }
+          if (!dv) { dv = document.createElement('div'); dv.id = 'egx-div'; }
+          if (!hW) { hW = document.createElement('div'); hW.id = 'egx-h-watch'; hW.className = 'egx-h2'; }
+          var tIn2 = 'أسهم قوية دخول بشروطنا (' + inn + ')', tW2 = 'أسهم تحت المراقبة (' + watch + ')';
+          if (hIn.textContent !== tIn2) hIn.textContent = tIn2;
+          if (hW.textContent !== tW2) hW.textContent = tW2;
+          var want = [hIn], wi;
+          for (wi = 0; wi < rows.length; wi++) { if (rows[wi].getAttribute('data-egx-grp') === 'in') want.push(rows[wi]); }
+          want.push(dv); want.push(hW);
+          for (wi = 0; wi < rows.length; wi++) { if (rows[wi].getAttribute('data-egx-grp') !== 'in') want.push(rows[wi]); }
+          for (wi = 0; wi < want.length; wi++) {
+            var node = want[wi], cur = box.children[wi];
+            if (cur !== node) box.insertBefore(node, cur || null);
+          }
+          window.__egxOrderSig = sig;
+        }
+      } catch (e) {}
+    }
     /* 31 Dec 2026 12:23am (أحمد): تاب «فرص دخول» فاضي = سطر واحد في النص.
        السطر جوه بلوك الزرارين (اللي إحنا بنكتبه) مش جوه القايمة — عشان مايعملش رعشة. */
     try {
