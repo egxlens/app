@@ -35,7 +35,7 @@
   function zone(nTxt) {
     var m = /منطقة الدخول\s*([\d.]+)\s*[–\-]\s*([\d.]+)/.exec(nTxt);
     if (m) return { lo: parseFloat(m[1]), hi: parseFloat(m[2]) };
-    var one = /(?:^|\s)الدخول\s*([\d.]+)/.exec(nTxt);
+    var one = /(?:^|\s)(?:ال)?دخول\s*([\d.]+)/.exec(nTxt);
     if (one) return { lo: parseFloat(one[1]), hi: parseFloat(one[1]) };
     return null;
   }
