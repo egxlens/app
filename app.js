@@ -3387,25 +3387,13 @@ function paint(){
     if (!box) return 0;
     var kids = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
     if (kids.length < 2) return 0;
-    /* 4.7.422 — القناص عشرة، والقايمة نفسها بتيجي من snap.json.SNIPER_TEN اللي البناء بيقررها
-       مرة واحدة عند الإغلاق. العميل مش بيختار ولا بيرتّب العشرة: بيحطّهم فوق بترتيبهم المنشور،
-       والباقي ورا الخط بترتيب الحالة زي الأول. */
-    var ten = {};
-    try {
-      var T = (window.__EGX_SNAPD || {}).SNIPER_TEN;
-      if (T && T.rows) { for (var t = 0; t < T.rows.length; t++) { if (T.rows[t] && T.rows[t].sym) ten[String(T.rows[t].sym)] = t; } }
-    } catch (e) {}
     var key = function (r) {
-      var sym = r.getAttribute('data-sym') || '';
-      if (!sym) { var bt = r.querySelector('.t b'); if (bt) sym = (bt.textContent || '').trim(); }
-      if (Object.prototype.hasOwnProperty.call(ten, sym)) return ten[sym];
-      var st = 0;
-      if (r.getAttribute('data-st') === 'ready') st = 0;
-      else {
-        var b = r.querySelector('.egx-st'); var q = b ? b.getAttribute('data-sq') : '';
-        st = q === 'ready' ? 0 : q === 'weak' ? 1 : q === 'watch' ? 2 : 3;
-      }
-      return 100 + st;
+      if (r.getAttribute('data-st') === 'ready') return 0;
+      var b = r.querySelector('.egx-st'); var q = b ? b.getAttribute('data-sq') : '';
+      if (q === 'ready') return 0;
+      if (q === 'weak') return 1;
+      if (q === 'watch') return 2;
+      return 3;
     };
     var vis = kids.filter(function (r) { return r.style.display !== 'none'; });
     var hid = kids.filter(function (r) { return r.style.display === 'none'; });
