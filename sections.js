@@ -84,7 +84,13 @@
             /* 30 Dec 2026 10:15pm: تحريك الصفوف في الـDOM كان بيعمل حلقة مع التطبيق — التطبيق
                بيعيد رسم القايمة بترتيبه، وإحنا بنعيد ترتيبها كل ٩٠٠ مللي، فالصفحة بتومض. الترتيب
                يتعمل في البايلد نفسه (السيرفر) مش بحركة في الـDOM. هنا بنسيب ترتيب التطبيق. */
-            if (false && !_same) {
+            /* الترتيب مرة واحدة بس: التطبيق بيرسم القايمة مرة، فلو رتّبنا بعدها بيقعد. بنسجّل
+               بصمة (أول رمز + عدد الصفوف) وبنعيد الترتيب بس لو القايمة اتبنت من جديد فعلًا —
+               كده مفيش ترتيب متكرر ومفيش وميض. */
+            var _sig = (_pick.length ? ((_pick[0].querySelector('.t b') || {}).textContent || '') : '') + '|' + rows.length;
+            var _doIt = (!_same) && (window.__egxTenSig !== _sig);
+            if (_doIt) {
+              window.__egxTenSig = _sig;
               var _cont = rows[0].parentElement;
               for (i = _pick.length - 1; i >= 0; i--) { _cont.insertBefore(_pick[i], _cont.firstChild); }
               rows = [].slice.call(document.querySelectorAll('.egx-strow')).filter(vis);
