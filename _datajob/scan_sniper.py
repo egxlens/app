@@ -457,6 +457,31 @@ def append_session_bar(bars, row, session):
 
 def main():
     egx = egx_market_watch()
+    # The exchange endpoint sometimes hands back a partial list: on 30 Dec CPME, GPPL and eight
+    # other names were missing from the read at scan time and present four minutes later, and the
+    # snapshot built on that read silently kept yesterday's prices for them. Read again until the
+    # universe is actually complete, keeping the newer row for every symbol.
+    try:
+        _sd8 = session.replace('-', '')
+        for _try in range(3):
+            _have = sum(1 for _s in CANDIDATES if _s in egx)
+            _fresh = sum(1 for _s in CANDIDATES
+                         if str((egx.get(_s) or {}).get('writeTime') or '')[:8] == _sd8
+                         and ((egx.get(_s) or {}).get('volume') or 0) > 0)
+            print('feed read %d: %d/%d candidates present, %d dated this session'
+                  % (_try + 1, _have, len(CANDIDATES), _fresh), file=sys.stderr)
+            if _have >= len(CANDIDATES) and _fresh >= 0.97 * len(CANDIDATES):
+                break
+            if _try == 2:
+                print('feed still incomplete after 3 reads', file=sys.stderr)
+                break
+            time.sleep(60)
+            _more = egx_market_watch() or {}
+            for _s, _r in _more.items():
+                if str(_r.get('writeTime') or '') >= str((egx.get(_s) or {}).get('writeTime') or ''):
+                    egx[_s] = _r
+    except Exception as _e:
+        print('feed coverage check skipped', repr(_e)[:120], file=sys.stderr)
     if not egx:
         # The feed is empty before the session opens. That is not a failure: keep the published
         # snapshot and exit 0. A real outage, or anything after the close, still fails.
