@@ -93,7 +93,11 @@
       var all = [].slice.call(document.querySelectorAll('.egx-strow')).filter(function (r) { return r.style.display !== 'none'; });
       if (!all.length) return;
       /* 4.7.403: القسم بيترسم في القايمة الظاهرة بس — مش في نسخة مخفية من نفس الصفوف */
-      var rows = all.filter(function (r) { return r.getBoundingClientRect().height > 0; });
+      var rows = all.filter(function (r) {
+        var pn = r.closest ? r.closest('.egx-pane') : null;
+        return pn && pn.getBoundingClientRect().height > 0 && r.getBoundingClientRect().height > 0;
+      });
+      if (!rows.length) rows = all.filter(function (r) { return r.getBoundingClientRect().height > 0; });
       if (!rows.length) rows = all;
       var cont = rows[0].parentElement;
       if (!cont) return;
