@@ -119,11 +119,12 @@ def main():
                 continue
             r['last_price'] = px
             r['last_date'] = session
-            entry = _entry_of(r)
+            _card = (snap.get('CARDS') or {}).get(r.get('sym')) or {}
+            entry = _card.get('e') or _entry_of(r)
             if entry:
                 r['entry_ref'] = round(entry, 4)
                 r['pnl_pct'] = round((px / entry - 1) * 100, 2)
-            stop = _stop_of(r)
+            stop = (float(r['invalid_under']) if r.get('invalid_under') else (_card.get('s') or r.get('stop')))
             if stop:
                 r['stop_used'] = stop
             if r.get('status') in ('target', 'stopped', 'تم الهدف', 'وقف'):

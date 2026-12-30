@@ -21,9 +21,9 @@
      "reason": "إضافة للتجميع بطلب خاص · دعم 265,01 · مقاومة 329",
      "last_price": 279.05,
      "last_date": "2026-12-30",
-     "entry_ref": 277.0,
-     "pnl_pct": 0.74,
-     "stop_used": 264.745
+     "entry_ref": 279.04,
+     "pnl_pct": 0.0,
+     "stop_used": 274.725
     },
     {
      "sym": "ORAS",
@@ -40,9 +40,9 @@
      "reason": "إضافة للتجميع بطلب خاص · دعم 712,01 · مقاومة 779",
      "last_price": 730.0,
      "last_date": "2026-12-30",
-     "entry_ref": 715.0,
-     "pnl_pct": 2.1,
-     "stop_used": 711.298
+     "entry_ref": 717.99,
+     "pnl_pct": 1.67,
+     "stop_used": 709.9844
     },
     {
      "sym": "ETEL",
@@ -59,9 +59,9 @@
      "reason": "إضافة للتجميع بطلب خاص · دعم 142,00 · مقاومة 147,00",
      "last_price": 147.99,
      "last_date": "2026-12-30",
-     "entry_ref": 143.925,
-     "pnl_pct": 2.82,
-     "stop_used": 141.858,
+     "entry_ref": 142.5,
+     "pnl_pct": 3.85,
+     "stop_used": 139.3365,
      "closed": "2026-12-30",
      "close_price": 147.99
     },
@@ -80,9 +80,9 @@
      "reason": "إضافة للتجميع بطلب خاص · دعم 10,65 · مقاومة 12,08",
      "last_price": 11.25,
      "last_date": "2026-12-30",
-     "entry_ref": 10.76,
-     "pnl_pct": 4.55,
-     "stop_used": 10.639
+     "entry_ref": 11.22,
+     "pnl_pct": 0.27,
+     "stop_used": 10.9608
     },
     {
      "sym": "JUFO",
@@ -99,9 +99,9 @@
      "reason": "إضافة للتجميع بطلب خاص · دعم 18,70 · مقاومة 22,10",
      "last_price": 21.2,
      "last_date": "2026-12-30",
-     "entry_ref": 19.205,
-     "pnl_pct": 10.39,
-     "stop_used": 18.681
+     "entry_ref": 20.75,
+     "pnl_pct": 2.17,
+     "stop_used": 20.1628
     },
     {
      "sym": "TALM",
@@ -121,8 +121,8 @@
      "zone_txt": "19,61 – 19,79",
      "last_price": 19.85,
      "last_date": "2026-12-30",
-     "entry_ref": 19.7002,
-     "pnl_pct": 0.76,
+     "entry_ref": 19.72,
+     "pnl_pct": 0.66,
      "stop_used": 19.022
     },
     {
@@ -143,8 +143,8 @@
      "zone_txt": "23,71 – 24,04",
      "last_price": 25.11,
      "last_date": "2026-12-30",
-     "entry_ref": 23.8751,
-     "pnl_pct": 5.17,
+     "entry_ref": 24.26,
+     "pnl_pct": 3.5,
      "stop_used": 22.999,
      "closed": "2026-12-30",
      "close_price": 25.11
@@ -167,8 +167,8 @@
      "zone_txt": "298,18 – 305",
      "last_price": 305.31,
      "last_date": "2026-12-30",
-     "entry_ref": 301.5902,
-     "pnl_pct": 1.23,
+     "entry_ref": 307.01,
+     "pnl_pct": -0.55,
      "stop_used": 289.235
     },
     {
@@ -189,8 +189,8 @@
      "zone_txt": "84,01 – 85,69",
      "last_price": 86.34,
      "last_date": "2026-12-30",
-     "entry_ref": 84.8501,
-     "pnl_pct": 1.76,
+     "entry_ref": 86.07,
+     "pnl_pct": 0.31,
      "stop_used": 81.49
     }
    ]
