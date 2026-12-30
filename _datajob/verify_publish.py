@@ -1159,10 +1159,26 @@ def check_sniper_ten(root, snap, p):
         for _r in (_pa.get(_k) or []):
             _pa_syms.add(str((_r or {}).get('s') or (_r or {}).get('sym') or '').upper())
     _states = (snap.get('STATES') or {}).get('s') or {}
+    _pa_rows = {}
+    for _k in ('ready', 'weak', 'watch'):
+        for _r in (_pa.get(_k) or []):
+            _pa_rows[str((_r or {}).get('s') or (_r or {}).get('sym') or '').upper()] = (_r or {})
     for r in rows:
         sym = str((r or {}).get('sym') or '').upper()
-        if sym and sym not in _states and sym not in _pa_syms:
+        if not sym:
+            continue
+        if sym not in _states and sym not in _pa_syms:
             p.add('sniper-ten', sym, 'في العشرة ومالوش صف في القناص (لا STATES ولا pa-sniper)')
+            continue
+        # Ahmed's rule (13 Dec): every stock in the sniper shows entry, target and stop.
+        if sym in _states:
+            ent = _states.get(sym) or {}
+            if ent.get('entry') is None or ent.get('stop') is None or ent.get('target') is None:
+                p.add('sniper-ten', sym, 'كارت العشرة ناقص دخول/هدف/وقف في STATES')
+        else:
+            pr = _pa_rows.get(sym) or {}
+            if pr.get('e') is None or pr.get('x') is None or pr.get('g') is None:
+                p.add('sniper-ten', sym, 'كارت العشرة ناقص دخول/هدف/وقف في pa-sniper')
     try:
         js = open(os.path.join(root, 'sections.js'), encoding='utf-8').read()
     except OSError:

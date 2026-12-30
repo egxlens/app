@@ -40,12 +40,26 @@ def run(root='.'):
         c = cards.get(sym) or {}
         p = prices.get(sym) or {}
         e = c.get('e')
-        pa.setdefault('watch', []).append(dict(
-            s=sym, t='خطة القناص', st='watch',
-            l=e if e is not None else (r or {}).get('close'),
+        # full card, not a watch stub: entry / target 1 / stop come from the card, and the row
+        # goes to ready when the close is already at or above the entry, otherwise to weak
+        # (waiting for a better price). Both branches render the numbers; the badge stays true.
+        close = (r or {}).get('close')
+        try:
+            close = float(close) if close is not None else None
+        except (TypeError, ValueError):
+            close = None
+        try:
+            ee = float(e) if e is not None else None
+        except (TypeError, ValueError):
+            ee = None
+        is_ready = (ee is not None and close is not None and close >= ee)
+        row = dict(
+            s=sym, t='خطة القناص', st='ready' if is_ready else 'weak',
+            l=ee if ee is not None else close,
             n=(p.get('nameA') or '').strip(),
             e=e, x=c.get('s'), g=c.get('t1'), rr=c.get('rr'),
-            w='من العشرة المنشورة في القناص', r='', sc=0, cf=0))
+            w='من العشرة المنشورة في القناص', r='من العشرة المنشورة في القناص', sc=0, cf=0)
+        pa.setdefault('ready' if is_ready else 'weak', []).append(row)
         have.add(sym)
         added.append(sym)
     if added:
