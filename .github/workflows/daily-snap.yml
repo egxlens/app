@@ -77,13 +77,17 @@ jobs:
           done
           echo "gate still blocked after 3 attempts - not publishing"
           exit 1
+      - name: Freeze the session record
+        # Written once per session, from the entries that were live during it, and never
+        # recomputed: on 30 Dec a rebuild re-based 17 entries and turned 44 entered into 31.
+        run: python _datajob/session_record.py snap.json records
       - name: Pre-publish check
         run: python _datajob/verify_publish.py --root .
       - name: Commit snap.json
         run: |
           git config user.name "egx-daily"
           git config user.email "egx-daily@users.noreply.github.com"
-          git add snap.json exit/data.json pa-sniper.json bars.json
+          git add snap.json exit/data.json pa-sniper.json bars.json records
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "snap $(date -u +%Y%m%d-%H%M)"
           # السباق مع أي دفعة يدوية: نسحب ونعيد الرندر فوق آخر main قبل الدفع

@@ -1,0 +1,418 @@
+{
+ "session": "2026-12-30",
+ "written_from": "٣٠ ديسمبر ٢٠٢٦ الساعة ٥:٠٨ عصرا بتوقيت القاهرة",
+ "counts": {
+  "prices": 227,
+  "cards": 224,
+  "ok": 191,
+  "plans": 83,
+  "entered": 44,
+  "up": 38,
+  "down": 6,
+  "t1": 4,
+  "stop": 7,
+  "avg_pct": 0.73
+ },
+ "rows": [
+  {
+   "sym": "FCMD",
+   "entry": 8.51,
+   "close": 8.9,
+   "pct": 4.58,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GSSC",
+   "entry": 231.0,
+   "close": 238.48,
+   "pct": 3.24,
+   "t1": true,
+   "stop": true
+  },
+  {
+   "sym": "ODIN",
+   "entry": 2.15,
+   "close": 2.21,
+   "pct": 2.79,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "VALU",
+   "entry": 8.8,
+   "close": 9.04,
+   "pct": 2.73,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CICH",
+   "entry": 10.4,
+   "close": 10.66,
+   "pct": 2.5,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "BONY",
+   "entry": 4.04,
+   "close": 4.12,
+   "pct": 1.98,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CIEB",
+   "entry": 22.99,
+   "close": 23.36,
+   "pct": 1.61,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "MOED",
+   "entry": 0.472,
+   "close": 0.479,
+   "pct": 1.48,
+   "t1": true,
+   "stop": true
+  },
+  {
+   "sym": "EHDR",
+   "entry": 2.06,
+   "close": 2.09,
+   "pct": 1.46,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "QNBE",
+   "entry": 56.03,
+   "close": 56.85,
+   "pct": 1.46,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "OIH",
+   "entry": 1.55,
+   "close": 1.57,
+   "pct": 1.29,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ISMA",
+   "entry": 19.84,
+   "close": 20.05,
+   "pct": 1.06,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "DOMT",
+   "entry": 23.7,
+   "close": 23.95,
+   "pct": 1.05,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ACTF",
+   "entry": 1.95,
+   "close": 1.97,
+   "pct": 1.03,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GDWA",
+   "entry": 0.51,
+   "close": 0.515,
+   "pct": 0.98,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "RAYA",
+   "entry": 6.19,
+   "close": 6.24,
+   "pct": 0.81,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "UBEE",
+   "entry": 14.17,
+   "close": 14.27,
+   "pct": 0.71,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "DSCW",
+   "entry": 1.42,
+   "close": 1.43,
+   "pct": 0.7,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ORHD",
+   "entry": 10.25,
+   "close": 10.32,
+   "pct": 0.68,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "PRDC",
+   "entry": 6.52,
+   "close": 6.56,
+   "pct": 0.61,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ORWE",
+   "entry": 23.22,
+   "close": 23.34,
+   "pct": 0.52,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "NAPR",
+   "entry": 40.83,
+   "close": 41.04,
+   "pct": 0.51,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "MASR",
+   "entry": 6.15,
+   "close": 6.18,
+   "pct": 0.49,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EFIH",
+   "entry": 24.99,
+   "close": 25.11,
+   "pct": 0.48,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EPCO",
+   "entry": 8.55,
+   "close": 8.59,
+   "pct": 0.47,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ALUM",
+   "entry": 18.94,
+   "close": 19.01,
+   "pct": 0.37,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "CIRA",
+   "entry": 38.34,
+   "close": 38.48,
+   "pct": 0.37,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGX30ETF",
+   "entry": 58.27,
+   "close": 58.47,
+   "pct": 0.34,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "JUFO",
+   "entry": 21.13,
+   "close": 21.2,
+   "pct": 0.33,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SPMD",
+   "entry": 0.319,
+   "close": 0.32,
+   "pct": 0.31,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ABUK",
+   "entry": 70.35,
+   "close": 70.56,
+   "pct": 0.3,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GOUR",
+   "entry": 12.6,
+   "close": 12.63,
+   "pct": 0.24,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGTS",
+   "entry": 12.8,
+   "close": 12.83,
+   "pct": 0.23,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "AIDC",
+   "entry": 0.518,
+   "close": 0.519,
+   "pct": 0.19,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ACAP",
+   "entry": 6.56,
+   "close": 6.57,
+   "pct": 0.15,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MENA",
+   "entry": 6.51,
+   "close": 6.52,
+   "pct": 0.15,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ROTO",
+   "entry": 30.91,
+   "close": 30.94,
+   "pct": 0.1,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "TMGH",
+   "entry": 86.36,
+   "close": 86.4,
+   "pct": 0.05,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "VLMRA",
+   "entry": 24.5,
+   "close": 24.4,
+   "pct": -0.41,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AIHC",
+   "entry": 0.795,
+   "close": 0.791,
+   "pct": -0.5,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AMII",
+   "entry": 8.18,
+   "close": 8.12,
+   "pct": -0.73,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "KORA",
+   "entry": 1.73,
+   "close": 1.71,
+   "pct": -1.16,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GPIM",
+   "entry": 1.65,
+   "close": 1.63,
+   "pct": -1.21,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MBEG",
+   "entry": 5.71,
+   "close": 5.59,
+   "pct": -2.1,
+   "t1": false,
+   "stop": false
+  }
+ ],
+ "not_entered": [
+  "ACGC",
+  "AFDI",
+  "AMER",
+  "AREH",
+  "BQDC",
+  "CERA",
+  "CNFN",
+  "COPR",
+  "DTPP",
+  "ETEL",
+  "EXPA",
+  "FAIT",
+  "GBCO",
+  "GGRN",
+  "HALN",
+  "HDBK",
+  "HRHO",
+  "IEEC",
+  "IFAP",
+  "INFI",
+  "KASABF",
+  "KRDI",
+  "MBSC",
+  "MCQE",
+  "MCRO",
+  "MHOT",
+  "MPCO",
+  "NARE",
+  "OFH",
+  "ORAS",
+  "PHAR",
+  "SIPC",
+  "SNFC",
+  "SPIN",
+  "SVCE",
+  "TANM",
+  "TAQA",
+  "TYCN",
+  "UEGC"
+ ],
+ "definitions": {
+  "entered": "an ok card whose entry sits inside that session low..high",
+  "plans": "an ok card whose entry differs from that session close",
+  "SNIPER_PICKS": "meaning changes on 2026-12-29: 0/1 before, 31 from that session on",
+  "open_plans": "sensitive to a rebuild - never compare across two builds of one session",
+  "rule": "written once, never recomputed; a later build must not rewrite this file"
+ }
+}
