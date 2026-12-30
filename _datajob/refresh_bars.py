@@ -115,6 +115,39 @@ for sym, q in px.items():
     except Exception:
         continue
 
+# A capital adjustment (split, bonus, capital increase) shows up as today's prevClose sitting
+# far from the previous bar's close. Left alone, the chart draws a fake gap (ELEC 30 Dec:
+# 29 Dec closed 1.56, 30 Dec opened 0.89). The history before the adjustment is rescaled onto
+# today's price space so the series is continuous.
+adjusted = []
+for sym, rows in cb.items():
+    q = px.get(sym) or px.get(sym.upper()) or {}
+    try:
+        prev = float(q.get('prevClose') or 0)
+    except (TypeError, ValueError):
+        prev = 0.0
+    if not rows or prev <= 0:
+        continue
+    last_day = rows[-1][0]
+    prior = [r for r in rows if r[0] < last_day]
+    if not prior:
+        continue
+    try:
+        last_close = float(prior[-1][4])
+    except (TypeError, ValueError):
+        continue
+    if last_close <= 0:
+        continue
+    ratio = prev / last_close
+    if abs(ratio - 1) <= 0.25:
+        continue
+    for r in prior:
+        r[1] = round(float(r[1]) * ratio, 4)
+        r[2] = round(float(r[2]) * ratio, 4)
+        r[3] = round(float(r[3]) * ratio, 4)
+        r[4] = round(float(r[4]) * ratio, 4)
+    adjusted.append((sym, round(ratio, 4)))
+
 last = max((r[0] for rows in cb.values() for r in rows), default=0)
 date = '%04d-%02d-%02d' % (last // 10000, (last // 100) % 100, last % 100) if last else None
 behind = sorted(s for s, rows in cb.items() if rows and rows[-1][0] < sday)
@@ -124,5 +157,5 @@ if not dry:
     open(bars_path, 'w', encoding='utf-8').write(s)
 print(json.dumps({'before': before, 'after': date, 'session': session, 'symbols': len(cb),
                   'extended': extended, 'already_current': kept, 'session_bar_written': appended,
-                  'behind': behind[:20], 'behind_count': len(behind), 'dry': dry}))
+                  'behind': behind[:20], 'behind_count': len(behind), 'adjusted': adjusted, 'dry': dry}))
 sys.exit(0 if date == session else 1)
