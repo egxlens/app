@@ -29,17 +29,23 @@
   window.addEventListener('scroll',function(){
     try{ wr(SY,String(Math.round(window.scrollY||0))); }catch(e){}
   },{passive:true});
-  /* 3) put the scroll place back once the list is tall enough to hold it */
+  /* 3) put the scroll place back after the app has rendered; stop if the user touches the screen */
   try{
     var want=parseInt(rd(SY)||'0',10)||0;
     if(want>50){
-      var n=0;
+      var userMoved=false;
+      var mark=function(){ userMoved=true; };
+      ['touchstart','wheel','keydown','pointerdown'].forEach(function(ev){
+        window.addEventListener(ev,mark,{passive:true,once:true});
+      });
+      var tries=0;
       var t=setInterval(function(){
-        n++;
+        tries++;
+        if(userMoved || tries>40){ clearInterval(t); return; }
         var h=document.documentElement.scrollHeight||0;
-        if(h >= want + Math.round(window.innerHeight*0.6)){ try{ window.scrollTo(0,want); }catch(e){} clearInterval(t); }
-        else if(n>48){ clearInterval(t); }
-      },250);
+        if(h < want + Math.round(window.innerHeight*0.6)) return;
+        if(Math.abs(Math.round(window.scrollY)-want) > 8){ try{ window.scrollTo(0,want); }catch(e){} }
+      },300);
     }
   }catch(e){}
 })();
