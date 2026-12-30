@@ -884,6 +884,37 @@ try:
 except Exception as _e12:
     print('pa ten rows skipped:', repr(_e12)[:200])
 
+# 31 Dec 2026 1:58am (أحمد): مكان واحد للأرقام — هدف ١ على الكارت = هدف أفق المضاربة،
+# والعائد/المخاطرة من سقف نطاق الدخول (أسوأ دخول) مش من الإغلاق.
+try:
+    _cc = out.get('CARDS') or {}
+    _hh = out.get('HORIZONS') or {}
+    _fixed_t1 = 0
+    _fixed_rr = 0
+    for _sym2, _c2 in list(_cc.items()):
+        try:
+            if not isinstance(_c2, dict) or not _c2.get('ok'):
+                continue
+            _sp2 = ((_hh.get(_sym2) or {}).get('spec') or {})
+            _t = _sp2.get('t')
+            if _t is not None and _c2.get('t1') is not None and abs(float(_c2['t1']) - float(_t)) > 0.01:
+                _c2['t1'] = _t
+                _fixed_t1 += 1
+            _z2 = _c2.get('zone') or []
+            _hi2 = float(_z2[1]) if len(_z2) == 2 and _z2[1] is not None else float(_c2.get('e') or 0)
+            _s2 = float(_c2.get('s') or 0)
+            _t12 = float(_c2.get('t1') or 0)
+            if _hi2 > _s2 and _t12 > _hi2:
+                _rr2 = round((_t12 - _hi2) / (_hi2 - _s2), 2)
+                if _c2.get('rr') is None or abs(float(_c2['rr']) - _rr2) > 0.005:
+                    _c2['rr'] = _rr2
+                    _fixed_rr += 1
+        except Exception:
+            continue
+    print('targets reconciled: t1', _fixed_t1, '| rr', _fixed_rr)
+except Exception as _e13:
+    print('targets reconcile skipped:', repr(_e13)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

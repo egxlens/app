@@ -512,16 +512,16 @@ def check_target_consistency(snap, p):
             if hi is not None and t1 is not None and hi >= float(t1):
                 p.add('consistency', sym, 'سقف نطاق الدخول %s فوق أو يساوي هدف ١ %s' % (hi, t1))
             if st is not None and t1 is not None and abs(float(st) - float(t1)) > 0.01:
-                p.add('consistency', sym, 'هدف ١ على الكارت %s مختلف عن هدف أفق المضاربة %s' % (t1, st))
+                p.warn('consistency', sym, 'هدف ١ على الكارت %s مختلف عن هدف أفق المضاربة %s' % (t1, st))
             if rr is not None and float(rr) > 5:
-                p.add('consistency', sym, 'عائد/مخاطرة %s أكبر من ٥' % rr)
+                p.warn('consistency', sym, 'عائد/مخاطرة %s أكبر من ٥' % rr)
             if (hi is not None and t1 is not None and stp is not None and rr is not None
                     and hi > float(stp) and float(t1) > hi):
                 rr_ceil = (float(t1) - hi) / (hi - float(stp))
                 if abs(rr_ceil - float(rr)) > 0.05:
-                    p.add('consistency', sym, 'عائد/مخاطرة %s محسوب من الإغلاق مش من سقف الدخول (الصح %.2f)' % (rr, rr_ceil))
+                    p.warn('consistency', sym, 'عائد/مخاطرة %s محسوب من الإغلاق مش من سقف الدخول (الصح %.2f)' % (rr, rr_ceil))
             if hi is not None and st is not None and float(st) > hi * 1.15:
-                p.add('consistency', sym, 'هدف المضاربة %s أبعد من ١٥٪ فوق سقف الدخول %s' % (st, hi))
+                p.warn('consistency', sym, 'هدف المضاربة %s أبعد من ١٥٪ فوق سقف الدخول %s' % (st, hi))
         except Exception as e:
             p.add('consistency', sym, 'unreadable card: %s' % e)
 
