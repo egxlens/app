@@ -62,25 +62,7 @@
         else if (seen[sym] === 2) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
         else { seen[sym] = 1; if (rows[i].style.display === 'none') rows[i].style.display = ''; }
       }
-      /* الترتيب جوه كل بلوك لوحده — الصفوف ما بتتنقلش بين الأقسام */
-      var conts = [];
-      for (i = 0; i < rows.length; i++) { var p = rows[i].parentElement; if (p && conts.indexOf(p) < 0) conts.push(p); }
-      var changed = false, plan = [];
-      for (var ci = 0; ci < conts.length; ci++) {
-        var kids = [].slice.call(conts[ci].children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
-        if (kids.length < 2) continue;
-        var sorted = kids.map(function (x, idx) {
-          var cc = x.querySelector('.egx-st');
-          return { x: x, k: rank(cc ? (cc.textContent || '') : ''), i: idx };
-        }).sort(function (a, b) { return a.k - b.k || a.i - b.i; });
-        for (i = 0; i < sorted.length; i++) { if (sorted[i].x !== kids[i]) { changed = true; break; } }
-        plan.push({ c: conts[ci], order: sorted.map(function (o) { return o.x; }) });
-      }
-      if (!changed) { busy = false; return; }
-      last = Date.now();
-      for (i = 0; i < plan.length; i++) {
-        for (var j = 0; j < plan[i].order.length; j++) plan[i].c.appendChild(plan[i].order[j]);
-      }
+      /* 4.7.411: الترتيب بقى في app.js (window.__egxOrder) — هنا بنكتب البادج وبنخفي المكرر بس */
     } catch (e) {}
     busy = false;
   }

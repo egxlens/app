@@ -1131,6 +1131,7 @@ var PL=null;
   function row(sym,st,deferred,recovery){
     var s=DATA[sym], d=document.createElement('div');
     d.className='egx-strow'+(st==='ready'?' rd':'');
+    try{ d.setAttribute('data-st',st); }catch(e){}
     var lbl=(NAMES[st]||st);
     var _dn=false;
     try{ _dn=(st==='ready')&&window.__egxCS&&window.__egxCS[sym]&&window.__egxCS[sym].st==='dn'; }catch(e){ _dn=false; }
@@ -3360,4 +3361,35 @@ function paint(){
     }catch(e){}
   }
   setInterval(tick,700);
+})();
+
+/* 4.7.411 — ترتيب واحد للقناص: مجموعة الجاهز الأول، وبعدها الأقوى، ومصدر الحالة هو data-st اللي بيتحط في row().
+   مقارن واحد، مرور واحد، ومفيش كاتب ترتيب تاني (sniper-order.js اتشال منه الترتيب). */
+(function () {
+  'use strict';
+  if (window.__egxOrderOnce) return; window.__egxOrderOnce = 1;
+  window.__egxOrder = function (box) {
+    box = box || document.getElementById('egx-states');
+    if (!box) return 0;
+    var kids = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
+    if (kids.length < 2) return 0;
+    var key = function (r) {
+      if (r.getAttribute('data-st') === 'ready') return 0;
+      var b = r.querySelector('.egx-st'); var q = b ? b.getAttribute('data-sq') : '';
+      if (q === 'ready') return 0;
+      if (q === 'weak') return 1;
+      if (q === 'watch') return 2;
+      return 3;
+    };
+    var vis = kids.filter(function (r) { return r.style.display !== 'none'; });
+    var hid = kids.filter(function (r) { return r.style.display === 'none'; });
+    var sorted = vis.map(function (x, i) { return { x: x, k: key(x), i: i }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+    var changed = false, i;
+    for (i = 0; i < sorted.length; i++) { if (sorted[i].x !== vis[i]) { changed = true; break; } }
+    if (!changed) return 0;
+    for (i = 0; i < sorted.length; i++) box.appendChild(sorted[i].x);
+    for (i = 0; i < hid.length; i++) box.appendChild(hid[i]);
+    return 1;
+  };
 })();
