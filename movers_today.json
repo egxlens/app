@@ -1,13 +1,13 @@
 {
  "v": 1,
  "date": "2026-12-30",
- "generated": "2026-12-30T15:09:18Z",
+ "generated": "2026-12-30T16:22:13Z",
  "market": {
   "median_chg": 0.31,
-  "up": 145,
+  "up": 146,
   "down": 64,
   "flat": 21,
-  "n": 230,
+  "n": 231,
   "weak_day": false
  },
  "risers": [
@@ -197,6 +197,17 @@
  ],
  "fallers": [
   {
+   "sym": "GPPL",
+   "chg": -5.0,
+   "vol_x": 45.38,
+   "rsi": 100,
+   "pos20": 1.0,
+   "ret5": 0.0,
+   "prev_vol_x": null,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
    "sym": "LUTS",
    "chg": -3.85,
    "vol_x": 2.96,
@@ -373,17 +384,6 @@
    "pos20": 0.24,
    "ret5": -12.5,
    "prev_vol_x": 1.38,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "INFI",
-   "chg": -1.09,
-   "vol_x": 0.16,
-   "rsi": 40.0,
-   "pos20": 0.51,
-   "ret5": -1.1,
-   "prev_vol_x": 0.16,
    "tags": [],
    "promoted_rule_hits": []
   }
