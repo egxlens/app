@@ -3612,10 +3612,8 @@ function paint(){
           for (wi = 0; wi < rows.length; wi++) { if (rows[wi].getAttribute('data-egx-grp') === 'in') want.push(rows[wi]); }
           want.push(dv); want.push(hW);
           for (wi = 0; wi < rows.length; wi++) { if (rows[wi].getAttribute('data-egx-grp') !== 'in') want.push(rows[wi]); }
-          for (wi = 0; wi < want.length; wi++) {
-            var node = want[wi], cur = box.children[wi];
-            if (cur !== node) box.insertBefore(node, cur || null);
-          }
+          /* الترتيب بإعادة الإلحاق بالترتيب المطلوب — نتيجة مضمونة، مرة واحدة بس */
+          for (wi = 0; wi < want.length; wi++) { box.appendChild(want[wi]); }
           window.__egxOrderSig = sig;
         }
       } catch (e) {}
