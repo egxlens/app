@@ -42,6 +42,8 @@
         for (i = 1; i < rows.length; i++) { if (isReady(rows[i]) !== r0) { head2 = rows[i]; break; } }
         if (r0) { firstReady = head1; firstWatch = head2; } else { firstWatch = head1; firstReady = head2; }
       }
+      put(firstReady, 'ready', 'جاهز للدخول');
+      put(firstWatch, 'watch', 'تحت المراقبة');
       var keep = [firstReady, firstWatch];
       for (i = 0; i < rows.length; i++) {
         if (keep.indexOf(rows[i]) < 0 && rows[i].getAttribute('data-egx-h') === '1') rows[i].removeAttribute('data-egx-h');
