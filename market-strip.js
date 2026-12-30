@@ -8,7 +8,9 @@
       sessionStorage.setItem('egx_nav_intent', '1');
       sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
       var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
-      location.replace(u.toString());
+      u.hash = '#/chart';
+      history.replaceState(null, '', u.toString());
+      location.reload();
     } catch (e) {}
   }
   function css() {
