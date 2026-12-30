@@ -3597,11 +3597,14 @@ function paint(){
           '.egx-tv,.egx-tvcard,[data-egx-chart="1"]{display:none!important}';
         (document.head || document.documentElement).appendChild(st);
       }
+      var cs = [].slice.call(document.querySelectorAll('.egx-chart, .egx-chart svg, [class*="egx-chart"]'));
+      for (var ci = 0; ci < cs.length; ci++) {
+        if (cs[ci].style.display !== 'none') cs[ci].style.setProperty('display', 'none', 'important');
+      }
       var c = document.querySelector('.egx-chart');
-      if (c && c.getAttribute('data-egx-off') !== '1') {
-        c.setAttribute('data-egx-off', '1');
+      if (c) {
         var w = c.parentElement;
-        if (w && w.children.length === 1 && w.getBoundingClientRect().height < 400) w.style.display = 'none';
+        if (w && w.getBoundingClientRect().height < 420 && w.style.display !== 'none') w.style.setProperty('display', 'none', 'important');
       }
       var bs = [].slice.call(document.querySelectorAll('button'));
       for (var i = 0; i < bs.length; i++) {
