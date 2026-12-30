@@ -3601,6 +3601,12 @@ function paint(){
       for (var ci = 0; ci < cs.length; ci++) {
         if (cs[ci].style.display !== 'none') cs[ci].style.setProperty('display', 'none', 'important');
       }
+      /* 30 Dec 2026 11:44pm (أحمد): قسم «أدوات متقدمة» وشرايحه (فيبوناتشي · دعوم ومقاومات ·
+         مستويات الخطة · متوسطات) ملهوش لازمة — بيتشال من الشاشة، والبيانات زي ما هي. */
+      var kill = [].slice.call(document.querySelectorAll('.egx-tools-btn, .egx-chips, .egx-tools'));
+      for (var ki = 0; ki < kill.length; ki++) {
+        if (kill[ki].style.display !== 'none') kill[ki].style.setProperty('display', 'none', 'important');
+      }
       var c = document.querySelector('.egx-chart');
       if (c) {
         var w = c.parentElement;
