@@ -1394,7 +1394,8 @@ var PL=null;
             return;
           }
           var txt = state==='near' ? '\u0641\u0648\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0642\u0644\u064a\u0644\u064b\u0627 \u2014 \u0644\u0633\u0647 \u0635\u0627\u0644\u062d' : (state==='past' ? '\u0641\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644' : '\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f');
-          if(badge) badge.textContent=(DEFER?DEFTXT:(RECOVER?RECTXT:txt));
+          /* 4.7.416: البادج بيقول الحالة الحقيقية للكارت — DEFER/RECOVER بيخصوا حالة «جاهز» بس (اللي بترجع فوق) */
+          if(badge){ if(badge.textContent!==txt) badge.textContent=txt; var _bc=(state==='past')?'dead':'wait'; if(badge.className!=='egx-st '+_bc) badge.className='egx-st '+_bc; }
           if(!line){ line=document.createElement('div'); line.className='egx-above'; row.appendChild(line); }
           var pct = (p==null) ? null : Math.round(Math.abs(p)*100);
           if(state==='past'){
