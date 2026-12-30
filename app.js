@@ -3397,6 +3397,7 @@ function paint(){
     } catch (e) {}
     var key = function (r) {
       var sym = r.getAttribute('data-sym') || '';
+      if (!sym) { var bt = r.querySelector('.t b'); if (bt) sym = (bt.textContent || '').trim(); }
       if (Object.prototype.hasOwnProperty.call(ten, sym)) return ten[sym];
       var st = 0;
       if (r.getAttribute('data-st') === 'ready') st = 0;
