@@ -3446,6 +3446,22 @@ function paint(){
   /* 30 Dec 2026 11:48pm (أحمد): «فرص دخول» = اللي محقق الشروط كلها بس. أي كارت لسه
      «استنى تأكيد» أو مستني برايس أكشن أو سلبي/هابط/تحت المتوسط بينزل تحت المراقبة. */
   var NEG = /سلبي|هابط|تحت المتوسط|مستني|استنى تأكيد|لسه ما نزلش/;
+  /* 30 Dec 2026 11:54pm (أحمد): «فرص دخول» = مطابق شرعيًا + شروطنا كلها.
+     التصنيف من sharia.json (قايمة بوبيان، ١١١ شركة) — نفس الملف اللي التطبيق شايله.
+     غير الموجود في القايمة = غير مطابق، وميدخلش «فرص دخول». */
+  var SHARIA = null;
+  function loadSharia() {
+    try {
+      fetch('sharia.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var set = {};
+          (j && j.list || []).forEach(function (x) { if (x && x.s) set[String(x.s).toUpperCase()] = 1; });
+          SHARIA = set;
+          try { window.__egxSplitState(); } catch (e) {}
+        }).catch(function () {});
+    } catch (e) {}
+  }
   var SEL = 'in';
   function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
   function rowsOf(box) {
@@ -3457,8 +3473,7 @@ function paint(){
       var st = document.createElement('style');
       st.id = 'egx-split-css';
       st.textContent =
-        '#egx-states[data-egx-sel="in"] .egx-strow[data-egx-grp="watch"]{display:none!important}' +
-        '#egx-states[data-egx-sel="watch"] .egx-strow[data-egx-grp="in"]{display:none!important}' +
+        '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}' +
         /* 30 Dec 2026 11:26pm (أحمد): كارت «نتيجة فكرة الجلسة السابقة» يتشال من القناص
            خلاص — بياناته بتفضل موجودة، بيتخفي على تاب القناص بس. */
         '#egx-states ~ .egx-prevgo,.egx-pane .egx-prevgo{display:none!important}' +
@@ -3512,7 +3527,10 @@ function paint(){
     var i, inn = 0, watch = 0;
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var neg = NEG.test(btxt(r));
+      var symR = '';
+      try { var bb = r.querySelector('.t b'); symR = bb ? (bb.textContent || '').trim().toUpperCase() : ''; } catch (e) {}
+      var shariaOk = !!(SHARIA && SHARIA[symR]);
+      var neg = NEG.test(btxt(r)) || !shariaOk;
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
       if (r.style.display === 'none') continue;
       if (neg) watch++; else inn++;
@@ -3531,7 +3549,17 @@ function paint(){
         btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
       }
     }
-    if (box.getAttribute('data-egx-sel') !== SEL) box.setAttribute('data-egx-sel', SEL);
+    /* التبديل بقى بتبديل نص قاعدة CSS في <style> جوه <head> — مش بتغيير خاصية على
+       الحاوية، عشان مراقب التطبيق (على body) مايشوفهاش ويعيد بناء القايمة. */
+    try {
+      var stEl = document.getElementById('egx-split-css');
+      if (stEl) {
+        var rules = SEL === 'in'
+          ? '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}'
+          : '#egx-states .egx-strow[data-egx-grp="in"]{display:none!important}';
+        if (stEl.textContent !== rules) stEl.textContent = rules;
+      }
+    } catch (e) {}
     /* سبب الدخول على كروت «فرص دخول» — من الحقول الحقيقية في الكارت نفسه */
     try {
       for (i = 0; i < rows.length; i++) {
@@ -3696,6 +3724,7 @@ function paint(){
     } catch (e) {}
   }
   function tick() { try { window.__egxSplitState(); watchBox(); chartOff(); } catch (e) {} }
+  if (!window.__egxShariaLoaded) { window.__egxShariaLoaded = 1; loadSharia(); }
   function armBody() {
     try {
       if (window.__egxBodyObs) return; window.__egxBodyObs = 1;

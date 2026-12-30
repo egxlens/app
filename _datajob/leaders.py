@@ -60,7 +60,7 @@ MIN_VALUE = 5000000            # سيولة يومية لا تقل عن ٥ مل�
 PER_SECTOR = 3
 SECTOR_MIN_MCAP = 30000000000  # sector set: a sector needs one name this heavy...
 SECTOR_MIN_VALUE = 10000000    # ...that also trades this much
-SHARIA_FILTER = False          # True = only names on the Boubyan list may appear
+SHARIA_FILTER = True           # 30 Dec 2026 (أحمد): القناص والتوصيات للمطابق شرعيًا بس
 
 
 def _norm(x):
