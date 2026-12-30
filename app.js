@@ -3468,19 +3468,21 @@ function paint(){
     if (sig === window.__egxSplitSig) return 0;
     window.__egxSplitSig = sig;
     var moved = 0, j;
-    /* فوق لكن حالته سلبية → تحت */
-    for (j = 0; j < pos.length; j++) {
-      if (NEG.test(btxt(pos[j]))) { box.insertBefore(pos[j], div.nextSibling); moved++; }
-    }
+    /* فوق لكن حالته سلبية → تحت (بنلف بالعكس عشان ترتيبهم يفضل زي ما هو، مش ينقلب) */
+    var _down = [];
+    for (j = 0; j < pos.length; j++) { if (NEG.test(btxt(pos[j]))) _down.push(pos[j]); }
+    for (j = _down.length - 1; j >= 0; j--) { box.insertBefore(_down[j], div.nextSibling); moved++; }
     /* تحت لكن حالته إيجابية ومش مستني → فوق (بعد عنوان فرص النهاردة) */
     var first = null;
     var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
     for (j = 0; j < hs.length; j++) { if ((hs[j].textContent || '').indexOf('فرص') >= 0) { first = hs[j]; break; } }
     var anchor = first ? first.nextSibling : box.firstChild;
+    var _up = [];
     for (j = 0; j < neg.length; j++) {
       var t = btxt(neg[j]);
-      if (POS.test(t) && !NEG.test(t) && t.indexOf('مستني') < 0) { box.insertBefore(neg[j], anchor); moved++; }
+      if (POS.test(t) && !NEG.test(t) && t.indexOf('مستني') < 0) _up.push(neg[j]);
     }
+    for (j = _up.length - 1; j >= 0; j--) { box.insertBefore(_up[j], anchor); moved++; }
     /* الأرقام من العدد الفعلي */
     try {
       var p2 = [], n2 = [], af = false;
