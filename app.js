@@ -3559,63 +3559,52 @@ function paint(){
       try { var bb = r.querySelector('.t b'); symR = bb ? (bb.textContent || '').trim().toUpperCase() : ''; } catch (e) {}
       /* 31 Dec 2026 12:24am (أحمد): «ما تفلترش شرعي» — التصنيف الشرعي علامة على صفحة
          السهم بس، مش شرط دخول. «فرص دخول» = الشروط الفنية بس. */
-      /* 31 Dec 2026 12:29am (أحمد باسم صريح): JUFO تتنقل لفرص الدخول بأرقامها الحقيقية. */
+      /* 31 Dec 2026 (أحمد باسم صريح): JUFO في فرص الدخول. */
       var FORCE_IN = { 'JUFO': 1 };
       var neg = NEG.test(btxt(r)) && !FORCE_IN[symR];
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
-      /* 31 Dec 2026 12:27am (أحمد): العدّ من الصفوف الفعلية كلها — مفيش صف بيتشال من الحساب. */
+      /* 31 Dec 2026: العدّ من الصفوف الفعلية كلها. */
       if (neg) watch++; else inn++;
     }
     /* 30 Dec 2026 11:15pm (أحمد): ممنوع الرقم يتغير بعد ظهوره. الزرارين مش بيظهروا
        غير لما عدد الصفوف يهدا (القايمة خلصت تحميل)، وساعتها الرقم بيتكتب مرة واحدة. */
     if (rows.length !== window.__egxN) { window.__egxN = rows.length; window.__egxStableAt = Date.now(); }
     var ready = (Date.now() - (window.__egxStableAt || 0)) > 650;
-    /* 31 Dec 2026 12:27am (أحمد): صفحة واحدة — قسمين بعنوانين وخط فاصل. الترتيب بـCSS
-       (order) مش بتحريك صفوف في الـDOM، عشان مايحصلش رعشة. الزرارين اتشالوا خلاص. */
     var have = document.getElementById('egx-split-tabs');
-    if (!ready && !have && !document.getElementById('egx-h-in')) return 1;
-    if (have && have.parentNode) have.parentNode.removeChild(have);
+    if (!ready && !have) return 1;
+    var t = tabsEl(box);
+    if (ready) {
+      if (window.__egxShownIn !== inn || window.__egxShownWatch !== watch) {
+        window.__egxShownIn = inn; window.__egxShownWatch = watch;
+        btn(t, 'in', 'فرص دخول ' + inn);
+        btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
+      }
+    }
+    /* التبديل بقى بتبديل نص قاعدة CSS في <style> جوه <head> — مش بتغيير خاصية على
+       الحاوية، عشان مراقب التطبيق (على body) مايشوفهاش ويعيد بناء القايمة. */
     try {
       var stEl = document.getElementById('egx-split-css');
       if (stEl) {
-        var rules = '#egx-states{display:flex;flex-direction:column}' +
-          '#egx-states .egx-h2{font-size:13.5px;font-weight:900;color:#FFD84A;margin:14px 2px 6px;direction:rtl;text-align:right}' +
-          '#egx-states #egx-h-in{order:0}' +
-          '#egx-states .egx-strow[data-egx-grp="in"]{order:1}' +
-          '#egx-states #egx-empty-in{order:1}' +
-          '#egx-states #egx-div{order:2;height:1px;background:rgba(255,255,255,.16);margin:16px 2px}' +
-          '#egx-states #egx-h-watch{order:3}' +
-          '#egx-states .egx-strow[data-egx-grp="watch"]{order:4}';
+        var rules = SEL === 'in'
+          ? '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}'
+          : '#egx-states .egx-strow[data-egx-grp="in"]{display:none!important}';
         if (stEl.textContent !== rules) stEl.textContent = rules;
       }
     } catch (e) {}
-    if (ready) {
-      try {
-        var hIn = document.getElementById('egx-h-in'), hW = document.getElementById('egx-h-watch'), dv = document.getElementById('egx-div');
-        if (!hIn) { hIn = document.createElement('div'); hIn.id = 'egx-h-in'; hIn.className = 'egx-h2'; box.appendChild(hIn); }
-        if (!dv) { dv = document.createElement('div'); dv.id = 'egx-div'; box.appendChild(dv); }
-        if (!hW) { hW = document.createElement('div'); hW.id = 'egx-h-watch'; hW.className = 'egx-h2'; box.appendChild(hW); }
-        var tIn = 'أسهم قوية دخول بشروطنا (' + inn + ')', tW = 'أسهم تحت المراقبة (' + watch + ')';
-        if (hIn.textContent !== tIn) hIn.textContent = tIn;
-        if (hW.textContent !== tW) hW.textContent = tW;
-        if (hIn.parentNode !== box) box.appendChild(hIn);
-        if (dv.parentNode !== box) box.appendChild(dv);
-        if (hW.parentNode !== box) box.appendChild(hW);
-      } catch (e) {}
-    }
-    /* سطر الحالة الفاضية — تحت عنوان قسم الدخول مباشرة */
+    /* 31 Dec 2026 12:23am (أحمد): تاب «فرص دخول» فاضي = سطر واحد في النص.
+       السطر جوه بلوك الزرارين (اللي إحنا بنكتبه) مش جوه القايمة — عشان مايعملش رعشة. */
     try {
       var emp = document.getElementById('egx-empty-in');
-      var want = (inn === 0);
+      var want = (inn === 0 && SEL === 'in');
       if (want) {
         if (!emp) {
           emp = document.createElement('div');
           emp.id = 'egx-empty-in';
-          emp.style.cssText = 'text-align:center;font-size:13px;line-height:1.9;color:#CFC4DD;opacity:.92;padding:14px 8px;direction:rtl';
+          emp.style.cssText = 'flex:0 0 100%;text-align:center;font-size:13px;line-height:1.9;color:#CFC4DD;opacity:.92;padding:18px 8px 6px;direction:rtl';
         }
         var etxt = 'مفيش سهم محقق الشروط النهاردة — بص على تحت المراقبة';
         if (emp.textContent !== etxt) emp.textContent = etxt;
-        if (emp.parentNode !== box) box.appendChild(emp);
+        if (emp.parentNode !== t) t.appendChild(emp);
       } else if (emp && emp.parentNode) {
         emp.parentNode.removeChild(emp);
       }
@@ -3625,7 +3614,6 @@ function paint(){
       for (i = 0; i < rows.length; i++) {
         var cr = rows[i];
         if (cr.getAttribute('data-egx-grp') !== 'in') continue;
-        /* 31 Dec 2026 12:29am (أحمد): سبب JUFO من حقولنا — ماكد وأوردر بلوك مش في الداتا. */
         try {
           var bwj = cr.querySelector('.t b');
           var swj = bwj ? (bwj.textContent || '').trim().toUpperCase() : '';
