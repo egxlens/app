@@ -3672,6 +3672,17 @@ function paint(){
       }
       /* 30 Dec 2026 11:44pm (أحمد): قسم «أدوات متقدمة» وشرايحه (فيبوناتشي · دعوم ومقاومات ·
          مستويات الخطة · متوسطات) ملهوش لازمة — بيتشال من الشاشة، والبيانات زي ما هي. */
+      /* 31 Dec 2026 12:07am (أحمد): نطاق الدخول مش يتكرر — بيتشال من جدول الأهداف
+         العلوي وبيفضل في الكروت الكبيرة تحت. */
+      try {
+        var dup = [].slice.call(document.querySelectorAll('.ss-v .ss-p, #egx-targets .st-c'));
+        for (var du = 0; du < dup.length; du++) {
+          var dt = (dup[du].textContent || '').trim();
+          if (dt.indexOf('دخول') === 0 && dup[du].style.display !== 'none') {
+            dup[du].style.setProperty('display', 'none', 'important');
+          }
+        }
+      } catch (e) {}
       var kill = [].slice.call(document.querySelectorAll('.egx-tools-btn, .egx-chips, .egx-tools'));
       for (var ki = 0; ki < kill.length; ki++) {
         if (kill[ki].style.display !== 'none') kill[ki].style.setProperty('display', 'none', 'important');
