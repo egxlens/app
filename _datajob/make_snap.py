@@ -783,6 +783,46 @@ try:
 except Exception as _e10:
     print('sniper ten skipped:', repr(_e10)[:160])
 
+# --- entry zone on every state (30 Dec 2026, Ahmed: the entry is a range, not a price) ---------
+# The band the app already shows is entry x 0.995 .. entry x 1.02 (index.html __egxPlan). It was
+# recomputed in the client and never stored, so nothing downstream could ask the same question and
+# get the same answer. Here it is computed once, at build time, and stored with the plan: `zone`
+# is the band, `zone_src` says where it came from. The card, the stock page and the verdict all
+# read these two numbers. A ready state with no zone is a publish failure (verify_publish).
+try:
+    _zc = out.get('CARDS') or {}
+    _zones = 0
+    _znone = []
+    for _sym, _ent in (out.get('STATES') or {}).get('s', {}).items():
+        if not isinstance(_ent, dict):
+            continue
+        _c = _zc.get(_sym) or {}
+        _e = _c.get('e')
+        try:
+            _e = float(_e)
+        except (TypeError, ValueError):
+            _e = None
+        if _e is None or not (_e > 0):
+            if _ent.get('state') == 'ready':
+                _znone.append(_sym)
+            continue
+        _lo = round(_e * 0.995, 4)
+        _hi = round(_e * 1.02, 4)
+        _ent['zone'] = [_lo, _hi]
+        _ent['zone_src'] = {'kind': 'entry_band', 'e': _e}
+        # the card prints its entry line from pl.e0/pl.e1; the same two numbers, so the card and
+        # the stock page can never disagree about where the zone is.
+        _pl = _ent.get('pl') if isinstance(_ent.get('pl'), dict) else {}
+        _pl.update(dict(e0=_lo, e1=_hi))
+        for _k in ('s', 't1', 't2', 'rr'):
+            if _pl.get(_k) is None and _c.get(_k) is not None:
+                _pl[_k] = _c.get(_k)
+        _ent['pl'] = _pl
+        _zones += 1
+    print('entry zone: %d states, missing %s' % (_zones, ','.join(_znone) or 'none'))
+except Exception as _e11:
+    print('entry zone skipped:', repr(_e11)[:200])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')

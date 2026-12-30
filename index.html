@@ -64,6 +64,16 @@
       if(t2!=null&&t1!=null&&t2<t1*1.03) t2=null;
       var px=null; try{ var pr=S.EGX_SNAPSHOT_PRICES&&S.EGX_SNAPSHOT_PRICES[sym]; if(pr&&pr.closePrice!=null) px=Number(pr.closePrice); }catch(x){}
       var lo=e*0.995, hi=e*1.02, state='available', label='دخول متاح', gap=null;
+      /* 30 Dec 2026: the zone is stored with the plan at build time (STATES[sym].zone). Use it when
+         it is there, so this page and the card can never show two different bands. The line above
+         stays only as the fallback for a snapshot that has no zone yet. */
+      try{
+        var _zr=(S.STATES&&S.STATES.s&&S.STATES.s[sym]&&S.STATES.s[sym].zone)||null;
+        if(_zr&&_zr.length===2){
+          var _zl=Number(_zr[0]), _zh=Number(_zr[1]);
+          if(isFinite(_zl)&&isFinite(_zh)&&_zh>_zl){ lo=_zl; hi=_zh; }
+        }
+      }catch(x){}
       if(px!=null&&isFinite(px)&&px>0){
         if(px>hi*1.005){ state='waiting'; label='مستني ينزل للمنطقة'; gap=(px/hi-1)*100; }
         else if(px<st){ state='expired'; label='انتهت — اتضرب الوقف'; gap=(st/px-1)*100; }

@@ -1047,6 +1047,49 @@ def check_plan_sources(root, p):
 
 
 
+def check_state_zones(snap, p):
+    """حارس نطاق الدخول (٣٠ ديسمبر ٢٠٢٦): كل خطة حالتها ready لازم تكون شايلة نطاقها.
+    النطاق بيتحسب وقت البناء ويتخزن مع الخطة (zone = [lo, hi] و zone_src)، والكارت وصفحة
+    السهم والحكم بيقراوه. خطة ready من غير نطاق = النشر يقف، عشان الغياب ما يتكررش صامت."""
+    states = ((snap.get('STATES') or {}).get('s') or {})
+    if not states:
+        p.add('zone', 'STATES', 'مفيش STATES في السناب — مش هينشر من غير خطط')
+        return
+    before = len(p.items)
+    ready = 0
+    for sym, ent in states.items():
+        if not isinstance(ent, dict) or ent.get('state') != 'ready':
+            continue
+        ready += 1
+        z = ent.get('zone')
+        if not isinstance(z, list) or len(z) != 2:
+            p.add('zone', sym, 'خطة ready من غير نطاق دخول مخزّن')
+            continue
+        try:
+            lo, hi = float(z[0]), float(z[1])
+        except (TypeError, ValueError):
+            p.add('zone', sym, 'نطاق الدخول مش أرقام: %r' % (z,))
+            continue
+        if not (hi > lo > 0):
+            p.add('zone', sym, 'نطاق الدخول مقلوب أو صفر: %s - %s' % (lo, hi))
+            continue
+        src = ent.get('zone_src') or {}
+        e = src.get('e')
+        if src.get('kind') == 'entry_band' and e:
+            try:
+                e = float(e)
+            except (TypeError, ValueError):
+                e = None
+            if e:
+                if abs(lo - round(e * 0.995, 4)) > 1e-6 or abs(hi - round(e * 1.02, 4)) > 1e-6:
+                    p.add('zone', sym, 'النطاق مش مطابق لدخول الخطة: %s-%s مقابل %s'
+                          % (lo, hi, e))
+    if len(p.items) == before:
+        p.tick()
+    if ready == 0:
+        p.add('zone', 'STATES', 'مفيش ولا خطة ready في السناب')
+
+
 def check_candles(root, p):
     """حارس الشموع: أي سهم شمعته الأخيرة مستحيلة (فتح/إغلاق برّه [الأدنى, الأعلى]، أعلى أقل من
     أدنى، أو قيمة ≤ 0) ممنوع يكون له خطة منشورة في CARDS. الشمعة دي لو عدّت، الخطط كلها بتبقى غلط."""
@@ -1097,6 +1140,7 @@ def run(root, opts):
         check_breadth_rows(arts['snap'], session, p)
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
+        check_state_zones(arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)
