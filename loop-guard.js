@@ -61,7 +61,15 @@
       if (idle && now - lastRun < DELAY) {
         pend = { r: recs, o: obs };
         if (!pendT) {
-          pendT = setTimeout(function () { pendT = 0; if (pend) run(pend.r, pend.o); }, DELAY + 100);
+          pendT = setTimeout(function () {
+            pendT = 0;
+            if (!pend) return;
+            /* 4.7.395: بننفّذ المؤجّل بس لو حصل في النص إشارة حقيقية
+               (بيانات/نسخة/شاشة/لمسة). لو مفيش، يبقى دي كتابة داخلية بتولّد
+               نفسها — وبنرميها بدل ما نعيد تشغيل الحلقة. */
+            if (lastReal > lastRun || lastInput > lastRun) run(pend.r, pend.o);
+            else pend = null;
+          }, DELAY + 100);
         }
         return;
       }
