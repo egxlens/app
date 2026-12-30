@@ -3501,9 +3501,20 @@ function paint(){
       if (r.style.display === 'none') continue;
       if (neg) watch++; else inn++;
     }
+    /* 30 Dec 2026 11:15pm (أحمد): ممنوع الرقم يتغير بعد ظهوره. الزرارين مش بيظهروا
+       غير لما عدد الصفوف يهدا (القايمة خلصت تحميل)، وساعتها الرقم بيتكتب مرة واحدة. */
+    if (rows.length !== window.__egxN) { window.__egxN = rows.length; window.__egxStableAt = Date.now(); }
+    var ready = (Date.now() - (window.__egxStableAt || 0)) > 650;
+    var have = document.getElementById('egx-split-tabs');
+    if (!ready && !have) return 1;
     var t = tabsEl(box);
-    btn(t, 'in', 'فرص دخول ' + inn);
-    btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
+    if (ready) {
+      if (window.__egxShownIn !== inn || window.__egxShownWatch !== watch) {
+        window.__egxShownIn = inn; window.__egxShownWatch = watch;
+        btn(t, 'in', 'فرص دخول ' + inn);
+        btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
+      }
+    }
     if (box.getAttribute('data-egx-sel') !== SEL) box.setAttribute('data-egx-sel', SEL);
     /* عنوانين التطبيق القديمة تتخفي — بقى الزرارين بدالها */
     try {
