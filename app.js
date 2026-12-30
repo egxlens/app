@@ -4,11 +4,11 @@
   try{
     var u=new URL(location.href);
     /* التنقل من جوه التطبيق (دوسة على كارت/تاب) بيحط علامة قبل التحميل — بنحترمها. */
-    var intent=null; try{ intent=sessionStorage.getItem('egx_nav_intent'); }catch(e){}
-    if(intent){
-      try{ sessionStorage.removeItem('egx_nav_intent'); }catch(e){}
-    } else {
-      /* 31 Dec 2026 (أحمد): أي فتح من بره = الرئيسية، مهما كان tab في الرابط أو في الجلسة. */
+    /* 31 Dec 2026 1:21am (أحمد): الرئيسية عند أول تحميل للصفحة بس (cold start لكل تاب).
+       بعد كده أي تنقل أو تحميل جوه نفس الجلسة يفضل زي ما المستخدم اختار. */
+    var booted=null; try{ booted=sessionStorage.getItem('egx_boot_done'); }catch(e){}
+    if(!booted){
+      try{ sessionStorage.setItem('egx_boot_done','1'); }catch(e){}
       try{ localStorage.removeItem('egx_view_ls_v1'); }catch(e){}
       sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home'}));
       try{ u.searchParams.delete('tab'); u.searchParams.delete('s'); history.replaceState(null,'',u.toString()); }catch(e){}
