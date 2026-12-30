@@ -3443,7 +3443,9 @@ function paint(){
 (function () {
   'use strict';
   if (window.__egxTabsOnce) return; window.__egxTabsOnce = 1;
-  var NEG = /سلبي|هابط|تحت المتوسط|مستني/;
+  /* 30 Dec 2026 11:48pm (أحمد): «فرص دخول» = اللي محقق الشروط كلها بس. أي كارت لسه
+     «استنى تأكيد» أو مستني برايس أكشن أو سلبي/هابط/تحت المتوسط بينزل تحت المراقبة. */
+  var NEG = /سلبي|هابط|تحت المتوسط|مستني|استنى تأكيد|لسه ما نزلش/;
   var SEL = 'in';
   function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
   function rowsOf(box) {
