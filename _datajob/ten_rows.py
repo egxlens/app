@@ -48,7 +48,7 @@ def run(root='.'):
     cards = snap.get('CARDS') or {}
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
     added = []
-    for r in ten:
+    for _idx, r in enumerate(ten):
         sym = str((r or {}).get('sym') or '').upper()
         if not sym or sym in have or sym in states:
             continue
@@ -70,7 +70,9 @@ def run(root='.'):
             l=ee if ee is not None else close,
             n=(p.get('nameA') or '').strip(),
             e=e, x=c.get('s'), g=c.get('t1'), rr=c.get('rr'),
-            w='من العشرة المنشورة في القناص', r='من العشرة المنشورة في القناص', sc=0, cf=0)
+            # sc orders the price-action section: the ten keep the published order at the top
+            w='من العشرة المنشورة في القناص', r='من العشرة المنشورة في القناص',
+            sc=1000 - _idx, cf=0)
         pa.setdefault('ready' if is_ready else 'weak', []).append(row)
         have.add(sym)
         added.append(sym)
