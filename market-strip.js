@@ -51,6 +51,8 @@
      من نفس المصدر (__egxReadySyms اللي القناص بيحسبها). مفيش تعريف تاني للجاهز هنا. */
   function readyList(S) {
     try { if (window.__egxReadySyms && window.__egxReadySyms.length) return window.__egxReadySyms.slice(); } catch (e) {}
+    /* آخر قايمة معروفة من القناص (نفس المصدر) — عشان الشباك يبان لو المستخدم فتح السوق الأول */
+    try { var c = localStorage.getItem('egx_ready_v1'); if (c) return c.split(',').filter(function (x) { return x; }); } catch (e) {}
     return [];
   }
   function build() {
