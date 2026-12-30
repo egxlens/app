@@ -1,4 +1,5 @@
-/* 4.7.406 — القناص: عنوانين ظاهرين (جاهز للدخول / تحت المراقبة) من غير أي تغيير في ترتيب الصفوف.
+/* 4.7.421 — القناص: ١٠ أسهم في العنوان الأول، والباقي تحت المراقبة.
+   4.7.406 — القناص: عنوانين ظاهرين (جاهز للدخول / تحت المراقبة) من غير أي تغيير في ترتيب الصفوف.
    إضافة بس: ملف مستقل. العنوان بيتحط جوه الصف نفسه (absolute فوقه) عشان مفيش عقدة جديدة جوه القايمة. */
 (function () {
   'use strict';
@@ -43,17 +44,18 @@
       keepLast();
       try { if (window.__egxOrder) window.__egxOrder(); } catch (e) {}
       var rows = [].slice.call(document.querySelectorAll('.egx-strow')).filter(vis);
-      var firstReady = null, firstWatch = null, i, head1 = null, head2 = null;
-      /* العناوين بتتحط على أول صف في القايمة وأول صف بيغيّر حالته — من غير أي افتراض عن الترتيب */
+      var i, head1 = null, head2 = null;
+      /* 4.7.421 (أحمد ٦:٣٣ م): القناص عشرة أسهم، مش قايمة طويلة. أول عشرة بالترتيب الموجود
+         (app.js.__egxOrder) هم القناص، والباقي تحت «تحت المراقبة». مفيش تغيير في الترتيب
+         ولا في الفلاتر — بس مكان الخط. لو الأقل من عشرة، مفيش عنوان تاني ومفيش حشو. */
+      var CAP = 10;
       if (rows.length) {
         head1 = rows[0];
-        var r0 = isReady(rows[0]);
-        for (i = 1; i < rows.length; i++) { if (isReady(rows[i]) !== r0) { head2 = rows[i]; break; } }
-        if (r0) { firstReady = head1; firstWatch = head2; } else { firstWatch = head1; firstReady = head2; }
+        head2 = rows.length > CAP ? rows[CAP] : null;
       }
-      put(firstReady, 'ready', 'جاهز للدخول');
-      put(firstWatch, 'watch', 'تحت المراقبة');
-      var keep = [firstReady, firstWatch];
+      put(head1, 'ready', 'القناص · أقوى ١٠');
+      put(head2, 'watch', 'تحت المراقبة');
+      var keep = [head1, head2];
       for (i = 0; i < rows.length; i++) {
         if (keep.indexOf(rows[i]) < 0 && rows[i].getAttribute('data-egx-h') === '1') rows[i].removeAttribute('data-egx-h');
       }
