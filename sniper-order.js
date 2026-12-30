@@ -100,6 +100,34 @@
         for (i = 0; i < rs.length; i++) { uni.appendChild(rs[i]); moved++; }
         if (rs.length && main.style.display !== 'none') main.style.display = 'none';
       }
+      /* 30 Dec 2026 10:29pm: العشرة المنشورة تتحط فوق بترتيب ملف الجلسة — مرة واحدة لكل بصمة،
+         جوه نفس الدالة اللي بتعمل الدمج، عشان مفيش كاتب تاني بيتخانق مع التطبيق. */
+      try {
+        var _S = window.__EGX_SNAPD || {};
+        var _ten = (_S.SNIPER_TEN && _S.SNIPER_TEN.rows) || null;
+        if (uni && _ten && _ten.length) {
+          var _want = _ten.map(function (r) { return String(r.sym || '').toUpperCase(); });
+          var _by = {};
+          var _rs = [].slice.call(uni.querySelectorAll('.egx-strow'));
+          for (var _i = 0; _i < _rs.length; _i++) {
+            var _b = _rs[_i].querySelector('.t b');
+            if (_b) _by[(_b.textContent || '').trim().toUpperCase()] = _rs[_i];
+          }
+          var _pick = [], _ok = true;
+          for (var _j = 0; _j < _want.length; _j++) { if (_by[_want[_j]]) _pick.push(_by[_want[_j]]); else { _ok = false; break; } }
+          if (_ok) {
+            var _sig2 = _want.join(',') + '|' + _rs.length;
+            if (window.__egxTenSig !== _sig2) {
+              var _sameOrder = true;
+              for (var _k = 0; _k < _pick.length; _k++) { if (_rs[_k] !== _pick[_k]) { _sameOrder = false; break; } }
+              if (!_sameOrder) {
+                for (var _m = _pick.length - 1; _m >= 0; _m--) { uni.insertBefore(_pick[_m], uni.firstChild); }
+              }
+              window.__egxTenSig = _sig2;
+            }
+          }
+        }
+      } catch (e) {}
       /* القناص = قايمة الأسهم بس: بنخفي كل حاجة تانية على تبويب القناص وترجع زي ما هي في باقي التبويبات */
       var sniperOn = pane.getBoundingClientRect().height > 0;
       var keep = ['egxso', 'egxPastPlansBtn', 'egxStandingBtn', 'egxInvBar', 'egxSess', 'egxLiq2', 'egx-tt-foot'];
