@@ -1395,6 +1395,44 @@ var PL=null;
           var pct = (p==null) ? null : Math.round(Math.abs(p)*100);
           line.textContent='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e);
         });
+        /* 4.7.400: كاتب واحد للحكم. أي كارت مش موجود في DATA (كروت القناص اللي جاية من
+           الكروت المحسوبة) بياخد بادجه وسطره من أرقامه هو، بنفس القاعدة، ومن هنا بس.
+           مفيش كتابة إلا لو النص مختلف، فمفيش أي دورة رسم جديدة. */
+        rows.forEach(function(row){
+          try{
+            var _st=row.querySelector('.egx-st'); if(!_st) return;
+            var _nEl=row.querySelector('.n'); if(!_nEl) return;
+            var _txt=(_nEl.innerText||_nEl.textContent||'').replace(/\s+/g,' ');
+            var _z=/\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644\s*([\d.]+)\s*[\u2013\-]\s*([\d.]+)/.exec(_txt);
+            var _one=/(?:^|\s)(?:\u0627\u0644)?\u062f\u062e\u0648\u0644\s*([\d.]+)/.exec(_txt);
+            var _t1m=/\u0647\u062f\u0641 1\s*([\d.]+)/.exec(_txt);
+            var _sym=((row.querySelector('.t>b')||row.querySelector('b')||{}).textContent||'').trim().toUpperCase();
+            var _P=(window.__EGX_SNAPD&&window.__EGX_SNAPD.EGX_SNAPSHOT_PRICES)||{};
+            var _c=_P[_sym]&&Number(_P[_sym].closePrice);
+            if(!_c||!_t1m) return;
+            var _lo,_hi;
+            if(_z){ _lo=parseFloat(_z[1]); _hi=parseFloat(_z[2]); }
+            else if(_one){ _lo=_hi=parseFloat(_one[1]); }
+            else return;
+            var _t1=parseFloat(_t1m[1]);
+            var _ln=row.querySelector('.egx-above');
+            if(_c>_hi){
+              var _MISSED='\u0641\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644';
+              if((_st.textContent||'').trim()!==_MISSED) _st.textContent=_MISSED;
+              if(_st.className!=='egx-st dead') _st.className='egx-st dead';
+              var _rest=(_t1-_c)/_c*100;
+              var _rt=_rest<0.5?('\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0648\u0644 \u0639\u062f\u0651\u0649'):('\u0641\u0627\u0636\u0644 \u0644\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0648\u0644 '+L((Math.round(_rest*100)/100).toFixed(2))+'%');
+              var _want=_MISSED+' \u00b7 \u0645\u062a\u062c\u0631\u064a\u0634 \u0648\u0631\u0627\u0647 \u00b7 '+_rt;
+              if(_ln&&_ln.textContent!==_want) _ln.textContent=_want;
+            } else if(_c>=_lo){
+              if((_st.textContent||'').trim()!=='\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644') _st.textContent='\u062c\u0627\u0647\u0632 \u0644\u0644\u062f\u062e\u0648\u0644';
+              if(_st.className!=='egx-st ready') _st.className='egx-st ready';
+            } else {
+              if((_st.textContent||'').trim()!=='\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f') _st.textContent='\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f';
+              if(_st.className!=='egx-st wait') _st.className='egx-st wait';
+            }
+          }catch(e){}
+        });
         var _n={ready:0,near:0,past:0,under:0};
         rows.forEach(function(r){ var _b=r.querySelector('.egx-st'); var _t=_b?_b.textContent:'';
           if(_t.indexOf('\u0633\u0628\u0642\u062a')===0) _n.past++;
