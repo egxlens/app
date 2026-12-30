@@ -22,22 +22,19 @@
       else if (z.classList.contains('egx-fade')) z.classList.remove('egx-fade');
     } catch (e) {}
   }
-  /* دالة جديدة: هل الزرار واقف فوق كارت؟ بنقيس النقط اللي تحته وهو مخفي (pointer-events:none) */
+  /* دالة جديدة: هل الزرار واقف فوق كارت؟ بنقارن المستطيلات هندسيًا (مش hit-test)
+     عشان الزرار نفسه بيمسك اللمس. */
   function overCard() {
     try {
       var z = zone();
       if (!z) return false;
       var r = z.getBoundingClientRect();
       if (r.height < 2 || r.width < 2) return false;
-      var xs = [r.left + r.width / 2, r.left + 6, r.right - 6];
-      var ys = [r.top + r.height / 2, r.top + 5, r.bottom - 5];
-      for (var i = 0; i < xs.length; i++) {
-        for (var j = 0; j < ys.length; j++) {
-          var el = null;
-          try { el = document.elementFromPoint(xs[i], ys[j]); } catch (e) { el = null; }
-          if (!el || z.contains(el)) continue;
-          if (el.closest && el.closest('.egx-strow')) return true;
-        }
+      var rows = document.querySelectorAll('.egx-strow');
+      for (var i = 0; i < rows.length; i++) {
+        var b = rows[i].getBoundingClientRect();
+        if (b.height < 1 || b.width < 1) continue;
+        if (b.bottom > r.top + 2 && b.top < r.bottom - 2 && b.right > r.left + 2 && b.left < r.right - 2) return true;
       }
     } catch (e) {}
     return false;
