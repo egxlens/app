@@ -3444,6 +3444,17 @@ function paint(){
   function rowsOf(box) {
     return [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
   }
+  function css() {
+    try {
+      if (document.getElementById('egx-split-css')) return;
+      var st = document.createElement('style');
+      st.id = 'egx-split-css';
+      st.textContent =
+        '#egx-states[data-egx-sel="in"] .egx-strow[data-egx-grp="watch"]{display:none!important}' +
+        '#egx-states[data-egx-sel="watch"] .egx-strow[data-egx-grp="in"]{display:none!important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
+  }
   function tabsEl(box) {
     var t = document.getElementById('egx-split-tabs');
     if (t && t.parentNode === box) return t;
@@ -3481,25 +3492,19 @@ function paint(){
     if (!box) return 0;
     var rows = rowsOf(box);
     if (!rows.length) return 0;
+    css();
     var i, inn = 0, watch = 0;
     for (i = 0; i < rows.length; i++) {
       var r = rows[i];
       var neg = NEG.test(btxt(r));
-      r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
+      if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
+      if (r.style.display === 'none') continue;
       if (neg) watch++; else inn++;
     }
     var t = tabsEl(box);
     btn(t, 'in', 'فرص دخول ' + inn);
     btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
-    for (i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var want = (row.getAttribute('data-egx-grp') === SEL);
-      if (want) {
-        if (row.getAttribute('data-egx-hid') === '1') { row.style.display = ''; row.removeAttribute('data-egx-hid'); }
-      } else if (row.style.display !== 'none') {
-        row.style.display = 'none'; row.setAttribute('data-egx-hid', '1');
-      }
-    }
+    if (box.getAttribute('data-egx-sel') !== SEL) box.setAttribute('data-egx-sel', SEL);
     /* عنوانين التطبيق القديمة تتخفي — بقى الزرارين بدالها */
     try {
       var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
