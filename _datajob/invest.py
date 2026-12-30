@@ -107,11 +107,80 @@ def main():
         return
     f = os.path.join(ROOT, 'invest.json')
     j = json.load(open(f, encoding='utf8'))
-    changed = status_pass(j['rows'], _prices(snap), session)
-    weights(j['rows'])
+    preview = '--preview' in args
+    prices = _prices(snap)
+    changed = []
+    for bl in (j.get('blocks') or []):
+        if str(bl.get('id')) == 'watch':
+            continue  # للعرض مش للمحفظة
+        for r in (bl.get('rows') or []):
+            px = prices.get(r.get('sym'))
+            if not px:
+                continue
+            r['last_price'] = px
+            r['last_date'] = session
+            entry = _entry_of(r)
+            if entry:
+                r['entry_ref'] = round(entry, 4)
+                r['pnl_pct'] = round((px / entry - 1) * 100, 2)
+            stop = _stop_of(r)
+            if stop:
+                r['stop_used'] = stop
+            if r.get('status') in ('target', 'stopped', 'تم الهدف', 'وقف'):
+                continue
+            tn, tf = r.get('t_near'), r.get('t_far')
+            if tn and px >= float(tn):
+                r['status'], r['closed'], r['close_price'] = 'target', session, px
+                changed.append((r['sym'], 'target', px))
+            elif stop and px <= float(stop):
+                r['status'], r['closed'], r['close_price'] = 'stopped', session, px
+                changed.append((r['sym'], 'stopped', px))
     j['session'] = session
-    json.dump(j, open(f, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
-    print('session', session, 'changed', changed)
+    out = os.path.join(ROOT, 'invest.preview.json') if preview else f
+    json.dump(j, open(out, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    print('session', session, 'changed', changed, '->', os.path.basename(out))
+
+
+def _zone(r):
+    """lo, hi from the row's own numbers: zone_lo/zone_hi, else parsed from «275 – 279»."""
+    lo, hi = r.get('zone_lo'), r.get('zone_hi')
+    if lo is None or hi is None:
+        txt = str(r.get('zone_txt') or '').replace('\u2066', '').replace('\u2069', '').replace(',', '.')
+        parts = [x for x in txt.replace('–', '-').split('-') if x.strip()]
+        try:
+            lo = float(parts[0].strip())
+            hi = float(parts[1].strip()) if len(parts) > 1 else lo
+        except Exception:
+            return None, None
+    try:
+        return float(lo), float(hi)
+    except Exception:
+        return None, None
+
+
+def _entry_of(r):
+    lo, hi = _zone(r)
+    if lo and hi:
+        return (lo + hi) / 2.0
+    return r.get('price')
+
+
+def _stop_of(r):
+    """The stop comes from numbers already in the row, never from opinion:
+    the platform's own invalid_under when the row has it, else the support the row's
+    own reason names (دعم X), else a tenth of a percent under the zone floor."""
+    if r.get('stop'):
+        return float(r['stop'])
+    if r.get('invalid_under'):
+        return float(r['invalid_under'])
+    import re as _re
+    m = _re.search(r'دعم\s*([0-9]+(?:[.,][0-9]+)?)', str(r.get('reason') or ''))
+    if m:
+        return round(float(m.group(1).replace(',', '.')) * 0.999, 3)
+    lo, hi = _zone(r)
+    if lo:
+        return round(lo * 0.999, 3)
+    return None
 
 
 if __name__ == '__main__':
