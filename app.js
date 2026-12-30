@@ -3583,6 +3583,44 @@ function paint(){
     } catch (e) {}
     return 1;
   };
+  /* 30 Dec 2026 11:32pm (أحمد): صفحة السهم من غير شارت — التحليل بس.
+     الشارت نفسه (svg .egx-chart) وزرايره بيتشالوا من الشاشة؛ الأرقام والدعوم والمقاومات
+     كنصوص وحالة الدخول والسيولة والترند بتفضل. */
+  function chartOff() {
+    try {
+      var st = document.getElementById('egx-nochart-css');
+      if (!st) {
+        st = document.createElement('style');
+        st.id = 'egx-nochart-css';
+        st.textContent =
+          '.egx-chart{display:none!important}' +
+          '.egx-tv,.egx-tvcard,[data-egx-chart="1"]{display:none!important}';
+        (document.head || document.documentElement).appendChild(st);
+      }
+      var c = document.querySelector('.egx-chart');
+      if (c && c.getAttribute('data-egx-off') !== '1') {
+        c.setAttribute('data-egx-off', '1');
+        var w = c.parentElement;
+        if (w && w.children.length === 1 && w.getBoundingClientRect().height < 400) w.style.display = 'none';
+      }
+      var bs = [].slice.call(document.querySelectorAll('button'));
+      for (var i = 0; i < bs.length; i++) {
+        var t = (bs[i].innerText || '').replace(/\s+/g, ' ').trim();
+        if (/^(الشارت|الشارت بيقول إيه؟|وضع التدريب)$/.test(t) && bs[i].style.display !== 'none') {
+          bs[i].style.display = 'none';
+        }
+      }
+      var tw = [].slice.call(document.querySelectorAll('div,section,a'));
+      for (var j = 0; j < tw.length && j < 4000; j++) {
+        var x = tw[j];
+        if (x.children.length > 6) continue;
+        var tx = (x.textContent || '');
+        if (tx.indexOf('TradingView') >= 0 && x.getBoundingClientRect().height > 20 && x.getBoundingClientRect().height < 220) {
+          x.style.display = 'none';
+        }
+      }
+    } catch (e) {}
+  }
   function watchBox() {
     try {
       var box = document.getElementById('egx-states');
@@ -3591,7 +3629,7 @@ function paint(){
       box.__egxObs.observe(box, { childList: true });
     } catch (e) {}
   }
-  function tick() { try { window.__egxSplitState(); watchBox(); } catch (e) {} }
+  function tick() { try { window.__egxSplitState(); watchBox(); chartOff(); } catch (e) {} }
   function armBody() {
     try {
       if (window.__egxBodyObs) return; window.__egxBodyObs = 1;
