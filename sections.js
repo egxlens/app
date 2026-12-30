@@ -81,7 +81,10 @@
           if (_ok && _pick.length === _want.length) {
             var _same = true;
             for (i = 0; i < _pick.length; i++) { if (rows[i] !== _pick[i]) { _same = false; break; } }
-            if (!_same) {
+            /* 30 Dec 2026 10:15pm: تحريك الصفوف في الـDOM كان بيعمل حلقة مع التطبيق — التطبيق
+               بيعيد رسم القايمة بترتيبه، وإحنا بنعيد ترتيبها كل ٩٠٠ مللي، فالصفحة بتومض. الترتيب
+               يتعمل في البايلد نفسه (السيرفر) مش بحركة في الـDOM. هنا بنسيب ترتيب التطبيق. */
+            if (false && !_same) {
               var _cont = rows[0].parentElement;
               for (i = _pick.length - 1; i >= 0; i--) { _cont.insertBefore(_pick[i], _cont.firstChild); }
               rows = [].slice.call(document.querySelectorAll('.egx-strow')).filter(vis);
