@@ -3599,8 +3599,13 @@ function paint(){
     } catch (e) {}
     if (ready) {
       try {
-        var sig = inn + '/' + watch + '/' + rows.length;
-        if (window.__egxOrderSig !== sig) {
+        /* بنقارن ترتيب المجموعات في الـDOM بالترتيب المطلوب — لو مختلف نرتّب، ولو متطابق مفيش أي كتابة */
+        var curSig = '', wi0;
+        for (wi0 = 0; wi0 < rows.length; wi0++) curSig += (rows[wi0].getAttribute('data-egx-grp') === 'in' ? 'i' : 'w');
+        var wantSig = '';
+        for (wi0 = 0; wi0 < inn; wi0++) wantSig += 'i';
+        for (wi0 = 0; wi0 < watch; wi0++) wantSig += 'w';
+        if (curSig !== wantSig) {
           var hIn = document.getElementById('egx-h-in'), dv = document.getElementById('egx-div'), hW = document.getElementById('egx-h-watch');
           if (!hIn) { hIn = document.createElement('div'); hIn.id = 'egx-h-in'; hIn.className = 'egx-h2'; }
           if (!dv) { dv = document.createElement('div'); dv.id = 'egx-div'; }
@@ -3614,7 +3619,6 @@ function paint(){
           for (wi = 0; wi < rows.length; wi++) { if (rows[wi].getAttribute('data-egx-grp') !== 'in') want.push(rows[wi]); }
           /* الترتيب بإعادة الإلحاق بالترتيب المطلوب — نتيجة مضمونة، مرة واحدة بس */
           for (wi = 0; wi < want.length; wi++) { box.appendChild(want[wi]); }
-          window.__egxOrderSig = sig;
         }
       } catch (e) {}
     }
