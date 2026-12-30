@@ -3471,7 +3471,7 @@ function paint(){
     try {
       if (document.getElementById('egx-split-css')) return;
       var st = document.createElement('style');
-      st.id = 'egx-split-css';
+      st.id = 'egx-split-static';
       st.textContent =
         '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}' +
         /* 30 Dec 2026 11:26pm (أحمد): كارت «نتيجة فكرة الجلسة السابقة» يتشال من القناص
@@ -3484,6 +3484,12 @@ function paint(){
         '#egx-states .egx-strow[data-egx-grp="in"] .egx-cplan,#egx-states .egx-strow[data-egx-grp="in"] .egx-pz{display:none!important}' +
         '#egx-why{font-size:12.5px;line-height:1.7;color:#dbe6f5;margin:6px 2px 2px;opacity:.95}';
       (document.head || document.documentElement).appendChild(st);
+      if (!document.getElementById('egx-split-css')) {
+        var sw = document.createElement('style');
+        sw.id = 'egx-split-css';
+        sw.textContent = '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}';
+        (document.head || document.documentElement).appendChild(sw);
+      }
     } catch (e) {}
   }
   function tabsEl(box) {
