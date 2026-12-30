@@ -53,7 +53,17 @@
     try { if (window.__egxReadySyms && window.__egxReadySyms.length) return window.__egxReadySyms.slice(); } catch (e) {}
     /* آخر قايمة معروفة من القناص (نفس المصدر) — عشان الشباك يبان لو المستخدم فتح السوق الأول */
     try { var c = localStorage.getItem('egx_ready_v1'); if (c) return c.split(',').filter(function (x) { return x; }); } catch (e) {}
-    return [];
+    /* 31 Dec 2026 1:58am (أحمد): الشباك ممنوع يختفي وهو فيه فرص — بديل من البيانات نفسها:
+       جاهز في STATES + السعر جوّه نطاق الدخول. (ده أوسع من قايمة القناص لحد ما البيلد يطلّع قايمة جاهزة موحّدة) */
+    var out = [], ST = (S && S.STATES && S.STATES.s) || {}, C = (S && S.CARDS) || {}, P = (S && S.EGX_SNAPSHOT_PRICES) || {};
+    Object.keys(C).forEach(function (sym) {
+      var t = ST[sym], c2 = C[sym];
+      if (!t || t.state !== 'ready' || !c2 || !c2.ok || !c2.zone || c2.zone.length !== 2) return;
+      var px = P[sym] && P[sym].closePrice != null ? Number(P[sym].closePrice) : null;
+      if (!(px > 0)) return;
+      if (px >= Number(c2.zone[0]) && px <= Number(c2.zone[1])) out.push(sym);
+    });
+    return out;
   }
   function build() {
     var scr = document.querySelector('.egxd-scr[data-scr="market"]');
