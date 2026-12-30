@@ -126,5 +126,14 @@
     busy = false;
   }
   apply();
-  setInterval(apply, 900);
+  /* 30 Dec 2026 10:26pm: مفيش مؤقّت بيلف. بنشتغل لما القايمة تتغيّر فعلًا (بناء/إضافة صفوف)،
+     وبعد ثانية ونص من آخر تغيير — عشان الترتيب يحصل بعد ما صفوف العشرة تتضاف، مرة واحدة. */
+  var _t = null;
+  function _soon() { if (_t) clearTimeout(_t); _t = setTimeout(function () { _t = null; apply(); }, 1500); }
+  try {
+    var _host = document.getElementById('egx-states') || document.querySelector('.egx-pane') || document.body;
+    new MutationObserver(_soon).observe(_host, { childList: true, subtree: false });
+  } catch (e) {}
+  _soon();
+  setTimeout(apply, 3500);
 })();
