@@ -59,7 +59,7 @@
     try {
       var z = c && c.zone;
       if (z && z.length === 2 && num(z[0]) && num(z[1])) {
-        out.push('<span class="st-c"><em>\u062f\u062e\u0648\u0644</em><b>' + iso(num(z[0])) + ' \u2013 ' + iso(num(z[1])) + '</b></span>');
+        out.push('<span class="st-c egx-dupe"><em>\u062f\u062e\u0648\u0644</em><b>' + iso(num(z[0])) + ' \u2013 ' + iso(num(z[1])) + '</b></span>');
       }
     } catch (e) {}
     var t1 = num(c.t1), t2 = num(c.t2), t3 = num(c.t3), s = num(c.s);

@@ -3482,7 +3482,9 @@ function paint(){
         '#egx-states .egx-strow[data-egx-grp="in"] .egx-st{display:none!important}' +
         '#egx-states .egx-strow[data-egx-grp="in"] .egx-cst{display:none!important}' +
         '#egx-states .egx-strow[data-egx-grp="in"] .egx-cplan,#egx-states .egx-strow[data-egx-grp="in"] .egx-pz{display:none!important}' +
-        '#egx-why{font-size:12.5px;line-height:1.7;color:#dbe6f5;margin:6px 2px 2px;opacity:.95}';
+        '#egx-why{font-size:12.5px;line-height:1.7;color:#dbe6f5;margin:6px 2px 2px;opacity:.95}' +
+        /* 31 Dec 2026: نطاق الدخول مش يتكرر — بيبان في الكروت الكبيرة تحت بس */
+        '#egx-targets .st-c.egx-dupe{display:none!important}';
       (document.head || document.documentElement).appendChild(st);
       if (!document.getElementById('egx-split-css')) {
         var sw = document.createElement('style');
@@ -3564,6 +3566,32 @@ function paint(){
           ? '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}'
           : '#egx-states .egx-strow[data-egx-grp="in"]{display:none!important}';
         if (stEl.textContent !== rules) stEl.textContent = rules;
+      }
+    } catch (e) {}
+    /* 31 Dec 2026 12:05am (أحمد): صفوف «تحت المراقبة» تفضل مختصرة، بس يبان فيها
+       الرمز + حالة الدخول + نطاق الدخول (مستوى واحد). مفيش كتابة لو مفيش تغيير. */
+    try {
+      var S5 = window.__EGX_SNAPD || {};
+      for (i = 0; i < rows.length; i++) {
+        var wr = rows[i];
+        if (wr.getAttribute('data-egx-grp') !== 'watch') continue;
+        var wz = wr.querySelector('.egx-wzone');
+        var symW = '';
+        try { var bw = wr.querySelector('.t b'); symW = bw ? (bw.textContent || '').trim().toUpperCase() : ''; } catch (e) {}
+        var cw = symW ? ((S5.CARDS || {})[symW] || null) : null;
+        var ztxt = '';
+        if (cw && cw.zone && cw.zone.length === 2 && isFinite(Number(cw.zone[0])) && isFinite(Number(cw.zone[1]))) {
+          var f5 = function (x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
+          ztxt = 'دخول ' + f5(cw.zone[0]) + ' – ' + f5(cw.zone[1]);
+        }
+        if (!ztxt) { if (wz && wz.parentNode) wz.parentNode.removeChild(wz); continue; }
+        if (!wz) {
+          wz = document.createElement('span');
+          wz.className = 'egx-wzone';
+          wz.style.cssText = 'font-size:11px;opacity:.8;margin-inline-start:6px;white-space:nowrap';
+          wr.appendChild(wz);
+        }
+        if (wz.textContent !== ztxt) wz.textContent = ztxt;
       }
     } catch (e) {}
     /* سبب الدخول على كروت «فرص دخول» — من الحقول الحقيقية في الكارت نفسه */
@@ -3665,7 +3693,9 @@ function paint(){
           if (C4.t1 != null) cells += '<div class="t4c tg"><em>هدف ١</em><b>' + fn(C4.t1) + '</b></div>';
           if (C4.t2 != null && isFinite(Number(C4.t2))) cells += '<div class="t4c tg"><em>هدف ٢</em><b>' + fn(C4.t2) + '</b></div>';
           if (C4.s != null) cells += '<div class="t4c st"><em>وقف الخسارة</em><b>' + fn(C4.s) + '</b></div>';
-          if (cells) {
+          if (cells && window.__egxTop4Sig === cells && document.getElementById('egx-top4')) { /* مفيش تغيير — مفيش كتابة */ }
+          else if (cells) {
+            window.__egxTop4Sig = cells;
             var st4 = document.getElementById('egx-top4-css');
             if (!st4) {
               st4 = document.createElement('style'); st4.id = 'egx-top4-css';
