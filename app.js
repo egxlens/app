@@ -3600,6 +3600,8 @@ function paint(){
     if (ready) {
       try {
         /* بنقارن ترتيب المجموعات في الـDOM بالترتيب المطلوب — لو مختلف نرتّب، ولو متطابق مفيش أي كتابة */
+        try { var _rd = []; for (wi0 = 0; wi0 < rows.length; wi0++) { if (rows[wi0].getAttribute('data-egx-grp') === 'in') { var _b = rows[wi0].querySelector('.t b'); if (_b) _rd.push((_b.textContent || '').trim().toUpperCase()); } }
+          var _rs = _rd.join(','); if (window.__egxReadySig !== _rs) { window.__egxReadySig = _rs; window.__egxReadySyms = _rd; } } catch (e) {}
         var curSig = '', wi0;
         for (wi0 = 0; wi0 < rows.length; wi0++) curSig += (rows[wi0].getAttribute('data-egx-grp') === 'in' ? 'i' : 'w');
         var wantSig = '';

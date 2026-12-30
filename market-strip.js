@@ -42,14 +42,12 @@
     return d;
   }
   function readyList(S) {
-    var out = [];
     try { if (window.__egxReadySyms && window.__egxReadySyms.length) return window.__egxReadySyms.slice(); } catch (e) {}
-    var C = (S && S.CARDS) || {}, P = (S && S.EGX_SNAPSHOT_PRICES) || {};
-    Object.keys(C).forEach(function (sym) {
-      var c = C[sym]; if (!c || !c.ok || !c.zone || c.zone.length !== 2) return;
-      var px = P[sym] && P[sym].closePrice != null ? Number(P[sym].closePrice) : null;
-      if (!(px > 0)) return;
-      if (px >= Number(c.zone[0]) && px <= Number(c.zone[1])) out.push(sym);
+    /* بديل: نفس علامة الجاهزية اللي التطبيق شايلها في STATES (بس مش بنفس دقة القناص) */
+    var out = [], ST = (S && S.STATES && S.STATES.s) || {};
+    Object.keys(ST).forEach(function (sym) {
+      var t = ST[sym];
+      if (t && t.state === 'ready') out.push(sym);
     });
     return out;
   }
