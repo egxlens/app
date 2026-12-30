@@ -3,9 +3,15 @@
      تاب قديم محفوظ من جلسة سابقة. */
   try{
     var u=new URL(location.href);
-    if(!u.searchParams.get('tab')){
+    /* التنقل من جوه التطبيق (دوسة على كارت/تاب) بيحط علامة قبل التحميل — بنحترمها. */
+    var intent=null; try{ intent=sessionStorage.getItem('egx_nav_intent'); }catch(e){}
+    if(intent){
+      try{ sessionStorage.removeItem('egx_nav_intent'); }catch(e){}
+    } else {
+      /* 31 Dec 2026 (أحمد): أي فتح من بره = الرئيسية، مهما كان tab في الرابط أو في الجلسة. */
       try{ localStorage.removeItem('egx_view_ls_v1'); }catch(e){}
       sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home'}));
+      try{ u.searchParams.delete('tab'); u.searchParams.delete('s'); history.replaceState(null,'',u.toString()); }catch(e){}
     }
   }catch(e){}
 })();
@@ -1076,7 +1082,7 @@ var PL=null;
       return true;
     }catch(e){ return false; }
   }
-  function go(sym){ if(false&&nav(sym)) return; try{ sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'chart',sym:sym,menu:false,mp:null})); }catch(e){} try{ var _u=new URL(location.href); _u.searchParams.set('tab','chart'); _u.searchParams.set('s',sym); history.replaceState(null,'',_u.toString()); }catch(e){} location.reload(); }
+  function go(sym){ if(false&&nav(sym)) return; try{ sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'chart',sym:sym,menu:false,mp:null})); }catch(e){} try{ sessionStorage.setItem('egx_nav_intent','1'); var _u=new URL(location.href); _u.searchParams.set('tab','chart'); _u.searchParams.set('s',sym); history.replaceState(null,'',_u.toString()); }catch(e){} location.reload(); }
   function planCard(){
     var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
