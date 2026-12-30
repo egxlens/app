@@ -2724,7 +2724,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           var _lo=Number(_c.e)*0.995, _hi=Number(_c.e)*1.02;
           if(_px>_hi*1.005){ bTxt='مستني ينزل للمنطقة'; bCls='wait'; }
           else if(_px<Number(_c.s)){ bTxt='انتهت — اتضرب الوقف'; bCls='dn'; }
-          else { bTxt='دخول متاح'; bCls='up'; }
+          /* 31 Dec 2026 1:07am (أحمد): السوق بيقول مكان السعر مش جاهزية الصفقة. */
+          else { bTxt='في منطقة الدخول'; bCls='up'; }
         } else {
           bTxt='مفيش خطة'; bCls='nu';
         }
