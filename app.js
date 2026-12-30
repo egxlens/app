@@ -1,3 +1,14 @@
+;(function(){
+  /* 31 Dec 2026 12:23am (أحمد): الفتح من غير ?tab= يروّح الرئيسية دايمًا، حتى لو فيه
+     تاب قديم محفوظ من جلسة سابقة. */
+  try{
+    var u=new URL(location.href);
+    if(!u.searchParams.get('tab')){
+      try{ localStorage.removeItem('egx_view_ls_v1'); }catch(e){}
+      sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home'}));
+    }
+  }catch(e){}
+})();
 ;(function(){var K='egx_view_v1';function put(o){try{var u=new URL(location.href);if(o&&o.tab){u.searchParams.set('tab',o.tab);if(o.sym){u.searchParams.set('s',o.sym);}else{u.searchParams.delete('s');}}history.replaceState(null,'',u.toString());}catch(e){}}var oset=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(String(k)===K){var o=null;try{o=JSON.parse(v);}catch(e){}if(o&&o.tab){put(o);}}}catch(e){}return oset.apply(this,arguments);};try{if(!sessionStorage.getItem(K)){var lsv=localStorage.getItem('egx_view_ls_v1');if(lsv){sessionStorage.setItem(K,lsv);}}}catch(e){}})();
 
 /* كاش وتوحيد طلبات JSON (22 ديسمبر 16:01): نفس الملف كان بيتسحب ٣ و٤ مرات في التحميل الواحد */
@@ -3575,6 +3586,24 @@ function paint(){
           ? '#egx-states .egx-strow[data-egx-grp="watch"]{display:none!important}'
           : '#egx-states .egx-strow[data-egx-grp="in"]{display:none!important}';
         if (stEl.textContent !== rules) stEl.textContent = rules;
+      }
+    } catch (e) {}
+    /* 31 Dec 2026 12:23am (أحمد): تاب «فرص دخول» فاضي = سطر واحد في النص.
+       السطر جوه بلوك الزرارين (اللي إحنا بنكتبه) مش جوه القايمة — عشان مايعملش رعشة. */
+    try {
+      var emp = document.getElementById('egx-empty-in');
+      var want = (inn === 0 && SEL === 'in');
+      if (want) {
+        if (!emp) {
+          emp = document.createElement('div');
+          emp.id = 'egx-empty-in';
+          emp.style.cssText = 'flex:0 0 100%;text-align:center;font-size:13px;line-height:1.9;color:#CFC4DD;opacity:.92;padding:18px 8px 6px;direction:rtl';
+        }
+        var etxt = 'مفيش سهم محقق الشروط النهاردة — بص على تحت المراقبة';
+        if (emp.textContent !== etxt) emp.textContent = etxt;
+        if (emp.parentNode !== t) t.appendChild(emp);
+      } else if (emp && emp.parentNode) {
+        emp.parentNode.removeChild(emp);
       }
     } catch (e) {}
     /* سبب الدخول على كروت «فرص دخول» — من الحقول الحقيقية في الكارت نفسه */
