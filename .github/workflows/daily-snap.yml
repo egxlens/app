@@ -76,6 +76,29 @@ jobs:
         # than the one the card was built from, and the check then flags good cards.
         run: |
           python _datajob/refresh_bars.py snap.json bars.json || echo "bars refresh reported a gap - continuing"
+      - name: Rebuild pa-sniper.json on the refreshed bars
+        # pa-sniper.json is built inside the snapshot step, which runs BEFORE the bars are
+        # refreshed, so it was being rebuilt on yesterday's bars: the file changed hash but
+        # carried the previous session and the previous session's prices. Build it again here,
+        # on the bars that just caught up with this session.
+        run: |
+          python _datajob/pa_setups.py bars.json "$RUNNER_TEMP/pa.json" || {
+            echo "pa rebuild failed - keeping the previous pa-sniper.json";
+            git checkout -- pa-sniper.json;
+          }
+          python - <<'PY'
+          import json
+          d = json.load(open('pa-sniper.json'))
+          print('pa-sniper session', d.get('session'), 'ready', len(d.get('ready') or []),
+                'weak', len(d.get('weak') or []), 'watch', len(d.get('watch') or []))
+          PY
+      - name: Publish gate
+        # A stock the feed shows trading this session with a price from an earlier session, or
+        # missing from the prices altogether, is a hard fail - never averaged into a percentage.
+        run: |
+          SESS=$(python -c "import json;d=json.load(open('snap.json'));print(str((d.get('STATES') or {}).get('date') or (d.get('SNIPER_LAST_DATE') or ''))[:10])")
+          echo "gate session: $SESS"
+          python _datajob/verify_gate.py --snapshot snap.json --session "$SESS" --json-out "$RUNNER_TEMP/gate.json"
       - name: Pre-publish check
         run: python _datajob/verify_publish.py --root .
       - name: Commit snap.json
