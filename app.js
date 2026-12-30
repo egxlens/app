@@ -3429,91 +3429,87 @@ function paint(){
   };
 })();
 
-/* 4.7.451 — 30 Dec 2026 11:05pm (أحمد): الفصل بالحالة بيحصل جوه كاتب الصفوف نفسه،
-   قبل ما القايمة تتحط في الصفحة — يعني مفيش لحظة بتظهر فيها بترتيب التطبيق القديم.
-   فوق: الجاهز/الإيجابي بس. أي «سلبي» أو «هابط» أو «تحت المتوسط» أو «مستني» بينزل تحت،
-   حتى لو من العشرة. العشرة كلها تفضل موجودة. وعناوين القسمين بتظهر بأعدادها الفعلية
-   وبينهم فاصل منوّر. الدالة آمنة تتنادى أكتر من مرة: لو مفيش نقل مطلوب مابتكتبش حاجة. */
+/* 4.7.454 — 30 Dec 2026 11:08pm (أحمد): القناص بقى زرارين فوق: «فرص دخول» و«فرص تحت المراقبة»،
+   والزرار المختار بيعرض ليسته بس. مفيش فاصل ومفيش عنوانين. التقسيم بالحالة:
+   «فرص دخول» = الكروت الإيجابية الجاهزة، «تحت المراقبة» = أي كارت «سلبي» أو «هابط» أو
+   «تحت المتوسط» أو «مستني»، حتى لو من العشرة. مفيش سهم بيتشال من التطبيق — الصفوف
+   بتتخفي بالعرض بس (display:none) زي ما التطبيق بيعمل. التقسيم بيحصل مع أول دفعة صفوف
+   وقبل الرسم (مراقب childList)، ومفيش أي حركة DOM بعد كده — الصفوف مكانها ثابت. */
 (function () {
   'use strict';
-  if (window.__egxSplitOnce) return; window.__egxSplitOnce = 1;
+  if (window.__egxTabsOnce) return; window.__egxTabsOnce = 1;
   var NEG = /سلبي|هابط|تحت المتوسط|مستني/;
-  var POS = /إيجابي/;
+  var SEL = 'in';
   function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
-  function sym(r) { var b = r.querySelector('.t b'); return b ? (b.textContent || '').trim().toUpperCase() : ''; }
-  function heads(box) {
-    return [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
+  function rowsOf(box) {
+    return [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
   }
-  function divider(box) {
-    var hs = heads(box);
-    for (var i = 0; i < hs.length; i++) { if ((hs[i].textContent || '').indexOf('تحت المراقبة') >= 0) return hs[i]; }
-    return null;
+  function tabsEl(box) {
+    var t = document.getElementById('egx-split-tabs');
+    if (t && t.parentNode === box) return t;
+    t = document.createElement('div');
+    t.id = 'egx-split-tabs';
+    t.style.cssText = 'display:flex;gap:8px;margin:10px 2px 6px;direction:rtl';
+    box.insertBefore(t, box.firstChild);
+    return t;
   }
-  function posHead(box) {
-    var hs = heads(box);
-    for (var i = 0; i < hs.length; i++) { if ((hs[i].textContent || '').indexOf('فرص') >= 0) return hs[i]; }
-    return null;
-  }
-  function bar() {
-    var b = document.getElementById('egx-split-bar');
+  function btn(t, key, label) {
+    var b = t.querySelector('[data-egx-tab="' + key + '"]');
     if (!b) {
-      b = document.createElement('div');
-      b.id = 'egx-split-bar';
-      b.style.cssText = 'height:2px;margin:12px 2px 10px;border-radius:2px;' +
-        'background:linear-gradient(90deg,rgba(255,214,10,0),rgba(255,214,10,.75) 18%,rgba(255,255,255,.95) 50%,rgba(255,214,10,.75) 82%,rgba(255,214,10,0));' +
-        'box-shadow:0 0 10px rgba(255,214,10,.55),0 0 22px rgba(255,214,10,.28)';
+      b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-egx-tab', key);
+      b.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (er) {}
+        SEL = key;
+        try { window.__egxSplitState(); } catch (er) {}
+      });
+      t.appendChild(b);
     }
+    var txt = label;
+    if (b.textContent !== txt) b.textContent = txt;
+    var on = (SEL === key);
+    b.style.cssText = 'flex:1 1 0;font-family:inherit;font-size:13.5px;font-weight:900;padding:9px 8px;border-radius:12px;cursor:pointer;' +
+      (on
+        ? 'color:#1A0B34;background:linear-gradient(180deg,#FFD84A,#E9B949);border:1px solid #FFD84A;box-shadow:0 0 12px rgba(255,216,74,.55),0 0 22px rgba(255,216,74,.25)'
+        : 'color:#E8EDF5;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);box-shadow:none');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
     return b;
   }
   window.__egxSplitState = function () {
     var box = document.getElementById('egx-states');
     if (!box) return 0;
-    var div = divider(box);
-    if (!div) return 0;
-    var ph = posHead(box);
-    if (ph) { ph.classList.add('egx-keep'); ph.style.display = 'flex'; }
-    div.classList.add('egx-keep'); div.style.display = 'flex';
-    var rows = [].slice.call(box.children).filter(function (x) {
-      return x.classList && x.classList.contains('egx-strow') && x.style.display !== 'none';
-    });
-    if (rows.length < 2) return 0;
-    var pos = [], neg = [], after = false, i;
-    for (i = 0; i < box.children.length; i++) {
-      var el = box.children[i];
-      if (el === div) { after = true; continue; }
-      if (!el.classList || !el.classList.contains('egx-strow') || el.style.display === 'none') continue;
-      (after ? neg : pos).push(el);
+    var rows = rowsOf(box);
+    if (!rows.length) return 0;
+    var i, inn = 0, watch = 0;
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var neg = NEG.test(btxt(r));
+      r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
+      if (neg) watch++; else inn++;
     }
-    var down = [], up = [], j;
-    for (j = 0; j < pos.length; j++) { if (NEG.test(btxt(pos[j]))) down.push(pos[j]); }
-    for (j = 0; j < neg.length; j++) {
-      var t = btxt(neg[j]);
-      if (POS.test(t) && !NEG.test(t)) up.push(neg[j]);
-    }
-    var b = bar();
-    if (div.previousElementSibling !== b) box.insertBefore(b, div);
-    var moved = 0;
-    for (j = down.length - 1; j >= 0; j--) { box.insertBefore(down[j], b); moved++; }
-    var anchor = ph ? ph.nextSibling : box.firstChild;
-    for (j = up.length - 1; j >= 0; j--) { box.insertBefore(up[j], anchor); moved++; }
-    if (!moved) return 0;
-    try {
-      var p2 = [], n2 = [], af = false;
-      for (i = 0; i < box.children.length; i++) {
-        var e2 = box.children[i];
-        if (e2 === div) { af = true; continue; }
-        if (!e2.classList || !e2.classList.contains('egx-strow') || e2.style.display === 'none') continue;
-        (af ? n2 : p2).push(e2);
+    var t = tabsEl(box);
+    btn(t, 'in', 'فرص دخول ' + inn);
+    btn(t, 'watch', 'فرص تحت المراقبة ' + watch);
+    for (i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var want = (row.getAttribute('data-egx-grp') === SEL);
+      if (want) {
+        if (row.getAttribute('data-egx-hid') === '1') { row.style.display = ''; row.removeAttribute('data-egx-hid'); }
+      } else if (row.style.display !== 'none') {
+        row.style.display = 'none'; row.setAttribute('data-egx-hid', '1');
       }
-      if (ph) { var pe = ph.querySelector('em'); if (pe) pe.textContent = p2.length + ' سهم مختارين من السوق'; }
-      var ne = div.querySelector('em'); if (ne) ne.textContent = n2.length + ' سهم';
+    }
+    /* عنوانين التطبيق القديمة تتخفي — بقى الزرارين بدالها */
+    try {
+      var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });
+      for (i = 0; i < hs.length; i++) hs[i].style.display = 'none';
+      var b0 = document.getElementById('egx-split-bar');
+      if (b0 && b0.parentNode) b0.parentNode.removeChild(b0);
     } catch (e) {}
-    return moved;
+    return 1;
   };
-  /* 30 Dec 2026 11:06pm: كاتب الصفوف بيرسم بترتيبه، فبنمسك الحاوية بمراقب childList
-     بس (مش characterData) وبنفصل قبل ما المتصفح يرسم — يعني المستخدم مابيشوفش الترتيب
-     القديم ولا مرة. المراقب بيكتب بس لما فيه نقل مطلوب، فمفيش حلقة. */
-  function watch() {
+  function watchBox() {
     try {
       var box = document.getElementById('egx-states');
       if (!box || box.__egxObs) return;
@@ -3521,14 +3517,11 @@ function paint(){
       box.__egxObs.observe(box, { childList: true });
     } catch (e) {}
   }
-  function tick() { try { window.__egxSplitState(); watch(); } catch (e) {} }
-  /* بنمسك لحظة ظهور الحاوية نفسها: مراقب على body (childList بس، من غير subtree)
-     بيشتبك بحاوية القناص أول ما تتحط، فالفصل يشتغل مع أول دفعة صفوف قبل الرسم. */
+  function tick() { try { window.__egxSplitState(); watchBox(); } catch (e) {} }
   function armBody() {
     try {
       if (window.__egxBodyObs) return; window.__egxBodyObs = 1;
-      var bo = new MutationObserver(function () { watch(); });
-      bo.observe(document.body, { childList: true });
+      new MutationObserver(function () { watchBox(); }).observe(document.body, { childList: true });
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { armBody(); tick(); });
