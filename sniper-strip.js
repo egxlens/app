@@ -48,6 +48,8 @@
     if (old) return;
     var rows = [].slice.call(box.querySelectorAll('.egx-strow'));
     if (rows.length < 5) return;
+    /* لازم نستنى التصنيف يخلص — قبل كده كل الصفوف لسه من غير data-egx-grp */
+    if (!box.querySelector('.egx-strow[data-egx-grp="in"]')) { window.__egxStripWait = (window.__egxStripWait || 0) + 1; if (window.__egxStripWait < 14) return; }
     var S = window.__EGX_SNAPD || {}, CARDS = S.CARDS || {};
     var ready = [], tom = [];
     rows.forEach(function (r) {
