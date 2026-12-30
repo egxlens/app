@@ -70,13 +70,19 @@ jobs:
             exit 0
           fi
           cp "$RUNNER_TEMP/snap.json" snap.json
+      - name: Refresh bars.json
+        # The target check compares each card's first target with the first resistance in the
+        # bars. A bars.json that lags a session makes that comparison read a different ladder
+        # than the one the card was built from, and the check then flags good cards.
+        run: |
+          python _datajob/refresh_bars.py snap.json bars.json || echo "bars refresh reported a gap - continuing"
       - name: Pre-publish check
         run: python _datajob/verify_publish.py --root .
       - name: Commit snap.json
         run: |
           git config user.name "egx-daily"
           git config user.email "egx-daily@users.noreply.github.com"
-          git add snap.json exit/data.json pa-sniper.json
+          git add snap.json exit/data.json pa-sniper.json bars.json
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "snap $(date -u +%Y%m%d-%H%M)"
           # السباق مع أي دفعة يدوية: نسحب ونعيد الرندر فوق آخر main قبل الدفع
