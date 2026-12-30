@@ -3522,6 +3522,16 @@ function paint(){
     } catch (e) {}
   }
   function tick() { try { window.__egxSplitState(); watch(); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  /* بنمسك لحظة ظهور الحاوية نفسها: مراقب على body (childList بس، من غير subtree)
+     بيشتبك بحاوية القناص أول ما تتحط، فالفصل يشتغل مع أول دفعة صفوف قبل الرسم. */
+  function armBody() {
+    try {
+      if (window.__egxBodyObs) return; window.__egxBodyObs = 1;
+      var bo = new MutationObserver(function () { watch(); });
+      bo.observe(document.body, { childList: true });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { armBody(); tick(); });
+  else { armBody(); tick(); }
   setInterval(tick, 1500);
 })();
