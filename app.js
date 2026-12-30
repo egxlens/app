@@ -3607,6 +3607,55 @@ function paint(){
       for (var ki = 0; ki < kill.length; ki++) {
         if (kill[ki].style.display !== 'none') kill[ki].style.setProperty('display', 'none', 'important');
       }
+      /* 30 Dec 2026 11:45pm (أحمد): بلوك واحد أول الصفحة تحت السعر: نطاق الدخول · هدف ١ ·
+         هدف ٢ · وقف الخسارة. هدف ٢ يختفي لو مش موجود. */
+      try {
+        var vv = null; try { vv = JSON.parse(sessionStorage.getItem('egx_view_v1') || 'null'); } catch (e0) {}
+        var sym4 = (vv && vv.tab === 'chart' && vv.sym) ? String(vv.sym) : null;
+        var S4 = window.__EGX_SNAPD || {};
+        var C4 = sym4 ? ((S4.CARDS || {})[sym4] || null) : null;
+        var old4 = document.getElementById('egx-top4');
+        if (!sym4 || !C4 || !C4.ok) { if (old4 && old4.parentNode) old4.parentNode.removeChild(old4); }
+        else {
+          var fn = function (x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
+          var z = C4.zone && C4.zone.length === 2 ? (fn(C4.zone[0]) + ' – ' + fn(C4.zone[1])) : null;
+          var cells = '';
+          if (z) cells += '<div class="t4c in"><em>نطاق الدخول</em><b>' + z + '</b></div>';
+          if (C4.t1 != null) cells += '<div class="t4c tg"><em>هدف ١</em><b>' + fn(C4.t1) + '</b></div>';
+          if (C4.t2 != null && isFinite(Number(C4.t2))) cells += '<div class="t4c tg"><em>هدف ٢</em><b>' + fn(C4.t2) + '</b></div>';
+          if (C4.s != null) cells += '<div class="t4c st"><em>وقف الخسارة</em><b>' + fn(C4.s) + '</b></div>';
+          if (cells) {
+            var st4 = document.getElementById('egx-top4-css');
+            if (!st4) {
+              st4 = document.createElement('style'); st4.id = 'egx-top4-css';
+              st4.textContent = '#egx-top4{display:flex;gap:8px;margin:8px 2px 4px;direction:rtl;flex-wrap:wrap}' +
+                '#egx-top4 .t4c{flex:1 1 0;min-width:78px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 6px;text-align:center}' +
+                '#egx-top4 .t4c em{display:block;font-style:normal;font-size:10.5px;opacity:.8;color:#CFC4DD;margin-bottom:3px}' +
+                '#egx-top4 .t4c b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#3DDC84}' +
+                '#egx-top4 .t4c.st b{color:#FF7B7B}';
+              (document.head || document.documentElement).appendChild(st4);
+            }
+            var html4 = cells;
+            var el4 = old4;
+            if (!el4) { el4 = document.createElement('div'); el4.id = 'egx-top4'; }
+            if (el4.innerHTML !== html4) el4.innerHTML = html4;
+            var anchorEl = document.getElementById('egx-entryline') || document.querySelector('.egx-hero');
+            var host4 = anchorEl && anchorEl.parentNode;
+            if (host4 && el4.parentNode !== host4) host4.insertBefore(el4, anchorEl.nextSibling);
+          }
+        }
+      } catch (e) {}
+      /* شرائح طبقات الشارت (فيبوناتشي · دعوم ومقاومات · مستويات الخطة · متوسطات) تتشال */
+      try {
+        var chs = [].slice.call(document.querySelectorAll('div'));
+        for (var ch = 0; ch < chs.length && ch < 3000; ch++) {
+          var e5 = chs[ch];
+          var t5 = e5.textContent || '';
+          if (t5.indexOf('فيبوناتشي') >= 0 && t5.length < 120 && e5.children.length < 14 && e5.getBoundingClientRect().height < 160) {
+            if (e5.style.display !== 'none') e5.style.setProperty('display', 'none', 'important');
+          }
+        }
+      } catch (e) {}
       var c = document.querySelector('.egx-chart');
       if (c) {
         var w = c.parentElement;
