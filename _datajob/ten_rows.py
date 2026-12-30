@@ -25,6 +25,21 @@ def run(root='.'):
     if not os.path.exists(pa_p):
         return 'no pa-sniper.json'
     pa = json.load(open(pa_p, encoding='utf-8'))
+    ten_syms = set(str((r or {}).get('sym') or '').upper() for r in ten)
+    # a row that already carries entry/target/stop stays where it is; a stub row for a ten symbol
+    # (watch rows only have a level) is replaced by a full card, because Ahmed's rule is that every
+    # stock in the sniper shows entry, target and stop.
+    for k in ('ready', 'weak', 'watch'):
+        keep = []
+        for r in (pa.get(k) or []):
+            sym = str((r or {}).get('s') or (r or {}).get('sym') or '').upper()
+            full = (r or {}).get('e') is not None and (r or {}).get('x') is not None and (r or {}).get('g') is not None
+            # a watch row never shows entry/target/stop, so any watch row for a ten symbol is
+            # dropped and re-added below as a full card; ready/weak rows keep their numbers.
+            if sym in ten_syms and (k == 'watch' or not full):
+                continue
+            keep.append(r)
+        pa[k] = keep
     have = set()
     for k in ('ready', 'weak', 'watch'):
         for r in (pa.get(k) or []):
@@ -40,9 +55,6 @@ def run(root='.'):
         c = cards.get(sym) or {}
         p = prices.get(sym) or {}
         e = c.get('e')
-        # full card, not a watch stub: entry / target 1 / stop come from the card, and the row
-        # goes to ready when the close is already at or above the entry, otherwise to weak
-        # (waiting for a better price). Both branches render the numbers; the badge stays true.
         close = (r or {}).get('close')
         try:
             close = float(close) if close is not None else None
