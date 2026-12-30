@@ -55,6 +55,17 @@
       }
       put(head1, 'ready', 'القناص · أقوى ١٠');
       put(head2, 'watch', 'تحت المراقبة');
+      /* 30 Dec 2026 (أحمد): تاب القناص عشرة أسهم وبس. الصفوف اللي بعد العاشر بتتشال من العرض
+         (display:none، مش من البيانات) وكلها موجودة في تاب السوق بالكامل — مفيش سهم اتشال من
+         التطبيق. لو الأقل من عشرة، مفيش حاجة تتشال. */
+      for (i = 0; i < rows.length; i++) {
+        var _hide = i >= CAP;
+        if (_hide) { if (rows[i].style.display !== 'none') rows[i].style.display = 'none'; }
+        else if (rows[i].style.display === 'none' && rows[i].getAttribute('data-egx-hid') === '1') {
+          rows[i].style.display = '';
+        }
+        if (_hide && rows[i].getAttribute('data-egx-hid') !== '1') rows[i].setAttribute('data-egx-hid', '1');
+      }
       var keep = [head1, head2];
       for (i = 0; i < rows.length; i++) {
         if (keep.indexOf(rows[i]) < 0 && rows[i].getAttribute('data-egx-h') === '1') rows[i].removeAttribute('data-egx-h');

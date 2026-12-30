@@ -1118,6 +1118,30 @@ def check_state_zones(snap, p):
         p.add('zone', 'CARDS', 'مفيش ولا كارت ok في السناب')
 
 
+def check_version_stamp(root, p):
+    """حارس رقم النسخة (٣٠ ديسمبر ٢٠٢٦): الفوتر بيقرا EGX_VER من index.html، ولو ما اتحدّثش
+    مع النسخة اللي في version.json الشاشة بتقول رقم قديم وأحمد بيحكم بيه. أي اختلاف = مفيش نشر."""
+    try:
+        idx = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+        ver = json.load(open(os.path.join(root, 'version.json'), encoding='utf-8'))
+    except Exception as e:
+        p.add('version', 'index.html/version.json', 'مقدرتش أقرا النسخة: %s' % e)
+        return
+    m = re.search(r"EGX_VER='([^']+)'", idx)
+    want = str((ver or {}).get('v') or '').strip()
+    if not m:
+        p.add('version', 'index.html', 'مفيش EGX_VER في الصفحة — الفوتر هيفضل رقم قديم')
+        return
+    got = m.group(1).strip()
+    if not want:
+        p.add('version', 'version.json', 'مفيش رقم نسخة')
+        return
+    if got != want:
+        p.add('version', 'index.html', 'الفوتر بيقول %s والنسخة %s — الفوتر مش متحدّث' % (got, want))
+    else:
+        p.tick()
+
+
 def check_candles(root, p):
     """حارس الشموع: أي سهم شمعته الأخيرة مستحيلة (فتح/إغلاق برّه [الأدنى, الأعلى]، أعلى أقل من
     أدنى، أو قيمة ≤ 0) ممنوع يكون له خطة منشورة في CARDS. الشمعة دي لو عدّت، الخطط كلها بتبقى غلط."""
@@ -1169,6 +1193,7 @@ def run(root, opts):
         check_levels(arts['snap'], bars, p, fetch_missing=not opts.offline, verify_set=verify_set or None)
         check_plans(arts['snap'], p)
         check_state_zones(arts['snap'], p)
+        check_version_stamp(root, p)
         check_cards_targets(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)
