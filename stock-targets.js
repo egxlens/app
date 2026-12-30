@@ -68,8 +68,17 @@
     if (t1) out.push('<span class="st-c"><em>\u0647\u062f\u0641 1</em><b>' + iso(t1) + '</b></span>');
     if (st) out.push('<span class="st-c stop"><em>\u0627\u0644\u0648\u0642\u0641</em><b>' + iso(st) + '</b></span>');
     var rr = rrFrom(hi != null ? hi : num(c.e), num(st), num(t1));
-    if (rr) out.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>');
+    if (rr) out.push(rrCell(rr));
     return out.length ? out.join('') : '';
+  }
+
+  /* 31 Dec 2026 2:00am (أحمد): أي صفقة عائدها/مخاطرتها أقل من ١ تتكتب «مش صفقة» بدل رقم صغير */
+  function rrCell(rr) {
+    var v = Number(rr);
+    if (isFinite(v) && v < 1) {
+      return '<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>';
+    }
+    return '<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>';
   }
 
   /* عائد/مخاطرة من أسوأ نقطة دخول (سقف النطاق) — رقم متحفظ مش متفائل */
@@ -91,7 +100,7 @@
       if (t) cells.push('<span class="st-c"><em>\u0647\u062f\u0641</em><b>' + iso(t) + '</b></span>');
       if (s) cells.push('<span class="st-c stop"><em>\u0648\u0642\u0641</em><b>' + iso(s) + '</b></span>');
       var rr = rrFrom(hi != null ? hi : num(c && c.e), num(s), num(t));
-      if (rr) cells.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>');
+      if (rr) cells.push(rrCell(rr));
       rows.push('<div class="st-r"><span class="st-lbl">' + HZ[i].n + '</span>' + cells.join('') + '</div>');
     }
     return rows.join('');
