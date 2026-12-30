@@ -8,11 +8,10 @@
   var st = document.createElement('style');
   st.id = 'egx-entryline-css';
   st.textContent = '#egx-entryline{display:none!important}' +
-    '#egx-entry1{display:flex;gap:10px;justify-content:center;align-items:center;margin:2px 0 10px;padding:9px 12px;' +
-    'border:1px solid rgba(120,190,255,.26);border-radius:12px;background:rgba(28,58,105,.32);' +
-    'font-size:13px;color:#d7e9ff;direction:rtl}' +
-    '#egx-entry1 b{font-size:15px;color:#fff;font-weight:700;margin-inline-start:5px}' +
-    '#egx-entry1 i{font-style:normal;opacity:.5}';
+    '#egx-entry1{display:flex;gap:8px;justify-content:center;align-items:baseline;margin:2px 0 8px;padding:0;' +
+    'background:none;border:0;font-size:12.5px;color:#9db8d6;direction:rtl}' +
+    '#egx-entry1 b{font-size:14px;color:#eaf3ff;font-weight:700;margin-inline-start:4px}' +
+    '#egx-entry1 i{font-style:normal;opacity:.45;margin:0 2px}';
   function keep() {
     try { if (document.head && document.head.lastElementChild !== st) document.head.appendChild(st); } catch (e) {}
   }
@@ -41,7 +40,9 @@
       if (!line) { line = document.createElement('div'); line.id = 'egx-entry1'; }
       var html = '<span>الدخول <b>' + v.entry + '</b></span><i>·</i><span>إغلاق <b>' + v.close + '</b></span>';
       if (line.innerHTML !== html) line.innerHTML = html;
-      if (box.nextElementSibling !== line && box.parentNode) box.parentNode.insertBefore(line, box.nextSibling);
+      var tgt = document.getElementById('egx-targets');
+      var anchor = (tgt && tgt.parentNode === box.parentNode) ? tgt : box.nextSibling;
+      if (anchor !== line && box.parentNode) box.parentNode.insertBefore(line, anchor);
     } catch (x) {}
   }
   function boot() { paint(); try { setInterval(paint, 900); } catch (e) {} }
