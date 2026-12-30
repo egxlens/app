@@ -10,7 +10,12 @@
     'border-radius:9px!important;text-align:right!important;direction:rtl!important;font:900 13px/20px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important}' +
     '#egx-sec-ready{color:#3ddc84!important;background:rgba(61,220,132,.16)!important;border:1px solid rgba(61,220,132,.5)!important}' +
     '#egx-sec-watch{color:#cfc4dd!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}' +
-    '.egx-strow[data-egx-h="1"]{position:relative!important}';
+    '.egx-strow[data-egx-h="1"]{position:relative!important}' +
+    /* 4.7.418: سطر الحالة لازم يبان — كان مخفي بـCSS على كروت .rd فالكارت كان بيقول نص الحكم بس */
+    '.egx-strow.rd .egx-above:not(:empty){display:block!important;margin:6px 2px 0!important;padding:5px 8px!important;' +
+    'border-radius:9px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.16)!important;' +
+    'font-size:11px!important;line-height:1.6!important;color:#dfe6f2!important;direction:rtl!important;text-align:right!important;font-weight:700!important}' +
+    '.egx-strow.rd:has(.egx-st.dead) .egx-above:not(:empty){background:rgba(255,90,110,.10)!important;border-color:rgba(255,90,110,.38)!important;color:#ffc2c8!important}';
   document.head.appendChild(st);
   function keepLast() { try { if (document.head.lastElementChild !== st) document.head.appendChild(st); } catch (e) {} }
   function vis(e) { var r = e.getBoundingClientRect(); var s = getComputedStyle(e); return r.height > 2 && r.width > 2 && s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0'; }
