@@ -2802,7 +2802,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   var v=view();
   var pend=null; try{ pend=sessionStorage.getItem('egxd_pending'); }catch(e){}
   if(pend){ runPending(); }
-  else if(!v.tab || v.tab==='home'){ show('doors'); }
+  /* 31 Dec 2026 12:22am (أحمد): الموقع يفتح على الرئيسية على طول — شاشة الـdoors
+     اتشالت من مسار الفتح. الشاشة نفسها لسه في الصفحة (الرجوع جواها شغال). */
+  else if(!v.tab || v.tab==='home'){ hide(); }
   else { hide(); }
   window.addEventListener('pageshow',function(){ paint(); });
 })();
