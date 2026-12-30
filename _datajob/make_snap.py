@@ -162,6 +162,12 @@ for n in names:
     out[n] = json.loads(m.group(1))
     if n == 'SNIPER_INV': _KEEP_INV = list(out[n] or [])
     if n == 'SNIPER_INV_NEAR': _KEEP_INV_NEAR = list(out[n] or [])
+# The prices exactly as the exchange feed handed them, kept before anything prunes, rewrites or
+# carries a row. fix_stale.py must never overwrite one of these with an older bars close: on
+# 30 Dec it turned CPME's real 35.99 (dated that session) into 35.49 from 27 Dec and dropped
+# GPPL, and the site showed the wrong number with a stale badge on it.
+RAW_PRICES = {k: dict(v) for k, v in (out.get('EGX_SNAPSHOT_PRICES') or {}).items() if isinstance(v, dict)}
+
 # Freeze the previous session's idea list: when a new session date arrives, the old list (with its original numbers) moves into PREV_IDEAS.
 prev = None
 pp = sys.argv[2] if len(sys.argv) > 2 else 'snap.json'  # the published snap.json (the repo copy) is the previous one
@@ -837,6 +843,7 @@ except Exception as _e8:
 # TREND / TOUCH, and GTEX/UBEE join the bad-candle list. One place does all of it: fix_stale.py.
 try:
     import fix_stale as _fs
+    _fs.RAW_PRICES = RAW_PRICES
     _saved = sys.argv[:]
     sys.argv = ['fix_stale.py', sys.argv[1], os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bars.json')]
     try:

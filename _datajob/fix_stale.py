@@ -43,6 +43,33 @@ def last_valid(bars, sym, session):
     return best
 
 
+RAW_PRICES = {}   # set by make_snap: the prices exactly as the feed handed them over
+
+
+def traded_today(row, session):
+    """True when the feed itself says this row traded the session being published.
+
+    Such a row's price is the truth and must never be replaced by an older close from the bars.
+    A stock whose candle is not sound can still be kept out of the cards; its price stays real.
+    """
+    if not isinstance(row, dict) or not session:
+        return False
+    if str(row.get('writeTime') or '')[:8] != session.replace('-', ''):
+        return False
+    try:
+        if float(row.get('volume') or 0) <= 0:
+            return False
+    except (TypeError, ValueError):
+        return False
+    try:
+        c = float(row.get('closePrice'))
+        h = float(row.get('high'))
+        l = float(row.get('low'))
+    except (TypeError, ValueError):
+        return True
+    return l <= c <= h
+
+
 def main():
     snap_p = sys.argv[1]
     bars_p = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bars.json')
@@ -106,6 +133,8 @@ def main():
             why = 'did not trade this session'
         if why and impossible and ltd and ltd < session:
             why = 'did not trade this session; feed close %s outside [low %s, high %s]' % (c, l, h)
+        if why and traded_today(RAW_PRICES.get(sym) or row, session):
+            why = None
         if why:
             stale.append((sym, why))
             if impossible:
@@ -148,6 +177,11 @@ def main():
     extra = []
     for sym in (d.get('BAD_CANDLES') or []):
         if sym in px:
+            continue
+        _raw = RAW_PRICES.get(sym) or {}
+        if traded_today(_raw, session):
+            # the feed says it traded this session: keep its own row, do not invent one
+            px[sym] = dict(_raw)
             continue
         lv = last_valid(bars, sym, session)
         if not lv:

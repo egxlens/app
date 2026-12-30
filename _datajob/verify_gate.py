@@ -109,6 +109,17 @@ def compare(priced, feed, session, uni):
         except (TypeError, ValueError):
             vol = 0.0
         traded_today = official > 0 and vol > 0 and feed_date(frow) == session
+        if traded_today:
+            # a row whose own close sits outside its own low/high is not a usable row: the
+            # snapshot is right to carry the last sound close for it, so it cannot be held
+            # against the snapshot here.
+            try:
+                lo = float(frow.get('low'))
+                hi = float(frow.get('high'))
+                if hi < lo or not (lo <= official <= hi):
+                    traded_today = False
+            except (TypeError, ValueError):
+                pass
         prow = priced.get(sym)
         if not traded_today:
             # the feed does not claim a trade this session: nothing to hold the price to
