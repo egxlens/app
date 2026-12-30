@@ -797,6 +797,23 @@ try:
     _zc = out.get('CARDS') or {}
     _zones = 0
     _znone = []
+    # every ok card carries its zone, not just the twelve states: the card list renders far more
+    # than twelve rows and a card without a zone would print a single number next to cards that
+    # print a range. One field, same definition, for every card.
+    _czones = 0
+    for _cs, _cc in _zc.items():
+        if not isinstance(_cc, dict) or not _cc.get('ok'):
+            continue
+        _ce = _cc.get('e')
+        try:
+            _ce = float(_ce)
+        except (TypeError, ValueError):
+            _ce = None
+        if _ce is None or not (_ce > 0):
+            continue
+        _cc['zone'] = [round(_ce * 0.995, 4), round(_ce * 1.02, 4)]
+        _cc['zone_src'] = {'kind': 'entry_band', 'e': _ce}
+        _czones += 1
     for _sym, _ent in (out.get('STATES') or {}).get('s', {}).items():
         if not isinstance(_ent, dict):
             continue
@@ -824,6 +841,7 @@ try:
         _ent['pl'] = _pl
         _zones += 1
     print('entry zone: %d states, missing %s' % (_zones, ','.join(_znone) or 'none'))
+    print('entry zone: %d cards' % _czones)
 except Exception as _e11:
     print('entry zone skipped:', repr(_e11)[:200])
 

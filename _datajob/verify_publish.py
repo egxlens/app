@@ -1084,10 +1084,38 @@ def check_state_zones(snap, p):
                 if abs(lo - round(e * 0.995, 4)) > 1e-6 or abs(hi - round(e * 1.02, 4)) > 1e-6:
                     p.add('zone', sym, 'النطاق مش مطابق لدخول الخطة: %s-%s مقابل %s'
                           % (lo, hi, e))
+    # every ok card carries a zone too: the card list renders cards that have no state entry,
+    # and a card without a zone prints one number beside cards that print a range.
+    cards = snap.get('CARDS') or {}
+    ok_cards = 0
+    for sym, c in cards.items():
+        if not isinstance(c, dict) or not c.get('ok'):
+            continue
+        e = c.get('e')
+        try:
+            e = float(e)
+        except (TypeError, ValueError):
+            continue
+        if not (e > 0):
+            continue
+        ok_cards += 1
+        z = c.get('zone')
+        if not isinstance(z, list) or len(z) != 2:
+            p.add('zone', sym, 'كارت ok من غير نطاق دخول مخزّن')
+            continue
+        try:
+            lo, hi = float(z[0]), float(z[1])
+        except (TypeError, ValueError):
+            p.add('zone', sym, 'نطاق الكارت مش أرقام: %r' % (z,))
+            continue
+        if abs(lo - round(e * 0.995, 4)) > 1e-6 or abs(hi - round(e * 1.02, 4)) > 1e-6:
+            p.add('zone', sym, 'نطاق الكارت مش مطابق لدخوله: %s-%s مقابل %s' % (lo, hi, e))
     if len(p.items) == before:
         p.tick()
     if ready == 0:
         p.add('zone', 'STATES', 'مفيش ولا خطة ready في السناب')
+    if ok_cards == 0:
+        p.add('zone', 'CARDS', 'مفيش ولا كارت ok في السناب')
 
 
 def check_candles(root, p):

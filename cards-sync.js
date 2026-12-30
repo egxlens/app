@@ -41,8 +41,10 @@
      so the card and the stock page read the same stored band. No zone -> the old single number. */
   function zoneOf(sym) {
     try {
-      var s = snap(), st = s && s.STATES && s.STATES.s ? s.STATES.s[sym] : null;
-      var z = st && st.zone ? st.zone : null;
+      var s = snap();
+      var card = s && s.CARDS ? s.CARDS[sym] : null;
+      var st = s && s.STATES && s.STATES.s ? s.STATES.s[sym] : null;
+      var z = (card && card.zone) ? card.zone : (st && st.zone ? st.zone : null);
       if (!z || z.length !== 2) return null;
       var lo = Number(z[0]), hi = Number(z[1]);
       return (isFinite(lo) && isFinite(hi) && hi > lo) ? [lo, hi] : null;
