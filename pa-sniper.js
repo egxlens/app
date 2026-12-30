@@ -22,8 +22,8 @@
   function sizeTxt(sym, cf) {
     var neg = false;
     try { var cs = window.__egxCS && window.__egxCS[sym]; if (cs && cs.st === 'dn') neg = true; } catch (e) {}
-    if (neg) return { t: 'حجم صغير ٤–٥٪', c: 'dn' };
-    return { t: 'حجم عادي ' + ((cf != null && cf >= 2) ? '٢٠٪' : '١٠٪'), c: 'up' };
+    if (neg) return { t: 'حجم صغير 4–5%', c: 'dn' };
+    return { t: 'حجم عادي ' + ((cf != null && cf >= 2) ? '20%' : '10%'), c: 'up' };
   }
   function sizeChip(sym, cf) {
     var z = sizeTxt(sym, cf);
