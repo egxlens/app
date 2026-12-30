@@ -3436,7 +3436,7 @@ function paint(){
 (function () {
   'use strict';
   if (window.__egxSplitOnce) return; window.__egxSplitOnce = 1;
-  var NEG = /سلبي|هابط|تحت المتوسط/;
+  var NEG = /سلبي|هابط|تحت المتوسط|مستني/;
   var POS = /إيجابي/;
   function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
   function sym(r) { var b = r.querySelector('.t b'); return b ? (b.textContent || '').trim().toUpperCase() : ''; }
