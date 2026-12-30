@@ -2203,8 +2203,15 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       var paint=function(pr){
         var el=document.querySelector('.egx-entryline'); if(!el) return;
         var p=pr&&pr[sym+'.CA']&&pr[sym+'.CA'].p;
-        el.className='f egx-entryline'; el.style.color='';
-        if(p==null){ el.textContent=_head+' · السعر الحالي مش متاح'; return; }
+        /* 30 Dec 2026 11:30pm (أحمد): السطر كان بيتكتب من أول وجديد كل ~٢٠٠ مللي حتى لو
+           نفس النص → المراقب العام يعيد كل حاجة → رعشة في صفحة السهم. بنكتب بس لما يتغير. */
+        var _set=function(txt,cls,col){
+          if(el.textContent!==txt) el.textContent=txt;
+          var c=cls||'f egx-entryline';
+          if(el.className!==c) el.className=c;
+          if((el.style.color||'')!==(col||'')) el.style.color=col||'';
+        };
+        if(p==null){ _set(_head+' · السعر الحالي مش متاح'); return; }
         var d=(p/entry-1)*100; var sign=d>0?'+':'';
         var _blo=entry*0.995,_bhi=entry*1.02,_bpl=(_blo/p-1)*100,_bph=(_bhi/p-1)*100;
         var bandTxt='نطاق الدخول '+L((_bpl>=0?'+':'')+_bpl.toFixed(1)+'٪ / '+(_bph>=0?'+':'')+_bph.toFixed(1)+'٪')+' حوالى السعر ('+L(_fmt(_blo))+' – '+L(_fmt(_bhi))+')';
@@ -2212,18 +2219,16 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         var _d2=(Number(_cp)/entry-1)*100, _dd=Math.abs(_d2).toFixed(1);
         var pxTxt='إغلاق '+L(_cp)+((_state!=='available'||Math.abs(_d2)<0.05)?'':(_d2<0?(' · أقل من الدخول بـ'+L(_dd+'%')):(' · فوق الدخول بـ'+L(_dd+'%'))));
         if(target!=null&&p>=target-target*0.0005){
-          el.textContent='الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده';
-          el.className='f egx-entryline hit'; el.style.color='#ffd84a';
+          _set('الهدف اتحقق — '+pxTxt+' · الهدف '+L(_fmt(target))+' · مفيش دخول جديد على السعر ده','f egx-entryline hit','#ffd84a');
           return;
         }
         if(stop!=null&&p<=stop){
-          el.textContent='الوقف اتضرب — '+pxTxt+' · الوقف '+L(_fmt(stop))+' · مفيش دخول جديد على السعر ده';
-          el.className='f egx-entryline stopped'; el.style.color='#ff7b7b';
+          _set('الوقف اتضرب — '+pxTxt+' · الوقف '+L(_fmt(stop))+' · مفيش دخول جديد على السعر ده','f egx-entryline stopped','#ff7b7b');
           return;
         }
-        el.textContent=bandTxt+' · '+_head+' · '+pxTxt;
+        _set(bandTxt+' · '+_head+' · '+pxTxt);
       };
-      if(_LP) paint(_LP); else line.textContent=_head+' · السعر الحالي …';
+      if(_LP) paint(_LP); else if(line.textContent!==(_head+' · السعر الحالي …')) line.textContent=_head+' · السعر الحالي …';
       getLive(paint);
     }catch(e){}
   }
@@ -3454,7 +3459,13 @@ function paint(){
         '#egx-states[data-egx-sel="watch"] .egx-strow[data-egx-grp="in"]{display:none!important}' +
         /* 30 Dec 2026 11:26pm (أحمد): كارت «نتيجة فكرة الجلسة السابقة» يتشال من القناص
            خلاص — بياناته بتفضل موجودة، بيتخفي على تاب القناص بس. */
-        '#egx-states ~ .egx-prevgo,.egx-pane .egx-prevgo{display:none!important}';
+        '#egx-states ~ .egx-prevgo,.egx-pane .egx-prevgo{display:none!important}' +
+        /* 30 Dec 2026 11:27pm (أحمد): كارت الجاهز = السهم + سبب الدخول + الأرقام بس.
+           البادجات الزيادة و«من العشرة المنشورة» وشرائح الحجم والماكد بتتشال من الكارت. */
+        '#egx-states .egx-strow[data-egx-grp="in"] .egx-st{display:none!important}' +
+        '#egx-states .egx-strow[data-egx-grp="in"] .egx-cst{display:none!important}' +
+        '#egx-states .egx-strow[data-egx-grp="in"] .egx-cplan,#egx-states .egx-strow[data-egx-grp="in"] .egx-pz{display:none!important}' +
+        '#egx-why{font-size:12.5px;line-height:1.7;color:#dbe6f5;margin:6px 2px 2px;opacity:.95}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) {}
   }
@@ -3519,6 +3530,39 @@ function paint(){
       }
     }
     if (box.getAttribute('data-egx-sel') !== SEL) box.setAttribute('data-egx-sel', SEL);
+    /* سبب الدخول على كروت «فرص دخول» — من الحقول الحقيقية في الكارت نفسه */
+    try {
+      for (i = 0; i < rows.length; i++) {
+        var cr = rows[i];
+        if (cr.getAttribute('data-egx-grp') !== 'in') continue;
+        var old = cr.querySelector('.egx-why');
+        if (old) { old.parentNode.removeChild(old); }
+        var txt = (cr.innerText || '').replace(/\s+/g, ' ');
+        var parts = [];
+        var mst = txt.match(/(في منطقة الدخول|تحت الدخول|فات الدخول)/);
+        if (mst) parts.push('السعر ' + mst[1]);
+        if (/فوق دعم/.test(txt)) parts.push('فوق دعم');
+        else if (/تحت المتوسط/.test(txt)) parts.push('تحت المتوسط');
+        var ml = txt.match(/سيولة\s*([\d.]+)\s*مليون/);
+        if (ml) parts.push('سيولة ' + ml[1] + ' مليون');
+        var tr = txt.match(/(صاعد|هابط)/);
+        if (tr) parts.push('ترند ' + tr[1]);
+        if (!parts.length) continue;
+        var why = document.createElement('div');
+        why.className = 'egx-why';
+        why.textContent = parts.join(' · ');
+        var head = cr.querySelector('.t');
+        if (head && head.nextSibling) cr.insertBefore(why, head.nextSibling); else cr.insertBefore(why, cr.firstChild);
+        /* نشيل الشرائح اللي بقت مكررة أو زينة */
+        var kill = [].slice.call(cr.querySelectorAll('.n span, .lv'));
+        for (var q = 0; q < kill.length; q++) {
+          var kt = (kill[q].textContent || '');
+          if (kt.indexOf('الماكد') >= 0 || kt.indexOf('من العشرة المنشورة') >= 0) {
+            if (kill[q].parentNode) kill[q].parentNode.removeChild(kill[q]);
+          }
+        }
+      }
+    } catch (e) {}
     /* 30 Dec 2026 11:26pm (أحمد): ممنوع ليبل من غير رقم. أي «هدف 2» أو «دخول» أو «وقف»
        من غير قيمة بيتشال من الكارت خالص — ميبقاش فيه كلمة فاضية. */
     try {
