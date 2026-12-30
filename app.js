@@ -3631,7 +3631,7 @@ function paint(){
               st4.textContent = '#egx-top4{display:flex;gap:8px;margin:8px 2px 4px;direction:rtl;flex-wrap:wrap}' +
                 '#egx-top4 .t4c{flex:1 1 0;min-width:78px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 6px;text-align:center}' +
                 '#egx-top4 .t4c em{display:block;font-style:normal;font-size:10.5px;opacity:.8;color:#CFC4DD;margin-bottom:3px}' +
-                '#egx-top4 .t4c b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#3DDC84}' +
+                '#egx-top4 .t4c b{font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#3DDC84;white-space:nowrap;letter-spacing:-.2px}' +
                 '#egx-top4 .t4c.st b{color:#FF7B7B}';
               (document.head || document.documentElement).appendChild(st4);
             }
@@ -3639,9 +3639,10 @@ function paint(){
             var el4 = old4;
             if (!el4) { el4 = document.createElement('div'); el4.id = 'egx-top4'; }
             if (el4.innerHTML !== html4) el4.innerHTML = html4;
-            var anchorEl = document.getElementById('egx-entryline') || document.querySelector('.egx-hero');
-            var host4 = anchorEl && anchorEl.parentNode;
-            if (host4 && el4.parentNode !== host4) host4.insertBefore(el4, anchorEl.nextSibling);
+            /* البلوك يبقى تحت السعر مباشرة (فوق سطر الدخول وقسم الأهداف) */
+            var hero4 = document.querySelector('.egx-hero') || document.querySelector('.egx-simple');
+            var host4 = (hero4 && hero4.parentNode) || (document.querySelector('.egx-pane'));
+            if (host4 && el4.parentNode !== host4) host4.insertBefore(el4, hero4 ? hero4.nextSibling : host4.firstChild);
           }
         }
       } catch (e) {}
