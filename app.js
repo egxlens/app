@@ -3503,5 +3503,8 @@ function paint(){
   };
   function tick() { try { window.__egxSplitState(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  /* أول ١٠ ثواني بنبص كل ٢٥٠ مللي عشان الفصل يظهر مع أول رسم ومفيش لحظة القايمة
+     بترتيبها القديم. الدالة بترجع فورًا لو مفيش تغيير (بصمة) فمفيش أي حركة زيادة. */
+  var _n = 0, _fast = setInterval(function () { tick(); if (++_n >= 40) clearInterval(_fast); }, 250);
   setInterval(tick, 2000);
 })();
