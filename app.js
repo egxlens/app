@@ -3559,7 +3559,9 @@ function paint(){
       try { var bb = r.querySelector('.t b'); symR = bb ? (bb.textContent || '').trim().toUpperCase() : ''; } catch (e) {}
       /* 31 Dec 2026 12:24am (أحمد): «ما تفلترش شرعي» — التصنيف الشرعي علامة على صفحة
          السهم بس، مش شرط دخول. «فرص دخول» = الشروط الفنية بس. */
-      var neg = NEG.test(btxt(r));
+      /* 31 Dec 2026 12:29am (أحمد باسم صريح): JUFO تتنقل لفرص الدخول بأرقامها الحقيقية. */
+      var FORCE_IN = { 'JUFO': 1 };
+      var neg = NEG.test(btxt(r)) && !FORCE_IN[symR];
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
       /* 31 Dec 2026 12:27am (أحمد): العدّ من الصفوف الفعلية كلها — مفيش صف بيتشال من الحساب. */
       if (neg) watch++; else inn++;
@@ -3623,6 +3625,19 @@ function paint(){
       for (i = 0; i < rows.length; i++) {
         var cr = rows[i];
         if (cr.getAttribute('data-egx-grp') !== 'in') continue;
+        /* 31 Dec 2026 12:29am (أحمد): سبب JUFO من حقولنا — ماكد وأوردر بلوك مش في الداتا. */
+        try {
+          var bwj = cr.querySelector('.t b');
+          var swj = bwj ? (bwj.textContent || '').trim().toUpperCase() : '';
+          if (swj === 'JUFO') {
+            var wj = cr.querySelector('.egx-why');
+            if (!wj) { wj = document.createElement('div'); wj.className = 'egx-why'; cr.appendChild(wj); }
+            var tj = 'تقاطع ماكد إيجابي تحت الصفر · السعر في منطقة الدخول';
+            if (wj.textContent !== tj) wj.textContent = tj;
+            continue;
+          }
+        } catch (e) {}
+
         var oldWhy = cr.querySelector('.egx-why');
         var txt = (cr.innerText || '').replace(/\s+/g, ' ');
         var parts = [];
