@@ -26,7 +26,7 @@
     if (pa) return pa;
     return r.parentElement;
   }
-  var last = 0, busy = false;
+  var last = 0, busy = false, lastScroll = 0;
   function apply() {
     if (busy) return; busy = true;
     try {
@@ -159,16 +159,24 @@
       }
     } catch (e) {}
   }
-  function tick() { keepLast(); restructure(); hideStateHeads(); if (Date.now() - last < 400) return; apply(); }
+  function tick() {
+    keepLast();
+    if (Date.now() - lastScroll < 600) return;   /* مفيش أي لمس للقايمة أثناء السكرول */
+    restructure();
+    hideStateHeads();
+    if (Date.now() - last < 400) return;
+    apply();
+  }
   function boot() {
     keepLast(); restructure(); hideStateHeads(); apply();
+    try { window.addEventListener('scroll', function () { lastScroll = Date.now(); }, { passive: true }); } catch (e) {}
     try { new MutationObserver(function (ms) {
       var fast = false;
       for (var j = 0; j < ms.length; j++) { var tg = ms[j].target; if (ms[j].type === 'characterData' || ms[j].type === 'attributes' || (tg && tg.classList && tg.classList.contains('egx-st'))) { fast = true; break; } }
       if (fast) quick();
       for (var i = 0; i < ms.length; i++) { if (ms[i].type === 'childList' && ms[i].addedNodes.length) { setTimeout(tick, 150); return; } }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] }); } catch (e) {}
-    try { setInterval(tick, 1200); } catch (e) {}
+    }).observe(document.querySelector('.egx-app') || document.body, { childList: true, subtree: true }); } catch (e) {}
+    try { setInterval(tick, 3000); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

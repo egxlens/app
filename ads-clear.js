@@ -23,11 +23,21 @@
       var band = document.getElementById('egx-adband');
       if (!band) { band = document.createElement('div'); band.id = 'egx-adband'; document.body.appendChild(band); }
       if (!z) { band.style.display = 'none'; return; }
+      var panel = document.querySelector('.egx-cu');
+      var panelOpen = false;
+      try {
+        if (panel) {
+          var pcs = getComputedStyle(panel);
+          var pr2 = panel.getBoundingClientRect();
+          panelOpen = (pcs.display !== 'none' && pcs.visibility !== 'hidden' && +pcs.opacity > 0.05 && pr2.height > 60 && pr2.width > 60);
+        }
+      } catch (e) {}
       var r = z.getBoundingClientRect();
-      if (r.height < 5 || r.top < 0 || r.top > innerHeight) { band.style.display = 'none'; return; }
+      /* الشريط بتاع الزرار بس: لو الزون كبر أو اللوحة فتحت، الشريط يختفي فورًا */
+      if (panelOpen || r.height < 5 || r.height > 48 || r.top < 0 || r.top > innerHeight) { band.style.display = 'none'; return; }
       band.style.display = 'block';
       band.style.top = Math.round(r.top - 3) + 'px';
-      band.style.height = Math.round(r.height + 6) + 'px';
+      band.style.height = Math.min(42, Math.round(r.height + 6)) + 'px';
       band.style.background = appbg();
       if (!padded && scrollY < 5) {
         var panes = [].slice.call(document.querySelectorAll('.egx-pane'));
