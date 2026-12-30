@@ -5,12 +5,12 @@
   if (window.__egxSections) return; window.__egxSections = 1;
   var st = document.createElement('style'); st.id = 'egx-sec-css';
   st.textContent =
-    '#egx-sec-ready,#egx-sec-watch{position:absolute!important;right:0!important;left:0!important;top:-38px!important;height:32px!important;box-sizing:border-box!important;' +
-    'padding:0 12px!important;border-radius:10px!important;text-align:right!important;direction:rtl!important;pointer-events:none!important;z-index:3!important;' +
-    'display:block!important;visibility:visible!important;opacity:1!important;font:900 13px/32px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important}' +
-    '#egx-sec-ready{color:#3ddc84!important;background:rgba(61,220,132,.14)!important;border:1px solid rgba(61,220,132,.45)!important}' +
-    '#egx-sec-watch{color:#cfc4dd!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important}' +
-    '.egx-strow[data-egx-h="1"]{position:relative!important;margin-top:46px!important}';
+    '#egx-sec-ready,#egx-sec-watch{position:static!important;display:block!important;visibility:visible!important;opacity:1!important;' +
+    'height:auto!important;min-height:30px!important;box-sizing:border-box!important;padding:5px 12px!important;margin:0 0 8px!important;' +
+    'border-radius:9px!important;text-align:right!important;direction:rtl!important;font:900 13px/20px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important}' +
+    '#egx-sec-ready{color:#3ddc84!important;background:rgba(61,220,132,.16)!important;border:1px solid rgba(61,220,132,.5)!important}' +
+    '#egx-sec-watch{color:#cfc4dd!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important}' +
+    '.egx-strow[data-egx-h="1"]{position:relative!important}';
   document.head.appendChild(st);
   function keepLast() { try { if (document.head.lastElementChild !== st) document.head.appendChild(st); } catch (e) {} }
   function vis(e) { var r = e.getBoundingClientRect(); var s = getComputedStyle(e); return r.height > 2 && r.width > 2 && s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0'; }
