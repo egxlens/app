@@ -1352,8 +1352,11 @@ var PL=null;
           var _bd0=row.querySelector('.egx-st');
           var _cs0=null; try{ _cs0=CS&&CS[sym]; }catch(e){ _cs0=null; }
           if(_cs0&&_cs0.st==='dn'){
+            /* 4.7.414: البادج والسطر من نفس الحالة — شمعة سالبة = استنى تأكيد، والسطر بيقول السبب */
             if(_bd0){ if(_bd0.textContent!==WAITLBL) _bd0.textContent=WAITLBL; if(_bd0.className!=='egx-st wait') _bd0.className='egx-st wait'; }
-            var _ln0=row.querySelector('.egx-above'); if(_ln0&&_ln0.textContent!=='') _ln0.textContent='';
+            var _ln0=row.querySelector('.egx-above'); if(!_ln0){ _ln0=document.createElement('div'); _ln0.className='egx-above'; row.appendChild(_ln0); }
+            var _nt0='\u0634\u0645\u0639\u0629 \u0633\u0627\u0644\u0628\u0629 \u00b7 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f';
+            if(_ln0.textContent!==_nt0) _ln0.textContent=_nt0;
             return;
           }
           var st=DATA&&DATA[sym]; if(!st||st.entry==null) return;
@@ -1390,11 +1393,17 @@ var PL=null;
             if(line&&line.textContent!=='') line.textContent='';
             return;
           }
-          var txt = state==='near' ? '\u0641\u0648\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0642\u0644\u064a\u0644\u064b\u0627 \u2014 \u0644\u0633\u0647 \u0635\u0627\u0644\u062d' : (state==='past' ? '\u0633\u0628\u0642\u062a \u2014 \u0627\u0633\u062a\u0646\u0649 \u0631\u062c\u0648\u0639 \u0644\u0644\u0633\u0639\u0631' : '\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f');
+          var txt = state==='near' ? '\u0641\u0648\u0642 \u0627\u0644\u062f\u062e\u0648\u0644 \u0642\u0644\u064a\u0644\u064b\u0627 \u2014 \u0644\u0633\u0647 \u0635\u0627\u0644\u062d' : (state==='past' ? '\u0641\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644' : '\u062a\u062d\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u2014 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f');
           if(badge) badge.textContent=(DEFER?DEFTXT:(RECOVER?RECTXT:txt));
           if(!line){ line=document.createElement('div'); line.className='egx-above'; row.appendChild(line); }
           var pct = (p==null) ? null : Math.round(Math.abs(p)*100);
-          line.textContent='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e);
+          if(state==='past'){
+            var _rest2=(t1!=null&&px>0)?((t1-px)/px*100):null;
+            var _rt2=(_rest2==null)?'':(_rest2<0.5?'\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0648\u0644 \u0639\u062f\u0651\u0649':('\u0641\u0627\u0636\u0644 \u0644\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0648\u0644 '+L((Math.round(_rest2*100)/100).toFixed(2))+'%'));
+            line.textContent='\u0641\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u00b7 \u0645\u062a\u062c\u0631\u064a\u0634 \u0648\u0631\u0627\u0647'+(_rt2?(' \u00b7 '+_rt2):'');
+          } else {
+            line.textContent='\u0627\u0644\u0633\u0639\u0631 '+L(px)+' \u00b7 \u0642\u0637\u0639 '+(pct==null?'':L(pct+'%'))+' \u0645\u0646 \u0637\u0631\u064a\u0642 \u0627\u0644\u0647\u062f\u0641'+' \u00b7 \u0627\u0644\u062f\u062e\u0648\u0644 '+L(e);
+          }
         });
         /* 4.7.400: كاتب واحد للحكم. أي كارت مش موجود في DATA (كروت القناص اللي جاية من
            الكروت المحسوبة) بياخد بادجه وسطره من أرقامه هو، بنفس القاعدة، ومن هنا بس.
@@ -1423,7 +1432,9 @@ var PL=null;
             if(_csV&&_csV.st==='dn'){
               if((_st.textContent||'').trim()!==WAITLBL) _st.textContent=WAITLBL;
               if(_st.className!=='egx-st wait') _st.className='egx-st wait';
-              if(_ln&&_ln.textContent!=='') _ln.textContent='';
+              if(!_ln){ _ln=document.createElement('div'); _ln.className='egx-above'; row.appendChild(_ln); }
+              var _nt1='\u0634\u0645\u0639\u0629 \u0633\u0627\u0644\u0628\u0629 \u00b7 \u0627\u0633\u062a\u0646\u0649 \u062a\u0623\u0643\u064a\u062f';
+              if(_ln.textContent!==_nt1) _ln.textContent=_nt1;
               return;
             }
             if(_c>_hi){

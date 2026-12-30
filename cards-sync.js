@@ -57,27 +57,8 @@
   }
 
   function missLine(row, sym, e, t1) {
-    var px = closePx(sym);
-    var old = row.querySelector('.egx-csm');
-    if (px == null || !isFinite(t1) || px <= e) { if (old) old.remove(); return; }
-    var over = (px - e) / e * 100;
-    var rest = (t1 - px) / px * 100;
-    var restTxt = (rest < 0.5) ? 'الهدف الأول عدّى' : ('فاضل للهدف الأول ' + f2(rest) + '٪');
-    var html, cls = '';
-    if (over <= 1) {
-      html = 'فات الدخول · كان <b>' + f2(e) + '</b> · السعر <b>' + f2(px) + '</b> · لسه تقدر تدخل · ' + restTxt;
-    } else {
-      cls = ' hot';
-      html = 'فات الدخول · متجريش وراه · ' + restTxt;
-    }
-    if (!old) {
-      old = document.createElement('div');
-      old.className = 'egx-csm' + cls;
-      var macd = row.querySelector('.egx-macdln');
-      if (macd && macd.nextSibling) row.insertBefore(old, macd.nextSibling);
-      else row.appendChild(old);
-    } else { old.className = 'egx-csm' + cls; }
-    if (old.innerHTML !== html) old.innerHTML = html;
+    /* 4.7.414: الحكم (بادج + سطر) بقى في app.js.markAbove بس — هنا مفيش رسم لحكم تاني */
+    var _drop=row.querySelector('.egx-csm'); if(_drop) _drop.remove();
   }
 
   function plan(row, box, sym, c) {
