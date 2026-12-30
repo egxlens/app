@@ -34,14 +34,14 @@
     try {
       keepLast();
       var rows = [].slice.call(document.querySelectorAll('.egx-strow')).filter(vis);
-      var firstReady = null, firstWatch = null, i;
-      for (i = 0; i < rows.length; i++) {
-        if (isReady(rows[i])) { if (!firstReady) firstReady = rows[i]; }
-        else if (firstReady && !firstWatch) firstWatch = rows[i];
+      var firstReady = null, firstWatch = null, i, head1 = null, head2 = null;
+      /* العناوين بتتحط على أول صف في القايمة وأول صف بيغيّر حالته — من غير أي افتراض عن الترتيب */
+      if (rows.length) {
+        head1 = rows[0];
+        var r0 = isReady(rows[0]);
+        for (i = 1; i < rows.length; i++) { if (isReady(rows[i]) !== r0) { head2 = rows[i]; break; } }
+        if (r0) { firstReady = head1; firstWatch = head2; } else { firstWatch = head1; firstReady = head2; }
       }
-      if (!firstReady) firstWatch = rows.length ? rows[0] : null;
-      put(firstReady, 'ready', 'جاهز للدخول');
-      put(firstWatch, 'watch', 'تحت المراقبة');
       var keep = [firstReady, firstWatch];
       for (i = 0; i < rows.length; i++) {
         if (keep.indexOf(rows[i]) < 0 && rows[i].getAttribute('data-egx-h') === '1') rows[i].removeAttribute('data-egx-h');
