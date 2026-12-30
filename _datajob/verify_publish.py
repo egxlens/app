@@ -1310,7 +1310,7 @@ def run(root, opts):
         check_sniper_ten(root, arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
         check_card_labels(arts['snap'], p, root)
-        check_sharia(arts['snap'], p, root)
+        # 31 Dec 2026 12:24am (أحمد): بوابة «مش مطابق للشريعة يترفض» اتشالت — التصنيف علامة مش شرط.
         check_card_numbers(root, p)
         check_plan_sources(root, p)
         check_candles(root, p)

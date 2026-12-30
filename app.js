@@ -3557,8 +3557,9 @@ function paint(){
       var r = rows[i];
       var symR = '';
       try { var bb = r.querySelector('.t b'); symR = bb ? (bb.textContent || '').trim().toUpperCase() : ''; } catch (e) {}
-      var shariaOk = !!(SHARIA && SHARIA[symR]);
-      var neg = NEG.test(btxt(r)) || !shariaOk;
+      /* 31 Dec 2026 12:24am (أحمد): «ما تفلترش شرعي» — التصنيف الشرعي علامة على صفحة
+         السهم بس، مش شرط دخول. «فرص دخول» = الشروط الفنية بس. */
+      var neg = NEG.test(btxt(r));
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
       if (r.style.display === 'none') continue;
       if (neg) watch++; else inn++;
