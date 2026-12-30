@@ -55,6 +55,13 @@
 
   function cardRow(c) {
     var out = [];
+    /* 30 Dec 2026 11:43pm (أحمد): نطاق الدخول يبان كمدى من zone المخزّن — مش رقم واحد. */
+    try {
+      var z = c && c.zone;
+      if (z && z.length === 2 && num(z[0]) && num(z[1])) {
+        out.push('<span class="st-c"><em>\u062f\u062e\u0648\u0644</em><b>' + iso(num(z[0])) + ' \u2013 ' + iso(num(z[1])) + '</b></span>');
+      }
+    } catch (e) {}
     var t1 = num(c.t1), t2 = num(c.t2), t3 = num(c.t3), s = num(c.s);
     if (t1) out.push('<span class="st-c"><em>\u0647\u062f\u0641 1</em><b>' + iso(t1) + '</b></span>');
     if (t2) out.push('<span class="st-c"><em>\u0647\u062f\u0641 2</em><b>' + iso(t2) + '</b></span>');
