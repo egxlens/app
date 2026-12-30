@@ -1,0 +1,1034 @@
+{
+ "session": "2026-12-24",
+ "written_from": "٢٤ ديسمبر ٢٠٢٦ الساعة ٤:١٥ عصرا بتوقيت القاهرة",
+ "counts": {
+  "prices": 230,
+  "cards": 232,
+  "ok": 208,
+  "plans": 181,
+  "entered": 118,
+  "up": 78,
+  "down": 40,
+  "t1": 11,
+  "stop": 5,
+  "avg_pct": 0.45
+ },
+ "rows": [
+  {
+   "sym": "RREI",
+   "entry": 2.49,
+   "close": 2.58,
+   "pct": 3.61,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ZMID",
+   "entry": 6.1,
+   "close": 6.3,
+   "pct": 3.28,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "KZPC",
+   "entry": 9.4,
+   "close": 9.7,
+   "pct": 3.19,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ACGC",
+   "entry": 13.3,
+   "close": 13.67,
+   "pct": 2.78,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "HELI",
+   "entry": 6.17,
+   "close": 6.34,
+   "pct": 2.76,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "IFAP",
+   "entry": 15.9,
+   "close": 16.29,
+   "pct": 2.45,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "FAIT",
+   "entry": 46.89,
+   "close": 48.0,
+   "pct": 2.37,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "FERC",
+   "entry": 55.35,
+   "close": 56.63,
+   "pct": 2.31,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "OFH",
+   "entry": 0.676,
+   "close": 0.69,
+   "pct": 2.07,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MOED",
+   "entry": 0.445,
+   "close": 0.454,
+   "pct": 2.02,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ELEC",
+   "entry": 1.52,
+   "close": 1.55,
+   "pct": 1.97,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SPMD",
+   "entry": 0.308,
+   "close": 0.314,
+   "pct": 1.95,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "MICH",
+   "entry": 40.7,
+   "close": 41.49,
+   "pct": 1.94,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GOUR",
+   "entry": 12.75,
+   "close": 12.99,
+   "pct": 1.88,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ORHD",
+   "entry": 10.07,
+   "close": 10.23,
+   "pct": 1.59,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "ORAS",
+   "entry": 717.99,
+   "close": 729.32,
+   "pct": 1.58,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGTS",
+   "entry": 12.59,
+   "close": 12.78,
+   "pct": 1.51,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "CICH",
+   "entry": 10.03,
+   "close": 10.18,
+   "pct": 1.5,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "ELKA",
+   "entry": 1.35,
+   "close": 1.37,
+   "pct": 1.48,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "DAPH",
+   "entry": 76.84,
+   "close": 77.95,
+   "pct": 1.44,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "HDBK",
+   "entry": 95.69,
+   "close": 97.0,
+   "pct": 1.37,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "ISMQ",
+   "entry": 6.55,
+   "close": 6.64,
+   "pct": 1.37,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EBSC",
+   "entry": 1.55,
+   "close": 1.57,
+   "pct": 1.29,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CIRA",
+   "entry": 36.3,
+   "close": 36.76,
+   "pct": 1.27,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CSAG",
+   "entry": 34.55,
+   "close": 34.98,
+   "pct": 1.24,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GGRN",
+   "entry": 0.89,
+   "close": 0.901,
+   "pct": 1.24,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ADCI",
+   "entry": 207.52,
+   "close": 210.02,
+   "pct": 1.2,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "IDRE",
+   "entry": 38.32,
+   "close": 38.77,
+   "pct": 1.17,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "EHDR",
+   "entry": 1.95,
+   "close": 1.97,
+   "pct": 1.03,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ISPH",
+   "entry": 9.4,
+   "close": 9.49,
+   "pct": 0.96,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "NCCW",
+   "entry": 5.4,
+   "close": 5.45,
+   "pct": 0.93,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CCRS",
+   "entry": 2.18,
+   "close": 2.2,
+   "pct": 0.92,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MPCI",
+   "entry": 299.77,
+   "close": 302.49,
+   "pct": 0.91,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CCAP",
+   "entry": 5.73,
+   "close": 5.78,
+   "pct": 0.87,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MCRO",
+   "entry": 1.2,
+   "close": 1.21,
+   "pct": 0.83,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "POUL",
+   "entry": 6.25,
+   "close": 6.3,
+   "pct": 0.8,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MTIE",
+   "entry": 6.44,
+   "close": 6.49,
+   "pct": 0.78,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "DSCW",
+   "entry": 1.35,
+   "close": 1.36,
+   "pct": 0.74,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "TMGH",
+   "entry": 84.5,
+   "close": 85.05,
+   "pct": 0.65,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ASPI",
+   "entry": 0.312,
+   "close": 0.314,
+   "pct": 0.64,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "PHAR",
+   "entry": 94.18,
+   "close": 94.78,
+   "pct": 0.64,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ACAMD",
+   "entry": 1.6,
+   "close": 1.61,
+   "pct": 0.63,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ATLC",
+   "entry": 4.97,
+   "close": 5.0,
+   "pct": 0.6,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CANA",
+   "entry": 30.03,
+   "close": 30.21,
+   "pct": 0.6,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GDWA",
+   "entry": 0.496,
+   "close": 0.499,
+   "pct": 0.6,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "KORA",
+   "entry": 1.67,
+   "close": 1.68,
+   "pct": 0.6,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "DOMT",
+   "entry": 21.85,
+   "close": 21.97,
+   "pct": 0.55,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ACTF",
+   "entry": 1.94,
+   "close": 1.95,
+   "pct": 0.52,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CNFN",
+   "entry": 3.88,
+   "close": 3.9,
+   "pct": 0.52,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AFMC",
+   "entry": 119.89,
+   "close": 120.48,
+   "pct": 0.49,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGAL",
+   "entry": 275.09,
+   "close": 276.39,
+   "pct": 0.47,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MFSC",
+   "entry": 32.04,
+   "close": 32.19,
+   "pct": 0.47,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "VALU",
+   "entry": 8.52,
+   "close": 8.56,
+   "pct": 0.47,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SDTI",
+   "entry": 85.31,
+   "close": 85.69,
+   "pct": 0.45,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EFIC",
+   "entry": 141.76,
+   "close": 142.38,
+   "pct": 0.44,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SAUD",
+   "entry": 23.0,
+   "close": 23.1,
+   "pct": 0.43,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EMFD",
+   "entry": 11.9,
+   "close": 11.95,
+   "pct": 0.42,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "TALM",
+   "entry": 19.71,
+   "close": 19.79,
+   "pct": 0.41,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "ROTO",
+   "entry": 30.02,
+   "close": 30.13,
+   "pct": 0.37,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "PHDC",
+   "entry": 11.14,
+   "close": 11.18,
+   "pct": 0.36,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ALCN",
+   "entry": 29.2,
+   "close": 29.3,
+   "pct": 0.34,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "WKOL",
+   "entry": 158.64,
+   "close": 159.18,
+   "pct": 0.34,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CERA",
+   "entry": 0.914,
+   "close": 0.917,
+   "pct": 0.33,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MILS",
+   "entry": 125.14,
+   "close": 125.55,
+   "pct": 0.33,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SWDY",
+   "entry": 110.62,
+   "close": 110.99,
+   "pct": 0.33,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "OCDI",
+   "entry": 23.14,
+   "close": 23.21,
+   "pct": 0.3,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "PRCL",
+   "entry": 17.22,
+   "close": 17.27,
+   "pct": 0.29,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SCTS",
+   "entry": 478.99,
+   "close": 480.22,
+   "pct": 0.26,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SMFR",
+   "entry": 207.55,
+   "close": 208.08,
+   "pct": 0.26,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ECAP",
+   "entry": 26.55,
+   "close": 26.61,
+   "pct": 0.23,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "CAED",
+   "entry": 90.57,
+   "close": 90.77,
+   "pct": 0.22,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "ORWE",
+   "entry": 23.22,
+   "close": 23.26,
+   "pct": 0.17,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ADIB",
+   "entry": 45.7,
+   "close": 45.76,
+   "pct": 0.13,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "NIPH",
+   "entry": 217.73,
+   "close": 218.02,
+   "pct": 0.13,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ALUM",
+   "entry": 18.94,
+   "close": 18.96,
+   "pct": 0.11,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AXPH",
+   "entry": 1216.21,
+   "close": 1217.51,
+   "pct": 0.11,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGAS",
+   "entry": 45.59,
+   "close": 45.63,
+   "pct": 0.09,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AALR",
+   "entry": 207.64,
+   "close": 207.66,
+   "pct": 0.01,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "LCSW",
+   "entry": 30.89,
+   "close": 30.88,
+   "pct": -0.03,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GIHD",
+   "entry": 50.4,
+   "close": 50.38,
+   "pct": -0.04,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "BINV",
+   "entry": 49.85,
+   "close": 49.82,
+   "pct": -0.06,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "EXPA",
+   "entry": 13.22,
+   "close": 13.21,
+   "pct": -0.08,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "ACAP",
+   "entry": 6.55,
+   "close": 6.54,
+   "pct": -0.15,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "PRDC",
+   "entry": 6.4,
+   "close": 6.39,
+   "pct": -0.16,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "COMI",
+   "entry": 128.0,
+   "close": 127.75,
+   "pct": -0.2,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MHOT",
+   "entry": 15.3,
+   "close": 15.27,
+   "pct": -0.2,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GBCO",
+   "entry": 18.79,
+   "close": 18.75,
+   "pct": -0.21,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "CPCI",
+   "entry": 465.64,
+   "close": 464.62,
+   "pct": -0.22,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "NINH",
+   "entry": 13.23,
+   "close": 13.2,
+   "pct": -0.23,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AMIA",
+   "entry": 14.24,
+   "close": 14.2,
+   "pct": -0.28,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EALR",
+   "entry": 280.49,
+   "close": 279.69,
+   "pct": -0.29,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "OLFI",
+   "entry": 18.92,
+   "close": 18.86,
+   "pct": -0.32,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EAST",
+   "entry": 33.12,
+   "close": 33.0,
+   "pct": -0.36,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MOSC",
+   "entry": 272.43,
+   "close": 271.37,
+   "pct": -0.39,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GGCC",
+   "entry": 0.487,
+   "close": 0.485,
+   "pct": -0.41,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "UNIT",
+   "entry": 16.7,
+   "close": 16.63,
+   "pct": -0.42,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GRCA",
+   "entry": 30.57,
+   "close": 30.43,
+   "pct": -0.46,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "BTFH",
+   "entry": 2.06,
+   "close": 2.05,
+   "pct": -0.49,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "WCDF",
+   "entry": 490.96,
+   "close": 488.05,
+   "pct": -0.59,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "COSG",
+   "entry": 1.63,
+   "close": 1.62,
+   "pct": -0.61,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "INFI",
+   "entry": 142.0,
+   "close": 141.12,
+   "pct": -0.62,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "OIH",
+   "entry": 1.51,
+   "close": 1.5,
+   "pct": -0.66,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "IRON",
+   "entry": 23.45,
+   "close": 23.29,
+   "pct": -0.68,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AFDI",
+   "entry": 48.1,
+   "close": 47.77,
+   "pct": -0.69,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "MBEG",
+   "entry": 5.75,
+   "close": 5.71,
+   "pct": -0.7,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SCEM",
+   "entry": 82.19,
+   "close": 81.6,
+   "pct": -0.72,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AIFI",
+   "entry": 2.74,
+   "close": 2.72,
+   "pct": -0.73,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "AMOC",
+   "entry": 11.09,
+   "close": 11.0,
+   "pct": -0.81,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ATQA",
+   "entry": 9.6,
+   "close": 9.52,
+   "pct": -0.83,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ZEOT",
+   "entry": 13.2,
+   "close": 13.08,
+   "pct": -0.91,
+   "t1": true,
+   "stop": false
+  },
+  {
+   "sym": "PRMH",
+   "entry": 2.04,
+   "close": 2.02,
+   "pct": -0.98,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "KWIN",
+   "entry": 64.74,
+   "close": 64.09,
+   "pct": -1.0,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "ISMA",
+   "entry": 19.84,
+   "close": 19.64,
+   "pct": -1.01,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "SPIN",
+   "entry": 15.28,
+   "close": 15.09,
+   "pct": -1.24,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "GSSC",
+   "entry": 229.54,
+   "close": 226.15,
+   "pct": -1.48,
+   "t1": false,
+   "stop": true
+  },
+  {
+   "sym": "EASB",
+   "entry": 4.7,
+   "close": 4.63,
+   "pct": -1.49,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "COPR",
+   "entry": 0.449,
+   "close": 0.441,
+   "pct": -1.78,
+   "t1": false,
+   "stop": false
+  },
+  {
+   "sym": "EGREF",
+   "entry": 22.43,
+   "close": 22.02,
+   "pct": -1.83,
+   "t1": false,
+   "stop": false
+  }
+ ],
+ "not_entered": [
+  "ABUK",
+  "ADPC",
+  "AIDC",
+  "AIHC",
+  "AMER",
+  "AMES",
+  "AMII",
+  "ARAB",
+  "AREH",
+  "ASCM",
+  "BIOC",
+  "BONY",
+  "BQDC",
+  "CPME",
+  "CRST",
+  "DTPP",
+  "EEII",
+  "EFID",
+  "EFIH",
+  "EGX30ETF",
+  "ELSH",
+  "ENGC",
+  "EPCO",
+  "ETEL",
+  "ETRS",
+  "FCMD",
+  "FWRY",
+  "GPIM",
+  "HALN",
+  "HRHO",
+  "ICFC",
+  "IEEC",
+  "JUFO",
+  "KABO",
+  "KASABF",
+  "KRDI",
+  "MAAL",
+  "MASR",
+  "MBSC",
+  "MCQE",
+  "MENA",
+  "MEPA",
+  "MFPC",
+  "MOIN",
+  "MPCO",
+  "NAPR",
+  "NARE",
+  "NHPS",
+  "OBRI",
+  "OCPH",
+  "ODIN",
+  "QNBE",
+  "RACC",
+  "RAYA",
+  "SUGR",
+  "SVCE",
+  "TANM",
+  "TAQA",
+  "TYCN",
+  "UBEE",
+  "UEGC",
+  "UNIP",
+  "VLMRA"
+ ],
+ "definitions": {
+  "entered": "an ok card whose entry sits inside that session low..high",
+  "plans": "an ok card whose entry differs from that session close",
+  "SNIPER_PICKS": "meaning changes on 2026-12-29: 0/1 before, 31 from that session on",
+  "open_plans": "sensitive to a rebuild - never compare across two builds of one session",
+  "rule": "written once, never recomputed; a later build must not rewrite this file"
+ }
+}
