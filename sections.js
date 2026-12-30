@@ -14,7 +14,8 @@
   document.head.appendChild(st);
   function keepLast() { try { if (document.head.lastElementChild !== st) document.head.appendChild(st); } catch (e) {} }
   function vis(e) { var r = e.getBoundingClientRect(); var s = getComputedStyle(e); return r.height > 2 && r.width > 2 && s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0'; }
-  function isReady(r) { var b = r.querySelector('.egx-st'); if (b && b.getAttribute('data-sq') === 'ready') return true; return r.classList.contains('rd') && !r.classList.contains('wait'); }
+  /* مصدر واحد للحالة: البادج نفسه (data-sq) — مفيش أي استنتاج من كلاس الكارت */
+  function isReady(r) { var b = r.querySelector('.egx-st'); return !!(b && b.getAttribute('data-sq') === 'ready'); }
   function head(kind, txt) {
     var el = document.getElementById('egx-sec-' + kind);
     if (!el) { el = document.createElement('div'); el.id = 'egx-sec-' + kind; el.setAttribute('data-egx-sec', '1'); el.textContent = txt; }
