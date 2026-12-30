@@ -53,21 +53,35 @@
     document.head.appendChild(st);
   }
 
-  function cardRow(c) {
+  function cardRow(c, H) {
+    /* 31 Dec 2026 1:50am (أحمد): مكان واحد للأرقام — نطاق الدخول + هدف ١ (أفق المضاربة)
+       + الوقف + عائد/مخاطرة محسوب من سقف النطاق (أسوأ دخول)، مش من الإغلاق. */
     var out = [];
-    /* 31 Dec 2026 12:20am (أحمد): نطاق الدخول ممنوع يتكرر هنا — بيبان في الكروت التلاتة تحت. */
-    var t1 = num(c.t1), t2 = num(c.t2), t3 = num(c.t3), s = num(c.s);
+    var lo = c && c.zone && c.zone.length === 2 ? Number(c.zone[0]) : null;
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    if (lo != null && hi != null && isFinite(lo) && isFinite(hi)) {
+      out.push('<span class="st-c"><em>\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u062e\u0648\u0644</em><b>\u2066' + iso(lo) + ' \u2013 ' + iso(hi) + '\u2069</b></span>');
+    }
+    var sp = (H && H.spec) || null;
+    var t1 = num(sp && sp.t != null ? sp.t : c.t1);
+    var st = num(sp && sp.s != null ? sp.s : c.s);
     if (t1) out.push('<span class="st-c"><em>\u0647\u062f\u0641 1</em><b>' + iso(t1) + '</b></span>');
-    if (t2) out.push('<span class="st-c"><em>\u0647\u062f\u0641 2</em><b>' + iso(t2) + '</b></span>');
-    if (t3) out.push('<span class="st-c"><em>\u0647\u062f\u0641 3</em><b>' + iso(t3) + '</b></span>');
-    if (s) out.push('<span class="st-c stop"><em>\u0627\u0644\u0648\u0642\u0641</em><b>' + iso(s) + '</b></span>');
-    var rr = num(c.rr);
+    if (st) out.push('<span class="st-c stop"><em>\u0627\u0644\u0648\u0642\u0641</em><b>' + iso(st) + '</b></span>');
+    var rr = rrFrom(hi != null ? hi : num(c.e), num(st), num(t1));
     if (rr) out.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>');
     return out.length ? out.join('') : '';
   }
 
-  function hzRows(H) {
+  /* عائد/مخاطرة من أسوأ نقطة دخول (سقف النطاق) — رقم متحفظ مش متفائل */
+  function rrFrom(entryTop, stop, target) {
+    if (!(entryTop > 0) || !(stop > 0) || !(target > 0)) return '';
+    if (!(entryTop > stop) || !(target > entryTop)) return '';
+    return String(Math.round(((target - entryTop) / (entryTop - stop)) * 100) / 100);
+  }
+
+  function hzRows(H, c) {
     var rows = [];
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
     for (var i = 0; i < HZ.length; i++) {
       var h = H && H[HZ[i].k];
       if (!h || h.ok === false) continue;
@@ -76,6 +90,8 @@
       var cells = [];
       if (t) cells.push('<span class="st-c"><em>\u0647\u062f\u0641</em><b>' + iso(t) + '</b></span>');
       if (s) cells.push('<span class="st-c stop"><em>\u0648\u0642\u0641</em><b>' + iso(s) + '</b></span>');
+      var rr = rrFrom(hi != null ? hi : num(c && c.e), num(s), num(t));
+      if (rr) cells.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>');
       rows.push('<div class="st-r"><span class="st-lbl">' + HZ[i].n + '</span>' + cells.join('') + '</div>');
     }
     return rows.join('');
@@ -96,8 +112,8 @@
       if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var C = (S.CARDS || {})[sym] || null;
       var H = (S.HORIZONS || {})[sym] || null;
-      var cHtml = (C && C.ok) ? cardRow(C) : '';
-      var hHtml = hzRows(H);
+      var cHtml = (C && C.ok) ? cardRow(C, H) : '';
+      var hHtml = hzRows(H, C);
       if (!cHtml && !hHtml) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
 
       var html = '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>';
