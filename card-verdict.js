@@ -63,23 +63,10 @@
         if (note) note.remove();
         continue;
       }
-      var over = (px - z.hi) / z.hi * 100;
-      var rest = (t1 - px) / px * 100;
-      var restTxt = (rest < 0.5) ? 'الهدف الأول عدّى' : ('فاضل للهدف الأول ' + fmt(rest) + '٪');
-      var txt = (over <= 1)
-        ? ('فات الدخول · كان ' + fmt(z.lo) + '–' + fmt(z.hi) + ' · السعر ' + fmt(px) + ' · لسه تقدر تدخل · ' + restTxt)
-        : ('فات الدخول · متجريش وراه · ' + restTxt);
-      /* الحكم واحد: البادج نفسه بيقول فات الدخول */
+      /* 4.7.398: البادج وحده بيحمل الحكم — مفيش سطر إضافي بيتكتب في الكارت،
+         عشان مفيش أي كتابة متكررة تولّد دورة رسم جديدة. */
       if (badge.textContent.trim() !== 'فات الدخول') badge.textContent = 'فات الدخول';
       if (!badge.classList.contains('egx-missed')) badge.classList.add('egx-missed');
-      if (!note) {
-        note = document.createElement('div');
-        note.className = 'egx-verdict-note';
-        var macd = r.querySelector('.egx-macdln');
-        if (macd && macd.nextSibling) r.insertBefore(note, macd.nextSibling); else r.appendChild(note);
-      }
-      if (over > 1) note.classList.add('hot'); else note.classList.remove('hot');
-      if (note.textContent.replace(/\s+/g, ' ').trim() !== txt) note.textContent = txt;
     }
   }
 
