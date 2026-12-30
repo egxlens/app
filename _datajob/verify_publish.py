@@ -1148,6 +1148,20 @@ def check_sniper_ten(root, snap, p):
             p.add('sniper-ten', sym, 'في العشرة ومش كارت ok — الكلاينت مش هيرسمه')
         if not (prices.get(sym) or {}).get('closePrice'):
             p.add('sniper-ten', sym, 'في العشرة ومالوش سعر')
+    # every symbol in the ten needs a row the client renders: a STATES entry or a pa-sniper row
+    try:
+        _pa = json.load(open(os.path.join(root, 'pa-sniper.json'), encoding='utf-8'))
+    except Exception:
+        _pa = {}
+    _pa_syms = set()
+    for _k in ('ready', 'weak', 'watch'):
+        for _r in (_pa.get(_k) or []):
+            _pa_syms.add(str((_r or {}).get('s') or (_r or {}).get('sym') or '').upper())
+    _states = (snap.get('STATES') or {}).get('s') or {}
+    for r in rows:
+        sym = str((r or {}).get('sym') or '').upper()
+        if sym and sym not in _states and sym not in _pa_syms:
+            p.add('sniper-ten', sym, 'في العشرة ومالوش صف في القناص (لا STATES ولا pa-sniper)')
     try:
         js = open(os.path.join(root, 'sections.js'), encoding='utf-8').read()
     except OSError:

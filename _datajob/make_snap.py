@@ -845,6 +845,45 @@ try:
 except Exception as _e11:
     print('entry zone skipped:', repr(_e11)[:200])
 
+# --- every symbol in the published ten gets a row the client renders (30 Dec 2026) -------------
+# The sniper tab's rows come from STATES plus pa-sniper.json (ready/weak/watch). A symbol in the
+# published ten that sits in neither had no card at all, so the daily image showed stocks the app
+# could not. Nothing is removed: the missing ones are appended to the watch list with their own
+# card numbers, and the label says where they come from.
+try:
+    _pap = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pa-sniper.json')
+    if os.path.exists(_pap):
+        _pa = json.load(open(_pap, encoding='utf-8'))
+        _have = set()
+        for _k in ('ready', 'weak', 'watch'):
+            for _r in (_pa.get(_k) or []):
+                _have.add(str((_r.get('s') or _r.get('sym') or '')).upper())
+        _st3 = (out.get('STATES') or {}).get('s') or {}
+        _prices = out.get('EGX_SNAPSHOT_PRICES') or {}
+        _added = []
+        for _r in (out.get('SNIPER_TEN') or {}).get('rows') or []:
+            _sym = str(_r.get('sym') or '').upper()
+            if not _sym or _sym in _have or _sym in _st3:
+                continue
+            _c = (out.get('CARDS') or {}).get(_sym) or {}
+            _p = _prices.get(_sym) or {}
+            _e = _c.get('e')
+            _pa.setdefault('watch', []).append(dict(
+                s=_sym, t='خطة القناص', st='watch',
+                l=_e if _e is not None else _r.get('close'),
+                n=(_p.get('nameA') or '').strip(),
+                e=_e, x=_c.get('s'), g=_c.get('t1'), rr=_c.get('rr'),
+                w='من العشرة المنشورة في القناص', r='', sc=0, cf=0))
+            _have.add(_sym)
+            _added.append(_sym)
+        if _added:
+            json.dump(_pa, open(_pap, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            print('pa rows for the ten:', ', '.join(_added))
+        else:
+            print('pa rows for the ten: none missing')
+except Exception as _e12:
+    print('pa ten rows skipped:', repr(_e12)[:200])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
