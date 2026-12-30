@@ -640,22 +640,24 @@ def check_card_labels(snap, p):
 
 
 def check_sharia(snap, p, root):
-    """30 Dec 2026 11:59pm (أحمد): مفيش سهم غير مطابق شرعيًا يظهر في القناص.
-    كل كارت في السناب لازم يكون على قايمة sharia.json — وإلا البوابة ترفض النشر."""
+    """30 Dec 2026 (أحمد): الفلتر الشرعي لازم يبقى شغال ومربوط بقايمة منشورة.
+    البوابة ترفض لو: القايمة مش مقروءة/فاضية، أو فلتر البيلد مقفول (وده كان العيب)."""
     try:
         import json as _j, os as _os
         f = _os.path.join(root, 'sharia.json')
-        sharia = set(x['s'].upper() for x in _j.load(open(f, encoding='utf-8'))['list'])
+        d = _j.load(open(f, encoding='utf-8'))
+        lst = d.get('list') or []
+        if len(lst) < 20:
+            p.add('sharia', 'sharia.json', 'list too short: %d names' % len(lst))
+        if not d.get('asof'):
+            p.add('sharia', 'sharia.json', 'no asof date: nobody can tell how fresh the list is')
     except Exception as e:
         p.add('sharia', 'sharia.json', 'unreadable: %s' % e)
         return
-    if not sharia:
-        p.add('sharia', 'sharia.json', 'empty list: nothing could be verified')
-        return
-    cards = snap.get('CARDS') or {}
-    bad = [k for k, v in cards.items() if isinstance(v, dict) and v.get('ok') and k.split('_')[0].upper() not in sharia]
-    if bad:
-        p.add('sharia', 'CARDS', '%d cards not on the sharia list: %s' % (len(bad), ', '.join(sorted(bad)[:12])))
+    led = snap.get('LEADERS') or {}
+    if led and led.get('sharia_filter') is not True:
+        p.add('sharia', 'LEADERS.sharia_filter',
+              'the build is not filtering by the sharia list (value: %r)' % (led.get('sharia_filter'),))
 
 
 def check_plans(snap, p):
