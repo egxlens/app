@@ -6,8 +6,8 @@
   var st = document.createElement('style'); st.id = 'egx-so-css';
   st.textContent =
     'body .egx-st{white-space:nowrap!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle;line-height:1.5!important;padding:2px 10px!important}' +
-    'body .egx-st[data-sq="wait"]{font-size:0!important;background:rgba(255,216,74,.13)!important;color:#ffd84a!important;border-color:rgba(255,216,74,.42)!important}' +
-    'body .egx-st[data-sq="wait"]::after{content:"استنى تأكيد";font-size:11.5px;font-weight:900;white-space:nowrap;line-height:1.5}' +
+    'body .egx-st[data-sq="wait"]{font-size:11.5px!important;background:rgba(255,216,74,.13)!important;color:#ffd84a!important;border-color:rgba(255,216,74,.42)!important}' +
+    'body .egx-st[data-sq="dead"]{font-size:11.5px!important;background:rgba(255,90,110,.13)!important;color:#ff9aa4!important;border-color:rgba(255,90,110,.42)!important}' +
     'body .egx-st[data-sq="ready"]{background:rgba(61,220,132,.16)!important;color:#3ddc84!important;border-color:rgba(61,220,132,.5)!important}' +
     'body .egx-st[data-sq="weak"]{background:rgba(233,185,73,.12)!important;color:#e9b949!important;border-color:rgba(233,185,73,.38)!important}' +
     'body .egx-st[data-sq="watch"]{background:rgba(255,255,255,.07)!important;color:#cfc4dd!important;border-color:rgba(255,255,255,.18)!important}';
@@ -37,6 +37,8 @@
         r = rows[i]; c = r.querySelector('.egx-st'); if (!c) continue;
         t = c.textContent || ''; k = rank(t);
         want = k === 0 ? 'ready' : (k === 1 ? 'weak' : (k === 2 ? 'watch' : 'wait'));
+        /* 4.7.417: البادج بيعرض نصه الحقيقي — لو الكارت حالته «فات الدخول» بنلوّنه أحمر ومش بنستبدل كلامه */
+        try{ if(c.className && c.className.indexOf('dead')>=0) want='dead'; }catch(e){}
         if (c.getAttribute('data-sq') !== want) c.setAttribute('data-sq', want);
       }
       /* نفس السهم ما يتكررش مرتين: بنسيب أول كارت (الأقوى ترتيبًا) ونخفي اللي بعده */
