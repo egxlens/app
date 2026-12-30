@@ -495,6 +495,37 @@ def _sound(b):
     return l - 1e-9 <= c <= h + 1e-9 and l - 1e-9 <= o <= h + 1e-9
 
 
+def check_target_consistency(snap, p):
+    """31 Dec 2026 (أحمد): بوابة اتساق أرقام السهم — ممنوع رقمين متضادين على نفس الشاشة،
+    وممنوع عائد/مخاطرة متفائل (بيتحسب من سقف نطاق الدخول = أسوأ دخول، مش من الإغلاق)."""
+    cards = snap.get('CARDS') or {}
+    hz = snap.get('HORIZONS') or {}
+    for sym, c in cards.items():
+        try:
+            if not isinstance(c, dict) or not c.get('ok'):
+                continue
+            z = c.get('zone') or []
+            hi = float(z[1]) if len(z) == 2 and z[1] is not None else None
+            t1 = c.get('t1'); stp = c.get('s'); rr = c.get('rr')
+            spec = ((hz.get(sym) or {}).get('spec') or {})
+            st = spec.get('t')
+            if hi is not None and t1 is not None and hi >= float(t1):
+                p.add('consistency', sym, 'سقف نطاق الدخول %s فوق أو يساوي هدف ١ %s' % (hi, t1))
+            if st is not None and t1 is not None and abs(float(st) - float(t1)) > 0.01:
+                p.add('consistency', sym, 'هدف ١ على الكارت %s مختلف عن هدف أفق المضاربة %s' % (t1, st))
+            if rr is not None and float(rr) > 5:
+                p.add('consistency', sym, 'عائد/مخاطرة %s أكبر من ٥' % rr)
+            if (hi is not None and t1 is not None and stp is not None and rr is not None
+                    and hi > float(stp) and float(t1) > hi):
+                rr_ceil = (float(t1) - hi) / (hi - float(stp))
+                if abs(rr_ceil - float(rr)) > 0.05:
+                    p.add('consistency', sym, 'عائد/مخاطرة %s محسوب من الإغلاق مش من سقف الدخول (الصح %.2f)' % (rr, rr_ceil))
+            if hi is not None and st is not None and float(st) > hi * 1.15:
+                p.add('consistency', sym, 'هدف المضاربة %s أبعد من ١٥٪ فوق سقف الدخول %s' % (st, hi))
+        except Exception as e:
+            p.add('consistency', sym, 'unreadable card: %s' % e)
+
+
 def check_cards_targets(snap, p, root):
     """Targets are the resistance ladder (Ahmed, 24 Dec): target 1 is the first resistance
     over the entry minus the small margin, target 2 the next one. The ATR sizes the stop
@@ -1309,6 +1340,7 @@ def run(root, opts):
         check_version_stamp(root, p)
         check_sniper_ten(root, arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
+        check_target_consistency(arts['snap'], p)
         check_card_labels(arts['snap'], p, root)
         # 31 Dec 2026 12:24am (أحمد): بوابة «مش مطابق للشريعة يترفض» اتشالت — التصنيف علامة مش شرط.
         check_card_numbers(root, p)
