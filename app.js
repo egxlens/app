@@ -1417,6 +1417,8 @@ var PL=null;
             var _one=/(?:^|\s)(?:\u0627\u0644)?\u062f\u062e\u0648\u0644\s*([\d.]+)/.exec(_txt);
             var _t1m=/\u0647\u062f\u0641 1\s*([\d.]+)/.exec(_txt);
             var _sym=((row.querySelector('.t>b')||row.querySelector('b')||{}).textContent||'').trim().toUpperCase();
+            /* 4.7.415: الكروت اللي ليها خطة في DATA حكمها اتكتب فوق في الحلقة الأولى — ممنوع تتكتب تاني هنا */
+            try{ if(DATA&&DATA[_sym]&&DATA[_sym].entry!=null) return; }catch(e){}
             var _P=(window.__EGX_SNAPD&&window.__EGX_SNAPD.EGX_SNAPSHOT_PRICES)||{};
             var _c=_P[_sym]&&Number(_P[_sym].closePrice);
             if(!_c||!_t1m) return;
