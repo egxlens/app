@@ -639,6 +639,25 @@ def check_card_labels(snap, p):
                 p.add('cards', sym, 'not a number: %s=%r' % (f, v))
 
 
+def check_sharia(snap, p, root):
+    """30 Dec 2026 11:59pm (أحمد): مفيش سهم غير مطابق شرعيًا يظهر في القناص.
+    كل كارت في السناب لازم يكون على قايمة sharia.json — وإلا البوابة ترفض النشر."""
+    try:
+        import json as _j, os as _os
+        f = _os.path.join(root, 'sharia.json')
+        sharia = set(x['s'].upper() for x in _j.load(open(f, encoding='utf-8'))['list'])
+    except Exception as e:
+        p.add('sharia', 'sharia.json', 'unreadable: %s' % e)
+        return
+    if not sharia:
+        p.add('sharia', 'sharia.json', 'empty list: nothing could be verified')
+        return
+    cards = snap.get('CARDS') or {}
+    bad = [k for k, v in cards.items() if isinstance(v, dict) and v.get('ok') and k.split('_')[0].upper() not in sharia]
+    if bad:
+        p.add('sharia', 'CARDS', '%d cards not on the sharia list: %s' % (len(bad), ', '.join(sorted(bad)[:12])))
+
+
 def check_plans(snap, p):
     plans = (snap.get('PLANS') or {}).get('plans') or {}
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
@@ -1289,6 +1308,7 @@ def run(root, opts):
         check_sniper_ten(root, arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
         check_card_labels(arts['snap'], p, root)
+        check_sharia(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)
         check_candles(root, p)
