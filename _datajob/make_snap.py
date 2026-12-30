@@ -152,12 +152,16 @@ src = open(_ts, encoding='utf-8').read()
 names = ['SNIPER_GEN','SNIPER_AT','SNIPER_LAST_DATE','SNIPER_SOURCE_LABEL','SNIPER_TECHNICAL_DATE','EGX_SNAPSHOT_MOVERS','EGX_SNAPSHOT_PRICES',
          'SNIPER_PICKS','SNIPER_INV','SNIPER_INV_NEAR','SNIPER_UNIVERSE','TAYARI_LIST','SNIPER_EGX','OWN_HIST','STATES']
 out = {'v': 1}
+_KEEP_INV = []
+_KEEP_INV_NEAR = []
 for n in names:
     m = re.search(r'^export (?:const|let) %s(?::[^=]+)? = (.*?);\n\s*(?=export |//|\Z)' % n, src, re.M | re.S)
     if not m:
         if n == 'OWN_HIST': out[n] = {}; continue
         sys.exit('missing ' + n)
     out[n] = json.loads(m.group(1))
+    if n == 'SNIPER_INV': _KEEP_INV = list(out[n] or [])
+    if n == 'SNIPER_INV_NEAR': _KEEP_INV_NEAR = list(out[n] or [])
 # Freeze the previous session's idea list: when a new session date arrives, the old list (with its original numbers) moves into PREV_IDEAS.
 prev = None
 pp = sys.argv[2] if len(sys.argv) > 2 else 'snap.json'  # the published snap.json (the repo copy) is the previous one
@@ -911,6 +915,14 @@ try:
                 _r['rr'] = _c.get('rr')
             _keep.append(_r)
         _d['SNIPER_PICKS'] = _keep
+        # 30 Dec: a step between the parse and here empties both lists; the picks list was being
+        # rebuilt from the cards but the investment list was simply lost, which froze the idea
+        # ledger at 17 Dec. Restore it from the scan's own parse when the file lost it.
+        if not (_d.get('SNIPER_INV') or []) and _KEEP_INV:
+            _d['SNIPER_INV'] = _KEEP_INV
+            print('investment list restored:', len(_d['SNIPER_INV']))
+        if not (_d.get('SNIPER_INV_NEAR') or []) and _KEEP_INV_NEAR:
+            _d['SNIPER_INV_NEAR'] = _KEEP_INV_NEAR
         json.dump(_d, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
         print('picks built from cards:', len(_keep), 'of', len(_rows))
 except Exception as _e:
