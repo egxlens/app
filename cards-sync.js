@@ -36,6 +36,19 @@
 
   function setText(node, txt) { if (node && node.textContent !== txt) node.textContent = txt; }
 
+  /* 30 Dec 2026 (Ahmed): the entry is a zone, not a price. The build stores it with the plan
+     (STATES[sym].zone = [lo, hi]); print those two numbers here instead of the single CARDS entry,
+     so the card and the stock page read the same stored band. No zone -> the old single number. */
+  function zoneOf(sym) {
+    try {
+      var s = snap(), st = s && s.STATES && s.STATES.s ? s.STATES.s[sym] : null;
+      var z = st && st.zone ? st.zone : null;
+      if (!z || z.length !== 2) return null;
+      var lo = Number(z[0]), hi = Number(z[1]);
+      return (isFinite(lo) && isFinite(hi) && hi > lo) ? [lo, hi] : null;
+    } catch (e) { return null; }
+  }
+
   function relabelEntry(span) {
     for (var i = 0; i < span.childNodes.length; i++) {
       var n = span.childNodes[i];
@@ -72,7 +85,8 @@
       if (/^(منطقة الدخول|دخول)/.test(lab)) {
         relabelEntry(sp);
         if (!b.hasAttribute('dir')) b.setAttribute('dir', 'ltr');
-        setText(b, f2(e));
+        var _z = zoneOf(sym);
+        setText(b, _z ? (f2(_z[0]) + ' – ' + f2(_z[1])) : f2(e));
       } else if (/^هدف\s*[١1]/.test(lab)) {
         setText(b, f2(t1));
       } else if (/^هدف\s*[٢2]/.test(lab)) {
