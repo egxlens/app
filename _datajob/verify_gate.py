@@ -50,6 +50,19 @@ def price_rows(snap):
     return out
 
 
+def priced_rows(snap):
+    """sym -> published close, for callers that only need the number (make_snap's gate record)."""
+    out = {}
+    for sym, row in (snap.get('EGX_SNAPSHOT_PRICES') or {}).items():
+        try:
+            c = float((row or {}).get('closePrice'))
+        except (TypeError, ValueError):
+            continue
+        if c > 0:
+            out[sym] = c
+    return out
+
+
 def universe(snap, priced):
     """The stocks the app carries: its cards plus its prices."""
     u = set(priced)
