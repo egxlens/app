@@ -3451,7 +3451,10 @@ function paint(){
       st.id = 'egx-split-css';
       st.textContent =
         '#egx-states[data-egx-sel="in"] .egx-strow[data-egx-grp="watch"]{display:none!important}' +
-        '#egx-states[data-egx-sel="watch"] .egx-strow[data-egx-grp="in"]{display:none!important}';
+        '#egx-states[data-egx-sel="watch"] .egx-strow[data-egx-grp="in"]{display:none!important}' +
+        /* 30 Dec 2026 11:26pm (أحمد): كارت «نتيجة فكرة الجلسة السابقة» يتشال من القناص
+           خلاص — بياناته بتفضل موجودة، بيتخفي على تاب القناص بس. */
+        '#egx-states ~ .egx-prevgo,.egx-pane .egx-prevgo{display:none!important}';
       (document.head || document.documentElement).appendChild(st);
     } catch (e) {}
   }
@@ -3516,6 +3519,17 @@ function paint(){
       }
     }
     if (box.getAttribute('data-egx-sel') !== SEL) box.setAttribute('data-egx-sel', SEL);
+    /* 30 Dec 2026 11:26pm (أحمد): ممنوع ليبل من غير رقم. أي «هدف 2» أو «دخول» أو «وقف»
+       من غير قيمة بيتشال من الكارت خالص — ميبقاش فيه كلمة فاضية. */
+    try {
+      var sp = [].slice.call(box.querySelectorAll('.n span, .egx-rr span'));
+      for (i = 0; i < sp.length; i++) {
+        var tx = (sp[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^(هدف|هدف [1-3١-٣]|دخول|وقف)$/.test(tx)) {
+          if (sp[i].parentNode) sp[i].parentNode.removeChild(sp[i]);
+        }
+      }
+    } catch (e) {}
     /* عنوانين التطبيق القديمة تتخفي — بقى الزرارين بدالها */
     try {
       var hs = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-stsec'); });

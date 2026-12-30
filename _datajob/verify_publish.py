@@ -618,6 +618,27 @@ def check_cards_targets(snap, p, root):
             p.add('cards', sym + '.t2', 'target2 %s is not above target1 %s' % (t2, t1))
 
 
+def check_card_labels(snap, p):
+    """30 Dec 2026 11:26pm (أحمد): a card must never show a label with no number behind it —
+    «هدف 2» بلا رقم أسوأ من إنه ما يبانش. أي حقل رقمي في الكارت إما غايب خالص أو رقم."""
+    cards = snap.get('CARDS') or {}
+    fields = ('e', 't', 't2', 't3', 's')
+    for sym, c in cards.items():
+        if not isinstance(c, dict):
+            continue
+        for f in fields:
+            if f not in c:
+                continue
+            v = c.get(f)
+            if v is None or (isinstance(v, str) and not v.strip()):
+                p.add('cards', sym, 'label without a number: %s=%r' % (f, v))
+                continue
+            try:
+                float(v)
+            except Exception:
+                p.add('cards', sym, 'not a number: %s=%r' % (f, v))
+
+
 def check_plans(snap, p):
     plans = (snap.get('PLANS') or {}).get('plans') or {}
     prices = snap.get('EGX_SNAPSHOT_PRICES') or {}
@@ -1267,6 +1288,7 @@ def run(root, opts):
         check_version_stamp(root, p)
         check_sniper_ten(root, arts['snap'], p)
         check_cards_targets(arts['snap'], p, root)
+        check_card_labels(arts['snap'], p, root)
         check_card_numbers(root, p)
         check_plan_sources(root, p)
         check_candles(root, p)
