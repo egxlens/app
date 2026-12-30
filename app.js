@@ -3396,7 +3396,18 @@ function paint(){
     if (!box) return 0;
     var kids = [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
     if (kids.length < 2) return 0;
+    /* 30 Dec 2026 10:31pm (أحمد): العشرة المنشورة بتاخد الترتيب الأول بترتيب ملف الجلسة،
+       وبعدها باقي الصفوف بترتيبها الحالي. الترتيب هنا — كاتب واحد — مش حركة في الـDOM من بره. */
+    var _ten = {};
+    try {
+      var _S = window.__EGX_SNAPD || {};
+      var _rows = (_S.SNIPER_TEN && _S.SNIPER_TEN.rows) || [];
+      for (var _i = 0; _i < _rows.length; _i++) { _ten[String(_rows[_i].sym || '').toUpperCase()] = _i; }
+    } catch (e) {}
     var key = function (r) {
+      var _b0 = r.querySelector('.t b');
+      var _sym = _b0 ? (_b0.textContent || '').trim().toUpperCase() : '';
+      if (_sym && _ten.hasOwnProperty(_sym)) return -1000 + _ten[_sym];
       if (r.getAttribute('data-st') === 'ready') return 0;
       var b = r.querySelector('.egx-st'); var q = b ? b.getAttribute('data-sq') : '';
       if (q === 'ready') return 0;
