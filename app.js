@@ -2735,7 +2735,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       }catch(e){}
       if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':'مفيش خطة'; } }
       if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
-      var _rdy=false; try{ var _D=(typeof DATA!=='undefined')?DATA:null; _rdy=!!(_D&&_D[r.s]&&_D[r.s].state==='ready'); }catch(e){}
+      var _rdy=false; try{ var _SS=(window.__EGX_SNAPD&&window.__EGX_SNAPD.STATES&&window.__EGX_SNAPD.STATES.s)||null; _rdy=!!(_SS&&_SS[r.s]&&_SS[r.s].state==='ready'); }catch(e){}
       return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
              '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
              '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span>'+
