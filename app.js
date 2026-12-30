@@ -3537,8 +3537,7 @@ function paint(){
       for (i = 0; i < rows.length; i++) {
         var cr = rows[i];
         if (cr.getAttribute('data-egx-grp') !== 'in') continue;
-        var old = cr.querySelector('.egx-why');
-        if (old) { old.parentNode.removeChild(old); }
+        var oldWhy = cr.querySelector('.egx-why');
         var txt = (cr.innerText || '').replace(/\s+/g, ' ');
         var parts = [];
         var mst = txt.match(/(في منطقة الدخول|تحت الدخول|فات الدخول)/);
@@ -3550,11 +3549,17 @@ function paint(){
         var tr = txt.match(/(صاعد|هابط)/);
         if (tr) parts.push('ترند ' + tr[1]);
         if (!parts.length) continue;
-        var why = document.createElement('div');
-        why.className = 'egx-why';
-        why.textContent = parts.join(' · ');
-        var head = cr.querySelector('.t');
-        if (head && head.nextSibling) cr.insertBefore(why, head.nextSibling); else cr.insertBefore(why, cr.firstChild);
+        var whyTxt = parts.join(' · ');
+        if (oldWhy) {
+          /* موجود بالفعل: بنكتب بس لو النص اتغير (ممنوع إعادة بناء كل مرة) */
+          if (oldWhy.textContent !== whyTxt) oldWhy.textContent = whyTxt;
+        } else {
+          var why = document.createElement('div');
+          why.className = 'egx-why';
+          why.textContent = whyTxt;
+          var head = cr.querySelector('.t');
+          if (head && head.nextSibling) cr.insertBefore(why, head.nextSibling); else cr.insertBefore(why, cr.firstChild);
+        }
         /* نشيل الشرائح اللي بقت مكررة أو زينة */
         var kill = [].slice.call(cr.querySelectorAll('.n span, .lv'));
         for (var q = 0; q < kill.length; q++) {
