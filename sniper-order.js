@@ -82,49 +82,7 @@
         for (var j = 0; j < plan[i].order.length; j++) plan[i].c.appendChild(plan[i].order[j]);
       }
     } catch (e) {}
-    heads();
     busy = false;
-  }
-  /* 4.7.402: عنوانين ظاهرين للقسمين جوه القايمة الواحدة: «جاهز للدخول» فوق،
-     و«تحت المراقبة» بعده. الترتيب نفسه اللي بيعمله الملف ده أصلاً (rank)،
-     إحنا بس بنحط العنوان في مكانه — ومفيش أي كتابة لو هو في مكانه الصح. */
-  function heads() {
-    try {
-      var all = [].slice.call(document.querySelectorAll('.egx-strow')).filter(function (r) { return r.style.display !== 'none'; });
-      if (!all.length) return;
-      /* 4.7.403: القسم بيترسم في القايمة الظاهرة بس — مش في نسخة مخفية من نفس الصفوف */
-      var rows = all.filter(function (r) {
-        var pn = r.closest ? r.closest('.egx-pane') : null;
-        return pn && pn.getBoundingClientRect().height > 0 && r.getBoundingClientRect().height > 0;
-      });
-      if (!rows.length) rows = all.filter(function (r) { return r.getBoundingClientRect().height > 0; });
-      if (!rows.length) rows = all;
-      var cont = rows[0].parentElement;
-      if (!cont) return;
-      var firstReady = null, firstOther = null, i;
-      for (i = 0; i < rows.length; i++) {
-        if (rows[i].parentElement !== cont) continue;
-        var b = rows[i].querySelector('.egx-st');
-        var k = rank(b ? (b.textContent || '') : '');
-        if (k === 0 && !firstReady) firstReady = rows[i];
-        if (k > 0 && !firstOther) firstOther = rows[i];
-      }
-      function ensure(id, label, before, color) {
-        var el = document.getElementById(id);
-        if (!before) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-        if (!el) {
-          el = document.createElement('div');
-          el.id = id;
-          el.setAttribute('dir', 'rtl');
-          el.style.cssText = 'font-size:12.5px;font-weight:900;color:' + color + ';padding:8px 4px 6px;margin:2px 0 0;' +
-            'border-top:1px solid rgba(255,255,255,.10);display:block';
-          el.textContent = label;
-        }
-        if (el.previousElementSibling !== before) before.parentNode.insertBefore(el, before);
-      }
-      ensure('egx-sec-ready', 'جاهز للدخول', firstReady, '#3ddc84');
-      ensure('egx-sec-watch', 'تحت المراقبة', firstOther, '#cfc4dd');
-    } catch (e) {}
   }
   function hideOnSniper(el, on) {
     if (!el) return;
