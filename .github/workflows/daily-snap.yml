@@ -81,6 +81,9 @@ jobs:
         # Written once per session, from the entries that were live during it, and never
         # recomputed: on 30 Dec a rebuild re-based 17 entries and turned 44 entered into 31.
         run: python _datajob/session_record.py snap.json records
+      - name: Rows for the published ten
+        run: python _datajob/ten_rows.py .
+
       - name: Pre-publish check
         run: python _datajob/verify_publish.py --root .
       - name: Commit snap.json
