@@ -111,7 +111,10 @@
         el.setAttribute('dir', 'rtl');
         if (card.nextSibling) host.insertBefore(el, card.nextSibling);
         else host.appendChild(el);
-      } else if (el.parentNode !== host || el.previousSibling !== card) {
+      } else if (el.parentNode !== host) {
+        /* 30 Dec 2026 11:37pm: شرط previousSibling كان بيخلي السكربت ده وentry-line-fix
+           يقلبوا على بعض كل ٩٠٠ مللي (رعشة صفحة السهم). الترتيب النهائي ثابت:
+           الكارت → #egx-entry1 → #egx-targets. */
         host.insertBefore(el, card.nextSibling);
       }
       if (el.innerHTML !== html) el.innerHTML = html;

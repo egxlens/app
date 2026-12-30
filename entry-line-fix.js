@@ -42,7 +42,9 @@
       if (line.innerHTML !== html) line.innerHTML = html;
       var tgt = document.getElementById('egx-targets');
       var anchor = (tgt && tgt.parentNode === box.parentNode) ? tgt : box.nextSibling;
-      if (anchor !== line && box.parentNode) box.parentNode.insertBefore(line, anchor);
+      /* 30 Dec 2026 11:37pm: كان بيعيد إدخال السطر كل ٩٠٠ مللي لأنه بيتخانق مع
+         stock-targets.js على نفس المكان → رعشة. بننقل بس لو مكانه مش صح فعلًا. */
+      if (box.parentNode && anchor && anchor !== line && line.nextSibling !== anchor) box.parentNode.insertBefore(line, anchor);
     } catch (x) {}
   }
   function boot() { paint(); try { setInterval(paint, 900); } catch (e) {} }
