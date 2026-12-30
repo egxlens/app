@@ -3510,7 +3510,18 @@ function paint(){
     } catch (e) {}
     return moved;
   };
-  function tick() { try { window.__egxSplitState(); } catch (e) {} }
+  /* 30 Dec 2026 11:06pm: كاتب الصفوف بيرسم بترتيبه، فبنمسك الحاوية بمراقب childList
+     بس (مش characterData) وبنفصل قبل ما المتصفح يرسم — يعني المستخدم مابيشوفش الترتيب
+     القديم ولا مرة. المراقب بيكتب بس لما فيه نقل مطلوب، فمفيش حلقة. */
+  function watch() {
+    try {
+      var box = document.getElementById('egx-states');
+      if (!box || box.__egxObs) return;
+      box.__egxObs = new MutationObserver(function () { try { window.__egxSplitState(); } catch (e) {} });
+      box.__egxObs.observe(box, { childList: true });
+    } catch (e) {}
+  }
+  function tick() { try { window.__egxSplitState(); watch(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
-  setInterval(tick, 2000);
+  setInterval(tick, 1500);
 })();
