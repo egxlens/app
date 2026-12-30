@@ -1012,3 +1012,34 @@ try:
     print((_rc3.stdout or _rc3.stderr or '').strip()[:160])
 except BaseException as _e:
     print('exit page skipped:', repr(_e)[:160])
+
+# --- publish gate record (30 Dec 2026, Ahmed's design) --------------------------------
+# The snapshot carries a COMPUTED verified value and the numbers the check measured:
+# whether the exchange check ran, how many stocks it compared, how many differed and the
+# largest difference. It never blocks the snapshot; the publish step reads this record.
+try:
+    import verify_gate as _vg
+    _d = json.load(open(sys.argv[1], encoding='utf-8'))
+    _sess = str(((_d.get('STATES') or {}).get('date')) or (_d.get('SNIPER_LAST_DATE') or ''))[:10]
+    _err = ''
+    _feed = None
+    try:
+        import scan_sniper as _scan
+        _feed = _scan.egx_market_watch()
+    except Exception as _e:
+        _err = repr(_e)[:120]
+    _rec = dict(session=_sess, ran=bool(_feed), compared=0, differed=0,
+                max_diff_pct=None, max_diff_sym=None, verified=False)
+    if _feed:
+        _rec.update(_vg.compare(_vg.priced_rows(_d), _feed))
+        _rec['verified'] = True
+    else:
+        _rec['verified'] = _sess.replace('-', '') in _vg.load_verified_sessions()
+        _rec['feed_error'] = _err or 'the exchange feed returned nothing'
+    _e2 = dict(_d.get('SNIPER_EGX') or {})
+    _e2.update(verified=_rec['verified'], gate=_rec)
+    _d['SNIPER_EGX'] = _e2
+    json.dump(_d, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('gate record:', json.dumps(_rec, ensure_ascii=False))
+except Exception as _e:
+    print('gate record failed:', repr(_e)[:160])
