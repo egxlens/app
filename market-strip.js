@@ -15,10 +15,14 @@
     if (document.getElementById('egx-mstrip-css')) return;
     var c = document.createElement('style'); c.id = 'egx-mstrip-css';
     c.textContent =
-      '#egx-mstrip{position:sticky;top:0;z-index:40;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;' +
-      'padding:8px 10px;direction:rtl;-webkit-overflow-scrolling:touch;scrollbar-width:none;' +
-      'background:linear-gradient(180deg,rgba(26,11,52,.98),rgba(26,11,52,.92));border-bottom:1px solid rgba(255,255,255,.10)}' +
-      '#egx-mstrip::-webkit-scrollbar{display:none}' +
+      '#egx-mstrip{position:sticky;top:0;z-index:40;display:flex;flex-direction:column;gap:6px;' +
+      'padding:8px 10px 6px;direction:rtl;' +
+      'background:linear-gradient(180deg,rgba(26,11,52,.98),rgba(26,11,52,.94));border-bottom:1px solid rgba(255,255,255,.10)}' +
+      '#egx-mstrip .egxms-h{display:block}' +
+      '#egx-mstrip .egxms-t{display:block;font-size:13px;font-weight:900;color:#FFD84A}' +
+      '#egx-mstrip .egxms-b{display:block;font-size:10.5px;line-height:1.6;color:#CFC4DD;opacity:.92;margin-top:2px}' +
+      '#egx-mstrip .egxms-row{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}' +
+      '#egx-mstrip .egxms-row::-webkit-scrollbar{display:none}' +
       '#egx-mstrip .egxm-c{flex:0 0 auto;min-width:132px;border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:1.5;' +
       'cursor:pointer;direction:rtl;text-align:right;border:1px solid rgba(61,220,132,.45);background:rgba(61,220,132,.08)}' +
       '#egx-mstrip .egxm-c b{display:block;font-size:13px;font-weight:900;color:#FFD84A;margin-bottom:2px}' +
@@ -57,7 +61,13 @@
     if (!list.length) return;
     css();
     var st = document.createElement('div'); st.id = 'egx-mstrip';
-    list.forEach(function (sym) { st.appendChild(card(sym, (S.CARDS || {})[sym])); });
+    var hd = document.createElement('div'); hd.className = 'egxms-h';
+    hd.innerHTML = '<span class="egxms-t">فرص القناص</span>' +
+      '<span class="egxms-b">القناص مبني على: السعر جوّه منطقة الدخول + شمعة تأكيد بعد الاختراق + سيولة فوق المتوسط</span>';
+    st.appendChild(hd);
+    var row = document.createElement('div'); row.className = 'egxms-row';
+    list.forEach(function (sym) { row.appendChild(card(sym, (S.CARDS || {})[sym])); });
+    st.appendChild(row);
     scr.insertBefore(st, scr.firstChild);
   }
   setInterval(build, 1500);
