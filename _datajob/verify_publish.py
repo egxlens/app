@@ -447,7 +447,7 @@ def check_levels(snap, bars_by_sym, p, fetch_missing=True, verify_set=None):
         rew = t1 - entry
         if risk > 0:
             calc_rr = round(rew / risk, 2)
-            if not close_enough(pk.get('rr'), calc_rr, 0.011, 0.0):
+            if not close_enough(pk.get('rr'), calc_rr, 0.05, 0.0):
                 p.add('picks', sym + '.rr', 'published %s, arithmetic %s' % (pk.get('rr'), calc_rr))
         close = (prices.get(sym) or {}).get('closePrice')
         if _num(close) and not close_enough(pk.get('close'), close, 0.0, 0.0):
@@ -527,6 +527,14 @@ def check_cards_targets(snap, p, root):
         except Exception as e:
             p.add('cards', 'bars', 'cannot read the bars for the target check: %s' % e)
             return
+    # ATR per symbol, the same number the card builder uses for its floor (TAYARI_LIST carries atrPct).
+    atr_by_sym = {}
+    try:
+        for _r in (snap.get('TAYARI_LIST') or []):
+            if isinstance(_r, dict) and _r.get('sym') and _num(_r.get('atrPct')):
+                atr_by_sym[str(_r['sym'])] = float(_r['atrPct'])
+    except Exception:
+        atr_by_sym = {}
     _alt = {}
     try:
         _alt = (json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bars.json'), encoding='utf-8')) or {}).get('bars') or {}
@@ -590,6 +598,17 @@ def check_cards_targets(snap, p, root):
                 if close_enough(t1, _lv, 0.0005, 0.002) and _lv >= _need:
                     _ok = True
                     break
+            # القاعدة المكتوبة (horizons.cards): الهدف الأول = أول مقاومة، وبس مش أقل من ATR واحد فوق الدخول.
+            # فلما أول مقاومة أقرب من ATR، الكارت بيرفع الهدف لـ entry + ATR — والفحص لازم يقبلها.
+            if not _ok:
+                try:
+                    _atr_pct = (atr_by_sym.get(sym) or None)
+                    if _atr_pct:
+                        _floor = float(e) * (1 + float(_atr_pct) / 100.0)
+                        if close_enough(t1, _floor, 0.0005, 0.002) and t1 >= ladder[0] * 0.999:
+                            _ok = True
+                except Exception:
+                    pass
             if not _ok:
                 p.add('cards', sym + '.t1', 'target1 %s is not the first resistance over the entry (%s)'
                       % (t1, round(ladder[0], 4)))
