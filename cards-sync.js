@@ -126,7 +126,16 @@
 
   function boot() {
     css();
-    try { var mo = new MutationObserver(function () { paint(); }); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    /* 30 Dec 2026 (أحمد: القناص بيعلّق وبيطفي وينوّر): المراقب كان بيسمع تغييرات النص كمان،
+       وpaint بيكتب نص، فكل كتابة كانت بتولّد حدث بيعيد تشغيل paint تاني — حلقة رسم مستمرة.
+       الوقتي: بنسمع تغييرات العناصر بس (مش النص)، والاستدعاء بيتجمع في إطار واحد. */
+    var _pend = false;
+    function _later() {
+      if (_pend) return;
+      _pend = true;
+      (window.requestAnimationFrame || window.setTimeout)(function () { _pend = false; paint(); }, 16);
+    }
+    try { var mo = new MutationObserver(_later); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     setTimeout(paint, 1200); setTimeout(paint, 3500); setTimeout(paint, 7000);
     setInterval(paint, 2000);   /* الشاشة بتعيد الرسم لوحدها — بنثبّت الأرقام */
     paint();
