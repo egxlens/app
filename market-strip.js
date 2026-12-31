@@ -21,7 +21,10 @@
       'padding:8px 10px 6px;direction:rtl;' +
       'background:linear-gradient(180deg,rgba(26,11,52,.98),rgba(26,11,52,.94));border-bottom:1px solid rgba(255,255,255,.10)}' +
       '#egx-mstrip .egxms-h{display:block}' +
-      '#egx-mstrip .egxms-t{display:block;font-size:13px;font-weight:900;color:#FFD84A}' +
+      /* 31 Dec 2026 2:14am (أحمد): «فرص القناص» مبروزة ومنورة — أهم عنوان في الصفحة */
+      '#egx-mstrip .egxms-t{display:block;font-size:18px;font-weight:900;line-height:1.35;direction:rtl;' +
+      'background:linear-gradient(180deg,#FFF7CC 0%,#FFD84A 55%,#E9B949 100%);-webkit-background-clip:text;background-clip:text;' +
+      'color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(255,216,74,.55)) drop-shadow(0 0 16px rgba(255,216,74,.28))}' +
       '#egx-mstrip .egxms-b{display:block;font-size:10.5px;line-height:1.6;color:#CFC4DD;opacity:.92;margin-top:2px}' +
       '#egx-mstrip .egxms-row{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}' +
       '#egx-mstrip .egxms-row::-webkit-scrollbar{display:none}' +
