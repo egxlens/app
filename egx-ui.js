@@ -906,34 +906,3 @@
     [1200, 2600, 4500, 7000].forEach(function(ms){ setTimeout(paint, ms); });
   }catch(e){}
 })();
-
-;(function(){
-  /* 31 Dec 2026 7:37am (أحمد): «الشاشتين مش فوق بعض». شاشات التطبيق بقت في طبقة `.egxd-scr`
-     (سوق/محفظة/…)، والرئيسية بتاعة التطبيق تحتها. طول ما فيه شاشة مفتوحة، بنداري شاشة
-     التطبيق التحتانية (مش بنخفي عناصرها واحد واحد) — وبنرجعها أول ما نقفل الشاشة.
-     كاتب واحد: كلاس على <html>، وبيتغيّر بس لما الحالة تتغيّر. */
-  function css(){
-    if(document.getElementById('egx-scron-css')) return;
-    var st=document.createElement('style'); st.id='egx-scron-css';
-    st.textContent='html.egx-scron .egx-pane{display:none!important}';
-    (document.head||document.documentElement).appendChild(st);
-  }
-  var last=null;
-  function sync(){
-    try{
-      css();
-      var on=document.querySelector('.egxd-scr.on');
-      var want=!!on;
-      if(want===last) return;
-      last=want;
-      document.documentElement.classList.toggle('egx-scron', want);
-    }catch(e){}
-  }
-  window.__egxScreenSync=sync;
-  try{
-    document.addEventListener('click', function(){ setTimeout(sync, 300); }, true);
-    [800,1800,3200,5000].forEach(function(ms){ setTimeout(sync, ms); });
-    var mo=new MutationObserver(function(){ sync(); });
-    mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-scr']});
-  }catch(e){}
-})();
