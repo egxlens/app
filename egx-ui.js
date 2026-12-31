@@ -698,7 +698,7 @@
          للكارت جوه .egx-pane — مكان ثابت مش بيتمسح. */
       var card = (line.closest && line.closest('.egx-cplan')) || line.parentNode;
       /* 31 Dec 2026 1:55am (أحمد): كارت «السعر والدخول» القديم يتشال بالكامل — مكانه الأهداف. */
-      try { if (card && card.style && card.style.display !== 'none') card.style.display = 'none'; } catch (e) {}
+      /* 31 Dec 2026 4:34am (أحمد): مفيش إظهار/إخفاء خالص — كارت «السعر والدخول» جزء ثابت من الصفحة. */
       var host = card && card.parentNode;
       if (!host) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var sym = curSym();
