@@ -775,7 +775,7 @@
   function dropHorizon(){
     /* 31 Dec 2026 4:01am: كان بيشيل كل .egx-cplan — وده كان بيمسح كارت السعر/الدخول
        اللي بلوك «الأهداف» متبنى عليه، فالبلوك كان يختفي خالص. بنشيل لوحة الآفاق بس. */
-    var els=document.querySelectorAll('#egx-chartplan');
+    var els=document.querySelectorAll('#egx-chartplan, .egx-pane .egx-hz');
     for(var i=0;i<els.length;i++){ if(els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
   }
   function run(){ dropHorizon(); var t=window.__egxTick||[]; for(var i=0;i<t.length;i++){ try{ t[i](); }catch(e){} } }
