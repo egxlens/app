@@ -5,6 +5,11 @@
 وأسماءهم — دول اللي نسبتهم مش حركة جلسة حقيقية.
 """
 import json
+import os
+
+# الحالات المعروفة اللي نسبتنا فيها مختلفة عن ثاندر بالرغم إن الحساب من الحقلين الرسميين.
+# المرجع الرسمي مايتغيّرش — التسجيل في الملف ده للتوثيق بس (31 Dec 2026).
+KNOWN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known_change_diffs.json')
 
 
 def audit(out, verbose=False):
@@ -26,6 +31,12 @@ def audit(out, verbose=False):
             clean += 1
     print('change audit: %d clean, %d flagged%s' % (
         clean, len(flagged), (' (' + ', '.join(f[0] for f in flagged) + ')') if flagged else ''))
+    try:
+        _k = json.load(open(KNOWN_FILE, encoding='utf-8')).get('items') or []
+        if _k:
+            print('change audit: known diffs vs external app: ' + ', '.join('%s(%+.2f vs %+.2f)' % (i['sym'], i['ours_pct'], i['thndr_pct']) for i in _k))
+    except Exception as _e:
+        pass
     if verbose:
         for f in flagged:
             print('   flagged %s %+.2f%% from %s %s' % f)

@@ -53,7 +53,8 @@
       var p = P[sym] || {};
       var pc = Number(p.prevClose), c = Number(p.closePrice);
       if (!(pc > 0) || !(c > 0)) return;
-      var base = sym.replace(/_r\d+$/i, '').toUpperCase();
+      /* سلسلة الحقوق بتتكتب مرتين: CCAPR2 و CCAP_r2 — بنوحّدهم على الجذر CCAP */
+      var base = sym.replace(/_r\d+$/i, '').replace(/R\d+$/i, '').toUpperCase();
       var chg = (c - pc) / pc * 100;
       var vol = Number(p.volume) || 0;
       var row = { sym: sym, base: base, name: p.nameA || '', close: c, chg: chg, vol: vol };
