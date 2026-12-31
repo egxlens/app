@@ -853,6 +853,13 @@ except Exception as _e11:
 # القايمة كانت بتتحسب في المتصفح، والقناص والشباك كل واحد بيحسبها بطريقته، فطلعت مختلفة
 # على كل جهاز (٣ عندي و١ عند أحمد). بقت بتتحسب هنا بس وتتكتب في ملف البيانات كحقل واحد
 # READY_OPPS، والقناص والشباك بيقرروا الحقل ده زي ما هو — مفيش أي حساب في المتصفح.
+# 1 Jan 2027 (أحمد): قاعدة عائد/مخاطرة واحدة قبل أي قايمة — MIN_RR 1.5 من rr_rule.
+try:
+    import rr_rule as _rrr
+    _chg, _blk = _rrr.gate(out)
+    print('rr gate: normalized %d, below MIN_RR %d' % (_chg, len(_blk)))
+except Exception as _eg:
+    print('rr gate skipped:', repr(_eg)[:200])
 try:
     import ready_opps as _ro
     _r = _ro.build(out)
@@ -1343,40 +1350,15 @@ try:
 except BaseException as _e:
     print('exit page skipped:', repr(_e)[:160])
 
-# --- مصدر واحد لـ«عائد/مخاطرة» (31 Dec 2026 11:36pm، أحمد) ---------------------------
-# رقم واحد بس: (هدف ١ − الدخول) ÷ (الدخول − الوقف)، من الأرقام اللي الكارت بيعرضها.
-# بيتطبق على CARDS و SNIPER_PICKS (والـHORIZONS محسوب كده أصلًا)، وأي كارت أرقامه
-# مش صالحة بيتشال منه الرقم بدل ما يفضل رقم قديم.
+# --- مصدر واحد لـ«عائد/مخاطرة» (1 Jan 2027) -------------------------------------------
+# القاعدة اتنقلت لـ rr_rule.py عشان تبقى واحدة للكارت والقوايم. النداء هنا بيعاير
+# SNIPER_PICKS كمان بعد ما اتبنت من الكروت.
 try:
-    _norm_n = 0
-    _norm_bad = []
-    for _sx, _cx in (out.get('CARDS') or {}).items():
-        if not isinstance(_cx, dict) or not _cx.get('ok'):
-            continue
-        try:
-            _e = float(_cx.get('e')); _st = float(_cx.get('s')); _t = float(_cx.get('t1'))
-            if not (_e > _st and _t > _e):
-                raise ValueError
-            _rr = round((_t - _e) / (_e - _st), 2)
-            if _cx.get('rr') is None or abs(float(_cx['rr']) - _rr) > 0.005:
-                _cx['rr'] = _rr; _norm_n += 1
-        except Exception:
-            _cx['rr'] = None; _norm_bad.append(_sx)
-    for _px in (out.get('SNIPER_PICKS') or []):
-        if not isinstance(_px, dict):
-            continue
-        try:
-            _e = float(_px.get('entry')); _st = float(_px.get('stop')); _t = float(_px.get('t1'))
-            if not (_e > _st and _t > _e):
-                continue
-            _rr = round((_t - _e) / (_e - _st), 2)
-            if _px.get('rr') is None or abs(float(_px['rr']) - _rr) > 0.005:
-                _px['rr'] = _rr
-        except Exception:
-            continue
-    print('rr normalized:', _norm_n, '| cards without valid levels:', len(_norm_bad))
+    import rr_rule as _rrr2
+    _c2, _b2 = _rrr2.gate(out)
+    print('rr re-gate:', _c2, 'normalized |', len(_b2), 'below MIN_RR')
 except Exception as _e:
-    print('rr normalize skipped:', repr(_e)[:160])
+    print('rr re-gate skipped:', repr(_e)[:160])
 
 # --- publish gate record (30 Dec 2026, Ahmed's design) --------------------------------
 # The snapshot carries a COMPUTED verified value and the numbers the check measured:

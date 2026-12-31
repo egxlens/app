@@ -59,11 +59,13 @@ def build(out, session=None):
             skipped[sym] = 'سقف الدخول فوق هدف ١'
             continue
         s = c.get('s')
-        rr = c.get('rr')
-        try:
-            rr = float(rr)
-        except (TypeError, ValueError):
-            rr = None
+        # 1 Jan 2027: الرقم من القاعدة الواحدة (rr_rule) ومن أرقام الكارت نفسه،
+        # وأي سهم تحت MIN_RR مايدخلش القايمة — نفس حكم الكارت.
+        import rr_rule as _rrr
+        rr = _rrr.rr(c.get('e'), s, t1)
+        if rr is None or rr < _rrr.MIN_RR:
+            skipped[sym] = _rrr.WHY_LOW if rr is not None else 'عائد/مخاطرة مش محسوب'
+            continue
         rows.append(dict(sym=sym, close=round(close, 4), zone=[round(lo, 4), round(hi, 4)],
                          t1=(round(t1, 4) if t1 is not None else None),
                          s=(round(float(s), 4) if s is not None else None),
