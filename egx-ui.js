@@ -693,13 +693,12 @@
     try {
       var line = document.querySelector('.egx-entryline');
       var old = document.getElementById('egx-targets');
-      if (!line) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       /* الكارت نفسه التطبيق بيعيد كتابة محتواه كل تحديث، فبنحط البلوك كأخ
          للكارت جوه .egx-pane — مكان ثابت مش بيتمسح. */
-      var card = (line.closest && line.closest('.egx-cplan')) || line.parentNode;
+      var card = line ? ((line.closest && line.closest('.egx-cplan')) || line.parentNode) : null;
       /* 31 Dec 2026 1:55am (أحمد): كارت «السعر والدخول» القديم يتشال بالكامل — مكانه الأهداف. */
       /* 31 Dec 2026 4:34am (أحمد): مفيش إظهار/إخفاء خالص — كارت «السعر والدخول» جزء ثابت من الصفحة. */
-      var host = card && card.parentNode;
+      var host = (card && card.parentNode) ? card.parentNode : document.querySelector('.egx-pane');
       if (!host) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var sym = curSym();
       var S = snap();
@@ -735,7 +734,7 @@
         el = document.createElement('div');
         el.id = 'egx-targets';
         el.setAttribute('dir', 'rtl');
-        if (card.nextSibling) host.insertBefore(el, card.nextSibling);
+        if (card && card.nextSibling) host.insertBefore(el, card.nextSibling);
         else host.appendChild(el);
       } else if (el.parentNode !== host) {
         /* 30 Dec 2026 11:37pm: شرط previousSibling كان بيخلي السكربت ده وentry-line-fix

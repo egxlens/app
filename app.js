@@ -2181,6 +2181,11 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
   function entryLine(){
     try{
+      /* 31 Dec 2026 5:05am (أحمد): «السعر والدخول امسحه من على التطبيق نهائي» — الدالة مش بتعمل
+         ولا بترسم أي حاجة؛ بتشيل أي أثر قديم وترجع. الكارت مش بيتولد خالص. */
+      var _o=document.getElementById('egx-entryline'); if(_o&&_o.parentNode) _o.parentNode.removeChild(_o);
+      var _l=document.querySelector('.egx-entryline'); if(_l&&_l.parentNode) _l.parentNode.removeChild(_l);
+      return;
       var L=function(x){ return '\u2066'+x+'\u2069'; };
       var vv=null; try{ vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){}
       var ex=document.getElementById('egx-entryline');
