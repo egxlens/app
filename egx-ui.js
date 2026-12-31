@@ -928,6 +928,10 @@
       e.preventDefault(); e.stopPropagation();
       try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home',sym:'COMI',menu:true,mp:null})); }catch(_){}
       mk.click();
+      setTimeout(function(){ var bar=document.querySelector('.egxd-bar'); if(!bar) return;
+        var bs=bar.querySelectorAll('button');
+        for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()==='\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629'){ bs[i].click(); break; } }
+      }, 250);
     }, true);
   }catch(e){}
 })();
