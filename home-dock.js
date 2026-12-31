@@ -31,11 +31,12 @@
     var want = (tab === 'home');
     /* 31 Dec 2026 3:12am (أحمد): السجل وخطة الخروج تحت خالص — جوّه .egx-home بـorder 200
        عشان مايطلعوش فوق اللوجو (اللوجو order -10 … النشاط 100). */
-    var home = document.querySelector('.egx-home');
-    var host = home || root;
-    if (want && dock.parentNode !== host) host.appendChild(dock);
-    if (dock.style.order !== '200') dock.style.order = '200';
-    var disp = want ? 'block' : 'none';
+    /* 31 Dec 2026 3:12am (أحمد): السجل العلني وخطة الخروج **مش في الرئيسية خالص**.
+       البلوك بيتقفل (display:none) والكود والبيانات بتفضل زي ما هي — يتفتح بس لو أحمد طلب. */
+    if (dock.style.display !== 'none') dock.style.display = 'none';
+    if (dock.parentNode !== root) root.appendChild(dock);
+    want = false;
+    var disp = 'none';
     if (dock.style.display !== disp) dock.style.display = disp;
   }
   setInterval(build, 1200);
