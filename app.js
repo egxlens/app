@@ -2763,17 +2763,37 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
   function renderMk(){
     if(!mkRows||!mkBox) return;
+    /* 1 Jan 2027: الشبكة كانت بترسم قبل ما ملف اللقطة يوصل، فالكروت تطلع بأرقام فاضية
+       («— — —») وتفضل كده لأن البصمة بتمنع إعادة الرسم. بنستنى البيانات (حد أقصى ٢٥×٣٠٠ms)،
+       وبعد كده رسالة واضحة وزرار إعادة محاولة — ممنوع شاشة معلقة. */
+    /* 1 Jan 2027: مصدر الأرقام هو نفس اللقطة اللي الشاشة جابتها (mkCards) — مش شرط يكون
+       اللودر العام خلّص. لو الاتنين لسه مجوش: انتظار محدود (٢٥×٣٠٠ms) وبعدها رسالة وزرار. */
+    var _SD=window.__EGX_SNAPD||null;
+    var _CD=(_SD&&_SD.CARDS)||(typeof mkCards!=='undefined'&&mkCards)||null;
+    var _ST=(_SD&&_SD.STATES&&_SD.STATES.s)||(typeof mkSt!=='undefined'&&mkSt)||(typeof mkStates!=='undefined'&&mkStates)||null;
+    if(!_CD){
+      mkBox.__wait=(mkBox.__wait||0)+1;
+      if(mkBox.__wait<=25){
+        if(!mkBox.querySelector('.egxd-wait')){ mkBox.innerHTML='<div class="egxd-wait">بيحمل بيانات السوق…</div>'; }
+        setTimeout(renderMk,300);
+      }else if(!mkBox.querySelector('.egxd-retry')){
+        mkBox.innerHTML='<div class="egxd-wait">مش قادر أحمّل بيانات السوق.<button type="button" class="egxd-retry">إعادة المحاولة</button></div>';
+        var _rb=mkBox.querySelector('.egxd-retry');
+        if(_rb) _rb.addEventListener('click',function(){ try{ mkBox.__wait=0; mkBox.innerHTML='<div class="egxd-wait">بيحمل بيانات السوق…</div>'; }catch(e){} setTimeout(renderMk,60); });
+      }
+      return;
+    }
+    mkBox.__wait=0;
     var q=(mkQ&&mkQ.value||'').trim().toLowerCase();
     var rows=mkRows.filter(function(r){ if(!q) return true; return (r.s.toLowerCase().indexOf(q)>=0)||((r.n||'').toLowerCase().indexOf(q)>=0); });
     /* 31 Dec 2026 1:42am: البصمة فيها السعر والنسبة كمان — مش الرموز بس (كانت بتخلي الأسعار قديمة) */
-    var _sig=rows.slice(0,300).map(function(r){return r.s+':'+r.p+':'+r.c;}).join(',');
+    var _sig='d'+(_CD?'1':'0')+'|'+rows.slice(0,300).map(function(r){return r.s+':'+r.p+':'+r.c;}).join(',');
     if(mkBox.getAttribute('data-sig')===_sig){ if(mkEmpty) mkEmpty.style.display=rows.length?'none':'block'; return; }
     mkBox.setAttribute('data-sig',_sig);
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
-      var _SD=window.__EGX_SNAPD||null;
-      var _c=(_SD&&_SD.CARDS&&_SD.CARDS[r.s])||null;
+      var _c=(_CD&&_CD[r.s])||null;
       var _px=(r.p!=null)?Number(r.p):null;
       var bTxt='مفيش دخول', bCls='nu', lo=null, hi=null, t1=null, t2=null, sp=null;
       /* 1 Jan 2027 (أحمد): كل سهم في السوق له كارت كامل — دخول/هدف ١/هدف ٢/وقف وحالة.
@@ -2792,7 +2812,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           }
         }
       }catch(e){}
-      var _rdy=false; try{ var _SS=(window.__EGX_SNAPD&&window.__EGX_SNAPD.STATES&&window.__EGX_SNAPD.STATES.s)||null; _rdy=!!(_SS&&_SS[r.s]&&_SS[r.s].state==='ready'); }catch(e){}
+      var _rdy=false; try{ _rdy=!!(_ST&&_ST[r.s]&&_ST[r.s].state==='ready'); }catch(e){}
       var _f=function(x){ return (x==null||!isFinite(x))?'—':fmt(x); };
       return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'">'+
              '<span class="hd"><b class="sy">'+r.s+'</b><span class="nm">'+(r.n||'')+'</span></span>'+
