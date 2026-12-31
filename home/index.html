@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين — الرئيسية</title>
-<script>window.EGX_VER='4.9.0';</script>
+<script>window.EGX_VER='4.9.1';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#080b14}
@@ -58,7 +58,7 @@
   <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرمز" autocomplete="off">
   <div class="cards" id="market"></div>
 
-  <div class="ver" id="ver">v4.9.0</div>
+  <div class="ver" id="ver">v4.9.1</div>
 </div>
 
 <script>
@@ -94,34 +94,24 @@
 
 
   var SNAP=null;
-  function render(){
+  /* قاعدة أحمد: مفيش سهم يتكرر في الصفحة. اللي ظهر في القناص أو تحت المراقبة مايتكررش في السوق. */
+  function render(watchRows){
     if(!SNAP) return;
     var P=SNAP.EGX_SNAPSHOT_PRICES||{}, C=SNAP.CARDS||{}, R=SNAP.READY_OPPS||{};
     var syms=(R.syms||[]).slice();
+    var shown={};
+    syms.forEach(function(s){ shown[s]=1; });
+    (watchRows||[]).slice(0,12).forEach(function(r){ if(r&&r.s) shown[r.s]=1; });
+
     var sniperEl=document.getElementById('sniper');
     if(!syms.length){ sniperEl.innerHTML='<div class="none">مفيش فرص النهاردة</div>'; }
     else{
       sniperEl.innerHTML=syms.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null); }).join('');
     }
-    /* السوق: كل الكروت مرة واحدة، بنفس ترتيب الملف */
-    var keys=Object.keys(C);
+
+    var keys=Object.keys(C).filter(function(s){ return !shown[s]; });
     var mEl=document.getElementById('market');
     mEl.innerHTML=keys.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]); }).join('');
-  }
-
-  function renderWatch(rows){
-    var el=document.getElementById('watch');
-    var P=(SNAP&&SNAP.EGX_SNAPSHOT_PRICES)||{}, C=(SNAP&&SNAP.CARDS)||{};
-    rows=rows.slice(0,12);
-    if(!rows.length){ el.innerHTML='<div class="none">مفيش أسهم تحت المراقبة</div>'; return; }
-    el.innerHTML=rows.map(function(r){
-      var s=r.s||'', c=C[s]||null, p=P[s]||{};
-      var st=r.r||r.w||(r.st==='watch'?'تحت التأكيد':'مراقبة');
-      var nums=[];
-      if(c&&c.e!=null) nums.push('دخول '+c.e);
-      if(c&&c.s!=null) nums.push('وقف '+c.s);
-      return '<div class="row" data-sym="'+esc(s)+'"><b>'+esc(s)+'</b><span class="st">'+esc(st)+'</span><span class="nn">'+esc(nums.join(' · '))+'</span></div>';
-    }).join('');
   }
 
   /* بحث واحد على القايمة اللي في الصفحة — مفيش أي إعادة رسم غير عند الكتابة */
@@ -145,9 +135,9 @@
   ]).then(function(res){
     SNAP=res[0];
     if(!SNAP) return;
-    render();
-    var rows=[].concat((res[1]&&res[1].weak)||[], (res[1]&&res[1].watch)||[]);
+    var rows=[].concat((res[1]&&res[1].weak)||[], (res[1]&&res[1].watch)||[]).slice(0,12);
     renderWatch(rows);
+    render(rows);
   }).catch(function(){});
 
 })();
