@@ -2567,7 +2567,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     var c=cur(), on=wrap.classList.contains('on');
     Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
       var k=b.getAttribute('data-bar'), act=false;
-      if(on){ act=(k==='home'&&c==='doors')||(k==='market'&&c==='spec')||(k==='wallet'&&c==='inv'); }
+      /* 31 Dec 2026 2:17am (أحمد): «السوق» بيفتح شبكة السوق الحقيقية مش صفحة القايمة */
+      if(on){ act=(k==='home'&&c==='doors')||(k==='market'&&c==='market')||(k==='wallet'&&c==='inv'); }
       b.classList.toggle('on',act);
       b.classList.toggle('off',k==='back'&&on&&c==='doors');
     });
@@ -2578,6 +2579,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     });
   }
   function show(n){
+    /* 31 Dec 2026 2:17am (أحمد): صفحة القايمة (spec) اتشالت من الواجهة. أي طلب ليها
+       بيروح على شبكة السوق الحقيقية — مفيش صفحة فاضية ومفيش زرار ميت. */
+    if(n==='spec') n='market';
     Array.prototype.forEach.call(wrap.querySelectorAll('.egxd-scr'),function(s){
       s.classList.toggle('on',s.getAttribute('data-scr')===n);
     });
