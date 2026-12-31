@@ -311,3 +311,12 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn b{font-size:0}
 .egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn b::after{content:"عرض المزيد";font-size:13px;font-weight:800}
 .egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn[aria-expanded="true"] b::after{content:"أقل"}
+
+/* 1 Jan 2027 (أحمد): كارت السوق — اسم+رمز، منطقة دخول، هدف ١، هدف ٢، وقف، وحالة. */
+.egxd-tile .hd{display:flex;align-items:baseline;gap:6px;width:100%;justify-content:flex-start;flex-wrap:wrap}
+.egxd-tile .lvs{display:grid;grid-template-columns:1fr;gap:1px;width:100%;margin:3px 0 2px}
+.egxd-tile .lv{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:11px;line-height:1.5}
+.egxd-tile .lv i{font-style:normal;opacity:.66}
+.egxd-tile .lv b{font-weight:800;color:#f6f1ff}
+.egxd-tile .lv b.g{color:#3ddc97}
+.egxd-tile .lv b.r{color:#ff6b6b}

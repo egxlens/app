@@ -2772,29 +2772,37 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     mkBox.innerHTML=rows.slice(0,300).map(function(r){
       var cls=r.c>0?'up':(r.c<0?'dn':'fl');
       var sign=r.c>0?'+':(r.c<0?'':'');
-      var tstate=mkStates[r.s]||null, bTxt='بيانات قليلة', bCls='nu', wTxt='';
+      var _SD=window.__EGX_SNAPD||null;
+      var _c=(_SD&&_SD.CARDS&&_SD.CARDS[r.s])||null;
+      var _px=(r.p!=null)?Number(r.p):null;
+      var bTxt='مفيش دخول', bCls='nu', lo=null, hi=null, t1=null, t2=null, sp=null;
+      /* 1 Jan 2027 (أحمد): كل سهم في السوق له كارت كامل — دخول/هدف ١/هدف ٢/وقف وحالة.
+         الأرقام من خطة السهم (CARDS) وهي نفسها في صفحة السهم. مفيش كارت من غير أرقام. */
       try{
-        var _SD=window.__EGX_SNAPD||null;
-        var _c=(_SD&&_SD.CARDS&&_SD.CARDS[r.s])||null;
-        var _px=(r.p!=null)?Number(r.p):null;
-        if(_c&&_c.ok&&_c.e!=null&&_c.s!=null&&Number(_c.s)<Number(_c.e)&&_px>0){
-          var _lo=Number(_c.e)*0.995, _hi=Number(_c.e)*1.02;
-          try{ if(_c.zone&&_c.zone.length===2&&isFinite(Number(_c.zone[0]))&&isFinite(Number(_c.zone[1]))){ _lo=Number(_c.zone[0]); _hi=Number(_c.zone[1]); } }catch(e){}
-          /* 31 Dec 2026 1:11am (أحمد): السوق بيقول مكان السعر بثلاث حالات واضحة —
-             فوق المنطقة / جوّه المنطقة (بين الحدّين بالظبط) / تحت المنطقة. والجاهزية للقناص بس. */
-          if(_px>_hi){ bTxt='فوق المنطقة'; bCls='wait'; }
-          else if(_px<Number(_c.s)){ bTxt='انتهت — اتضرب الوقف'; bCls='dn'; }
-          else if(_px>=_lo&&_px<=_hi){ bTxt='في منطقة الدخول'; bCls='up'; }
-          else { bTxt='تحت المنطقة'; bCls='wait'; }
-        } else {
-          bTxt='لسه مفيش خطة'; bCls='nu';
+        if(_c&&_c.e!=null&&_c.s!=null&&_c.t1!=null&&_c.t2!=null){
+          var _e=Number(_c.e), _s=Number(_c.s), _t1=Number(_c.t1), _t2=Number(_c.t2);
+          lo=_e*0.995; hi=_e*1.02;
+          if(_c.zone&&_c.zone.length===2&&isFinite(Number(_c.zone[0]))&&isFinite(Number(_c.zone[1]))){ lo=Number(_c.zone[0]); hi=Number(_c.zone[1]); }
+          sp=_s; t1=_t1; t2=_t2;
+          if(_px!=null&&_px>0){
+            if(_px>=_t2){ bTxt='عدى الهدف'; bCls='up'; }
+            else if(_px>=_t1){ bTxt='عدى الهدف الأول'; bCls='up'; }
+            else if(_px>=lo&&_px<=hi){ bTxt='جاهز للدخول'; bCls='up'; }
+            else { bTxt='مفيش دخول'; bCls='nu'; }
+          }
         }
       }catch(e){}
-      if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':'مفيش خطة'; } }
-      if(tstate&&tstate.w===20) wTxt='<i class="egx-cstw">متوسط ٢٠ جلسة</i>';
       var _rdy=false; try{ var _SS=(window.__EGX_SNAPD&&window.__EGX_SNAPD.STATES&&window.__EGX_SNAPD.STATES.s)||null; _rdy=!!(_SS&&_SS[r.s]&&_SS[r.s].state==='ready'); }catch(e){}
-      return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'"><span class="sy">'+r.s+'</span><span class="nm">'+(r.n||'')+'</span>'+
-             '<span class="st '+bCls+'">'+bTxt+'</span>'+wTxt+
+      var _f=function(x){ return (x==null||!isFinite(x))?'—':fmt(x); };
+      return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'">'+
+             '<span class="hd"><b class="sy">'+r.s+'</b><span class="nm">'+(r.n||'')+'</span></span>'+
+             '<span class="st '+bCls+'">'+bTxt+'</span>'+
+             '<span class="lvs">'+
+               '<span class="lv"><i>منطقة الدخول</i><b dir="ltr">'+_f(lo)+' – '+_f(hi)+'</b></span>'+
+               '<span class="lv"><i>هدف ١</i><b class="g" dir="ltr">'+_f(t1)+'</b></span>'+
+               '<span class="lv"><i>هدف ٢</i><b class="g" dir="ltr">'+_f(t2)+'</b></span>'+
+               '<span class="lv"><i>وقف</i><b class="r" dir="ltr">'+_f(sp)+'</b></span>'+
+             '</span>'+
              '<span class="pr">'+fmt(r.p)+'</span><span class="ch '+cls+'">'+sign+fmt(r.c)+'٪</span>'+
              (r.old?'<i class="old">مش متداول النهاردة</i>':'')+'</div>';
     }).join('');
