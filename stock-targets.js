@@ -65,6 +65,14 @@
     var sp = (H && H.spec) || null;
     var t1 = num(sp && sp.t != null ? sp.t : c.t1);
     var st = num(sp && sp.s != null ? sp.s : c.s);
+    /* 31 Dec 2026 3:35am (أحمد): هدف ١ جوّه نطاق الدخول أو عند سقفه = خطة مستحيلة.
+       ممنوع نطبع أرقام متناقضة — بنكتب «مش صفقة» بدل الخطة. */
+    var impossible = (sp && sp.ok === false) ||
+      (hi != null && isFinite(hi) && t1 && isFinite(Number(t1)) && Number(t1) <= hi);
+    if (impossible) {
+      out.push('<span class="st-c"><em>\u0627\u0644\u062e\u0637\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>');
+      return out.join('');
+    }
     if (t1) out.push('<span class="st-c"><em>\u0647\u062f\u0641 1</em><b>' + iso(t1) + '</b></span>');
     if (st) out.push('<span class="st-c stop"><em>\u0627\u0644\u0648\u0642\u0641</em><b>' + iso(st) + '</b></span>');
     var rr = rrFrom(hi != null ? hi : num(c.e), num(st), num(t1));

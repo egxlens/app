@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script src="mo-throttle.js?v=1"></script><script src="tab-persist.js?v=425"></script><script id="egx-verconst">window.EGX_VER='4.7.532';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.542';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -19,11 +19,11 @@
       if(!d||!d.v||d.v===cur) return;
       /* 31 Dec 2026 12:33am (أحمد): الحاجز بقى مربوط بالنسخة نفسها ومعاه عدّاد محاولات.
          قبل كده كان «حدّثت قبل كده» فبيمنع أي محاولة تانية → تاب عالق على نسخة قديمة. */
-      try{ var _k='egx_reloaded_for', _done=sessionStorage.getItem(_k)||'',
-              _n=parseInt(sessionStorage.getItem('egx_reload_tries')||'0',10)||0;
-        if(_done===d.v && _n>=3) return;
-        if(_done!==d.v){ _n=0; sessionStorage.setItem(_k,d.v); }
-        sessionStorage.setItem('egx_reload_tries', String(_n+1)); }catch(e){}
+      /* 31 Dec 2026 3:49am (أحمد): reload واحد لكل نسخة لكل تاب. لو الـHTML المخدوم لسه
+         قديم بعد المحاولة، بنعلّمها stale وبنقف — ممنوع حلقة reload. */
+      try{ var _k='egx_reloaded_for', _done=sessionStorage.getItem(_k)||'';
+        if(_done===d.v) return;
+        sessionStorage.setItem(_k, d.v); }catch(e){}
       if(!canReload){ try{ sessionStorage.setItem('egx_stale_ver', d.v); }catch(e){} return; }
       var u=new URL(location.href); if(u.searchParams.get('v')===d.v) return; u.searchParams.set('v',d.v);
       wipe().then(function(){ location.replace(u.toString()); }, function(){ location.replace(u.toString()); });
@@ -34,18 +34,38 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.532">
-<script src="card-source.js?v=469"></script><script src="stale-mark.js?v=466"></script><script src="sym-guard.js?v=464"></script><script src="num-dot.js?v=471"></script><script src="sniper-order.js?v=4.7.532"></script><script src="market-strip.js?v=4.7.532"></script><script src="market-head.js?v=4.7.532"></script><script src="home-dock.js?v=4.7.532"></script><script src="home-trim.js?v=4.7.532"></script><script src="home-order.js?v=4.7.532"></script><script src="nav-restore.js?v=4.7.532"></script><script src="movers-pro.js?v=4.7.532"></script><script src="winners-podium.js?v=4.7.532"></script><script src="ads-clear.js?v=482n"></script><script src="row-stable.js?v=473b"></script><script src="no-flicker.js?v=483"></script><script src="ads-sheet.js?v=484"></script><script src="adbtn-fade.js?v=487"></script><script src="loop-guard.js?v=495"></script><script defer src="app.js?v=4.7.532"></script>
-<script defer src="pf2.js?v=4.7.178d"></script>
-<script defer src="exit.js?v=4.7.283"></script>
-<script defer src="plan-override.js?v=4.7.532"></script>
-<script defer src="sniper-one.js?v=4.7.283"></script>
-<script defer src="record.js?v=4.7.283"></script>
-<script defer src="past-plans.js?v=4.7.304"></script> <script defer src="sessions-strip.js?v=4.7.304"></script> <script defer src="login-note.js?v=4.7.304"></script><script defer src="pa-sniper.js?v=4.7.532"></script><script defer src="menu-fix.js?v=4.7.335"></script><script defer src="plan-deal.js?v=4.7.335"></script> <script defer src="stock-tools.js?v=4.7.283"></script>
-<script defer src="sniper-notes.js?v=4.7.283"></script>
-<script defer src="invest-numbers.js?v=4.7.283"></script>
-<script defer src="deepmissr.js?v=4.7.532"></script>
-<script defer src="stock-targets.js?v=4.7.532"></script>
+<link rel="stylesheet" href="app.css?v=4.7.537">
+<!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
+     عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
+     فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
+<script id="egx-boot">(function(){
+  var files=['egx-ui.js','app.js'], done=false;
+  function add(v){
+    for(var i=0;i<files.length;i++){
+      var s=document.createElement('script');
+      s.src=files[i]+'?v='+v; s.async=false; s.defer=false;
+      document.body.appendChild(s);
+    }
+    try{ var f=document.getElementById('egx-appver'); if(f) f.textContent='v'+v; }catch(e){}
+  }
+  var t=setTimeout(function(){ if(!done){ done=true; add(window.EGX_VER||'1'); } }, 3000);
+  fetch('version.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(done) return; done=true; clearTimeout(t);
+      var v=(d&&d.v)||window.EGX_VER||'1';
+      window.EGX_VER=v; add(v);
+    })
+    .catch(function(){ if(!done){ done=true; clearTimeout(t); add(window.EGX_VER||'1'); } });
+})();</script>
+
+
+
+
+   
+
+
+
 
 
 
@@ -95,12 +115,10 @@
       return {state:state,label:label,entry:e,zoneLo:lo,zoneHi:hi,stop:st,t1:t1,t2:t2,close:px,gap:gap};
     }catch(e){ return null; }
   };
-})();</script><script defer src="macd-card.js?v=4.7.335"></script><script defer src="macd-line.js?v=4.7.335"></script><script defer src="entry-miss.js?v=4.7.335"></script>
-<script defer src="cards-sync.js?v=4.7.532"></script>
-<script defer src="exit-note.js?v=4.7.339"></script>
-<script defer src="horizon-hide.js?v=4.7.347"></script>
-<script defer src="exit-fields-note.js?v=4.7.349"></script>
-<script defer src="gold-off.js?v=4.7.353"></script><style>.egxd-tile.mk-ready{outline:2px solid rgba(61,220,132,.85);outline-offset:-2px}</style>
+})();</script>
+
+
+<style>.egxd-tile.mk-ready{outline:2px solid rgba(61,220,132,.85);outline-offset:-2px}</style>
 <style>#egx-top4{display:none!important}#egx-search{display:none!important}.egx-entryline{display:none!important}</style>
 </head>
 <body>
@@ -403,6 +421,6 @@ function fix(){
 }
 setTimeout(load,1200); setTimeout(load,4000);
 setInterval(fix,1500);
-}catch(e){}})();</script><script src="sections.js?v=4.7.532"></script>
+}catch(e){}})();</script>
 </body>
 </html>
