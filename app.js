@@ -2181,11 +2181,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
   function entryLine(){
     try{
-      /* 31 Dec 2026 5:05am (أحمد): «السعر والدخول امسحه من على التطبيق نهائي» — الدالة مش بتعمل
-         ولا بترسم أي حاجة؛ بتشيل أي أثر قديم وترجع. الكارت مش بيتولد خالص. */
-      var _o=document.getElementById('egx-entryline'); if(_o&&_o.parentNode) _o.parentNode.removeChild(_o);
-      var _l=document.querySelector('.egx-entryline'); if(_l&&_l.parentNode) _l.parentNode.removeChild(_l);
-      return;
       var L=function(x){ return '\u2066'+x+'\u2069'; };
       var vv=null; try{ vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'null'); }catch(e){}
       var ex=document.getElementById('egx-entryline');
@@ -2207,12 +2202,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           card.appendChild(line); host.insertBefore(card, host.firstChild);
         }
       }
-      /* 31 Dec 2026 4:50am (أحمد): الكارت مايعيشش بعد السطر. لو الكارت اتبني في جولة والجولة اللي
-         بعدها حطّت السطر في #egx-chartplan، الكارت بيفضل هيدر فاضي — بنشيله. مالك واحد للسطر. */
-      try {
-        var _orph=document.getElementById('egx-entryline');
-        if(_orph && !_orph.contains(line) && _orph.parentNode) _orph.parentNode.removeChild(_orph);
-      } catch(e){}
       var sym=vv.sym, entry=st.entry, stop=st.stop, target=st.target;
       var _pl=st.pl||null;
       if(stop==null&&_pl&&_pl.stop!=null) stop=_pl.stop;
@@ -2238,10 +2227,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         /* 30 Dec 2026 11:30pm (أحمد): السطر كان بيتكتب من أول وجديد كل ~٢٠٠ مللي حتى لو
            نفس النص → المراقب العام يعيد كل حاجة → رعشة في صفحة السهم. بنكتب بس لما يتغير. */
         var _set=function(txt,cls,col){
-          /* 31 Dec 2026 3:43am (أحمد): عزل الأرقام بيضيف U+2066/U+2069 حوالين الأرقام،
-             والمقارنة بالسلسلة الخام كانت بتفشل كل مرة → السطر يتكتب من جديد بلا نهاية
-             (رعشة). بنقارن بعد شيل علامات العزل. */
-          if(String(el.textContent||'').replace(/[\u2066\u2069]/g,'')!==txt) el.textContent=txt;
+          if(el.textContent!==txt) el.textContent=txt;
           var c=cls||'f egx-entryline';
           if(el.className!==c) el.className=c;
           if((el.style.color||'')!==(col||'')) el.style.color=col||'';
@@ -2429,7 +2415,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function useSnap(d){
     if(d&&d.STATES&&d.STATES.s&&Object.keys(d.STATES.s).length){
       var s=d.STATES.s; s.__at=(d.STATES.date||'')+'|'+(d.SNIPER_GEN||''); DATA=s;
-      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} try{ if(window.__egxStockTargetsRender) window.__egxStockTargetsRender(); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ if(typeof entryLine==='function') entryLine(); }catch(e){} try{ if(window.__egxRefreshNums) window.__egxRefreshNums(); }catch(e){} }
+      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ if(typeof entryLine==='function') entryLine(); }catch(e){} try{ if(window.__egxRefreshNums) window.__egxRefreshNums(); }catch(e){} }
       VER=d.EGX_SNAPSHOT_PRICES||{}; render(); return true;
     }
     return false;
@@ -2459,25 +2445,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         setTimeout(function(){ try{ location.replace('/app/?v='+v.v); }catch(e){} },400);
       }).catch(function(){});
     }catch(e){}
-    /* 31 Dec 2026 3:56am (أحمد): «صفر تغيير في الصفحة بعد الرسم».
-       المراقبين دول كانوا بيعيدوا الرسم على أي تغيير في الصفحة — والرسم نفسه بيعمل تغيير،
-       فالحلقة تغذي نفسها (~٢٢٠ مللي) → رعشة في صفحة السهم.
-       دلوقتي بيعيدوا الرسم مرة واحدة عند تغيير الشاشة/السهم، وبعدها ما بيعملوش حاجة. */
-    var _vk='', _vkAt=0, _vkTot=0;
-    function _viewChg(){
-      var k='';
-      try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}'); k=(v.tab||'')+'|'+(v.sym||''); }catch(e){}
-      if(!_vkAt) _vkAt=Date.now();
-      if(k!==_vk){ _vk=k; _vkAt=Date.now(); }
-      _vkTot++;
-      /* نافذة ٥ ثواني بعد فتح الشاشة/السهم (الصفحة تتركّب وتترسم)، وبعدها صفر كتابة،
-         وسقف كلي ٨٠ مرة عشان مايبقاش فيه حلقة تغذي نفسها. */
-      if(_vkTot>80) return false;
-      return (Date.now()-_vkAt)<5000;
-    }
     var _hT=0;
-    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; if(!_viewChg()) return; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){ if(!_viewChg()) return; render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();planNotice();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();planNotice();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
 })();

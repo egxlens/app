@@ -1,69 +1,37 @@
-# -*- coding: utf-8 -*-
-"""بوابة خطة السهم (31 Dec 2026, أحمد): هدف ١ لازم يكون **فوق سقف نطاق الدخول** بهامش،
-والعائد/المخاطرة محسوب من سقف النطاق. أي سهم مستحيل فيه ده (هدف جوّه النطاق أو عند السقف)
-بيتعلّم plan_ok=False وrr=None، والواجهة بتكتب «مش صفقة» بدل أرقام متناقضة.
-"""
-import json
+"""Fail-closed gate for freezing/rotating plans. Returns (ok, reason). Any uncertainty -> not ok (baseline stays untouched)."""
+import datetime, json, os
 
+def plan_gate(sd8, hm, rows_on_date, rows_total, verified_dates, auto=None):
+    try:
+        d = datetime.date(int(sd8[:4]), int(sd8[4:6]), int(sd8[6:8]))
+    except Exception:
+        return False, 'bad session date'
+    if d.weekday() in (4, 5):  # Friday, Saturday: no EGX session
+        return False, 'not a trading weekday'
+    if not (hm.isdigit() and len(hm) == 4 and hm >= '1430'):
+        return False, 'written before the 14:30 close'
+    if rows_total < 150 or rows_on_date < 0.6 * rows_total:
+        return False, 'snapshot rows too few or mixed dates'
+    # Automatic confirmation (official feed): market reported Closed, the session is not in the future, and its close time has passed.
+    # auto = dict(closed=bool, now=datetime in Cairo, prev_close_match=float 0..1 or None, rows_after_close=float 0..1)
+    if sd8 in verified_dates:
+        return True, 'ok (listed)'
+    if not auto:
+        return False, 'no official confirmation'
+    now = auto.get('now')
+    if not auto.get('closed'):
+        return False, 'official status is not Closed'
+    if now is None or d > now.date() or (d == now.date() and now.strftime('%H%M') < '1430'):
+        return False, 'session not over yet'
+    if auto.get('rows_after_close', 0) < 0.8:
+        return False, 'too many rows written before the close'
+    pm = auto.get('prev_close_match')
+    if pm is not None and pm < 0.85:
+        return False, 'previous-close continuity check failed'
+    return True, 'ok (official feed)'
 
-def apply(out):
-    C = out.get('CARDS') or {}
-    bad = []
-    for sym, c in C.items():
-        if not isinstance(c, dict) or not c.get('ok'):
-            continue
-        z, t1 = c.get('zone'), c.get('t1')
-        try:
-            lo, hi = float(z[0]), float(z[1])
-        except (TypeError, ValueError, IndexError):
-            continue
-        try:
-            t1 = float(t1)
-        except (TypeError, ValueError):
-            continue
-        ok = (t1 > hi) and ((t1 - hi) / hi > 0.001)     # فوق السقف بـ0.1% على الأقل
-        c['plan_ok'] = bool(ok)
-        if not ok:
-            c['plan_why'] = 'هدف ١ عند سقف نطاق الدخول أو جوّه'
-            c['rr'] = None
-            bad.append((sym, round(lo, 4), round(hi, 4), round(t1, 4)))
-        else:
-            c.pop('plan_why', None)
-    # الآفاق كمان: أي هدف أفق جوّه نطاق الدخول = خطة مستحيلة → ok=False وr=None
-    H = out.get('HORIZONS') or {}
-    hbad = []
-    for sym, hz in H.items():
-        c = C.get(sym) or {}
-        z = c.get('zone')
-        try:
-            lo, hi = float(z[0]), float(z[1])
-        except (TypeError, ValueError, IndexError):
-            continue
-        for k, h in (hz or {}).items():
-            if not isinstance(h, dict):
-                continue
-            try:
-                t = float(h.get('t'))
-            except (TypeError, ValueError):
-                continue
-            if t <= hi:
-                h['ok'] = False
-                h['r'] = None
-                h['why'] = 'هدف %s عند سقف نطاق الدخول أو جوّه' % k
-                hbad.append((sym, k, round(t, 4), round(hi, 4)))
-    out['PLAN_GATE'] = {'n_bad': len(bad), 'bad': [b[0] for b in bad],
-                        'n_hz_bad': len(hbad), 'hz_bad': [h[0] + ':' + h[1] for h in hbad]}
-    print('plan gate: %d cards ok, %d marked مش صفقة%s' % (
-        len([1 for c in C.values() if isinstance(c, dict) and c.get('plan_ok')]), len(bad),
-        (' (' + ', '.join(b[0] for b in bad) + ')') if bad else ''))
-    return bad
-
-
-if __name__ == '__main__':
-    import sys
-    p = sys.argv[1] if len(sys.argv) > 1 else 'snap.json'
-    d = json.load(open(p, encoding='utf-8'))
-    bad = apply(d)
-    json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    for b in bad:
-        print('  bad %s zone %s-%s t1 %s' % b)
+def load_verified(path):
+    try:
+        return set(json.load(open(path)))
+    except Exception:
+        return set()
