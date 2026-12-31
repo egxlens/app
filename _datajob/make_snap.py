@@ -921,15 +921,22 @@ try:
                 continue
             _sp2 = ((_hh.get(_sym2) or {}).get('spec') or {})
             _t = _sp2.get('t')
-            if _t is not None and _c2.get('t1') is not None and abs(float(_c2['t1']) - float(_t)) > 0.01:
-                _c2['t1'] = _t
-                _fixed_t1 += 1
-            _z2 = _c2.get('zone') or []
-            _hi2 = float(_z2[1]) if len(_z2) == 2 and _z2[1] is not None else float(_c2.get('e') or 0)
+            # 31 Dec 2026 11:37pm: هدف ١ على الكارت = هدف أفق المضاربة، بشرط إنه يفضل
+            # فوق سقف نطاق الدخول — وإلا الكارت بيمسك هدفه الصالح بتاعه (قاعدة 31 ديسمبر).
+            if _t is not None and _c2.get('t1') is not None and abs(float(_c2['t1']) - float(_t)) > 1e-9:
+                _zz = _c2.get('zone') or []
+                _ceil = float(_zz[1]) if len(_zz) == 2 and _zz[1] is not None else None
+                if _ceil is None or float(_t) > _ceil:
+                    _c2['t1'] = _t
+                    _fixed_t1 += 1
+            # 31 Dec 2026 11:36pm (أحمد): «العائد/المخاطرة» لازم يطلع من نفس الأرقام
+            # اللي الكارت بيعرضها (دخول/وقف/هدف ١) — مش من سقف نطاق الدخول. الرقم القديم
+            # كان محسوب على سقف النطاق فكان بيقول 1.5x جنب أرقام معناها 6x.
+            _e2 = float(_c2.get('e') or 0)
             _s2 = float(_c2.get('s') or 0)
             _t12 = float(_c2.get('t1') or 0)
-            if _hi2 > _s2 and _t12 > _hi2:
-                _rr2 = round((_t12 - _hi2) / (_hi2 - _s2), 2)
+            if _e2 > _s2 and _t12 > _e2:
+                _rr2 = round((_t12 - _e2) / (_e2 - _s2), 2)
                 if _c2.get('rr') is None or abs(float(_c2['rr']) - _rr2) > 0.005:
                     _c2['rr'] = _rr2
                     _fixed_rr += 1
@@ -1335,6 +1342,41 @@ try:
     print((_rc3.stdout or _rc3.stderr or '').strip()[:160])
 except BaseException as _e:
     print('exit page skipped:', repr(_e)[:160])
+
+# --- مصدر واحد لـ«عائد/مخاطرة» (31 Dec 2026 11:36pm، أحمد) ---------------------------
+# رقم واحد بس: (هدف ١ − الدخول) ÷ (الدخول − الوقف)، من الأرقام اللي الكارت بيعرضها.
+# بيتطبق على CARDS و SNIPER_PICKS (والـHORIZONS محسوب كده أصلًا)، وأي كارت أرقامه
+# مش صالحة بيتشال منه الرقم بدل ما يفضل رقم قديم.
+try:
+    _norm_n = 0
+    _norm_bad = []
+    for _sx, _cx in (out.get('CARDS') or {}).items():
+        if not isinstance(_cx, dict) or not _cx.get('ok'):
+            continue
+        try:
+            _e = float(_cx.get('e')); _st = float(_cx.get('s')); _t = float(_cx.get('t1'))
+            if not (_e > _st and _t > _e):
+                raise ValueError
+            _rr = round((_t - _e) / (_e - _st), 2)
+            if _cx.get('rr') is None or abs(float(_cx['rr']) - _rr) > 0.005:
+                _cx['rr'] = _rr; _norm_n += 1
+        except Exception:
+            _cx['rr'] = None; _norm_bad.append(_sx)
+    for _px in (out.get('SNIPER_PICKS') or []):
+        if not isinstance(_px, dict):
+            continue
+        try:
+            _e = float(_px.get('entry')); _st = float(_px.get('stop')); _t = float(_px.get('t1'))
+            if not (_e > _st and _t > _e):
+                continue
+            _rr = round((_t - _e) / (_e - _st), 2)
+            if _px.get('rr') is None or abs(float(_px['rr']) - _rr) > 0.005:
+                _px['rr'] = _rr
+        except Exception:
+            continue
+    print('rr normalized:', _norm_n, '| cards without valid levels:', len(_norm_bad))
+except Exception as _e:
+    print('rr normalize skipped:', repr(_e)[:160])
 
 # --- publish gate record (30 Dec 2026, Ahmed's design) --------------------------------
 # The snapshot carries a COMPUTED verified value and the numbers the check measured:
