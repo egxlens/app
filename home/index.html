@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>محو أمية المتداولين — الرئيسية</title>
+<script>window.EGX_VER='4.9.0';</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#080b14}
+  body{
+    font-family:"Cairo","Tajawal","Segoe UI",system-ui,-apple-system,sans-serif;
+    color:#EAF0FF;direction:rtl;
+    background:radial-gradient(120% 60% at 50% 0%,#1a1030 0%,#0c1020 45%,#080b14 100%);
+    min-height:100vh;padding:16px 12px 24px;
+  }
+  .wrap{max-width:460px;margin:0 auto}
+  h1{font-size:19px;font-weight:900;color:#FFD84A;margin:2px 0 14px;text-align:center;line-height:1.4}
+  h2{font-size:15px;font-weight:900;color:#EAF0FF;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,216,74,.5),rgba(255,255,255,.06))}
+  .cards{display:flex;flex-direction:column;gap:8px}
+  .card{border:1px solid rgba(255,255,255,.10);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));padding:10px}
+  .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .sym{font-size:12px;font-weight:900;color:#0b1020;background:#FFD84A;border-radius:6px;padding:1px 7px;direction:ltr;unicode-bidi:isolate}
+  .nm{font-size:11.5px;color:#CFC4DD;flex:1;line-height:1.35;text-align:left}
+  .px{display:flex;align-items:baseline;gap:8px;margin-top:6px;justify-content:space-between}
+  .px b{font-size:16px;font-weight:900;color:#FFF;direction:ltr;unicode-bidi:isolate}
+  .chg{font-size:11.5px;font-weight:800;direction:ltr;unicode-bidi:isolate;padding:1px 5px;border-radius:5px}
+  .chg.up{color:#7CFFB2;background:rgba(60,200,120,.14)}
+  .chg.dn{color:#FF9B9B;background:rgba(220,80,80,.14)}
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+  .nums span{font-size:10.5px;color:#A9B2C6;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+  .nums b{font-size:11px;color:#EAF0FF;font-weight:800;direction:ltr;unicode-bidi:isolate}
+  .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;background:rgba(255,255,255,.03);font-size:11.5px}
+  .row b{font-weight:900;color:#FFD84A;direction:ltr;unicode-bidi:isolate}
+  .row .st{color:#CFC4DD;font-size:11px;flex:1;text-align:right;margin-inline-start:6px}
+  .row .nn{color:#DCE3EE;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;font-size:11px}
+  .search{width:100%;margin:2px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#EAF0FF;font-size:13px;font-family:inherit}
+  .search::placeholder{color:#7b8399}
+  .ver{margin-top:22px;text-align:center;font-size:10.5px;color:#5d6478;direction:ltr;unicode-bidi:isolate}
+  .none{font-size:11.5px;color:#A9B2C6;padding:6px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>محو أمية المتداولين</h1>
+
+  <h2>فرص القناص</h2>
+  <div class="cards" id="sniper"></div>
+
+  <h2>أسهم تحت المراقبة</h2>
+  <div class="cards" id="watch"></div>
+
+  <h2>أسهم السوق</h2>
+  <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرمز" autocomplete="off">
+  <div class="cards" id="market"></div>
+
+  <div class="ver" id="ver">v4.9.0</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  try{
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{ r.unregister(); }catch(e){} }); }).catch(function(){});
+    }
+    if(window.caches && caches.keys){ caches.keys().then(function(ks){ ks.forEach(function(k){ try{ caches.delete(k); }catch(e){} }); }).catch(function(){}); }
+  }catch(e){}
+
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+  var n=function(v){ return (v===null||v===undefined||v==='')?'—':String(v); };
+
+  /* كل رقم في الكارت من CARDS وحدها. السعر والتغيير من أسعار نفس اللقطة. */
+  function card(sym, name, price, prev, c){
+    var chg='', up=null;
+    if(price!=null && prev){ var pct=(price-prev)/prev*100; chg=(pct>=0?'+':'')+pct.toFixed(2)+'%'; up=price>=prev; }
+    var h='<div class="card" data-sym="'+esc(sym)+'">';
+    h+='<div class="top"><span class="sym">'+esc(sym)+'</span><span class="nm">'+esc(name)+'</span></div>';
+    h+='<div class="px"><b>'+n(price)+'</b>'+(chg?'<span class="chg '+(up?'up':'dn')+'">'+chg+'</span>':'')+'</div>';
+    if(c){
+      h+='<div class="nums">';
+      h+='<span>دخول <b>'+n(c.e)+'</b></span>';
+      h+='<span>هدف ١ <b>'+n(c.t1)+'</b></span>';
+      h+='<span>هدف ٢ <b>'+n(c.t2)+'</b></span>';
+      h+='<span>وقف <b>'+n(c.s)+'</b></span>';
+      h+='</div>';
+    }
+    return h+'</div>';
+  }
+
+
+  var SNAP=null;
+  function render(){
+    if(!SNAP) return;
+    var P=SNAP.EGX_SNAPSHOT_PRICES||{}, C=SNAP.CARDS||{}, R=SNAP.READY_OPPS||{};
+    var syms=(R.syms||[]).slice();
+    var sniperEl=document.getElementById('sniper');
+    if(!syms.length){ sniperEl.innerHTML='<div class="none">مفيش فرص النهاردة</div>'; }
+    else{
+      sniperEl.innerHTML=syms.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null); }).join('');
+    }
+    /* السوق: كل الكروت مرة واحدة، بنفس ترتيب الملف */
+    var keys=Object.keys(C);
+    var mEl=document.getElementById('market');
+    mEl.innerHTML=keys.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]); }).join('');
+  }
+
+  function renderWatch(rows){
+    var el=document.getElementById('watch');
+    var P=(SNAP&&SNAP.EGX_SNAPSHOT_PRICES)||{}, C=(SNAP&&SNAP.CARDS)||{};
+    rows=rows.slice(0,12);
+    if(!rows.length){ el.innerHTML='<div class="none">مفيش أسهم تحت المراقبة</div>'; return; }
+    el.innerHTML=rows.map(function(r){
+      var s=r.s||'', c=C[s]||null, p=P[s]||{};
+      var st=r.r||r.w||(r.st==='watch'?'تحت التأكيد':'مراقبة');
+      var nums=[];
+      if(c&&c.e!=null) nums.push('دخول '+c.e);
+      if(c&&c.s!=null) nums.push('وقف '+c.s);
+      return '<div class="row" data-sym="'+esc(s)+'"><b>'+esc(s)+'</b><span class="st">'+esc(st)+'</span><span class="nn">'+esc(nums.join(' · '))+'</span></div>';
+    }).join('');
+  }
+
+  /* بحث واحد على القايمة اللي في الصفحة — مفيش أي إعادة رسم غير عند الكتابة */
+  var q=document.getElementById('q');
+  q.addEventListener('input',function(){
+    var v=(q.value||'').trim().toLowerCase();
+    var cards=document.getElementById('market').children;
+    for(var i=0;i<cards.length;i++){
+      var el=cards[i], sym=(el.getAttribute('data-sym')||'').toLowerCase();
+      var nm=(el.querySelector('.nm')||{}).textContent||'';
+      nm=nm.toLowerCase();
+      el.style.display=(!v||sym.indexOf(v)===0||nm.indexOf(v)>-1)?'':'none';
+    }
+  });
+
+  /* تحميل واحد، رسم واحد. مفيش مؤقتات ولا مراقبين — الصفحة تستقر بعد الرسم. */
+  function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }); }
+  Promise.all([
+    load('../snap.json?t='+Date.now()).catch(function(){ return load('snap.json?t='+Date.now()); }).catch(function(){ return null; }),
+    load('../pa-sniper.json?t='+Date.now()).catch(function(){ return {weak:[],watch:[]}; })
+  ]).then(function(res){
+    SNAP=res[0];
+    if(!SNAP) return;
+    render();
+    var rows=[].concat((res[1]&&res[1].weak)||[], (res[1]&&res[1].watch)||[]);
+    renderWatch(rows);
+  }).catch(function(){});
+
+})();
+</script>
+</body>
+</html>
