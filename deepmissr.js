@@ -75,6 +75,10 @@
     +'</g></svg>';
 
   function door(){
+    /* 31 Dec 2026 2:19am (أحمد): «ديب مصر تتشال من الموقع خالص» — المدخل والزرار والصفحة
+       اللي جوه التطبيق اتقفلوا. الكود كله محفوظ هنا زي ما هو (مش متمسوح)، والموقع نفسه
+       لسه موجود على /deepmissr/. لو احتجناه نرجّع السطر ده بس. */
+    if (!window.__egxDeepOn) return;   /* مقفول افتراضياً — رجّعه بـ window.__egxDeepOn=true */
     try{
       css();
       if(document.getElementById('egxDeepDoor')) return;
