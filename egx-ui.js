@@ -1001,8 +1001,8 @@
       document.head.appendChild(st);
     }
     var d=document.createElement('div'); d.id='egx-watchlist'; d.setAttribute('dir','rtl');
-    var h='<div class="wl-h">\u0623\u0633\u0647\u0645 \u062a\u062d\u062a \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629 ('+list.length+')</div>';
-    for(var i=0;i<list.length && i<14;i++){
+    var h='<div class="wl-h">\u0623\u0633\u0647\u0645 \u062a\u062d\u062a \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629 ('+Math.min(list.length,12)+')</div>';
+    for(var i=0;i<list.length && i<12;i++){
       var r=list[i];
       var bits=[];
       if(r.e) bits.push('\u062f\u062e\u0648\u0644 '+esc(r.e));
@@ -1012,7 +1012,10 @@
          '<span class="wl-n">'+bits.join(' \u00b7 ')+'</span></div>';
     }
     d.innerHTML=h;
-    strip.parentNode.insertBefore(d, strip.nextSibling);
+    /* 31 Dec 2026 8:38am: المكان الصح: بعد القناص وقبل عنوان «أسهم السوق» */
+    var head=document.getElementById('egx-mk-head');
+    if(head && head.parentNode===strip.parentNode) strip.parentNode.insertBefore(d, head);
+    else strip.parentNode.insertBefore(d, strip.nextSibling);
     built=true;
   }
   function load(){
