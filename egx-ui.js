@@ -906,3 +906,34 @@
     [1200, 2600, 4500, 7000].forEach(function(ms){ setTimeout(paint, ms); });
   }catch(e){}
 })();
+
+;(function(){
+  /* 31 Dec 2026 8:12am (أحمد): (1) «السوق» من صفحة سهم لازم تشيل صفحة السهم، (2) سهم الرجوع.
+     الحل واحد: نستخدم تنقّل التطبيق نفسه (.egx-tabs) اللي بغيّر التاب فعلاً. */
+  function appBtn(label){
+    var nav=document.querySelector('.egx-tabs');
+    if(!nav) return null;
+    var bs=nav.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()===label) return bs[i]; }
+    return null;
+  }
+  var HOME='\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629', MKT='\u0627\u0644\u0633\u0648\u0642', BACK='\u0631\u062c\u0648\u0639';
+  try{
+    document.addEventListener('click', function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!b) return;
+      var r=b.getBoundingClientRect();
+      var inDock=!!b.closest('.egxd-bar');
+      var txt=(b.innerText||'').trim();
+      var isArrow=!(b.className||'').toString().trim() && r.width>0 && r.width<72 && r.height<72 && r.top<90 && r.left>(window.innerWidth-95);
+      if(inDock && txt===MKT){
+        var h=appBtn(HOME); if(h) h.click();   /* يخرج من صفحة السهم — والحدث الأصلي بيفتح السوق */
+        return;
+      }
+      if((inDock && txt===BACK) || isArrow){
+        var hb=appBtn(HOME);
+        if(hb){ e.preventDefault(); e.stopPropagation(); hb.click(); }
+      }
+    }, true);
+  }catch(e){}
+})();
