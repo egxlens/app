@@ -3564,6 +3564,20 @@ function paint(){
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     return b;
   }
+  /* مصدر واحد للجاهز: حقل READY_OPPS اللي البيلد بيحسبه. الدالة دي بتقرا بس — مفيش أي
+     حساب جاهزية في المتصفح. الكاش بالمفتاح (الجلسة + القايمة) عشان مايتحسبش كل تِك. */
+  function oppSet() {
+    var d = window.__EGX_SNAPD || {};
+    var r = d.READY_OPPS || null;
+    var sig = r ? (String(r.session || '') + '|' + ((r.syms || []).join(','))) : 'none';
+    if (window.__egxOppSig === sig) return window.__egxOppSet || {};
+    var set = {};
+    try { var a = (r && r.syms) || []; for (var i = 0; i < a.length; i++) set[String(a[i]).toUpperCase()] = 1; } catch (e) {}
+    window.__egxOppSig = sig; window.__egxOppSet = set;
+    return set;
+  }
+  function __egxIsOpp(sym) { try { return !!oppSet()[String(sym || '').toUpperCase()]; } catch (e) { return false; } }
+  window.__egxIsOpp = __egxIsOpp;
   window.__egxSplitState = function () {
     var box = document.getElementById('egx-states');
     if (!box) return 0;
@@ -3589,7 +3603,10 @@ function paint(){
       /* 31 Dec 2026 12:24am (أحمد): «ما تفلترش شرعي» — التصنيف الشرعي علامة على صفحة
          السهم بس، مش شرط دخول. «فرص دخول» = الشروط الفنية بس. */
       /* 31 Dec 2026 1:38am: ممنوع أي سهم يتفرض بالكود — القسم بيتحدد من الشروط ومن نفس الداتا بس. */
-      var neg = NEG.test(btxt(r));
+      /* 31 Dec 2026 2:20am (أحمد): «فرص الدخول» بقت قايمة واحدة محسوبة في البيلد
+         (READY_OPPS في ملف البيانات). القناص بيقرا الحقل ده زي ما هو — مفيش حساب في
+         المتصفح ومفيش بديل مختلف. لو الحقل مش موجود: مفيش فرص (كل الصفوف تحت المراقبة). */
+      var neg = !__egxIsOpp(symR);
       if (r.getAttribute('data-egx-grp') !== (neg ? 'watch' : 'in')) r.setAttribute('data-egx-grp', neg ? 'watch' : 'in');
       /* 31 Dec 2026: العدّ من الصفوف الفعلية كلها. */
       if (r.style.display === 'none') continue;

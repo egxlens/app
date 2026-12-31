@@ -29,7 +29,8 @@
       'cursor:pointer;direction:rtl;text-align:right;border:1px solid rgba(61,220,132,.45);background:rgba(61,220,132,.08)}' +
       '#egx-mstrip .egxm-c b{display:block;font-size:13px;font-weight:900;color:#FFD84A;margin-bottom:2px}' +
       '#egx-mstrip .egxm-c span{display:block;opacity:.92;white-space:nowrap}' +
-      '#egx-mstrip .egxm-c .s{color:#FF9B9B}';
+      '#egx-mstrip .egxm-c .s{color:#FF9B9B}' +
+      '#egx-mstrip .egxms-none{display:block;font-size:12px;color:#CFC4DD;opacity:.9;padding:4px 2px}';
     (document.head || document.documentElement).appendChild(c);
   }
   function card(sym, C) {
@@ -47,46 +48,49 @@
     });
     return d;
   }
-  /* 31 Dec 2026 1:33am (أحمد): الشباك = نفس قايمة فرص الدخول في القناص بالظبط،
-     من نفس المصدر (__egxReadySyms اللي القناص بيحسبها). مفيش تعريف تاني للجاهز هنا. */
-  function readyList(S) {
-    try { if (window.__egxReadySyms && window.__egxReadySyms.length) return window.__egxReadySyms.slice(); } catch (e) {}
-    /* آخر قايمة معروفة من القناص (نفس المصدر) — عشان الشباك يبان لو المستخدم فتح السوق الأول */
-    try { var c = localStorage.getItem('egx_ready_v1'); if (c) return c.split(',').filter(function (x) { return x; }); } catch (e) {}
-    /* 31 Dec 2026 1:58am (أحمد): الشباك ممنوع يختفي وهو فيه فرص — بديل من البيانات نفسها:
-       جاهز في STATES + السعر جوّه نطاق الدخول. (ده أوسع من قايمة القناص لحد ما البيلد يطلّع قايمة جاهزة موحّدة) */
-    var out = [], ST = (S && S.STATES && S.STATES.s) || {}, C = (S && S.CARDS) || {}, P = (S && S.EGX_SNAPSHOT_PRICES) || {};
-    Object.keys(C).forEach(function (sym) {
-      var t = ST[sym], c2 = C[sym];
-      if (!t || t.state !== 'ready' || !c2 || !c2.ok || !c2.zone || c2.zone.length !== 2) return;
-      var px = P[sym] && P[sym].closePrice != null ? Number(P[sym].closePrice) : null;
-      if (!(px > 0)) return;
-      if (px >= Number(c2.zone[0]) && px <= Number(c2.zone[1])) out.push(sym);
-    });
+  /* 31 Dec 2026 2:20am (أحمد): القايمة من البيلد بس — حقل READY_OPPS في ملف البيانات.
+     مفيش localStorage، مفيش حساب جاهزية في المتصفح، مفيش تعريف تاني للجاهز.
+     لو الحقل مش موجود: «مفيش فرص» — ممنوع نختار قايمة من دماغنا. */
+  function oppRows(S) {
+    var r = (S && S.READY_OPPS) || null;
+    var rows = (r && r.rows) || [];
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var x = rows[i] || {};
+      if (x.sym) out.push(x);
+    }
     return out;
   }
   function build() {
     var scr = document.querySelector('.egxd-scr[data-scr="market"]');
     var old = document.getElementById('egx-mstrip');
-    if (!scr) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    var S = window.__EGX_SNAPD || {};
-    var list = readyList(S);
-    var sig = list.join(',');
+    if (!scr) { if (old && old.parentNode) old.parentNode.removeChild(old); window.__egxStripSig = null; return; }
+    var S = window.__EGX_SNAPD || null;
+    /* البيانات لسه ما نزلتش: استنى التِك الجاي بدل ما نكتب «مفيش فرص» غلط */
+    if (!S || !Object.keys(S).length) return;
+    var list = oppRows(S);
+    var sig = list.map(function (r) { return r.sym; }).join(',') || '-';
     if (old) {
       if (window.__egxStripSig === sig) return;
       if (old.parentNode) old.parentNode.removeChild(old);
     }
-    if (!list.length) return;
     window.__egxStripSig = sig;
     css();
     var st = document.createElement('div'); st.id = 'egx-mstrip';
     var hd = document.createElement('div'); hd.className = 'egxms-h';
-    hd.innerHTML = '<span class="egxms-t">فرص القناص</span>' +
-      '<span class="egxms-b">القناص مبني على: السعر جوّه منطقة الدخول + شمعة تأكيد بعد الاختراق + سيولة فوق المتوسط</span>';
+    hd.innerHTML = '<span class="egxms-t">\u0641\u0631\u0635 \u0627\u0644\u0642\u0646\u0627\u0635</span>' +
+      '<span class="egxms-b">\u0627\u0644\u0642\u0646\u0627\u0635 \u0645\u0628\u0646\u064a \u0639\u0644\u0649: \u0627\u0644\u0633\u0639\u0631 \u062c\u0648\u0651\u0647 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 + \u0634\u0645\u0639\u0629 \u062a\u0623\u0643\u064a\u062f \u0628\u0639\u062f \u0627\u0644\u0627\u062e\u062a\u0631\u0627\u0642 + \u0633\u064a\u0648\u0644\u0629 \u0641\u0648\u0642 \u0627\u0644\u0645\u062a\u0648\u0633\u0637</span>';
     st.appendChild(hd);
-    var row = document.createElement('div'); row.className = 'egxms-row';
-    list.forEach(function (sym) { row.appendChild(card(sym, (S.CARDS || {})[sym])); });
-    st.appendChild(row);
+    if (!list.length) {
+      var none = document.createElement('div');
+      none.className = 'egxms-none';
+      none.textContent = '\u0645\u0641\u064a\u0634 \u0641\u0631\u0635 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629';
+      st.appendChild(none);
+    } else {
+      var row = document.createElement('div'); row.className = 'egxms-row';
+      list.forEach(function (r) { row.appendChild(card(r.sym, { zone: r.zone, t1: r.t1, s: r.s })); });
+      st.appendChild(row);
+    }
     scr.insertBefore(st, scr.firstChild);
   }
   setInterval(build, 1500);

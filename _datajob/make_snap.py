@@ -845,6 +845,19 @@ try:
 except Exception as _e11:
     print('entry zone skipped:', repr(_e11)[:200])
 
+# --- «فرص الدخول» مرة واحدة في البيلد (31 Dec 2026, أحمد) --------------------------------
+# القايمة كانت بتتحسب في المتصفح، والقناص والشباك كل واحد بيحسبها بطريقته، فطلعت مختلفة
+# على كل جهاز (٣ عندي و١ عند أحمد). بقت بتتحسب هنا بس وتتكتب في ملف البيانات كحقل واحد
+# READY_OPPS، والقناص والشباك بيقرروا الحقل ده زي ما هو — مفيش أي حساب في المتصفح.
+try:
+    import ready_opps as _ro
+    _r = _ro.build(out)
+    print('READY_OPPS:', _r['n'], ', '.join(_r['syms']) or 'none')
+    if _r.get('skipped'):
+        print('READY_OPPS skipped:', ', '.join('%s=%s' % (k, v) for k, v in sorted(_r['skipped'].items())))
+except Exception as _e12:
+    print('READY_OPPS skipped:', repr(_e12)[:200])
+
 # --- every symbol in the published ten gets a row the client renders (30 Dec 2026) -------------
 # The sniper tab's rows come from STATES plus pa-sniper.json (ready/weak/watch). A symbol in the
 # published ten that sits in neither had no card at all, so the daily image showed stocks the app
