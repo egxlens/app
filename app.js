@@ -2202,6 +2202,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           card.appendChild(line); host.insertBefore(card, host.firstChild);
         }
       }
+      /* 31 Dec 2026 4:50am (أحمد): الكارت مايعيشش بعد السطر. لو الكارت اتبني في جولة والجولة اللي
+         بعدها حطّت السطر في #egx-chartplan، الكارت بيفضل هيدر فاضي — بنشيله. مالك واحد للسطر. */
+      try {
+        var _orph=document.getElementById('egx-entryline');
+        if(_orph && !_orph.contains(line) && _orph.parentNode) _orph.parentNode.removeChild(_orph);
+      } catch(e){}
       var sym=vv.sym, entry=st.entry, stop=st.stop, target=st.target;
       var _pl=st.pl||null;
       if(stop==null&&_pl&&_pl.stop!=null) stop=_pl.stop;
