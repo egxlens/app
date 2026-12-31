@@ -620,6 +620,28 @@
     if (lo == null || hi == null || !isFinite(lo) || !isFinite(hi)) return '';
     return '<span class="st-c"><em>\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u062e\u0648\u0644</em><b>\u2066' + iso(lo) + ' \u2013 ' + iso(hi) + '\u2069</b></span>';
   }
+  /* 31 Dec 2026 4:13am (أحمد): الكارت النهائي — خمس قيم بس، ومفيش أي أفق (مضاربة/متوسط/استثمار)
+     على صفحة السهم خالص. عائد/مخاطرة من الدخول الفعلي مش من سقف النطاق. */
+  function cell(lbl, val, cls) {
+    return '<span class="st-c' + (cls ? ' ' + cls : '') + '"><em>' + lbl + '</em><b>' + iso(val) + '</b></span>';
+  }
+  function fiveRow(c) {
+    if (!c) return '';
+    var cells = [];
+    var e = num(c.e), t1 = num(c.t1), t2 = num(c.t2), st = num(c.s);
+    var lo = c.zone && c.zone.length === 2 ? Number(c.zone[0]) : null;
+    var hi = c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    if (e) cells.push(cell('\u062f\u062e\u0648\u0644', e));
+    if (lo != null && hi != null && isFinite(lo) && isFinite(hi)) {
+      cells.push('<span class="st-c"><em>\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644</em><b>\u2066' + iso(lo) + ' \u2013 ' + iso(hi) + '\u2069</b></span>');
+    }
+    if (t1) cells.push(cell('\u0647\u062f\u0641 \u0623\u0648\u0644', t1));
+    if (t2) cells.push(cell('\u0647\u062f\u0641 \u062b\u0627\u0646\u064a', t2));
+    if (st) cells.push(cell('\u0648\u0642\u0641 \u062e\u0633\u0627\u0631\u0629', st, 'stop'));
+    var rr = rrFrom(Number(e), Number(st), Number(t1));
+    if (rr) cells.push(rrCell(rr));
+    return cells.length ? '<div class="st-r">' + cells.join('') + '</div>' : '';
+  }
   function tabsHtml() {
     var h = '<div class="st-tabs">';
     for (var i = 0; i < HZ.length; i++) {
@@ -684,8 +706,8 @@
       if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var C = (S.CARDS || {})[sym] || null;
       var H = (S.HORIZONS || {})[sym] || null;
-      var cHtml = '';
-      var hHtml = tabsHtml() + hzRow(H, C, SEL);
+      var cHtml = fiveRow(C);
+      var hHtml = '';
       if (!cHtml && !hHtml) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
 
       var html = '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>';
