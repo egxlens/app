@@ -301,3 +301,13 @@ html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #eg
 /* الإعلانات: شريحة «إعلانات» العائمة كانت واقفة فوق سطر الهدف والوقف في صفحة السهم (أحمد، ٢٧ ديسمبر ٥:٣٢ م).
    اتنقلت تحت الهيدر على اليمين، مكان فاضي في كل الشاشات، وما بتغطيش أي رقم. */
 body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bottom:auto!important;height:30px!important;z-index:9500!important;justify-content:flex-end!important}
+
+/* 31 Dec 2026 (أحمد): الكارت بقى مطوي — الاسم والمدة والهدف والدخول/الهدف/الوقف وسطر
+   الحكاية بس، و«عرض المزيد» يفتح الشيبس والمستويات والمخاطرة والتفاصيل. مصدر واحد
+   للحالة: زر «تفاصيل أكتر» نفسه (aria-expanded) — مفيش أي كتابة على الـDOM. */
+.egx-pick:has(> .egx-more-wrap > .egx-more > .egx-more-btn[aria-expanded="false"]) > .egx-pl,
+.egx-pick:has(> .egx-more-wrap > .egx-more > .egx-more-btn[aria-expanded="false"]) > .egx-pick-meta{display:none}
+.egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn{width:100%;justify-content:center;gap:6px;padding:9px 10px;margin-top:10px;border:1px solid rgba(255,214,10,.45);background:rgba(255,214,10,.10);border-radius:12px;color:#ffd60a}
+.egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn b{font-size:0}
+.egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn b::after{content:"عرض المزيد";font-size:13px;font-weight:800}
+.egx-pick > .egx-more-wrap > .egx-more > .egx-more-btn[aria-expanded="true"] b::after{content:"أقل"}
