@@ -1166,8 +1166,15 @@ else:
     # Card guard (Ahmed, 27 Dec 16:23): check_cards.py reads the app itself — index.html's plan
     # source and plan-override.js — so the stage must carry them, otherwise the guard cannot run
     # and the check degrades into a "guard missing" refusal instead of a real one.
-    for _f in ('index.html', 'plan-override.js', 'app.js', 'cards-sync.js', 'version.json'):
-        _src = os.path.join(_gd, '..', _f)
+    # 31 Dec 2026 (الأب): التطبيق مبقاش في جذر الريبو — صفحة الترحيب هي اللي هناك. فحوص
+    # الواجهة (SNIPER_TEN في sections.js و cards-sync.js في index.html) بتتقرا من مكان
+    # التطبيق الفعلي: مجلد home/ (شجرة 4.7.532). لو المجلد مش موجود ترجع للجذر زي الأول.
+    _appdir = os.path.join(_gd, '..', 'home')
+    if not os.path.exists(os.path.join(_appdir, 'index.html')):
+        _appdir = os.path.join(_gd, '..')
+    print('gate reads the app from:', os.path.abspath(_appdir))
+    for _f in ('index.html', 'plan-override.js', 'app.js', 'cards-sync.js', 'sections.js', 'version.json'):
+        _src = os.path.join(_appdir, _f)
         if os.path.exists(_src):
             _sh.copy(_src, os.path.join(_stage, _f))
     _dj = os.path.join(_stage, '_datajob')
@@ -1347,7 +1354,8 @@ try:
     _rec = dict(session=_sess, ran=bool(_feed), compared=0, differed=0,
                 max_diff_pct=None, max_diff_sym=None, verified=False)
     if _feed:
-        _rec.update(_vg.compare(_vg.priced_rows(_d), _feed))
+        _uni = sorted(_vg.universe(_d, _vg.priced_rows(_d)))
+        _rec.update(_vg.compare(_d.get('EGX_SNAPSHOT_PRICES') or {}, _feed, _sess, _uni))
         _rec['verified'] = True
     else:
         _rec['verified'] = _sess.replace('-', '') in _vg.load_verified_sessions()
