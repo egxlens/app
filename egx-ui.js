@@ -734,8 +734,10 @@
         el = document.createElement('div');
         el.id = 'egx-targets';
         el.setAttribute('dir', 'rtl');
+        /* 31 Dec 2026 5:14am: مفيش كارت سعر/دخول خلاص، فبلوك الأهداف كان بيروح آخر الصفحة
+           (top 1491 وهو تحت الشاشة) — مكانه فوق، جوّه أول الصفحة تحت هيدر السهم. */
         if (card && card.nextSibling) host.insertBefore(el, card.nextSibling);
-        else host.appendChild(el);
+        else host.insertBefore(el, host.firstChild);
       } else if (el.parentNode !== host) {
         /* 30 Dec 2026 11:37pm: شرط previousSibling كان بيخلي السكربت ده وentry-line-fix
            يقلبوا على بعض كل ٩٠٠ مللي (رعشة صفحة السهم). الترتيب النهائي ثابت:
