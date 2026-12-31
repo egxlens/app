@@ -972,3 +972,58 @@
     }, false);
   }catch(e){}
 })();
+
+;(function(){
+  /* 31 Dec 2026 8:37am (أحمد): الصفحة الواحدة: القناص ← «أسهم تحت المراقبة» ← عنوان الصفحة ← السوق كله.
+     بلوك المراقبة بيتكتب مرة واحدة من pa-sniper.json (نفس مصدر شاشة القناص) — مفيش حساب جديد هنا. */
+  var built=false;
+  function esc(x){ return String(x==null?'':x); }
+  function stateAr(r){
+    if(r.r) return r.r;
+    if(r.w) return r.w;
+    return r.st==='watch' ? '\u062a\u062d\u062a \u0627\u0644\u062a\u0623\u0643\u064a\u062f' : '\u0645\u0631\u0627\u0642\u0628\u0629';
+  }
+  function build(list){
+    var old=document.getElementById('egx-watchlist');
+    var strip=document.getElementById('egx-mstrip');
+    if(!strip) return;
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    if(!list.length) return;
+    var cssId='egx-wl-css';
+    if(!document.getElementById(cssId)){
+      var st=document.createElement('style'); st.id=cssId;
+      st.textContent='#egx-watchlist{margin:8px 10px 0;padding:10px;border:1px solid rgba(255,255,255,.10);border-radius:12px;background:rgba(255,255,255,.035);direction:rtl}' +
+        '#egx-watchlist .wl-h{font-size:13px;font-weight:900;color:#FFD84A;margin-bottom:6px}' +
+        '#egx-watchlist .wl-r{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#DCE3EE;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}' +
+        '#egx-watchlist .wl-r b{color:#FFF;font-weight:800}' +
+        '#egx-watchlist .wl-s{color:#CFC4DD;opacity:.9}' +
+        '#egx-watchlist .wl-n{font-variant-numeric:tabular-nums;color:#CFC4DD}';
+      document.head.appendChild(st);
+    }
+    var d=document.createElement('div'); d.id='egx-watchlist'; d.setAttribute('dir','rtl');
+    var h='<div class="wl-h">\u0623\u0633\u0647\u0645 \u062a\u062d\u062a \u0627\u0644\u0645\u0631\u0627\u0642\u0628\u0629 ('+list.length+')</div>';
+    for(var i=0;i<list.length && i<14;i++){
+      var r=list[i];
+      var bits=[];
+      if(r.e) bits.push('\u062f\u062e\u0648\u0644 '+esc(r.e));
+      if(r.g) bits.push('\u0647\u062f\u0641 '+esc(r.g));
+      if(r.x) bits.push('\u0648\u0642\u0641 '+esc(r.x));
+      h+='<div class="wl-r"><span><b>'+esc(r.s)+'</b> <span class="wl-s">'+esc(stateAr(r))+'</span></span>'+
+         '<span class="wl-n">'+bits.join(' \u00b7 ')+'</span></div>';
+    }
+    d.innerHTML=h;
+    strip.parentNode.insertBefore(d, strip.nextSibling);
+    built=true;
+  }
+  function load(){
+    if(built) return;
+    fetch('pa-sniper.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      var rows=[].concat(j.weak||[], j.watch||[]);
+      build(rows);
+    }).catch(function(){});
+  }
+  try{
+    [1500, 3000, 6000].forEach(function(ms){ setTimeout(load, ms); });
+    document.addEventListener('click', function(){ setTimeout(load, 900); }, true);
+  }catch(e){}
+})();
