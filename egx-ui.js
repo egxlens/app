@@ -1033,3 +1033,38 @@
     document.addEventListener('click', function(){ setTimeout(load, 900); }, true);
   }catch(e){}
 })();
+
+/* 31 Dec 2026 8:43am (أحمد): التطبيق صفحة واحدة. مفيش تنقّل، مفيش تاب، مفيش دوك.
+   الوصول = نفس الصفحة، وأي ضغطة = نفس الصفحة. */
+(function(){
+  function css(){
+    if(document.getElementById('egx-one-css')) return;
+    var s=document.createElement('style'); s.id='egx-one-css';
+    s.textContent='#egxdBar,.egx-tabs{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}'+
+      '.egxd-scr[data-scr="spec"],.egxd-scr[data-scr="inv"],.egxd-scr[data-scr="doors"]{display:none!important}';
+    (document.head||document.documentElement).appendChild(s);
+  }
+  function barBtn(){ return document.querySelector('#egxdBar button[data-bar="market"]'); }
+  function onMarket(){
+    var s=document.querySelector('.egxd-scr.on'), w=document.getElementById('egxd');
+    return !!(s && s.getAttribute('data-scr')==='market' && w && w.classList.contains('on'));
+  }
+  function land(){
+    if(onMarket()) return true;
+    var b=barBtn(); if(b){ try{ b.click(); }catch(e){} }
+    return onMarket();
+  }
+  var tries=0;
+  var t=setInterval(function(){ css(); tries++; if(land()||tries>80) clearInterval(t); },150);
+  css(); document.addEventListener('DOMContentLoaded',css); setTimeout(css,0);
+  var last=0;
+  setInterval(function(){
+    if(onMarket()) return;
+    var now=Date.now(); if(now-last<600) return; last=now; land();
+  },400);
+  document.addEventListener('click',function(e){
+    if(!e.isTrusted) return;
+    var el=e.target&&e.target.closest?e.target.closest('#egxdBar,.egx-tabs'):null;
+    if(el){ e.preventDefault(); e.stopPropagation(); }
+  },true);
+})();
