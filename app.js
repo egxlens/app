@@ -2448,9 +2448,20 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         setTimeout(function(){ try{ location.replace('/app/?v='+v.v); }catch(e){} },400);
       }).catch(function(){});
     }catch(e){}
+    /* 31 Dec 2026 3:56am (أحمد): «صفر تغيير في الصفحة بعد الرسم».
+       المراقبين دول كانوا بيعيدوا الرسم على أي تغيير في الصفحة — والرسم نفسه بيعمل تغيير،
+       فالحلقة تغذي نفسها (~٢٢٠ مللي) → رعشة في صفحة السهم.
+       دلوقتي بيعيدوا الرسم مرة واحدة عند تغيير الشاشة/السهم، وبعدها ما بيعملوش حاجة. */
+    var _vk='', _vkN=0;
+    function _viewChg(){
+      var k='';
+      try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}'); k=(v.tab||'')+'|'+(v.sym||''); }catch(e){}
+      if(k!==_vk){ _vk=k; _vkN=0; return true; }
+      _vkN++; return _vkN<4;
+    }
     var _hT=0;
-    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();planNotice();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; if(!_viewChg()) return; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){ if(!_viewChg()) return; render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();planNotice();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
 })();
