@@ -578,8 +578,15 @@ function homeButton(){
         var c=+q.closePrice, pr=+q.prevClose; if(!(c>0)||!(pr>0)) return;
         cands.push({sym:k,close:c,chg:(c/pr-1)*100});
       });
+      /* 1 Jan 2027: الرسم بيحصل من كاتبين (React + المسار ده)، فسهم واحد كان بيطلع مرتين
+         (GPPL في الخاسرة، بأرقام بصيغتين). الصف المكرر بيتخفي هنا — نفس الدالة، مش طبقة جديدة. */
       cols.forEach(function(col){
-        [].slice.call(col.querySelectorAll(".mv")).forEach(function(r){ var sy=symOfRow(r); if(sy) used[sy]=1; });
+        var seen={};
+        [].slice.call(col.querySelectorAll(".mv")).forEach(function(r){
+          var sy=symOfRow(r); if(!sy) return;
+          if(seen[sy]){ r.style.display="none"; r.setAttribute("data-dup","1"); return; }
+          seen[sy]=1; used[sy]=1;
+        });
       });
       var up=cands.filter(function(c){return c.chg>0;}).sort(function(a,b){return b.chg-a.chg;});
       var dn=cands.filter(function(c){return c.chg<0;}).sort(function(a,b){return a.chg-b.chg;});
