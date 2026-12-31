@@ -41,6 +41,17 @@ def gate(out):
         if c.get('rr') is None or abs(float(c['rr']) - v) > 0.004:
             c['rr'] = v
             changed += 1
+        # 1 Jan 2027 (أحمد): كارت من نطاق يوم واحد ووقفه بعيد أكتر من ١٢٪ — مراجعة.
+        if c.get('basis') == 'range':
+            try:
+                _e2 = float(c.get('e')); _s2 = float(c.get('s'))
+                if _e2 > 0 and _s2 < _e2 * (1 - 0.12):
+                    c['gate'] = 'stop'
+                    c['gate_why'] = 'نطاق يوم واحد ووقف بعيد — مراجعة'
+                    blocked.append(sym)
+                    continue
+            except (TypeError, ValueError):
+                pass
         # 1 Jan 2027 (أحمد): وقف بعيد بشكل مستحيل (أكتر من ٥٠٪ تحت الدخول) مش خطة — الكارت بيقول «مراجعة».
         try:
             _e = float(c.get('e')); _s = float(c.get('s'))
