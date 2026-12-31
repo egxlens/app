@@ -1,0 +1,18 @@
+{
+ "saved_at": "2026-12-09T13:41:00+02:00",
+ "note": "gift ledger frozen when Ahmed said stop the gifts",
+ "gifts": [
+  {
+   "sym": "PHDC",
+   "name": "بالم هيلز للتعمير",
+   "sector": "عقارات",
+   "date": "2026-12-09",
+   "entry": 11.35,
+   "entry_at": "2026-12-09T11:56:00+02:00",
+   "entry_session": "2026-12-09",
+   "t1": 11.83,
+   "stop": 11.151,
+   "status": "open"
+  }
+ ]
+}

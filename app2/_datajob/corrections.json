@@ -1,0 +1,13 @@
+{
+  "note": "Corrected closes. Applied to the snapshot after the pull, then verified: every row must end up as closePrice == corrected_close. Leftover old numbers anywhere else are reported, not published over.",
+  "corrections": [
+    {"symbol": "MILS", "date": "2026-12-17", "corrected_close": 122.6, "old_close": 123.73,
+     "source": "analystbro.net + esthmr.com closing tables, cross-checked with the user's market-app screenshot", "verified_at": "2026-12-20T10:40:00+02:00"},
+    {"symbol": "SAIB", "date": "2026-12-17", "corrected_close": 3.03, "old_close": 2.53,
+     "source": "analystbro.net and esthmr.com agree", "verified_at": "2026-12-20T10:40:00+02:00"},
+    {"symbol": "ELNA", "date": "2026-12-17", "corrected_close": 39.22, "old_close": 41.28,
+     "source": "analystbro.net and esthmr.com agree", "verified_at": "2026-12-20T10:40:00+02:00"},
+    {"symbol": "ICLE", "date": "2026-12-17", "corrected_close": 18.91, "old_close": 15.76,
+     "source": "analystbro.net and esthmr.com agree", "verified_at": "2026-12-20T10:40:00+02:00"}
+  ]
+}
