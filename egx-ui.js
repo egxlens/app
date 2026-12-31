@@ -545,7 +545,8 @@
       '#egx-targets .st-tab.on{color:#12121A;background:#FFD84A;border-color:#FFD84A}' +
       /* 31 Dec 2026 4:06am: صف «مدة الصفقة» القديم كان تابات ميتة تحت التابات الشغالة — مخفي،
          والتابات الحقيقية بقت جوه بلوك «الأهداف». */
-      '.egx-pane .egx-hz{display:none !important}';
+      '.egx-pane .egx-hz{display:none !important}' +
+      '.egx-explain-btn,#egx-explain,.egx-explain-sheet{display:none !important}';
     document.head.appendChild(st);
   }
 
@@ -775,7 +776,9 @@
   function dropHorizon(){
     /* 31 Dec 2026 4:01am: كان بيشيل كل .egx-cplan — وده كان بيمسح كارت السعر/الدخول
        اللي بلوك «الأهداف» متبنى عليه، فالبلوك كان يختفي خالص. بنشيل لوحة الآفاق بس. */
-    var els=document.querySelectorAll('#egx-chartplan, .egx-pane .egx-hz');
+    /* 31 Dec 2026 4:09am (أحمد): «امسح اشرح لي الصفقة دي خالص مش عايزها» — الزرار والورقة بتوعه
+       بيتشالوا من الصفحة، ولو التطبيق رجّعهم يتشالوا تاني في نفس الجولة. */
+    var els=document.querySelectorAll('#egx-chartplan, .egx-pane .egx-hz, .egx-explain-btn, #egx-explain, .egx-explain-sheet');
     for(var i=0;i<els.length;i++){ if(els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
   }
   function run(){ dropHorizon(); var t=window.__egxTick||[]; for(var i=0;i<t.length;i++){ try{ t[i](); }catch(e){} } }
