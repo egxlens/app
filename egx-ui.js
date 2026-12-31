@@ -709,7 +709,9 @@
   /* 31 Dec 2026 3:46am (أحمد): «مدة الصفقة» (تابات الآفاق) بتتشال من صفحة السهم نهائياً —
      بلوك الأرقام الوحيد هو «الأهداف». بنشيل العنصر نفسه، مش بنخفيه. */
   function dropHorizon(){
-    var els=document.querySelectorAll('#egx-chartplan, .egx-cplan');
+    /* 31 Dec 2026 4:01am: كان بيشيل كل .egx-cplan — وده كان بيمسح كارت السعر/الدخول
+       اللي بلوك «الأهداف» متبنى عليه، فالبلوك كان يختفي خالص. بنشيل لوحة الآفاق بس. */
+    var els=document.querySelectorAll('#egx-chartplan');
     for(var i=0;i<els.length;i++){ if(els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
   }
   function run(){ dropHorizon(); var t=window.__egxTick||[]; for(var i=0;i<t.length;i++){ try{ t[i](); }catch(e){} } }
