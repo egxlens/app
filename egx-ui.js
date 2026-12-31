@@ -808,3 +808,26 @@
   if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(); });
 })();
+
+;(function(){
+  /* 31 Dec 2026 4:17am (أحمد): لو التطبيق اتفتح على صفحة سهم من رابط مباشر، الصفحة كانت
+     ما بتكمّلش تركيب وبيفضل محتوى الرئيسية في الـpane. بنكمّل التركيب بنفس مسار الضغط
+     على كارت السهم — من غير أي تايمر مستمر: تلات محاولات بس في أول ٥ ثواني. */
+  var done = false;
+  function mounted() {
+    var pane = document.querySelector('.egx-pane');
+    if (!pane) return false;
+    var t = pane.innerText || '';
+    return t.indexOf('منطقة الدخول') >= 0 || t.indexOf('الأهداف') >= 0;
+  }
+  function nudge() {
+    if (done) return;
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem('egx_view_v1') || 'null'); } catch (e) {}
+    if (!v || v.tab !== 'chart' || !v.sym) { done = true; return; }
+    if (mounted()) { done = true; return; }
+    var card = document.querySelector('[data-symbol="' + String(v.sym) + '"]');
+    if (card) { try { card.click(); } catch (e) {} }
+  }
+  [1300, 2800, 4600].forEach(function (ms) { setTimeout(nudge, ms); });
+})();
