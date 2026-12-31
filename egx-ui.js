@@ -1013,9 +1013,12 @@
     }
     d.innerHTML=h;
     /* 31 Dec 2026 8:38am: المكان الصح: بعد القناص وقبل عنوان «أسهم السوق» */
+    /* 31 Dec 2026 8:40am (أحمد): الترتيب: القناص ← تحت المراقبة ← عنوان «أسهم السوق» ← السوق كله */
     var head=document.getElementById('egx-mk-head');
-    if(head && head.parentNode===strip.parentNode) strip.parentNode.insertBefore(d, head);
-    else strip.parentNode.insertBefore(d, strip.nextSibling);
+    if(head && head.parentNode===strip.parentNode){
+      strip.parentNode.insertBefore(d, head);
+      if(head.parentNode===d.parentNode) d.parentNode.insertBefore(head, d.nextSibling);
+    } else strip.parentNode.insertBefore(d, strip.nextSibling);
     built=true;
   }
   function load(){
