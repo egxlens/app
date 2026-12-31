@@ -1054,14 +1054,53 @@
     var b=barBtn(); if(b){ try{ b.click(); }catch(e){} }
     return onMarket();
   }
+  /* 31 Dec 2026 8:44am: لو المستخدم طلب سهم بالذات (?s=) نسيبه يفتح صفحته ومش نرجّعه */
+  function stockIntent(){
+    try{
+      if(/[?&](s|sym)=/i.test(location.search)) return true;
+      var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{};
+      if(v.tab==='chart') return true;
+    }catch(e){}
+    return false;
+  }
   var tries=0;
-  var t=setInterval(function(){ css(); tries++; if(land()||tries>80) clearInterval(t); },150);
+  var t=setInterval(function(){
+    css(); tries++;
+    if(stockIntent()||land()||tries>80) clearInterval(t);
+  },150);
   css(); document.addEventListener('DOMContentLoaded',css); setTimeout(css,0);
   var last=0;
   setInterval(function(){
-    if(onMarket()) return;
+    if(stockIntent()||onMarket()) return;
     var now=Date.now(); if(now-last<600) return; last=now; land();
   },400);
+  /* 31 Dec 2026 8:44am (أحمد): الترتيب: القناص ← تحت المراقبة ← «أسهم السوق» ← السوق كله */
+  function order(){
+    var scr=document.querySelector('.egxd-scr[data-scr="market"]'); if(!scr) return;
+    var w=document.getElementById('egx-watchlist'), h=document.getElementById('egx-mk-head'), dv=document.getElementById('egx-mk-div');
+    if(!w||!h||w.parentNode!==scr||h.parentNode!==scr) return;
+    if(!(w.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)) scr.insertBefore(h,w.nextSibling);
+    if(dv && dv.parentNode===scr && dv.nextElementSibling!==h) scr.insertBefore(dv,h);
+  }
+  var ordT=null;
+  function orderSoon(){ if(ordT) return; ordT=setTimeout(function(){ ordT=null; order(); },120); }
+  function watchOrder(){
+    var scr=document.querySelector('.egxd-scr[data-scr="market"]'); if(!scr) return;
+    try{ new MutationObserver(orderSoon).observe(scr,{childList:true}); }catch(e){}
+    order();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watchOrder); else watchOrder();
+  [1200,2500,4500,7000].forEach(function(ms){ setTimeout(order,ms); });
+  /* 31 Dec 2026 8:44am (أحمد): كل كارت يفتح صفحة السهم — القناص، تحت المراقبة، والسوق */
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#egx-mstrip .egxm-c, #egx-watchlist .wl-r'):null;
+    if(!t) return;
+    var b=t.querySelector('b'); var sym=b?(b.textContent||'').trim().toUpperCase():'';
+    if(!/^[A-Z0-9]{2,12}$/.test(sym)) return;
+    e.preventDefault(); e.stopPropagation();
+    try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'chart',sym:sym,menu:false})); }catch(err){}
+    location.href=location.pathname.replace(/[^\/]*$/,'')+'?s='+encodeURIComponent(sym)+'&t='+Date.now();
+  },true);
   document.addEventListener('click',function(e){
     if(!e.isTrusted) return;
     var el=e.target&&e.target.closest?e.target.closest('#egxdBar,.egx-tabs'):null;
