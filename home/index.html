@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين — الرئيسية</title>
-<script>window.EGX_VER='4.9.1';</script>
+<script>window.EGX_VER='4.9.2';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#080b14}
@@ -58,7 +58,7 @@
   <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرمز" autocomplete="off">
   <div class="cards" id="market"></div>
 
-  <div class="ver" id="ver">v4.9.1</div>
+  <div class="ver" id="ver">v4.9.2</div>
 </div>
 
 <script>
@@ -92,6 +92,21 @@
     return h+'</div>';
   }
 
+
+  function renderWatch(rows){
+    var el=document.getElementById('watch');
+    var P=(SNAP&&SNAP.EGX_SNAPSHOT_PRICES)||{}, C=(SNAP&&SNAP.CARDS)||{};
+    rows=(rows||[]).slice(0,12);
+    if(!rows.length){ el.innerHTML='<div class="none">مفيش أسهم تحت المراقبة</div>'; return; }
+    el.innerHTML=rows.map(function(r){
+      var s=r.s||'', c=C[s]||null;
+      var st=r.r||r.w||(r.st==='watch'?'تحت التأكيد':'مراقبة');
+      var nums=[];
+      if(c&&c.e!=null) nums.push('دخول '+c.e);
+      if(c&&c.s!=null) nums.push('وقف '+c.s);
+      return '<div class="row" data-sym="'+esc(s)+'"><b>'+esc(s)+'</b><span class="st">'+esc(st)+'</span><span class="nn">'+esc(nums.join(' · '))+'</span></div>';
+    }).join('');
+  }
 
   var SNAP=null;
   /* قاعدة أحمد: مفيش سهم يتكرر في الصفحة. اللي ظهر في القناص أو تحت المراقبة مايتكررش في السوق. */
