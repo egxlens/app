@@ -906,3 +906,33 @@
     [1200, 2600, 4500, 7000].forEach(function(ms){ setTimeout(paint, ms); });
   }catch(e){}
 })();
+
+;(function(){
+  /* 31 Dec 2026 8:06am (أحمد): «زرار السوق بايظ» — أزرار الشريط السفلي كانت بتقفل طبقات بس
+     ومش بتغيّر تاب التطبيق نفسه. دلوقتي كل زرار بيدوس زرار التطبيق المقابل في .egx-tabs:
+       السوق → القناص · الرئيسية → الرئيسية · المحفظة → المحفظة · رجوع → الرئيسية (لو مفيش تاريخ) */
+  var MAP = {'\u0627\u0644\u0633\u0648\u0642':'\u0627\u0644\u0642\u0646\u0627\u0635',
+             '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629':'\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',
+             '\u0627\u0644\u0645\u062d\u0641\u0638\u0629':'\u0627\u0644\u0645\u062d\u0641\u0638\u0629',
+             '\u0631\u062c\u0648\u0639':'\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629'};
+  function appBtn(label){
+    var nav=document.querySelector('.egx-tabs');
+    if(!nav) return null;
+    var bs=nav.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()===label) return bs[i]; }
+    return null;
+  }
+  try{
+    document.addEventListener('click', function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!b || !b.closest('.egxd-bar')) return;
+      var txt=(b.innerText||'').trim();
+      var target=MAP[txt];
+      if(!target) return;
+      var tb=appBtn(target);
+      if(!tb) return;
+      e.preventDefault(); e.stopPropagation();
+      tb.click();
+    }, true);
+  }catch(e){}
+})();
