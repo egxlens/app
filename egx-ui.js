@@ -857,3 +857,47 @@
   }
   [1300, 2800, 4600].forEach(function (ms) { setTimeout(nudge, ms); });
 })();
+
+;(function(){
+  /* 31 Dec 2026 7:25am (أحمد): «كل كارت عليه نطاقاته وأسعاره وتفاصيله» — كروت «أسهم السوق»
+     بقت تشيل نطاق الدخول وهدف ١ والوقف على وشها، من نفس مصادر صفحة السهم (CARDS).
+     الكتابة مرة واحدة لكل كارت، ومحروسة: لو الكارت جواه السطر خلاص مش بنكتب تاني. */
+  function iso(x){ return '\u2066' + x + '\u2069'; }
+  function num(x){ if(x===null||x===undefined||x==='') return null; var n=Number(x); if(!isFinite(n)||n<=0) return null;
+    return String(n>=1?(Math.round(n*100)/100):(Math.round(n*1000)/1000)); }
+  function css(){
+    if(document.getElementById('egx-cn-css')) return;
+    var st=document.createElement('style'); st.id='egx-cn-css';
+    st.textContent='.row .egx-cn{flex:0 0 100%;display:block;font-size:10.5px;line-height:1.5;color:#CFC4DD;opacity:.92;margin:3px 0 0;' +
+      'font-variant-numeric:tabular-nums}.row{flex-wrap:wrap}';
+    document.head.appendChild(st);
+  }
+  function paint(){
+    try{
+      var S=window.__EGX_SNAPD||window.SNAPD; if(!S) return;
+      var C=S.CARDS||{};
+      css();
+      var cards=document.querySelectorAll('[data-symbol]');
+      for(var i=0;i<cards.length;i++){
+        var el=cards[i], sym=el.getAttribute('data-symbol');
+        if(!sym||el.querySelector('.egx-cn')) continue;
+        var c=C[sym]; if(!c) continue;
+        var lo=c.zone&&c.zone.length===2?num(c.zone[0]):null, hi=c.zone&&c.zone.length===2?num(c.zone[1]):null;
+        var t1=num(c.t1), s=num(c.s);
+        var bits=[];
+        if(lo&&hi) bits.push('\u0646\u0637\u0627\u0642 '+iso(lo)+'\u2013'+iso(hi));
+        if(t1) bits.push('\u0647\u062f\u0641 \u0661 '+iso(t1));
+        if(s) bits.push('\u0648\u0642\u0641 '+iso(s));
+        if(!bits.length) continue;
+        var d=document.createElement('span'); d.className='egx-cn'; d.setAttribute('dir','rtl');
+        d.textContent=bits.join(' \u00b7 ');
+        el.appendChild(d);
+      }
+    }catch(e){}
+  }
+  window.__egxPaintCardNums=paint;
+  try{
+    document.addEventListener('click', function(){ setTimeout(paint, 400); }, true);
+    [1200, 2600, 4500, 7000].forEach(function(ms){ setTimeout(paint, ms); });
+  }catch(e){}
+})();
