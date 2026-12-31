@@ -555,7 +555,9 @@ function homeButton(){
     }catch(e){}
   }
   function symOfRow(r){
-    try{ var sp=r.querySelector("span"); var t=sp?(sp.textContent||""):"";
+    try{ var sp=r.querySelector("span"); if(!sp) return null;
+      /* 1 Jan 2027: الرمز هو أول عقدة نص في الـspan — النص الكامل بيضم السعر فبيطلع «GPPL1» */
+      var first=sp.firstChild; var t=(first&&first.nodeType===3)?(first.textContent||""):(sp.textContent||"");
       var m=t.match(/[A-Z][A-Z0-9]{1,11}(?:_r\d)?/); return m?m[0]:null; }catch(e){ return null; }
   }
   function fillRow(r,c){
