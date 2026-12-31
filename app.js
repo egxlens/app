@@ -2650,7 +2650,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       if(tries>30){
         clearInterval(t);
         try{ sessionStorage.removeItem('egxd_pending'); }catch(e){}
-        show('doors');
+        hide();
       }
     },100);
   }
@@ -2884,9 +2884,14 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     if(title.textContent!==ttl) title.textContent=ttl;
   }
   document.getElementById('egxdBack').addEventListener('click',function(){
-    var wrap=document.getElementById('egxd');
-    if(wrap){ Array.prototype.forEach.call(wrap.querySelectorAll('.egxd-scr'),function(s){ s.classList.toggle('on',s.getAttribute('data-scr')==='doors'); }); wrap.classList.add('on'); wrap.scrollTop=0; }
-    paint();
+    /* 31 Dec 2026 11:23pm (أحمد): «سهم الرجوع في كل شاشة راجع إنه شغال» — السهم ده كان
+       بيفتح شاشة الـdoors المتقفلة (display:none!important) فتطلع طبقة فاضية فوق التطبيق
+       وتمنع اللمس. بقى يرجّع للرئيسية زي زرار الرجوع العايم. */
+    try{
+      var vv=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{};
+      vv.tab='home'; vv.menu=true; sessionStorage.setItem('egx_view_v1',JSON.stringify(vv));
+    }catch(e){}
+    location.reload();
   });
   var t=setInterval(paint,1000);
   paint();
