@@ -2227,7 +2227,10 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
         /* 30 Dec 2026 11:30pm (أحمد): السطر كان بيتكتب من أول وجديد كل ~٢٠٠ مللي حتى لو
            نفس النص → المراقب العام يعيد كل حاجة → رعشة في صفحة السهم. بنكتب بس لما يتغير. */
         var _set=function(txt,cls,col){
-          if(el.textContent!==txt) el.textContent=txt;
+          /* 31 Dec 2026 3:43am (أحمد): عزل الأرقام بيضيف U+2066/U+2069 حوالين الأرقام،
+             والمقارنة بالسلسلة الخام كانت بتفشل كل مرة → السطر يتكتب من جديد بلا نهاية
+             (رعشة). بنقارن بعد شيل علامات العزل. */
+          if(String(el.textContent||'').replace(/[\u2066\u2069]/g,'')!==txt) el.textContent=txt;
           var c=cls||'f egx-entryline';
           if(el.className!==c) el.className=c;
           if((el.style.color||'')!==(col||'')) el.style.color=col||'';
