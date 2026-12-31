@@ -19,6 +19,8 @@ MERGE = 0.012
 SELL_BEFORE = 0.005
 STOP_BUFFER = 0.001
 MIN_RR = 1.5
+MAX_ATR_PCT = 35.0     # above this the history is not trustworthy -> review, not a plan
+MAX_RISK_PCT = 0.12    # the stop never sits more than 12% under the entry
 
 # Two-sided ATR gate (owner, 24 Dec): a published plan has to keep its risk inside
 # one ATR and put its first target at least one ATR above the entry. A plan that
@@ -271,7 +273,11 @@ def cards(root, out):
                 continue
             e = float(px)
             rng = float(hi) - float(lo)
-            s_ = float(lo) * (1 - STOP_BUFFER)
+            # 1 Jan 2027 (أحمد): سعر يوم شاذ (GPPL: وقف 0.15 لدخول 1.27) مش خطة — مراجعة.
+            if float(lo) < e * 0.6:
+                res[sym] = {'ok': False, 'state': 'wait', 'why': 'سعر اليوم مش منطقي — مراجعة'}
+                continue
+            s_ = max(float(lo) * (1 - STOP_BUFFER), e * (1 - MAX_RISK_PCT))
             t1 = e + min(2 * rng, MAX_T1_PCT * e)
             t2 = e + min(3 * rng, 0.22 * e)
             if t2 <= t1:
@@ -303,6 +309,12 @@ def cards(root, out):
             src = 'atr'
         e = float(e)
         step = float(atr) / 100.0 * e
+        # 1 Jan 2027 (أحمد): شمعة شاذة بتطلّع ATR ضخم، والوقف بيتحسب ATR فبقى بعيد بشكل مستحيل
+        # (MBEG: دخول 5.71 ووقف 0.54). التذبذب فوق ٣٥٪ معناه تاريخ مش سليم — الكارت «مراجعة».
+        if float(atr) > MAX_ATR_PCT:
+            res[sym] = {'ok': False, 'state': 'wait', 'why': 'تذبذب غير منطقي — مراجعة'}
+            continue
+        step = min(step, e * MAX_RISK_PCT)
         if step <= 0:
             res[sym] = {'ok': False, 'why': 'مفيش تذبذب محسوب للسهم'}
             continue
