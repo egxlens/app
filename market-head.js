@@ -29,8 +29,12 @@
     var ht = 'أسهم السوق';
     if (head.textContent !== ht) head.textContent = ht;
     /* المكان المطلوب: بعد الشباك على طول (أو أول الصفحة لو الشباك مش موجود) */
-    var wantNext = strip ? strip.nextSibling : scr.firstChild;
-    if (div.nextSibling !== head || head.nextSibling !== wantNext || div.parentNode !== scr || head.parentNode !== scr) {
+    /* 31 Dec 2026 3:22am: الفحص كان بيحسب «اللي بعد الشباك» غلط، فكان بيشيل ويعيد
+       إضافة الخط والعنوان كل دورة (رعشة). الصح: الخط بعد الشباك، والعنوان بعد الخط. */
+    var okOrder = (div.parentNode === scr) && (head.parentNode === scr) &&
+      (strip ? (strip.nextSibling === div) : (scr.firstChild === div)) &&
+      (div.nextSibling === head);
+    if (!okOrder) {
       css();
       if (div.parentNode) div.parentNode.removeChild(div);
       if (head.parentNode) head.parentNode.removeChild(head);

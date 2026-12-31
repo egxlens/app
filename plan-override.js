@@ -18,6 +18,19 @@
   };
   window.__egxPlanOverride = OVERRIDE;
 
+  /* 31 Dec 2026 3:22am (أحمد): الملف ده معمول لسهم واحد (OCDI). كان بيلفّ textContent
+     على كل الصفحة ويكتب في سطر الدخول كل ١٢٠٠ مللي لكل سهم → رعشة صفحة السهم.
+     بقى شغال على OCDI بس؛ أي سهم تاني مفيش أي كتابة. */
+  function curSym() {
+    try {
+      var m = location.search.match(/[?&]s=([A-Za-z0-9_]+)/);
+      if (m) return m[1].toUpperCase();
+      var v = JSON.parse(sessionStorage.getItem('egx_view_v1') || 'null');
+      return (v && v.sym) ? String(v.sym).toUpperCase() : '';
+    } catch (e) { return ''; }
+  }
+  function needed() { return curSym() === 'OCDI'; }
+
   /* ---------- ١) المستويات: لف __egxPlan ---------- */
   if (window.__egxPlan && !window.__egxPlan.__egxOverride) {
     var base = window.__egxPlan;
@@ -225,6 +238,7 @@
       }
     }
     if (html == null) return;
+    if (!needed()) return;
     if (el.getAttribute('data-egxcol') === '1' && el.innerHTML === html) return;
     el.setAttribute('data-egxcol', '1');
     el.innerHTML = html;
@@ -248,8 +262,8 @@
             if (typeof v === 'string' && (v.indexOf('الدخول') >= 0 || v.indexOf('الوقف') >= 0 || v.indexOf('الهدف') >= 0)) {
               var self = this;
               var rr = d0.set.call(this, v);
-              try { colorize(this); } catch (e) {}
-              setTimeout(function () { try { colorize(self); } catch (e) {} }, 0);
+              if (needed()) { try { colorize(this); } catch (e) {}
+              setTimeout(function () { try { if (needed()) colorize(self); } catch (e) {} }, 0); }
               return rr;
             }
           } catch (e) {}
@@ -261,7 +275,7 @@
   } catch (e) {}
 
   var t = null;
-  function soon() { if (t) return; t = setTimeout(function () { t = null; try { apply(); } catch (e) {} }, 0); }
+  function soon() { if (!needed()) return; if (t) return; t = setTimeout(function () { t = null; try { apply(); } catch (e) {} }, 0); }
 
   try {
     var mo = new MutationObserver(soon);
