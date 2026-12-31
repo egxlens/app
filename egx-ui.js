@@ -939,3 +939,36 @@
     }, true);
   }catch(e){}
 })();
+
+;(function(){
+  /* 31 Dec 2026 8:35am (أحمد): «بعد ما بدوس السوق بتظهر القايمة وبعدين تتحول للأسهم الاستثمارية».
+     حارس محدود: بعد الضغط على «السوق» بنتأكد مرتين إن الشاشة النشطة سوق — لو اتغيّرت بنرجّعها مرة.
+     (٦ فحوصات × ٤٠٠ مللي = ٢٫٤ ثانية وبس، وبعدها مفيش أي متابعة.) */
+  function marketBtn(){
+    var bar=document.querySelector('.egxd-bar'); if(!bar) return null;
+    var bs=bar.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()==='\u0627\u0644\u0633\u0648\u0642') return bs[i]; }
+    return null;
+  }
+  function activeScr(){
+    var on=document.querySelector('.egxd-scr.on');
+    return on?on.getAttribute('data-scr'):null;
+  }
+  try{
+    document.addEventListener('click', function(e){
+      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      if(!b || !b.closest('.egxd-bar')) return;
+      if((b.innerText||'').trim()!=='\u0627\u0644\u0633\u0648\u0642') return;
+      var n=0, fixed=false;
+      var t=setInterval(function(){
+        n++;
+        var cur=activeScr();
+        if(cur && cur!=='market' && !fixed){
+          fixed=true;
+          var mk=marketBtn(); if(mk) mk.click();
+        }
+        if(n>=6 || fixed) clearInterval(t);
+      }, 400);
+    }, false);
+  }catch(e){}
+})();
