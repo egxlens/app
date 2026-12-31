@@ -2832,7 +2832,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       /* البوابة بتمنع «جاهز للدخول» بس — سهم عدّى هدفه يفضل معروض إنه عدّى الهدف. */
       try{
         if(_c&&_c.gate==='stop'){ bTxt='مراجعة'; bCls='nu'; _bWhy=_c.gate_why||'وقف بعيد عن الدخول'; }
-        else if(_c&&_c.gate==='rr' && !(_px!=null&&_t1!=null&&_px>=_t1)){ bTxt='مفيش دخول'; bCls='nu'; _bWhy=_c.gate_why||'مكسب/مخاطرة أقل من ١.٥'; }
+        else if(_c&&_c.gate && !(_px!=null&&_t1!=null&&_px>=_t1)){ bTxt='مفيش دخول'; bCls='nu'; _bWhy=_c.gate_why||'مكسب/مخاطرة أقل من ١.٥'; }
       }catch(e){}
       var _rdy=false; try{ _rdy=!!(_ST&&_ST[r.s]&&_ST[r.s].state==='ready'); if(_c&&(_c.gate==='rr'||_c.gate==='stop')) _rdy=false; }catch(e){}
       var _f=function(x){ return (x==null||!isFinite(x))?'—':fmt(x); };

@@ -51,6 +51,16 @@ def gate(out):
                 continue
         except (TypeError, ValueError):
             pass
+        # 1 Jan 2027 (أحمد): «جاهز للدخول» = سقف النطاق تحت هدف ١. الكارت كان بيخالف القاعدة دي.
+        try:
+            _z = c.get('zone') or []
+            if len(_z) == 2 and float(_z[1]) >= float(c.get('t1')):
+                c['gate'] = 'zone'
+                c['gate_why'] = 'سقف النطاق فوق هدف ١'
+                blocked.append(sym)
+                continue
+        except (TypeError, ValueError):
+            pass
         if v < MIN_RR:
             c['gate'] = 'rr'
             c['gate_why'] = WHY_LOW
