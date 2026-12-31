@@ -706,19 +706,29 @@
       if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var C = (S.CARDS || {})[sym] || null;
       var H = (S.HORIZONS || {})[sym] || null;
-      /* 31 Dec 2026 4:37am (أحمد): كارت «السعر والدخول» كان فاضي (هيدر بس). بنكتب محتواه مرة واحدة
-         من نفس مصادر بلوك الأهداف: سعر اللقطة + منطقة الدخول + الدخول. */
+      /* 31 Dec 2026 4:41am (أحمد): كارت «السعر والدخول» يتكتب في نفس لحظة بنائه — سطر نملكه
+         بإيد جوّه الكارت، من نفس مصادر الأهداف (سعر اللقطة + منطقة الدخول). كتابة واحدة محروسة. */
       try {
-        var ln = document.querySelector('.egx-entryline');
-        if (ln && !(ln.textContent || '').trim() && C) {
+        var cardEl = (line.closest && line.closest('.egx-cplan')) || (line.parentNode && line.parentNode.closest ? line.parentNode.closest('.egx-cplan') : null);
+        if (cardEl && C) {
+          var fill = cardEl.querySelector('#egx-entryfill');
           var pz = (S.EGX_SNAPSHOT_PRICES || {})[sym + '.CA'] || (S.EGX_SNAPSHOT_PRICES || {})[sym] || null;
           var pp = pz != null ? Number(pz.p != null ? pz.p : pz) : null;
           var bits = [];
           if (isFinite(pp) && pp > 0) bits.push('\u0627\u0644\u0633\u0639\u0631 ' + iso(pp));
           if (C.zone && C.zone.length === 2) bits.push('\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 ' + iso(C.zone[0]) + ' \u2013 ' + iso(C.zone[1]));
-          var ee = num(C.e);
-          if (ee) bits.push('\u062f\u062e\u0648\u0644 ' + iso(ee));
-          if (bits.length) ln.textContent = bits.join(' \u00b7 ');
+          var want = bits.join(' \u00b7 ');
+          if (want) {
+            if (!fill) {
+              fill = document.createElement('div');
+              fill.id = 'egx-entryfill';
+              fill.className = 'f';
+              fill.setAttribute('dir', 'rtl');
+              fill.style.cssText = 'font-size:12px;color:#DCE3EE;margin-top:6px;line-height:1.5';
+              cardEl.appendChild(fill);
+            }
+            if (fill.textContent !== want) fill.textContent = want;
+          }
         }
       } catch (e) {}
       var cHtml = fiveRow(C);
