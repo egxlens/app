@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين</title>
-<script>window.EGX_VER='4.8.4';</script>
+<script>window.EGX_VER='4.8.5';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#080b14}
@@ -59,7 +59,7 @@
     <div class="m2">رجاءً إغلاق الصفقات المضاربية لاستقبال العام الجديد</div>
   </div>
 
-  <div class="ver" id="ver">v4.8.4</div>
+  <div class="ver" id="ver">v4.8.5</div>
 </div>
 
 <script>
@@ -87,6 +87,8 @@
   var T1_OVERRIDE={MCQE:'177.84'};
   /* 31 Dec 2026 (أحمد): هدف تاني MCQE = 183 — رقمه هو، زي ما هو. */
   var T2_OVERRIDE={MCQE:'183'};
+  /* 31 Dec 2026 (أحمد): وقف ZMID = 5.95 — رقمه هو، زي ما هو. */
+  var S_OVERRIDE={ZMID:'5.95'};
 
   function card(sym,name,price,prev,plan){
     var el=document.createElement('div'); el.className='card';
@@ -103,7 +105,8 @@
     if(t1!=null) bits.push('<span>هدف ١ <b>'+num(t1)+'</b></span>');
     var t2=(T2_OVERRIDE[sym]!==undefined)?T2_OVERRIDE[sym]:null;
     if(t2!=null) bits.push('<span>هدف تاني <b>'+num(t2)+'</b></span>');
-    if(plan && plan.s!=null) bits.push('<span>وقف <b>'+num(plan.s)+'</b></span>');
+    var st=(S_OVERRIDE[sym]!==undefined)?S_OVERRIDE[sym]:(plan?plan.s:null);
+    if(st!=null) bits.push('<span>وقف <b>'+num(st)+'</b></span>');
     if(bits.length) h+='<div class="nums">'+bits.join('')+'</div>';
     el.innerHTML=h;
     return el;
