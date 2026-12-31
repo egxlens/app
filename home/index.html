@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين</title>
-<script>window.EGX_VER='4.9.5';</script>
+<script>window.EGX_VER='4.9.6';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#0a0716}
@@ -19,6 +19,9 @@
   }
   .wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px}
   .logo{width:104px;height:104px;object-fit:contain;display:block}
+  h1{font-size:19px;font-weight:900;color:#FFD84A;margin:0;text-align:center;line-height:1.35}
+  .phead{width:100%;text-align:center;font-size:13.5px;font-weight:900;color:#EAF0FF;margin:2px 0 0}
+  .cup{font-size:15px;line-height:1}
 
   /* مدرج أكتر تلات أسهم كسبوا */
   .podium{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:2px}
@@ -57,7 +60,10 @@
 <body>
 <div class="wrap">
   <img class="logo" src="../logo-doors.png" alt="محو أمية المتداولين">
+  <h1>محو أمية المتداولين</h1>
+  <div class="tag">تعليمي، مش توصية</div>
 
+  <div class="phead">مدرج أبطال القناص</div>
   <div class="podium" id="podium"></div>
 
   <div class="liq">
@@ -65,11 +71,9 @@
     <span class="pct" id="liqPct"></span>
   </div>
 
-  <div class="tag">تعليمي، مش توصية</div>
+  <div class="upd" id="upd">آخر تحديث: —</div>
 
   <a class="enter" href="../app/" id="enter">الدخول لحسابك</a>
-
-  <div class="upd" id="upd">آخر تحديث: —</div>
 </div>
 
 <script>
@@ -107,7 +111,8 @@
       var x=arr[i];
       if(!x){ html+='<div class="step p'+(i+1)+'"><div class="who"></div><div class="block">'+(i+1)+'</div></div>'; return; }
       html+='<div class="step p'+(i+1)+'">'+
-        '<div class="who"><span class="s">'+esc(x.sym)+'</span>'+
+        '<div class="who"><span class="cup">🏆</span>'+
+        '<span class="s">'+esc(x.sym)+'</span>'+
         '<span class="n">'+esc(x.name)+'</span>'+
         '<span class="c">+'+x.chg.toFixed(2)+'%</span></div>'+
         '<div class="block">'+(i+1)+'</div></div>';
