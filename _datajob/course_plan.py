@@ -19,6 +19,7 @@ BREAK_LOOKBACK = 6
 MIN_SESSIONS = 20      # shortest window a plan may be built on
 ZONE_WIDTH = 0.02      # entry zone: from the support up to +2%
 NO_SUP2_STOP = 0.03    # no second support: stop 3% under the first
+MAX_SUP2_GAP = 0.12    # second support further than 12% below the first is ignored (stale level)
 
 
 def load(repo):
@@ -238,7 +239,10 @@ def build_standing(rows):
     e1 = round(sup1 * (1 + ZONE_WIDTH), 4)
     if e1 > close:
         e1 = round(close, 4) if close > e0 else e1
-    stop = round((sup2 * (1 - STOP_BUFFER)) if sup2 else (sup1 * (1 - NO_SUP2_STOP)), 4)
+    # 1 Jan 2027 (أحمد): دعم ثاني بعيد جدًا (مستوى قديم من نفس النافذة) كان بيطلّع وقف مستحيل
+    # — وقف على 0.54 لدخول 5.71. الدعم التاني بيتستخدم بس لو قريب من الأول.
+    _sup2_ok = bool(sup2) and float(sup2) >= float(sup1) * (1 - MAX_SUP2_GAP)
+    stop = round((sup2 * (1 - STOP_BUFFER)) if _sup2_ok else (sup1 * (1 - NO_SUP2_STOP)), 4)
     if stop >= e0:
         return None, 'الوقف فوق منطقة الدخول'
     t1 = round(above[0] * (1 - SELL_BEFORE), 4) if above else None

@@ -10,6 +10,8 @@
 """
 MIN_RR = 1.5
 WHY_LOW = 'مكسب/مخاطرة أقل من ١.٥'
+WHY_STOP = 'وقف بعيد عن الدخول — مراجعة'
+MAX_STOP_DROP = 0.5   # stop more than 50% below the entry is not a plan, it is a data problem
 
 
 def rr(entry, stop, t1):
@@ -39,6 +41,16 @@ def gate(out):
         if c.get('rr') is None or abs(float(c['rr']) - v) > 0.004:
             c['rr'] = v
             changed += 1
+        # 1 Jan 2027 (أحمد): وقف بعيد بشكل مستحيل (أكتر من ٥٠٪ تحت الدخول) مش خطة — الكارت بيقول «مراجعة».
+        try:
+            _e = float(c.get('e')); _s = float(c.get('s'))
+            if _e > 0 and _s > 0 and _s < _e * (1 - MAX_STOP_DROP):
+                c['gate'] = 'stop'
+                c['gate_why'] = WHY_STOP
+                blocked.append(sym)
+                continue
+        except (TypeError, ValueError):
+            pass
         if v < MIN_RR:
             c['gate'] = 'rr'
             c['gate_why'] = WHY_LOW
