@@ -1,47 +1,41 @@
-/* 31 Dec 2026 2:29am (أحمد): ترتيب الرئيسية من فوق لتحت:
+/* 31 Dec 2026 2:32am (أحمد): ترتيب الرئيسية من فوق لتحت:
    ١) اللوجو + «محو أمية المتداولين» + السطر الصغير + عدد المشتركين
    ٢) أكثر الأسهم ارتفاعاً/انخفاضاً
    ٣) «السيولة راحت فين»
-   ٤) «نشاط الأسهم الموزعة في التطبيق» تحت خالص
-   بنعيد ترتيب العناصر اللي بنعرفها بالنص/الكلاس بس، وباقي العناصر مكانها مايتغيّرش.
-   مفيش أي كتابة إلا لو الترتيب مختلف فعلاً (مفيش رعشة). */
+   ٤) «نشاط الأسهم المعروضة في التطبيق» تحت خالص
+   الباقي بيفضل بترتيبه بعد السيولة وقبل النشاط. مفيش أي كتابة إلا لو الترتيب مختلف
+   فعلاً (بنقارن التوقيع الأول) — مفيش رعشة ومفيش إعادة ترتيب كل تِك. */
 ;(function () {
   'use strict';
-  function txt(e) { return (e.textContent || '').replace(/\s+/g, ' '); }
-  function rank(e) {
-    var t = txt(e);
-    if (e.querySelector && e.querySelector('.egx-home-t')) return 1;
-    if (/محو أمية المتداولين/.test(t) && t.length < 120) return 1;
-    if (/أكتر الأسهم|أكثر الأسهم|اكثر الاسهم|الرابحين|الخاسرين|أعلى ارتفاع|أعلى انخفاض/.test(t)) return 2;
-    if (/السيولة/.test(t)) return 3;
-    if (/نشاط الأسهم/.test(t)) return 4;
-    return 0;
-  }
-  function container() {
-    var t = document.querySelector('.egx-home-t');
-    if (!t) return null;
-    var root = document.getElementById('root') || document.body;
-    var e = t;
-    while (e && e.parentNode && e.parentNode !== root) e = e.parentNode;
-    return (e && e.parentNode === root && e.children && e.children.length > 3) ? e : null;
-  }
-  function apply() {
-    var box = container();
+  function t(e) { return (e.textContent || '').replace(/\s+/g, ' '); }
+  function has(e, s) { return e && t(e).indexOf(s) >= 0; }
+  function build() {
+    var box = document.querySelector('.egx-home');
     if (!box) return;
     var kids = [].slice.call(box.children);
-    var ranked = kids.filter(function (k) { return rank(k) > 0; });
-    if (ranked.length < 2) return;
-    var order = ranked.slice().sort(function (a, b) { return rank(a) - rank(b); });
-    var same = order.every(function (n, i) { return n === ranked[i]; });
-    if (same) return;
-    var marks = ranked.map(function (n) {
-      var m = document.createComment('egx-ord');
-      box.replaceChild(m, n);
-      return m;
-    });
-    order.forEach(function (n, i) { box.replaceChild(n, marks[i]); });
+    if (kids.length < 6) return;
+    var logo = box.querySelector('.egx-home-logo');
+    var h1 = box.querySelector('.egx-home-t');
+    var sub = box.querySelector('.egx-home-s');
+    var pill = box.querySelector('.egx-subs-pill');
+    var mv = box.querySelector('.egx-mv') || kids.filter(function (k) { return /أكثر الأسهم|أكتر الأسهم/.test(t(k)); })[0];
+    var prevs = kids.filter(function (k) { return k.classList && k.classList.contains('egx-prev'); });
+    var liq = prevs.filter(function (k) { return has(k, 'السيولة'); })[0];
+    var act = prevs.filter(function (k) { return has(k, 'نشاط الأسهم'); })[0];
+    var head = [logo, h1, sub, pill].filter(Boolean);
+    var want = head.concat([mv, liq].filter(Boolean));
+    if (want.length < 3) return;                       /* مش لاقي العناصر: مفيش أي تغيير */
+    var rest = kids.filter(function (k) { return want.indexOf(k) < 0 && k !== act; });
+    want = want.concat(rest);
+    if (act) want.push(act);
+    var sig = want.map(function (e) { return kids.indexOf(e); }).join(',');
+    if (box.getAttribute('data-ord') === sig && kids[0] === want[0]) return;
+    var same = want.every(function (e, i) { return kids[i] === e; });
+    if (same) { box.setAttribute('data-ord', sig); return; }
+    for (var i = 0; i < want.length; i++) box.appendChild(want[i]);
+    box.setAttribute('data-ord', sig);
   }
-  setInterval(apply, 1500);
-  if (document.readyState !== 'loading') setTimeout(apply, 1000);
-  else document.addEventListener('DOMContentLoaded', function () { setTimeout(apply, 1000); });
+  setInterval(build, 1500);
+  if (document.readyState !== 'loading') setTimeout(build, 1000);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 1000); });
 })();
