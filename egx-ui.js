@@ -542,7 +542,6 @@
       '#egx-targets .st-tabs{display:flex;gap:6px;margin:2px 0 7px}' +
       '#egx-targets .st-tab{flex:1;appearance:none;-webkit-appearance:none;font-family:inherit;font-size:11.5px;font-weight:800;' +
       'color:#CFC4DD;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:6px 4px;cursor:pointer}' +
-      '#egx-targets .st-note{font-size:11px;color:#CFC4DD;opacity:.9;margin:6px 0 0;line-height:1.5}' +
       '#egx-targets .st-tab.on{color:#12121A;background:#FFD84A;border-color:#FFD84A}' +
       /* 31 Dec 2026 4:06am: صف «مدة الصفقة» القديم كان تابات ميتة تحت التابات الشغالة — مخفي،
          والتابات الحقيقية بقت جوه بلوك «الأهداف». */
@@ -665,25 +664,10 @@
     if (!t && !st) cells.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>');
     return '<div class="st-r">' + cells.join('') + '</div>';
   }
-  /* 31 Dec 2026 4:31am (أحمد): سطر الشرط رجع كنص معلومات تحت الكارت — مش زرار ومش تاب.
-     السعر مقارنة بمنطقة الدخول، من نفس أسعار اللقطة. */
-  function noteLine(sym, S, c) {
-    try {
-      if (!c || !c.zone || c.zone.length !== 2) return '';
-      var lo = Number(c.zone[0]), hi = Number(c.zone[1]);
-      var pr = (S.EGX_SNAPSHOT_PRICES || {})[sym + '.CA'] || (S.EGX_SNAPSHOT_PRICES || {})[sym] || null;
-      var p = pr ? Number(pr.p != null ? pr.p : pr) : null;
-      if (!isFinite(p) || !isFinite(lo) || !isFinite(hi)) return '';
-      var d;
-      if (p > hi) { d = ((p / hi) - 1) * 100; return '<div class="st-note">\u0645\u0633\u062a\u0646\u064a \u064a\u0646\u0632\u0644 \u0644\u0644\u0645\u0646\u0637\u0642\u0629 \u2014 \u0627\u0644\u0633\u0639\u0631 \u0641\u0648\u0642 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0640' + iso((Math.round(d * 10) / 10).toFixed(1) + '%') + '</div>'; }
-      if (p < lo) { d = ((lo / p) - 1) * 100; return '<div class="st-note">\u0627\u0644\u0633\u0639\u0631 \u062a\u062d\u062a \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0640' + iso((Math.round(d * 10) / 10).toFixed(1) + '%') + '</div>'; }
-      return '<div class="st-note">\u0627\u0644\u0633\u0639\u0631 \u062f\u0627\u062e\u0644 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644</div>';
-    } catch (e) { return ''; }
-  }
   function blockHtml(sym, S) {
     var C = (S.CARDS || {})[sym] || null;
     var H = (S.HORIZONS || {})[sym] || null;
-    var body = hzRow(H, C, SEL) + noteLine(sym, S, C);
+    var body = tabsHtml() + hzRow(H, C, SEL);
     return '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>' + body;
   }
   function repaint() {
