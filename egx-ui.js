@@ -884,6 +884,8 @@
         /* 31 Dec 2026 7:28am: الكارت اللي أصلاً فيه أرقامه (كارت القناص) مايتكررش عليه */
         var _txt=(el.innerText||'');
         if(_txt.indexOf('\u0647\u062f\u0641')>=0 || _txt.indexOf('\u0646\u0637\u0627\u0642')>=0) continue;
+        /* 31 Dec 2026 7:33am: كروت المدرج (stage) مش كروت قايمة — مالهاش دعوة بالأرقام */
+        if(el.closest && el.closest('.stage')) continue;
         var c=C[sym]; if(!c) continue;
         var lo=c.zone&&c.zone.length===2?num(c.zone[0]):null, hi=c.zone&&c.zone.length===2?num(c.zone[1]):null;
         var t1=num(c.t1), s=num(c.s);
