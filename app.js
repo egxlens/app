@@ -554,8 +554,6 @@ function homeButton(){
       }
     }catch(e){}
   }
-    /* 1 Jan 2027: أرقام شريط الحركة بصيغة واحدة — صفوف React كانت «1,27» والمسار التاني «1.270» */
-  function mvNum(v){ try{ return Number(v).toLocaleString("ar-EG",{numberingSystem:"latn",maximumFractionDigits:2}); }catch(e){ return String(v); } }
   function symOfRow(r){
     try{ var sp=r.querySelector("span"); if(!sp) return null;
       /* 1 Jan 2027: الرمز هو أول عقدة نص في الـspan — النص الكامل بيضم السعر فبيطلع «GPPL1» */
@@ -567,8 +565,8 @@ function homeButton(){
       var i0=r.querySelector("i"), sp=r.querySelector("span"), b=r.querySelector("b");
       if(i0) i0.textContent=String(c.sym).slice(0,2);
       if(sp){ sp.textContent=c.sym; var e2=document.createElement("em"); e2.dir="ltr";
-        e2.textContent=mvNum(c.close)+" \u062C.\u0645"; sp.appendChild(e2); }
-      if(b) b.textContent=(c.chg>0?"+":"")+mvNum(Math.round(c.chg*100)/100)+"%";
+        e2.textContent=fmt(c.close)+" \u062C.\u0645"; sp.appendChild(e2); }
+      if(b) b.textContent=(c.chg>0?"+":"")+fmt(Math.round(c.chg*100)/100)+"%";
     }catch(e){}
   }
   function moversFilter(){
