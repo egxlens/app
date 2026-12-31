@@ -22,7 +22,12 @@ def build(out, session=None):
     px = out.get('EGX_SNAPSHOT_PRICES') or {}
     rows, skipped = [], {}
     confirmed = []
+    import re as _re
     for sym in sorted(cards):
+        # نفس فلتر الشبكة: حقوق/إصدارات مكررة (_r1/_r2) مش بتظهر ككارت — ماتتحسبش في العدّاد.
+        if _re.search(r'_r\d+$', sym, _re.I):
+            skipped[sym] = 'إصدار مكرر'
+            continue
         ent = st.get(sym) or {}
         c = cards.get(sym) or {}
         if not c.get('ok'):
