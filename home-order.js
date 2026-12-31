@@ -33,7 +33,7 @@
     var prevs = kids.filter(function (k) { return k.classList && k.classList.contains('egx-prev'); });
     var liq = prevs.filter(function (k) { return txt(k).indexOf('السيولة') >= 0; })[0];
     var act = prevs.filter(function (k) { return txt(k).indexOf('نشاط الأسهم') >= 0; })[0];
-    put(liq, -4);
+    put(liq, -3);
     put(act, 100);
   }
   setInterval(build, 800);
