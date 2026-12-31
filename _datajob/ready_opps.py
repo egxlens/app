@@ -21,10 +21,9 @@ def build(out, session=None):
     cards = out.get('CARDS') or {}
     px = out.get('EGX_SNAPSHOT_PRICES') or {}
     rows, skipped = [], {}
-    for sym in sorted(st):
-        ent = st[sym] or {}
-        if not isinstance(ent, dict) or ent.get('state') != 'ready':
-            continue
+    confirmed = []
+    for sym in sorted(cards):
+        ent = st.get(sym) or {}
         c = cards.get(sym) or {}
         if not c.get('ok'):
             skipped[sym] = 'no card'
@@ -58,6 +57,13 @@ def build(out, session=None):
         if t1 is not None and hi >= t1:
             skipped[sym] = 'سقف الدخول فوق هدف ١'
             continue
+        if t1 is not None and close >= t1:
+            skipped[sym] = 'عدى الهدف الأول'
+            continue
+        # الكارت مايعرضش «جاهز للدخول» غير لما تكون الأربعة أرقام كاملة — نفس الشرط هنا.
+        if c.get('t2') is None:
+            skipped[sym] = 'هدف ٢ مش محسوب'
+            continue
         s = c.get('s')
         # 1 Jan 2027: الرقم من القاعدة الواحدة (rr_rule) ومن أرقام الكارت نفسه،
         # وأي سهم تحت MIN_RR مايدخلش القايمة — نفس حكم الكارت.
@@ -66,14 +72,24 @@ def build(out, session=None):
         if rr is None or rr < _rrr.MIN_RR:
             skipped[sym] = _rrr.WHY_LOW if rr is not None else 'عائد/مخاطرة مش محسوب'
             continue
-        rows.append(dict(sym=sym, close=round(close, 4), zone=[round(lo, 4), round(hi, 4)],
-                         t1=(round(t1, 4) if t1 is not None else None),
-                         s=(round(float(s), 4) if s is not None else None),
-                         rr=rr))
+        row = dict(sym=sym, close=round(close, 4), zone=[round(lo, 4), round(hi, 4)],
+                   t1=(round(t1, 4) if t1 is not None else None),
+                   s=(round(float(s), 4) if s is not None else None),
+                   rr=rr)
+        rows.append(row)
+        if isinstance(ent, dict) and ent.get('state') == 'ready':
+            confirmed.append(dict(row, confirmed=True))
     rows.sort(key=lambda r: (-(r['rr'] if r['rr'] is not None else -1.0), r['sym']))
+    confirmed.sort(key=lambda r: (-(r['rr'] if r['rr'] is not None else -1.0), r['sym']))
+    # 1 Jan 2027 (أحمد): «جاهز للدخول» = السعر جوّه المنطقة + عائد/مخاطرة ≥ ١.٥ + سقف النطاق
+    # تحت هدف ١ — نفس قاعدة الكارت بالحرف، فالعدّاد والشبكة بيطلعوا نفس الرقم.
+    # المجموعة الأشد (حالة ready = شمعة تأكيد + سيولة) بقت CONFIRMED_OPPS باسم «فرص مؤكدة».
+    out['CONFIRMED_OPPS'] = dict(session=str(session or out.get('SNIPER_LAST_DATE') or '')[:10],
+                                 rule='ready state + close inside entry zone + zone ceiling below target 1',
+                                 n=len(confirmed), syms=[r['sym'] for r in confirmed], rows=confirmed)
     out['READY_OPPS'] = dict(
         session=str(session or out.get('SNIPER_LAST_DATE') or '')[:10],
-        rule='ready state + close inside entry zone + zone ceiling below target 1; order rr desc then symbol',
+        rule='close inside entry zone + rr >= MIN_RR + zone ceiling below target 1; order rr desc then symbol',
         n=len(rows),
         syms=[r['sym'] for r in rows],
         rows=rows,

@@ -3661,7 +3661,7 @@ function paint(){
      حساب جاهزية في المتصفح. الكاش بالمفتاح (الجلسة + القايمة) عشان مايتحسبش كل تِك. */
   function oppSet() {
     var d = window.__EGX_SNAPD || {};
-    var r = d.READY_OPPS || null;
+    var r = d.CONFIRMED_OPPS || d.READY_OPPS || null;
     var sig = r ? (String(r.session || '') + '|' + ((r.syms || []).join(','))) : 'none';
     if (window.__egxOppSig === sig) return window.__egxOppSet || {};
     var set = {};
@@ -3735,7 +3735,8 @@ function paint(){
           if (!hIn) { hIn = document.createElement('div'); hIn.id = 'egx-h-in'; hIn.className = 'egx-h2'; }
           if (!dv) { dv = document.createElement('div'); dv.id = 'egx-div'; }
           if (!hW) { hW = document.createElement('div'); hW.id = 'egx-h-watch'; hW.className = 'egx-h2'; }
-          var tIn2 = 'أسهم قوية دخول بشروطنا (' + inn + ')', tW2 = 'أسهم تحت المراقبة (' + watch + ')';
+          var _rn=0; try{ _rn=((window.__EGX_SNAPD||{}).READY_OPPS||{}).n||0; }catch(e0){}
+          var tIn2 = 'فرص مؤكدة (' + inn + ')' + (_rn ? ' · جاهز للدخول (' + _rn + ')' : ''), tW2 = 'أسهم تحت المراقبة (' + watch + ')';
           if (hIn.textContent !== tIn2) hIn.textContent = tIn2;
           if (hW.textContent !== tW2) hW.textContent = tW2;
           var want = [hIn], wi;
