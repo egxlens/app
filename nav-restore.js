@@ -30,6 +30,12 @@
       }
     } catch (e) {}
     if (!v) return;
+    /* 31 Dec 2026 3:10am (أحمد): لو المستخدم دوس على سهم وفتح صفحة السهم، ممنوع نعيد فتح
+       طبقة السوق/المحفظة فوقها — ده كان بيخلي الدوسة تحس إنها مش بتدخل السهم. */
+    try {
+      var vw = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}') || {};
+      if (vw.tab === 'chart' && vw.sym) { clear(); return; }
+    } catch (e) {}
     var bar = BAR[v] || v;
     var b = document.querySelector('[data-bar="' + bar + '"]');
     if (b) { try { b.click(); } catch (e) {} }
