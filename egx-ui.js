@@ -920,12 +920,14 @@
   var HOME='\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629', MKT='\u0627\u0644\u0633\u0648\u0642', BACK='\u0631\u062c\u0648\u0639';
   try{
     document.addEventListener('click', function(e){
-      var b=e.target&&e.target.closest?e.target.closest('button'):null;
+      var b=e.target&&e.target.closest?e.target.closest('button, .egxd-top .side'):null;
       if(!b) return;
       var r=b.getBoundingClientRect();
+      /* 31 Dec 2026 8:14am: سهم الرجوع مش <button> — هو div.side جوّه .egxd-top */
+      if(b.classList && b.classList.contains('side')){ b=e.target.closest('.side'); }
       var inDock=!!b.closest('.egxd-bar');
       var txt=(b.innerText||'').trim();
-      var isArrow=!(b.className||'').toString().trim() && r.width>0 && r.width<72 && r.height<72 && r.top<90 && r.left>(window.innerWidth-95);
+      var isArrow=((b.classList&&b.classList.contains('side')) || !(b.className||'').toString().trim()) && r.width>0 && r.width<72 && r.height<72 && r.top<90 && r.left>(window.innerWidth-95);
       if(inDock && txt===MKT){
         var h=appBtn(HOME); if(h) h.click();   /* يخرج من صفحة السهم — والحدث الأصلي بيفتح السوق */
         return;
