@@ -2814,7 +2814,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       }catch(e){}
       /* 1 Jan 2027 (أحمد): بوابة عائد/مخاطرة واحدة في البيلد — الكارت بيقراها ومابيحسبهاش. */
       var _bWhy='';
-      try{ if(_c&&_c.gate==='rr'){ bTxt='مفيش دخول'; bCls='nu'; _bWhy=_c.gate_why||'مكسب/مخاطرة أقل من ١.٥'; } }catch(e){}
+      /* البوابة بتمنع «جاهز للدخول» بس — سهم عدّى هدفه يفضل معروض إنه عدّى الهدف. */
+      try{ if(_c&&_c.gate==='rr' && !(_px!=null&&_t1!=null&&_px>=_t1)){ bTxt='مفيش دخول'; bCls='nu'; _bWhy=_c.gate_why||'مكسب/مخاطرة أقل من ١.٥'; } }catch(e){}
       var _rdy=false; try{ _rdy=!!(_ST&&_ST[r.s]&&_ST[r.s].state==='ready'); if(_c&&_c.gate==='rr') _rdy=false; }catch(e){}
       var _f=function(x){ return (x==null||!isFinite(x))?'—':fmt(x); };
       return '<div class="egxd-tile'+(_rdy?' mk-ready':'')+'" data-sym="'+r.s+'">'+
