@@ -2787,7 +2787,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
           else if(_px>=_lo&&_px<=_hi){ bTxt='في منطقة الدخول'; bCls='up'; }
           else { bTxt='تحت المنطقة'; bCls='wait'; }
         } else {
-          bTxt='مفيش خطة'; bCls='nu';
+          bTxt='لسه مفيش خطة'; bCls='nu';
         }
       }catch(e){}
       if(!tstate){ var _mc=mkCards[r.s]||null; if(_mc&&!_c){ bTxt=(_mc.state==='nodata')?'بيانات قليلة':'مفيش خطة'; } }
