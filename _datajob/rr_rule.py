@@ -52,6 +52,16 @@ def gate(out):
                     continue
             except (TypeError, ValueError):
                 pass
+        # 1 Jan 2027 (أحمد): وقف لازق في الدخول (أقرب من ١٪) مش وقف — «مراجعة».
+        try:
+            _e3 = float(c.get('e')); _s3 = float(c.get('s'))
+            if _e3 > 0 and _s3 >= _e3 * 0.99:
+                c['gate'] = 'stop'
+                c['gate_why'] = 'وقف لازق في الدخول — مراجعة'
+                blocked.append(sym)
+                continue
+        except (TypeError, ValueError):
+            pass
         # 1 Jan 2027 (أحمد): وقف بعيد بشكل مستحيل (أكتر من ٥٠٪ تحت الدخول) مش خطة — الكارت بيقول «مراجعة».
         try:
             _e = float(c.get('e')); _s = float(c.get('s'))
