@@ -495,6 +495,7 @@
   if (window.__egxStockTargets) return;
   window.__egxStockTargets = 1;
 
+  var SEL = 'spec';   /* 31 Dec 2026 4:05am: الأفق المختار — مصدر واحد للأرقام */
   var HZ = [
     { k: 'spec', n: '\u0645\u0636\u0627\u0631\u0628\u0629' },
     { k: 'swing', n: '\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0623\u062c\u0644' },
@@ -537,7 +538,11 @@
       '#egx-targets .st-c em{font-style:normal;font-size:10.5px;opacity:.8}' +
       '#egx-targets .st-lbl{font-size:11px;font-weight:800;color:#9FB0C6;align-self:center;min-width:52px}' +
       '#egx-targets .st-sep{height:1px;background:rgba(255,255,255,.08);margin:7px 0}' +
-      '#egx-targets .st-none{font-size:11.5px;color:#CFC4DD;opacity:.85}';
+      '#egx-targets .st-none{font-size:11.5px;color:#CFC4DD;opacity:.85}' +
+      '#egx-targets .st-tabs{display:flex;gap:6px;margin:2px 0 7px}' +
+      '#egx-targets .st-tab{flex:1;appearance:none;-webkit-appearance:none;font-family:inherit;font-size:11.5px;font-weight:800;' +
+      'color:#CFC4DD;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:6px 4px;cursor:pointer}' +
+      '#egx-targets .st-tab.on{color:#12121A;background:#FFD84A;border-color:#FFD84A}';
     document.head.appendChild(st);
   }
 
@@ -602,6 +607,62 @@
     return rows.join('');
   }
 
+
+  /* 31 Dec 2026 4:05am (أحمد): التابات التلاتة تشتغل — كل تاب بيبدّل أرقام الأفق بتاعه
+     من نفس المصدر (HORIZONS). بلوك واحد، صف واحد، تبديل من غير أي إعادة تحميل. */
+  function zoneCell(c) {
+    var lo = c && c.zone && c.zone.length === 2 ? Number(c.zone[0]) : null;
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    if (lo == null || hi == null || !isFinite(lo) || !isFinite(hi)) return '';
+    return '<span class="st-c"><em>\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u062e\u0648\u0644</em><b>\u2066' + iso(lo) + ' \u2013 ' + iso(hi) + '\u2069</b></span>';
+  }
+  function tabsHtml() {
+    var h = '<div class="st-tabs">';
+    for (var i = 0; i < HZ.length; i++) {
+      h += '<button type="button" class="st-tab' + (SEL === HZ[i].k ? ' on' : '') + '" data-hz="' + HZ[i].k + '">' + HZ[i].n + '</button>';
+    }
+    return h + '</div>';
+  }
+  function hzRow(H, c, key) {
+    var cells = [];
+    var z = zoneCell(c); if (z) cells.push(z);
+    var h = H && H[key];
+    var t = num(h && h.t), st = num(h && h.s);
+    if (h && h.ok === false) t = st = null;
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    if (t && hi != null && isFinite(hi) && Number(t) <= hi) { t = null; st = null; }
+    if (t) cells.push('<span class="st-c"><em>\u0647\u062f\u0641</em><b>' + iso(t) + '</b></span>');
+    if (st) cells.push('<span class="st-c stop"><em>\u0648\u0642\u0641</em><b>' + iso(st) + '</b></span>');
+    var rr = rrFrom(hi != null ? hi : num(c && c.e), st, t);
+    if (rr) cells.push(rrCell(rr));
+    if (!t && !st) cells.push('<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>');
+    return '<div class="st-r">' + cells.join('') + '</div>';
+  }
+  function blockHtml(sym, S) {
+    var C = (S.CARDS || {})[sym] || null;
+    var H = (S.HORIZONS || {})[sym] || null;
+    var body = tabsHtml() + hzRow(H, C, SEL);
+    return '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>' + body;
+  }
+  function repaint() {
+    try {
+      var el = document.getElementById('egx-targets');
+      var sym = curSym(), S = snap();
+      if (!el || !sym || !S) return;
+      var html = blockHtml(sym, S);
+      if (el.innerHTML !== html) el.innerHTML = html;
+    } catch (e) {}
+  }
+  try {
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#egx-targets .st-tab') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-hz');
+      if (!k || k === SEL) return;
+      SEL = k;
+      repaint();
+    }, true);
+  } catch (e) {}
   function render() {
     try {
       var line = document.querySelector('.egx-entryline');
@@ -619,8 +680,8 @@
       if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
       var C = (S.CARDS || {})[sym] || null;
       var H = (S.HORIZONS || {})[sym] || null;
-      var cHtml = (C && C.ok) ? cardRow(C, H) : '';
-      var hHtml = hzRows(H, C);
+      var cHtml = '';
+      var hHtml = tabsHtml() + hzRow(H, C, SEL);
       if (!cHtml && !hHtml) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
 
       var html = '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>';
