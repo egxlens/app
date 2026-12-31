@@ -1056,12 +1056,12 @@
   }
   /* 31 Dec 2026 8:44am: لو المستخدم طلب سهم بالذات (?s=) نسيبه يفتح صفحته ومش نرجّعه */
   function stockIntent(){
-    try{
-      if(/[?&](s|sym)=/i.test(location.search)) return true;
-      var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{};
-      if(v.tab==='chart') return true;
-    }catch(e){}
-    return false;
+    /* 31 Dec 2026 8:46am: الإشارة الوحيدة إن المستخدم طلب سهم هي الرابط نفسه (?s=).
+       أي تاب محفوظ من زيارة قديمة بيتصفّر، عشان الموقع يفتح على الصفحة الواحدة. */
+    return /[?&](s|sym)=/i.test(location.search) || /[?&]tab=chart/i.test(location.search);
+  }
+  if(!stockIntent()){
+    try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home',menu:false,sym:null})); }catch(e){}
   }
   var tries=0;
   var t=setInterval(function(){
