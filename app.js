@@ -10,8 +10,15 @@
     if(!booted){
       try{ sessionStorage.setItem('egx_boot_done','1'); }catch(e){}
       try{ localStorage.removeItem('egx_view_ls_v1'); }catch(e){}
+      /* 1 Jan 2027 (أحمد): لينك سهم مشترك لازم يفتح السهم — أول تحميل في الجلسة كان بيحوّله للرئيسية. */
+      var _ls=null; try{ _ls=u.searchParams.get('s')||u.searchParams.get('sym'); }catch(e){}
+      if(_ls && /^[A-Z0-9]{1,12}$/.test(_ls)){
+        try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'chart',sym:_ls,menu:false,mp:null})); }catch(e){}
+        try{ u.searchParams.set('tab','chart'); history.replaceState(null,'',u.toString()); }catch(e){}
+      } else {
       sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home'}));
       try{ u.searchParams.delete('tab'); u.searchParams.delete('s'); history.replaceState(null,'',u.toString()); }catch(e){}
+      }
     }
   }catch(e){}
 })();
