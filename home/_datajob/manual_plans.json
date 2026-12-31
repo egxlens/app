@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "note": "خطط بتتضاف بأرقامنا فوق خطط السكانر. الأرقام ثابتة زي ما اتكتبت يومها.",
+ "plans": {
+  "HRHO": {
+   "date": "2026-12-20",
+   "level": 25.08,
+   "entry": 25.08,
+   "stop": 24.18,
+   "t1": 27.96,
+   "t2": 32.12,
+   "method": "support_retest",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 3.2
+  },
+  "MBSC": {
+   "date": "2026-12-20",
+   "level": 309.98,
+   "entry": 309.98,
+   "stop": 295.2545,
+   "t1": 352.23,
+   "t2": 395.9105,
+   "rr": 2.87,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "IEEC": {
+   "date": "2026-12-24",
+   "level": 0.627,
+   "entry": 0.627,
+   "stop": 0.6,
+   "t1": 0.81,
+   "t2": null,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 6.78
+  },
+  "UEGC": {
+   "date": "2026-12-20",
+   "level": 1.36,
+   "entry": 1.36,
+   "stop": 1.2987,
+   "t1": 1.4527,
+   "t2": 1.4726,
+   "rr": 1.51,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "SIPC": {
+   "date": "2026-12-20",
+   "level": 4.26,
+   "entry": 4.26,
+   "stop": 4.1958,
+   "t1": 4.7163,
+   "t2": 5.7411,
+   "rr": 7.11,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec"
+  },
+  "ETRS": {
+   "date": "2026-12-20",
+   "level": null,
+   "entry": 11.55,
+   "stop": 10.83,
+   "t1": null,
+   "t2": null,
+   "rr": null,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "note": "مفيش مقاومة فوق الدخول"
+  },
+  "INFI": {
+   "date": "2026-12-20",
+   "level": 142.0,
+   "entry": 142.0,
+   "stop": 130.4195,
+   "t1": 150.1455,
+   "t2": 177.3587,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 0.7
+  },
+  "SVCE": {
+   "date": "2026-12-20",
+   "level": 8.35,
+   "entry": 8.35,
+   "stop": 7.962,
+   "t1": 8.7361,
+   "t2": 9.1043,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 1.0
+  },
+  "ETEL": {
+   "date": "2026-12-20",
+   "level": 142.5,
+   "entry": 142.5,
+   "stop": 133.966,
+   "t1": 146.265,
+   "t2": 148.056,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 0.44
+  },
+  "MBEG": {
+   "date": "2026-12-24",
+   "level": 5.71,
+   "entry": 5.71,
+   "stop": 5.42,
+   "t1": 6.03,
+   "t2": 6.64,
+   "method": "named",
+   "state": "ready",
+   "bucket": "spec",
+   "rr": 1.1
+  }
+ }
+}

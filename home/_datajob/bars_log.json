@@ -1,0 +1,26 @@
+[
+ {
+  "at": "2026-12-11T15:36:39Z",
+  "session": "2026-12-10",
+  "symbols": 225,
+  "with_last": 188,
+  "ok": false,
+  "reason": "only 188 of 225 symbols carry the 2026-12-10 bar"
+ },
+ {
+  "at": "2026-12-11T15:36:47Z",
+  "session": "2026-12-10",
+  "symbols": 225,
+  "with_last": 188,
+  "ok": false,
+  "reason": "only 188 of 225 symbols carry the 2026-12-10 bar"
+ },
+ {
+  "at": "2026-12-11T15:36:54Z",
+  "session": "2026-12-10",
+  "symbols": 225,
+  "with_last": 188,
+  "ok": true,
+  "reason": null
+ }
+]

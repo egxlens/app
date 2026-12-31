@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "tips": [
+  {
+   "id": "EX1",
+   "example": true,
+   "src": "@EGYPTIANBORSA",
+   "src_name": "البورصة المصرية",
+   "at": "2026-12-13T11:42+02:00",
+   "url": "https://t.me/EGYPTIANBORSA/1",
+   "sym": "MCQE",
+   "name": "مصر للأسمنت - قنا",
+   "raw": "مصر للاسمنت قنا منطقة تجميع ١٦٦–١٧٢.٥٠ وقف ١٦٣.٩٠ وهدف ١٨٣.٤٠",
+   "levels": {
+    "acc": [
+     166,
+     172.5
+    ],
+    "entry": 169.25,
+    "stop": 163.9,
+    "targets": [
+     183.4,
+     205
+    ]
+   },
+   "cond": ""
+  },
+  {
+   "id": "EX2",
+   "example": true,
+   "src": "@HETAN880",
+   "src_name": "هيتان",
+   "at": "2026-12-13T10:15+02:00",
+   "url": "https://t.me/HETAN880/2",
+   "sym": "NIPH",
+   "name": "النيل للأدوية",
+   "raw": "النيل منطقة ٢٣٠–٢٤١ وقف ٢٢٨ وأهداف ٢٥٠ ثم ٢٦٠",
+   "levels": {
+    "acc": [
+     230,
+     241
+    ],
+    "entry": 235.5,
+    "stop": 228,
+    "targets": [
+     250,
+     260
+    ]
+   },
+   "cond": "بشرط إغلاق فوق ٢٤١"
+  },
+  {
+   "id": "EX3",
+   "example": true,
+   "src": "@EGXStockHunterGroup",
+   "src_name": "EGX Stock Hunter",
+   "at": "2026-12-12T14:05+02:00",
+   "url": "https://t.me/EGXStockHunterGroup/3",
+   "sym": "EGAL",
+   "name": "العربية للاستثمارات",
+   "raw": "EGAL دخول ٢٨٥–٢٩٣ وقف ٢٧٩ وهدف ٣٠١.٩٥",
+   "levels": {
+    "acc": [
+     285.32,
+     293.88
+    ],
+    "entry": 289.6,
+    "stop": 279.4,
+    "targets": [
+     301.95
+    ]
+   },
+   "cond": ""
+  }
+ ]
+}
