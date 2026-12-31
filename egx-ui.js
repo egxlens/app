@@ -749,6 +749,14 @@
 
   /* 31 Dec 2026 5:08am (أحمد): البلوك يترسم عند وصول البيانات — مش في نافذة زمنية. */
   window.__egxStockTargetsRender = render;
+  /* 31 Dec 2026 5:12am: البلوك مايظهرش غير لما (sym + بيانات) يكونوا موجودين. بنعيد المحاولة
+     عند أي تنقل/ضغط وبعد التحميل بثواني — محاولات محدودة، والكتابة نفسها محروسة بالقيمة. */
+  try{
+    document.addEventListener('click', function(){ setTimeout(render, 350); }, true);
+    window.addEventListener('popstate', function(){ setTimeout(render, 350); });
+    [1500, 3000, 5000, 8000].forEach(function(ms){ setTimeout(render, ms); });
+  }catch(e){}
+
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; render(); }, 0); }
   try {
