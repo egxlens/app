@@ -15,6 +15,9 @@
 """
 import json
 
+# أكواد حقوق/إصدارات مالهاش كارت في الشبكة — مصدر واحد، بيتكتب في البيانات كمان.
+EXCLUDE_SYMS = ('EGBKRSK01CV',)
+
 
 def build(out, session=None):
     st = ((out.get('STATES') or {}).get('s')) or {}
@@ -24,9 +27,10 @@ def build(out, session=None):
     confirmed = []
     import re as _re
     for sym in sorted(cards):
-        # نفس فلتر الشبكة: حقوق/إصدارات مكررة (_r1/_r2) مش بتظهر ككارت — ماتتحسبش في العدّاد.
-        if _re.search(r'_r\d+$', sym, _re.I):
-            skipped[sym] = 'إصدار مكرر'
+        # نفس فلتر الشبكة: حقوق/إصدارات مكررة (_r1/_r2) وأكواد الحقوق مش بتظهر ككارت،
+        # فماتتحسبش في العدّاد. القايمة دي بتتكتب في البيانات والواجهة بتقراها.
+        if _re.search(r'_r\d+$', sym, _re.I) or sym in EXCLUDE_SYMS:
+            skipped[sym] = 'إصدار حقوق مش سهم'
             continue
         ent = st.get(sym) or {}
         c = cards.get(sym) or {}
@@ -89,6 +93,7 @@ def build(out, session=None):
     # 1 Jan 2027 (أحمد): «جاهز للدخول» = السعر جوّه المنطقة + عائد/مخاطرة ≥ ١.٥ + سقف النطاق
     # تحت هدف ١ — نفس قاعدة الكارت بالحرف، فالعدّاد والشبكة بيطلعوا نفس الرقم.
     # المجموعة الأشد (حالة ready = شمعة تأكيد + سيولة) بقت CONFIRMED_OPPS باسم «فرص مؤكدة».
+    out['EXCLUDE_SYMS'] = list(EXCLUDE_SYMS)
     out['CONFIRMED_OPPS'] = dict(session=str(session or out.get('SNIPER_LAST_DATE') or '')[:10],
                                  rule='ready state + close inside entry zone + zone ceiling below target 1',
                                  n=len(confirmed), syms=[r['sym'] for r in confirmed], rows=confirmed)

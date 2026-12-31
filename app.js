@@ -2449,7 +2449,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function useSnap(d){
     if(d&&d.STATES&&d.STATES.s&&Object.keys(d.STATES.s).length){
       var s=d.STATES.s; s.__at=(d.STATES.date||'')+'|'+(d.SNIPER_GEN||''); DATA=s;
-      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ if(typeof entryLine==='function') entryLine(); }catch(e){} try{ if(window.__egxRefreshNums) window.__egxRefreshNums(); }catch(e){} }
+      if(d.SNIPER_LAST_DATE||d.PLANS_HIST||d.MKT_STATE){ SNAPD=d; try{ window.__EGX_SNAPD=d; }catch(e){} try{ (d.EXCLUDE_SYMS||[]).forEach(function(s){ HIDE_SYMS[s]=1; }); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ if(typeof entryLine==='function') entryLine(); }catch(e){} try{ if(window.__egxRefreshNums) window.__egxRefreshNums(); }catch(e){} }
       VER=d.EGX_SNAPSHOT_PRICES||{}; render(); return true;
     }
     return false;
