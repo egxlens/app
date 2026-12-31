@@ -906,32 +906,3 @@
     [1200, 2600, 4500, 7000].forEach(function(ms){ setTimeout(paint, ms); });
   }catch(e){}
 })();
-
-;(function(){
-  /* 31 Dec 2026 7:46am (أحمد): سهم الرجوع في صفحة السهم كان بيعمل reload ويفضل مكانه.
-     بنمسك الزرار (زرار فاضي في أعلى اليمين) ونرجّع للسوق — ولو مفيش تاريخ، السوق برضه. */
-  function marketBtn(){
-    var bar=document.querySelector('.egxd-bar');
-    if(!bar) return null;
-    var bs=bar.querySelectorAll('button');
-    for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()==='\u0627\u0644\u0633\u0648\u0642') return bs[i]; }
-    return null;
-  }
-  try{
-    document.addEventListener('click', function(e){
-      var b=e.target&&e.target.closest?e.target.closest('button'):null;
-      if(!b) return;
-      var r=b.getBoundingClientRect();
-      var isBack = !(b.className||'').toString().trim() && r.width>0 && r.width<72 && r.height<72 && r.top<90 && r.left > (window.innerWidth-95);
-      if(!isBack) return;
-      var mk=marketBtn(); if(!mk) return;
-      e.preventDefault(); e.stopPropagation();
-      try{ sessionStorage.setItem('egx_view_v1', JSON.stringify({tab:'home',sym:'COMI',menu:true,mp:null})); }catch(_){}
-      mk.click();
-      setTimeout(function(){ var bar=document.querySelector('.egxd-bar'); if(!bar) return;
-        var bs=bar.querySelectorAll('button');
-        for(var i=0;i<bs.length;i++){ if((bs[i].innerText||'').trim()==='\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629'){ bs[i].click(); break; } }
-      }, 250);
-    }, true);
-  }catch(e){}
-})();
