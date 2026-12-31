@@ -747,6 +747,8 @@
     } catch (e) {}
   }
 
+  /* 31 Dec 2026 5:08am (أحمد): البلوك يترسم عند وصول البيانات — مش في نافذة زمنية. */
+  window.__egxStockTargetsRender = render;
   var t = null;
   function soon() { if (t) return; t = setTimeout(function () { t = null; render(); }, 0); }
   try {
