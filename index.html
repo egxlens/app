@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.548';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.549';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -489,6 +489,14 @@ html:not(.egx-ok) .egx-gate::before{content:"";position:absolute;inset:0;z-index
 .egx-gate .egx-gate-note{color:#8FAE9D!important}
 .egx-gate .egx-dlbtn{background:linear-gradient(180deg,#FFF0BC,#E8C25A 60%,#B98A24)!important;color:#241a05!important;
   box-shadow:0 8px 22px rgba(212,168,64,.3)!important}
+</style>
+
+<style id="egx-pick-fix">
+/* 31 Dec 2026: على العروض الضيقة (≤340px) شيب «متوسط الأجل» كان بيتقص */
+@media (max-width:360px){
+  .egx-pick .spec,.egx-pick .swing,.egx-pick .inv{font-size:10px!important;padding:3px 5px!important;min-width:0!important;letter-spacing:-.2px;white-space:nowrap}
+  .egx-pick-seg,.egx-pick [class*="seg"]{gap:4px!important;flex-wrap:wrap!important}
+}
 </style>
 
 </body>

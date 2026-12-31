@@ -3973,3 +3973,60 @@ function paint(){
   setTimeout(tick,300); setTimeout(tick,1500); setTimeout(tick,4000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
 })();
+
+;(function(){
+  /* 31 Dec 2026 11:29pm (أحمد): «رجوع» من صفحة السهم لازم يرجّع لنفس مكانه في القايمة
+     (القناص أو السوق) مش للرئيسية. بنسجّل الأصل لحظة الضغط على الكارت، والرجوع بيرجّعه
+     بنفس التمرير، وبنمسح الأصل بعد أول استخدام. */
+  var ORIGIN='egx_back_v1', RESTORE='egx_restore_scroll';
+  function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
+  function saveOrigin(){
+    try{
+      var v=view();
+      var pane=document.querySelector('.egx-pane');
+      var y=(typeof window.scrollY==='number')?window.scrollY:(document.documentElement.scrollTop||0);
+      if(pane && pane.scrollTop>y) y=pane.scrollTop;
+      sessionStorage.setItem(ORIGIN, JSON.stringify({tab:v.tab||'home', sym:v.sym||null, scroll:Math.round(y||0), at:Date.now()}));
+    }catch(e){}
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target;
+    if(!t||!t.closest) return;
+    var card=t.closest('.egx-pick')||t.closest('.egxd-tile');
+    if(card){ saveOrigin(); return; }
+    var back=t.closest('#egxBackBtn')||t.closest('#egxdBack');
+    if(!back) return;
+    var o=null; try{ o=JSON.parse(sessionStorage.getItem(ORIGIN)||'null'); }catch(e){}
+    if(!o||!o.tab||(Date.now()-o.at)>1800000) return;   /* مفيش أصل → سلوك الباك الافتراضي */
+    var v=view();
+    if(o.tab===(v.tab||'') && Math.abs((o.scroll||0)-0)<1) return;
+    try{ sessionStorage.removeItem(ORIGIN); }catch(e){}
+    try{ sessionStorage.setItem(RESTORE, String(o.scroll||0)); }catch(e){}
+    v.tab=o.tab; v.menu=(o.tab==='home'); v.mp=null; if(o.sym) v.sym=o.sym;
+    try{ sessionStorage.setItem('egx_view_v1', JSON.stringify(v)); }catch(e){}
+    ev.preventDefault(); ev.stopPropagation();
+    location.reload();
+  }, true);
+  /* استرجاع مكان التمرير بعد الرجوع — بنستنى لحد ما القايمة تطول بما يكفي */
+  function restore(){
+    var y=null; try{ y=sessionStorage.getItem(RESTORE); }catch(e){}
+    if(y==null) return;
+    var n=parseInt(y,10); if(!isFinite(n)||n<0) n=0;
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var docEl=document.documentElement;
+      var tall=(docEl.scrollHeight||0)>=(n+150);
+      var pane=document.querySelector('.egx-pane');
+      if(pane && pane.scrollHeight>pane.clientHeight+20 && pane.scrollHeight>=(n+150)) tall=true;
+      if(tall||tries>60){
+        clearInterval(iv);
+        try{ window.scrollTo(0,n); }catch(e){}
+        if(pane){ try{ pane.scrollTop=n; }catch(e){} }
+        try{ sessionStorage.removeItem(RESTORE); }catch(e){}
+      }
+    },200);
+  }
+  restore();
+  window.addEventListener('pageshow', function(){ setTimeout(restore,80); });
+})();
