@@ -35,7 +35,29 @@
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
 <link rel="stylesheet" href="app.css?v=4.7.537">
-<script defer src="egx-ui.js?v=4.7.537"></script><script defer src="app.js?v=4.7.537"></script>
+<!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
+     عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
+     فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
+<script id="egx-boot">(function(){
+  var files=['egx-ui.js','app.js'], done=false;
+  function add(v){
+    for(var i=0;i<files.length;i++){
+      var s=document.createElement('script');
+      s.src=files[i]+'?v='+v; s.async=false; s.defer=false;
+      document.body.appendChild(s);
+    }
+    try{ var f=document.getElementById('egx-appver'); if(f) f.textContent='v'+v; }catch(e){}
+  }
+  var t=setTimeout(function(){ if(!done){ done=true; add(window.EGX_VER||'1'); } }, 3000);
+  fetch('version.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(done) return; done=true; clearTimeout(t);
+      var v=(d&&d.v)||window.EGX_VER||'1';
+      window.EGX_VER=v; add(v);
+    })
+    .catch(function(){ if(!done){ done=true; clearTimeout(t); add(window.EGX_VER||'1'); } });
+})();</script>
 
 
 
