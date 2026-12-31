@@ -2645,9 +2645,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     var k=b.getAttribute('data-bar');
+    /* 31 Dec 2026 2:21am (أحمد): «الرئيسية» تفتح الرئيسية الكبيرة (اللوجو + المستخدم +
+       الرابحين/الخاسرين + السيولة + القناص)، وصفحة doors الصغيرة اتشالت من التنقّل.
+       «رجوع» بيقفل الطبقة ويرجّعك للتطبيق، مش لصفحة تانية. */
     if(k==='back'){
-      if(wrap.classList.contains('on')){ show('doors'); } else { toHome(); }
-    } else if(k==='home'){ show('doors'); if(!wrap.classList.contains('on')) toHome(); }
+      if(wrap.classList.contains('on')){ hide(); } else { toHome(); }
+    } else if(k==='home'){ toHome(); }
     else if(k==='wallet'){ show('inv'); }
     else if(k==='market'){ show('market'); loadMarket(); }
   });
