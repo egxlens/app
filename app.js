@@ -4009,7 +4009,7 @@ function paint(){
   /* 31 Dec 2026 11:29pm (أحمد): «رجوع» من صفحة السهم لازم يرجّع لنفس مكانه في القايمة
      (القناص أو السوق) مش للرئيسية. بنسجّل الأصل لحظة الضغط على الكارت، والرجوع بيرجّعه
      بنفس التمرير، وبنمسح الأصل بعد أول استخدام. */
-  var ORIGIN='egx_back_v1', RESTORE='egx_restore_scroll';
+  var ORIGIN='egx_back_v1', RESTORE='egx_restore_scroll', RESTORE_SCR='egx_restore_scr';
   function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
   function saveOrigin(){
     try{
@@ -4017,7 +4017,9 @@ function paint(){
       var pane=document.querySelector('.egx-pane');
       var y=(typeof window.scrollY==='number')?window.scrollY:(document.documentElement.scrollTop||0);
       if(pane && pane.scrollTop>y) y=pane.scrollTop;
-      sessionStorage.setItem(ORIGIN, JSON.stringify({tab:v.tab||'home', sym:v.sym||null, scroll:Math.round(y||0), at:Date.now()}));
+      var _scrEl=document.querySelector('.egxd-scr.on');
+      var _scr=_scrEl?(_scrEl.getAttribute('data-scr')||''):'';
+      sessionStorage.setItem(ORIGIN, JSON.stringify({tab:v.tab||'home', scr:_scr, sym:v.sym||null, scroll:Math.round(y||0), at:Date.now()}));
     }catch(e){}
   }
   document.addEventListener('click', function(ev){
@@ -4030,9 +4032,11 @@ function paint(){
     var o=null; try{ o=JSON.parse(sessionStorage.getItem(ORIGIN)||'null'); }catch(e){}
     if(!o||!o.tab||(Date.now()-o.at)>1800000) return;   /* مفيش أصل → سلوك الباك الافتراضي */
     var v=view();
-    if(o.tab===(v.tab||'') && Math.abs((o.scroll||0)-0)<1) return;
+    var _curEl=document.querySelector('.egxd-scr.on'); var _curScr=_curEl?(_curEl.getAttribute('data-scr')||''):'';
+    if(o.tab===(v.tab||'') && (o.scr||'')===(_curScr||'') && Math.abs((o.scroll||0)-0)<1) return;
     try{ sessionStorage.removeItem(ORIGIN); }catch(e){}
     try{ sessionStorage.setItem(RESTORE, String(o.scroll||0)); }catch(e){}
+    try{ if(o.scr) sessionStorage.setItem(RESTORE_SCR, String(o.scr)); else sessionStorage.removeItem(RESTORE_SCR); }catch(e){}
     v.tab=o.tab; v.menu=(o.tab==='home'); v.mp=null; if(o.sym) v.sym=o.sym;
     try{ sessionStorage.setItem('egx_view_v1', JSON.stringify(v)); }catch(e){}
     ev.preventDefault(); ev.stopPropagation();
@@ -4040,6 +4044,24 @@ function paint(){
   }, true);
   /* استرجاع مكان التمرير بعد الرجوع — بنستنى لحد ما القايمة تطول بما يكفي */
   function restore(){
+    var _sc=null; try{ _sc=sessionStorage.getItem(RESTORE_SCR); }catch(e){}
+    if(_sc){
+      try{ sessionStorage.removeItem(RESTORE_SCR); }catch(e){}
+      var _b=document.querySelector('[data-bar="'+_sc+'"]');
+      if(_b){
+        setTimeout(function(){
+          try{
+            var _cur=document.querySelector('.egxd-scr.on');
+            if(!_cur || (_cur.getAttribute('data-scr')||'')!==_sc){ _b.click(); }
+          }catch(e){}
+          setTimeout(restoreScrollOnly,700);
+        },120);
+        return;
+      }
+    }
+    restoreScrollOnly();
+  }
+  function restoreScrollOnly(){
     var y=null; try{ y=sessionStorage.getItem(RESTORE); }catch(e){}
     if(y==null) return;
     var n=parseInt(y,10); if(!isFinite(n)||n<0) n=0;
@@ -4052,9 +4074,10 @@ function paint(){
       if(pane && pane.scrollHeight>pane.clientHeight+20 && pane.scrollHeight>=(n+150)) tall=true;
       if(tall||tries>60){
         clearInterval(iv);
-        try{ window.scrollTo(0,n); }catch(e){}
-        if(pane){ try{ pane.scrollTop=n; }catch(e){} }
-        try{ sessionStorage.removeItem(RESTORE); }catch(e){}
+        var apply=function(){ try{ window.scrollTo(0,n); }catch(e){} if(pane){ try{ pane.scrollTop=n; }catch(e){} } };
+        apply();
+        /* 1 Jan 2027: الصفحة بتطول بعد أول تمرير فالموضع كان بيزوغ ~100px — بنعيد التثبيت مرتين */
+        setTimeout(apply,350); setTimeout(apply,900); setTimeout(function(){ try{ sessionStorage.removeItem(RESTORE); }catch(e){} },1000);
       }
     },200);
   }
