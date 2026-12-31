@@ -1,0 +1,713 @@
+/* ===== market-strip.js ===== */
+/* 31 Dec 2026 1:26am (أحمد): شباك ثابت فوق صفحة السوق — سكرول أفقي في الفرص القوية
+   (الجاهزة بشروطنا). يتولّد مرة واحدة، الدوسة بترمز السهم نفسه، ويختفي لو مفيش فرص. */
+;(function () {
+  'use strict';
+  function num(x) { var n = Number(x); return isFinite(n) ? String(n >= 1 ? Math.round(n * 100) / 100 : Math.round(n * 1000) / 1000) : ''; }
+  function openSym(sym) {
+    try {
+      sessionStorage.setItem('egx_nav_intent', '1');
+      sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
+      var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
+      u.hash = '#/chart';
+      history.replaceState(null, '', u.toString());
+      location.reload();
+    } catch (e) {}
+  }
+  function css() {
+    if (document.getElementById('egx-mstrip-css')) return;
+    var c = document.createElement('style'); c.id = 'egx-mstrip-css';
+    c.textContent =
+      '#egx-mstrip{position:sticky;top:0;z-index:40;display:flex;flex-direction:column;gap:6px;' +
+      'padding:8px 10px 6px;direction:rtl;' +
+      'background:linear-gradient(180deg,rgba(26,11,52,.98),rgba(26,11,52,.94));border-bottom:1px solid rgba(255,255,255,.10)}' +
+      '#egx-mstrip .egxms-h{display:block}' +
+      /* 31 Dec 2026 2:14am (أحمد): «فرص القناص» مبروزة ومنورة — أهم عنوان في الصفحة */
+      '#egx-mstrip .egxms-t{display:block;font-size:18px;font-weight:900;line-height:1.35;direction:rtl;' +
+      'background:linear-gradient(180deg,#FFF7CC 0%,#FFD84A 55%,#E9B949 100%);-webkit-background-clip:text;background-clip:text;' +
+      'color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(255,216,74,.55)) drop-shadow(0 0 16px rgba(255,216,74,.28))}' +
+      '#egx-mstrip .egxms-b{display:block;font-size:10.5px;line-height:1.6;color:#CFC4DD;opacity:.92;margin-top:2px}' +
+      '#egx-mstrip .egxms-row{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}' +
+      '#egx-mstrip .egxms-row::-webkit-scrollbar{display:none}' +
+      '#egx-mstrip .egxm-c{flex:0 0 auto;min-width:132px;border-radius:12px;padding:8px 10px;font-size:11.5px;line-height:1.5;' +
+      'cursor:pointer;direction:rtl;text-align:right;border:1px solid rgba(61,220,132,.45);background:rgba(61,220,132,.08)}' +
+      '#egx-mstrip .egxm-c b{display:block;font-size:13px;font-weight:900;color:#FFD84A;margin-bottom:2px}' +
+      '#egx-mstrip .egxm-c span{display:block;opacity:.92;white-space:nowrap}' +
+      '#egx-mstrip .egxm-c .s{color:#FF9B9B}' +
+      '#egx-mstrip .egxms-none{display:block;font-size:12px;color:#CFC4DD;opacity:.9;padding:4px 2px}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function card(sym, C) {
+    var d = document.createElement('div');
+    d.className = 'egxm-c'; d.setAttribute('data-symbol', sym);
+    var h = '<b>' + sym + '</b>';
+    if (C && C.zone && C.zone.length === 2) h += '<span>\u062f\u062e\u0648\u0644 \u2066' + num(C.zone[0]) + ' \u2013 ' + num(C.zone[1]) + '\u2069</span>';
+    if (C && C.t1 != null) h += '<span>\u0647\u062f\u0641 \u0661 ' + num(C.t1) + '</span>';
+    if (C && C.t2 != null && isFinite(Number(C.t2))) h += '<span>\u0647\u062f\u0641 \u0662 ' + num(C.t2) + '</span>';
+    if (C && C.s != null) h += '<span class="s">\u0648\u0642\u0641 ' + num(C.s) + '</span>';
+    d.innerHTML = h;
+    d.addEventListener('click', function (ev) {
+      try { ev.stopPropagation(); ev.preventDefault(); } catch (e) {}
+      openSym(d.getAttribute('data-symbol') || sym);
+    });
+    return d;
+  }
+  /* 31 Dec 2026 2:20am (أحمد): القايمة من البيلد بس — حقل READY_OPPS في ملف البيانات.
+     مفيش localStorage، مفيش حساب جاهزية في المتصفح، مفيش تعريف تاني للجاهز.
+     لو الحقل مش موجود: «مفيش فرص» — ممنوع نختار قايمة من دماغنا. */
+  function oppRows(S) {
+    var r = (S && S.READY_OPPS) || null;
+    var rows = (r && r.rows) || [];
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var x = rows[i] || {};
+      if (x.sym) out.push(x);
+    }
+    return out;
+  }
+  function build() {
+    var scr = document.querySelector('.egxd-scr[data-scr="market"]');
+    var old = document.getElementById('egx-mstrip');
+    if (!scr) { if (old && old.parentNode) old.parentNode.removeChild(old); window.__egxStripSig = null; return; }
+    var S = window.__EGX_SNAPD || null;
+    /* البيانات لسه ما نزلتش: استنى التِك الجاي بدل ما نكتب «مفيش فرص» غلط */
+    if (!S || !Object.keys(S).length) return;
+    var list = oppRows(S);
+    var sig = list.map(function (r) { return r.sym; }).join(',') || '-';
+    if (old) {
+      if (window.__egxStripSig === sig) return;
+      if (old.parentNode) old.parentNode.removeChild(old);
+    }
+    window.__egxStripSig = sig;
+    css();
+    var st = document.createElement('div'); st.id = 'egx-mstrip';
+    var hd = document.createElement('div'); hd.className = 'egxms-h';
+    hd.innerHTML = '<span class="egxms-t">\u0641\u0631\u0635 \u0627\u0644\u0642\u0646\u0627\u0635</span>' +
+      '<span class="egxms-b">\u0627\u0644\u0642\u0646\u0627\u0635 \u0645\u0628\u0646\u064a \u0639\u0644\u0649: \u0627\u0644\u0633\u0639\u0631 \u062c\u0648\u0651\u0647 \u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062f\u062e\u0648\u0644 + \u0634\u0645\u0639\u0629 \u062a\u0623\u0643\u064a\u062f \u0628\u0639\u062f \u0627\u0644\u0627\u062e\u062a\u0631\u0627\u0642 + \u0633\u064a\u0648\u0644\u0629 \u0641\u0648\u0642 \u0627\u0644\u0645\u062a\u0648\u0633\u0637</span>';
+    st.appendChild(hd);
+    if (!list.length) {
+      var none = document.createElement('div');
+      none.className = 'egxms-none';
+      none.textContent = '\u0645\u0641\u064a\u0634 \u0641\u0631\u0635 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629';
+      st.appendChild(none);
+    } else {
+      var row = document.createElement('div'); row.className = 'egxms-row';
+      list.forEach(function (r) { row.appendChild(card(r.sym, { zone: r.zone, t1: r.t1, s: r.s })); });
+      st.appendChild(row);
+    }
+    scr.insertBefore(st, scr.firstChild);
+  }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 900);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 900); });
+})();
+
+;
+/* ===== market-head.js ===== */
+/* 31 Dec 2026 2:14am (أحمد): ترتيب صفحة السوق:
+   «فرص القناص» (منورة) ← الشباك ← خط فاصل ← «أسهم السوق» ← البحث ← الكروت.
+   الملف ده مسؤول عن الخط الفاصل وعنوان «أسهم السوق» بس. مفيش أي حساب بيانات هنا،
+   ومفيش أي كتابة إلا لو العنصر مش موجود أو ترتيبه اتغير. */
+;(function () {
+  'use strict';
+  function css() {
+    if (document.getElementById('egx-mkhead-css')) return;
+    var c = document.createElement('style'); c.id = 'egx-mkhead-css';
+    c.textContent =
+      '#egx-mk-div{height:1px;margin:12px 2px 0;border:0;direction:rtl;' +
+      'background:linear-gradient(90deg,rgba(255,216,74,0) 0%,rgba(255,216,74,.55) 18%,rgba(255,255,255,.30) 50%,rgba(255,216,74,.55) 82%,rgba(255,216,74,0) 100%);' +
+      'box-shadow:0 0 10px rgba(255,216,74,.22)}' +
+      '#egx-mk-head{display:block;font-size:16px;font-weight:900;line-height:1.4;color:#EAF0FF;' +
+      'margin:14px 2px 6px;direction:rtl;letter-spacing:0}' +
+      '#egx-mk-head::after{content:"";display:block;height:2px;width:46px;margin-top:6px;border-radius:2px;' +
+      'background:linear-gradient(90deg,#FFD84A,rgba(255,216,74,0))}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function build() {
+    var scr = document.querySelector('.egxd-scr[data-scr="market"]');
+    if (!scr) return;
+    var strip = document.getElementById('egx-mstrip');
+    var div = document.getElementById('egx-mk-div');
+    var head = document.getElementById('egx-mk-head');
+    var need = false;
+    if (!div) { div = document.createElement('div'); div.id = 'egx-mk-div'; need = true; }
+    if (!head) { head = document.createElement('h2'); head.id = 'egx-mk-head'; need = true; }
+    var ht = 'أسهم السوق';
+    if (head.textContent !== ht) head.textContent = ht;
+    /* المكان المطلوب: بعد الشباك على طول (أو أول الصفحة لو الشباك مش موجود) */
+    /* 31 Dec 2026 3:22am: الفحص كان بيحسب «اللي بعد الشباك» غلط، فكان بيشيل ويعيد
+       إضافة الخط والعنوان كل دورة (رعشة). الصح: الخط بعد الشباك، والعنوان بعد الخط. */
+    var okOrder = (div.parentNode === scr) && (head.parentNode === scr) &&
+      (strip ? (strip.nextSibling === div) : (scr.firstChild === div)) &&
+      (div.nextSibling === head);
+    if (!okOrder) {
+      css();
+      if (div.parentNode) div.parentNode.removeChild(div);
+      if (head.parentNode) head.parentNode.removeChild(head);
+      if (strip && strip.parentNode === scr) {
+        if (strip.nextSibling) scr.insertBefore(div, strip.nextSibling); else scr.appendChild(div);
+        scr.insertBefore(head, div.nextSibling);
+      } else {
+        scr.insertBefore(head, scr.firstChild);
+        scr.insertBefore(div, head);
+      }
+    } else if (!document.getElementById('egx-mkhead-css')) {
+      css();
+    }
+  }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 700);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 700); });
+})();
+
+;
+/* ===== movers-pro.js ===== */
+/* 31 Dec 2026 3:08am (أحمد): بلوك «الأكثر تحركًا» زي ثاندر:
+   - ٥ أسهم في كل تاب (رابحة · خاسرة · الأكثر نشاطًا)
+   - أيقونة/حروف السهم جنب الاسم + الاسم العربي + السعر + النسبة
+   - النسبة من نفس المرجع الرسمي: (closePrice − prevClose) ÷ prevClose
+   - الدوسة تفتح صفحة السهم بنفس مسار التطبيق.
+   البلوك الأصلي بيتخفي (مش بيتمسح) والبيانات كلها من اللقطة نفسها. */
+;(function () {
+  'use strict';
+  var CSS = 'egx-mvp-css';
+  function css() {
+    if (document.getElementById(CSS)) return;
+    var c = document.createElement('style'); c.id = CSS;
+    c.textContent =
+      '.egx-mv{display:none!important}' +
+      '#egx-mvpro{order:-5;display:block;margin:10px 10px 6px;direction:rtl;' +
+      'background:linear-gradient(180deg,rgba(30,16,58,.92),rgba(22,12,44,.92));' +
+      'border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:10px 10px 6px}' +
+      '#egx-mvpro .hd{font-size:13.5px;font-weight:900;color:#EAF0FF;margin:2px 2px 8px}' +
+      '#egx-mvpro .tabs{display:flex;gap:6px;margin:0 0 8px}' +
+      '#egx-mvpro .tabs button{flex:1 1 0;font-family:inherit;font-size:12px;font-weight:800;padding:7px 4px;' +
+      'border-radius:10px;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#CFC4DD}' +
+      '#egx-mvpro .tabs button.on{color:#1A0B34;background:linear-gradient(180deg,#FFD84A,#E9B949);border-color:#FFD84A}' +
+      '#egx-mvpro .row{display:flex;align-items:center;gap:9px;padding:8px 6px;border-top:1px solid rgba(255,255,255,.07);cursor:pointer}' +
+      '#egx-mvpro .row:first-of-type{border-top:0}' +
+      '#egx-mvpro .bg{flex:0 0 auto;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;' +
+      'font-size:11.5px;font-weight:900;color:#0E0A1E;background:linear-gradient(180deg,#FFD84A,#E9B949)}' +
+      '#egx-mvpro .nm{flex:1 1 auto;min-width:0}' +
+      '#egx-mvpro .nm b{display:block;font-size:12.5px;font-weight:900;color:#EAF0FF;direction:ltr;text-align:right}' +
+      '#egx-mvpro .nm small{display:block;font-size:10.5px;color:#CFC4DD;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#egx-mvpro .px{flex:0 0 auto;text-align:left;direction:ltr}' +
+      '#egx-mvpro .px b{display:block;font-size:12.5px;color:#EAF0FF}' +
+      '#egx-mvpro .px span{display:block;font-size:11.5px;font-weight:800}' +
+      '#egx-mvpro .up{color:#3DDC84}#egx-mvpro .dn{color:#FF7A7A}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function open(sym) {
+    try {
+      sessionStorage.setItem('egx_nav_intent', '1');
+      sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
+      var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
+      history.replaceState(null, '', u.toString());
+      location.reload();
+    } catch (e) {}
+  }
+  function num(x) {
+    var n = Number(x); if (!isFinite(n)) return '';
+    return String(n >= 1 ? Math.round(n * 100) / 100 : Math.round(n * 1000) / 1000);
+  }
+  function rows(S) {
+    var P = (S && S.EGX_SNAPSHOT_PRICES) || {};
+    var seen = {}, all = [];
+    Object.keys(P).forEach(function (sym) {
+      var p = P[sym] || {};
+      var pc = Number(p.prevClose), c = Number(p.closePrice);
+      if (!(pc > 0) || !(c > 0)) return;
+      /* سلسلة الحقوق بتتكتب مرتين: CCAPR2 و CCAP_r2 — بنوحّدهم على الجذر CCAP */
+      var base = sym.replace(/_r\d+$/i, '').replace(/R\d+$/i, '').toUpperCase();
+      var chg = (c - pc) / pc * 100;
+      var vol = Number(p.volume) || 0;
+      var row = { sym: sym, base: base, name: p.nameA || '', close: c, chg: chg, vol: vol };
+      var prev = seen[base];
+      /* سلسلة الحقوق (_r1/_r2) بتظهر كسهم تاني — بنسيب الأعلى حركةً بس */
+      if (!prev || Math.abs(chg) > Math.abs(prev.chg)) { seen[base] = row; }
+      all.push(row);
+    });
+    var uniq = Object.keys(seen).map(function (k) { return seen[k]; });
+    var up = uniq.slice().sort(function (a, b) { return b.chg - a.chg; }).slice(0, 5);
+    var dn = uniq.slice().sort(function (a, b) { return a.chg - b.chg; }).slice(0, 5);
+    var act = uniq.slice().sort(function (a, b) { return b.vol - a.vol; }).slice(0, 5);
+    return { up: up, dn: dn, act: act };
+  }
+  var SEL = 'up';
+  function render(box, R) {
+    var list = R[SEL] || [];
+    var sig = SEL + '|' + list.map(function (r) { return r.sym + r.chg.toFixed(2); }).join(',');
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    var head = box.querySelector('.hd'), tabs = box.querySelector('.tabs'), body = box.querySelector('.body');
+    if (!head) { head = document.createElement('div'); head.className = 'hd'; head.textContent = 'الأسهم الأكثر تحركًا'; box.appendChild(head); }
+    if (!tabs) {
+      tabs = document.createElement('div'); tabs.className = 'tabs';
+      [['up', 'رابحة'], ['dn', 'خاسرة'], ['act', 'الأكثر تداولًا']].forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-t', t[0]); b.textContent = t[1];
+        b.addEventListener('click', function (e) { e.stopPropagation(); SEL = t[0]; box.setAttribute('data-sig', ''); render(box, R); });
+        tabs.appendChild(b);
+      });
+      box.appendChild(tabs);
+    }
+    [].slice.call(tabs.children).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === SEL); });
+    if (!body) { body = document.createElement('div'); body.className = 'body'; box.appendChild(body); }
+    body.innerHTML = '';
+    list.forEach(function (r) {
+      var d = document.createElement('div');
+      d.className = 'row'; d.setAttribute('data-symbol', r.sym);
+      var cls = r.chg >= 0 ? 'up' : 'dn';
+      var sign = r.chg >= 0 ? '+' : '';
+      d.innerHTML = '<span class="bg">' + r.sym.replace(/_r\d+$/i, '').slice(0, 2) + '</span>' +
+        '<span class="nm"><b>' + r.sym + '</b><small>' + (r.name || '') + '</small></span>' +
+        '<span class="px"><b>' + num(r.close) + '</b><span class="' + cls + '">' + sign + r.chg.toFixed(2) + '%</span></span>';
+      d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
+      body.appendChild(d);
+    });
+  }
+  function build() {
+    var S = window.__EGX_SNAPD;
+    var mv = document.querySelector('.egx-mv');
+    if (!S || !S.EGX_SNAPSHOT_PRICES || !mv) return;
+    css();
+    var box = document.getElementById('egx-mvpro');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'egx-mvpro';
+      if (mv.parentNode) mv.parentNode.insertBefore(box, mv);
+    } else if (!box.parentNode && mv.parentNode) {
+      mv.parentNode.insertBefore(box, mv);
+    }
+    render(box, rows(S));
+  }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 900);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 900); });
+})();
+
+;
+/* ===== winners-podium.js ===== */
+/* 31 Dec 2026 3:13am (أحمد): «مدرج الأبطال» بدل بلوك «نشاط الأسهم المعروضة في التطبيق».
+   أعلى ٣ أسهم من قايمة القناص حققوا هدفهم في الجلسة، مرتّبين بفرق النسبة:
+   الأول في النص وأعلى، التاني يمين، التالت شمال. كأس + رقم المركز + الاسم + النسبة.
+   مفيش فايز → «مفيش فايز النهاردة».
+   البيانات من اللقطة نفسها: هدف الكارت (CARDS[sym].t1) وأعلى سعر في الجلسة (high). */
+;(function () {
+  'use strict';
+  var CSS = 'egx-podium-css';
+  function css() {
+    if (document.getElementById(CSS)) return;
+    var c = document.createElement('style'); c.id = CSS;
+    c.textContent =
+      '#egx-podium{order:-6;display:block;margin:12px 10px 6px;direction:rtl}' +
+      '#egx-podium .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 10px;' +
+      'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
+      '#egx-podium .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px}' +
+      '#egx-podium .p{flex:1 1 0;border-radius:14px 14px 6px 6px;padding:8px 6px;text-align:center;' +
+      'background:linear-gradient(180deg,rgba(255,216,74,.16),rgba(255,255,255,.04));' +
+      'border:1px solid rgba(255,216,74,.35);cursor:pointer}' +
+      '#egx-podium .p.first{background:linear-gradient(180deg,rgba(255,216,74,.34),rgba(255,255,255,.06));' +
+      'border-color:rgba(255,216,74,.75);padding-bottom:14px;box-shadow:0 0 14px rgba(255,216,74,.22)}' +
+      '#egx-podium .p .cup{font-size:16px;line-height:1}' +
+      '#egx-podium .p .rk{font-size:10.5px;font-weight:900;color:#1A0B34;background:#FFD84A;border-radius:999px;' +
+      'padding:1px 7px;display:inline-block;margin:3px 0}' +
+      '#egx-podium .p b{display:block;font-size:12.5px;color:#EAF0FF;direction:ltr}' +
+      '#egx-podium .p small{display:block;font-size:10px;line-height:1.35;color:#CFC4DD;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#egx-podium .p .ch{display:block;font-size:11.5px;font-weight:900}' +
+      '#egx-podium .p .ch.up{color:#3DDC84}#egx-podium .p .ch.dn{color:#FF7A7A}' +
+      '#egx-podium .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function open(sym) {
+    try {
+      sessionStorage.setItem('egx_nav_intent', '1');
+      sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
+      var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
+      history.replaceState(null, '', u.toString());
+      location.reload();
+    } catch (e) {}
+  }
+  function winners(S) {
+    var P = (S && S.EGX_SNAPSHOT_PRICES) || {}, C = (S && S.CARDS) || {};
+    var st = (S && S.STATES && S.STATES.s) || {};
+    var ten = ((S && S.SNIPER_TEN) || {}).rows || [];
+    var set = {};
+    ten.forEach(function (r) { if (r && r.sym) set[r.sym] = 1; });
+    Object.keys(st).forEach(function (k) { set[k] = 1; });
+    var out = [];
+    Object.keys(set).forEach(function (sym) {
+      var c = C[sym] || {}, p = P[sym] || {};
+      var t1 = Number(c.t1), hi = Number(p.high), cl = Number(p.closePrice), pc = Number(p.prevClose);
+      if (!(t1 > 0) || !(hi > 0) || hi < t1) return;
+      var chg = (pc > 0 && cl > 0) ? (cl - pc) / pc * 100 : 0;
+      out.push({ sym: sym, chg: chg, t1: t1, high: hi, name: p.nameA || '' });
+    });
+    out.sort(function (a, b) { return b.chg - a.chg; });
+    return out.slice(0, 3);
+  }
+  function render(box, list) {
+    var sig = list.map(function (r) { return r.sym + r.chg.toFixed(2); }).join(',') || 'none';
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    box.innerHTML = '';
+    var t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'مدرج أبطال القناص';
+    box.appendChild(t);
+    if (!list.length) {
+      var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش فايز النهاردة';
+      box.appendChild(n); return;
+    }
+    var stage = document.createElement('div'); stage.className = 'stage';
+    /* الترتيب البصري: التاني يمين، الأول في النص، التالت شمال */
+    var order = [1, 0, 2];
+    order.forEach(function (idx) {
+      var r = list[idx];
+      if (!r) { var sp = document.createElement('div'); sp.style.flex = '1 1 0'; stage.appendChild(sp); return; }
+      var d = document.createElement('div');
+      d.className = 'p' + (idx === 0 ? ' first' : '');
+      d.setAttribute('data-symbol', r.sym);
+      var cls = r.chg >= 0 ? 'up' : 'dn';
+      d.innerHTML = '<div class="cup">🏆</div><div class="rk">' + (idx + 1) + '</div>' +
+        '<b>' + r.sym + '</b><small>' + (r.name || '') + '</small>' +
+        '<span class="ch ' + cls + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%</span>';
+      d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
+      stage.appendChild(d);
+    });
+    box.appendChild(stage);
+  }
+  function build() {
+    var S = window.__EGX_SNAPD;
+    if (!S || !S.EGX_SNAPSHOT_PRICES) return;
+    var prevs = [].slice.call(document.querySelectorAll('.egx-prev'));
+    var act = prevs.filter(function (e) { return (e.textContent || '').indexOf('نشاط الأسهم') >= 0; })[0];
+    if (!act) return;
+    css();
+    /* بلوك النشاط بيتخفي (مش بيتمسح) والمدرج بياخد مكانه */
+    if (act.style.display !== 'none') act.style.display = 'none';
+    var box = document.getElementById('egx-podium');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'egx-podium';
+      act.parentNode.insertBefore(box, act);
+    } else if (!box.parentNode) {
+      act.parentNode.insertBefore(box, act);
+    }
+    render(box, winners(S));
+  }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 900);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 900); });
+})();
+
+;
+/* ===== home-trim.js ===== */
+/* 31 Dec 2026 2:25am (أحمد): تخفيف الرئيسية — ٣ حاجات اتشالوا من الشاشة والداتا بتاعتهم
+   محفوظة زي ما هي (مفيش أي حذف):
+   ١) عنوان «القناص» الكبير + سهم الرجوع اللي جنبه (العنوان مكرر مع «فرص القناص» فوقه).
+   ٢) خانة البحث «ابحث عن سهم أو اسم شركة» وزرار «عرض» (البحث مكانه صفحة السوق).
+   ٣) سطر «أسهم استثمارية · ٩ أسهم · أفق شموع» (#egxInvBar).
+   كل ده إخفاء في الواجهة بس، ومحدش بيلمس البيانات. */
+;(function () {
+  'use strict';
+  function css() {
+    if (document.getElementById('egx-trim-css')) return;
+    var c = document.createElement('style'); c.id = 'egx-trim-css';
+    c.textContent =
+      '.egx-search.egx-hsearch{display:none!important}' +
+      '#egxInvBar{display:none!important}' +
+      /* 31 Dec 2026 3:19am (أحمد): مدخل القناص لازم يبان في الرئيسية — الصف اللي فيه
+         «القناص / الطياري» كان مخفي من التطبيق نفسه. بنظهره ونحطه تحت المدرج/الأكثر تحركًا. */
+      '.egx-home-row{display:flex!important;order:-4!important;gap:8px;margin:10px 10px 4px;direction:rtl}' +
+      '.egx-home-row button{flex:1 1 0;font-family:inherit;font-size:13px;font-weight:900;padding:11px 8px;' +
+      'border-radius:14px;cursor:pointer;color:#1A0B34;background:linear-gradient(180deg,#FFD84A,#E9B949);' +
+      'border:1px solid #FFD84A;box-shadow:0 0 12px rgba(255,216,74,.35)}' +
+      '#egxdTitle{display:none!important}' +          /* العنوان الكبير — سهم الرجوع بس */
+      '#egxdBack{width:30px!important;height:30px!important;padding:0!important;font-size:15px!important}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function hideReviewButtons() {
+    /* زرار «عرض» اللي جنب خانة البحث */
+    var bs = document.querySelectorAll('.egx-app button, .egx-app form button');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t === 'عرض' && b.style.display !== 'none') b.style.display = 'none';
+      /* 31 Dec 2026 3:17am (أحمد): كارت «سهم · تحليل فوري» بيتشال من الرئيسية (موجود في السوق) */
+      if (t.indexOf('تحليل فوري') >= 0 && b.style.display !== 'none') b.style.display = 'none';
+    }
+  }
+  function build() { css(); hideReviewButtons(); }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 800);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 800); });
+})();
+
+;
+/* ===== home-order.js ===== */
+/* 31 Dec 2026 2:34am (أحمد): ترتيب الرئيسية — بالـCSS `order` مش بنقل عناصر.
+   السبب: الرئيسية بتترسم بـReact، وأي نقل في الـDOM بيترجع في الرسمة اللي بعدها.
+   الـ`order` بيفضل مظبوط لأنه مش جزء من رسم React.
+   الترتيب: اللوجو + الاسم + السطر الصغير + عدد المشتركين ← أكثر الأسهم ← السيولة ←
+   (باقي الرئيسية زي ما هو) ← نشاط الأسهم تحت خالص.
+   كل كتابة محروسة: مفيش أي تغيير لو القيمة أصلاً صح. */
+;(function () {
+  'use strict';
+  var CSS_ID = 'egx-ord-css';
+  function css() {
+    if (document.getElementById(CSS_ID)) return;
+    var c = document.createElement('style'); c.id = CSS_ID;
+    c.textContent = '.egx-home{display:flex;flex-direction:column}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function put(el, n) {
+    if (!el) return;
+    var v = String(n);
+    if (el.style.order !== v) el.style.order = v;
+  }
+  function build() {
+    var box = document.querySelector('.egx-home');
+    if (!box) return;
+    var kids = [].slice.call(box.children);
+    if (kids.length < 6) return;
+    css();
+    var txt = function (e) { return (e.textContent || '').replace(/\s+/g, ' '); };
+    put(box.querySelector('.egx-home-logo'), -10);
+    put(box.querySelector('.egx-home-t'), -9);
+    put(box.querySelector('.egx-home-s'), -8);
+    put(box.querySelector('.egx-subs-pill'), -7);
+    put(box.querySelector('.egx-mv'), -6);
+    var prevs = kids.filter(function (k) { return k.classList && k.classList.contains('egx-prev'); });
+    var liq = prevs.filter(function (k) { return txt(k).indexOf('السيولة') >= 0; })[0];
+    var act = prevs.filter(function (k) { return txt(k).indexOf('نشاط الأسهم') >= 0; })[0];
+    put(liq, -3);
+    put(act, 100);
+  }
+  (window.__egxTick=window.__egxTick||[]).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 600);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 600); });
+})();
+
+;
+/* ===== stock-targets.js ===== */
+/* stock-targets.js — 4.7.362
+   إضافة بس: بلوك «الأهداف» على شاشة السهم.
+   كل رقم هنا مقروء من نفس المصادر اللي التطبيق بيقرأ منها:
+   SNAPD.CARDS[sym] (t1,t2,t3,s,rr,e) و SNAPD.HORIZONS[sym] (spec/swing/inv: t,s).
+   مفيش أي حساب مستويات جديد على الشاشة. مفيش لمس لأي شاشة أو دالة موجودة. */
+(function () {
+  if (window.__egxStockTargets) return;
+  window.__egxStockTargets = 1;
+
+  var HZ = [
+    { k: 'spec', n: '\u0645\u0636\u0627\u0631\u0628\u0629' },
+    { k: 'swing', n: '\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0623\u062c\u0644' },
+    { k: 'inv', n: '\u0627\u0633\u062a\u062b\u0645\u0627\u0631' }
+  ];
+
+  function iso(x) { return '\u2066' + x + '\u2069'; }
+  function num(x) {
+    /* 4.7.390: القيمة الفاضية أو الصفر مش رقم — null كان بيتحول لـ 0 ويتطبع كهدف.
+       مفيش هدف ولا وقف بيتطبع غير لما يكون رقم أكبر من صفر. */
+    if (x === null || x === undefined || x === '') return null;
+    var n = Number(x);
+    if (!isFinite(n) || n <= 0) return null;
+    return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000));
+  }
+  function snap() { return window.__EGX_SNAPD || window.SNAPD || null; }
+  function curSym() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem('egx_view_v1') || 'null');
+      if (v && v.tab === 'chart' && v.sym) return String(v.sym);
+    } catch (e) {}
+    return null;
+  }
+
+  function css() {
+    if (document.getElementById('egx-tgt-css')) return;
+    var st = document.createElement('style');
+    st.id = 'egx-tgt-css';
+    st.textContent =
+      '#egx-targets{margin:8px 0 0;padding:8px 10px;border:1px solid rgba(255,255,255,.10);border-radius:11px;' +
+      'background:rgba(255,255,255,.035);font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif}' +
+      '#egx-targets .st-h{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:#CFC4DD;margin-bottom:6px}' +
+      '#egx-targets .st-h em{font-style:normal;font-weight:700;opacity:.7;font-size:10.5px}' +
+      '#egx-targets .st-r{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}' +
+      '#egx-targets .st-r:last-child{margin-bottom:0}' +
+      '#egx-targets .st-c{display:inline-flex;align-items:baseline;gap:5px;background:rgba(255,255,255,.05);' +
+      'border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:4px 9px;font-size:12px;color:#DCE3EE;line-height:1.5}' +
+      '#egx-targets .st-c b{font-weight:800;font-variant-numeric:tabular-nums;color:#FFD84A}' +
+      '#egx-targets .st-c.stop b{color:#FF7B7B}' +
+      '#egx-targets .st-c em{font-style:normal;font-size:10.5px;opacity:.8}' +
+      '#egx-targets .st-lbl{font-size:11px;font-weight:800;color:#9FB0C6;align-self:center;min-width:52px}' +
+      '#egx-targets .st-sep{height:1px;background:rgba(255,255,255,.08);margin:7px 0}' +
+      '#egx-targets .st-none{font-size:11.5px;color:#CFC4DD;opacity:.85}';
+    document.head.appendChild(st);
+  }
+
+  function cardRow(c, H) {
+    /* 31 Dec 2026 1:50am (أحمد): مكان واحد للأرقام — نطاق الدخول + هدف ١ (أفق المضاربة)
+       + الوقف + عائد/مخاطرة محسوب من سقف النطاق (أسوأ دخول)، مش من الإغلاق. */
+    var out = [];
+    var lo = c && c.zone && c.zone.length === 2 ? Number(c.zone[0]) : null;
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    if (lo != null && hi != null && isFinite(lo) && isFinite(hi)) {
+      out.push('<span class="st-c"><em>\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u062e\u0648\u0644</em><b>\u2066' + iso(lo) + ' \u2013 ' + iso(hi) + '\u2069</b></span>');
+    }
+    var sp = (H && H.spec) || null;
+    var t1 = num(sp && sp.t != null ? sp.t : c.t1);
+    var st = num(sp && sp.s != null ? sp.s : c.s);
+    /* 31 Dec 2026 3:35am (أحمد): هدف ١ جوّه نطاق الدخول أو عند سقفه = خطة مستحيلة.
+       ممنوع نطبع أرقام متناقضة — بنكتب «مش صفقة» بدل الخطة. */
+    var impossible = (sp && sp.ok === false) ||
+      (hi != null && isFinite(hi) && t1 && isFinite(Number(t1)) && Number(t1) <= hi);
+    if (impossible) {
+      out.push('<span class="st-c"><em>\u0627\u0644\u062e\u0637\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>');
+      return out.join('');
+    }
+    if (t1) out.push('<span class="st-c"><em>\u0647\u062f\u0641 1</em><b>' + iso(t1) + '</b></span>');
+    if (st) out.push('<span class="st-c stop"><em>\u0627\u0644\u0648\u0642\u0641</em><b>' + iso(st) + '</b></span>');
+    var rr = rrFrom(hi != null ? hi : num(c.e), num(st), num(t1));
+    if (rr) out.push(rrCell(rr));
+    return out.length ? out.join('') : '';
+  }
+
+  /* 31 Dec 2026 2:00am (أحمد): أي صفقة عائدها/مخاطرتها أقل من ١ تتكتب «مش صفقة» بدل رقم صغير */
+  function rrCell(rr) {
+    var v = Number(rr);
+    if (isFinite(v) && v < 1) {
+      return '<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>\u0645\u0634 \u0635\u0641\u0642\u0629</b></span>';
+    }
+    return '<span class="st-c"><em>\u0639\u0627\u0626\u062f/\u0645\u062e\u0627\u0637\u0631\u0629</em><b>' + iso(rr) + '</b></span>';
+  }
+
+  /* عائد/مخاطرة من أسوأ نقطة دخول (سقف النطاق) — رقم متحفظ مش متفائل */
+  function rrFrom(entryTop, stop, target) {
+    if (!(entryTop > 0) || !(stop > 0) || !(target > 0)) return '';
+    if (!(entryTop > stop) || !(target > entryTop)) return '';
+    return String(Math.round(((target - entryTop) / (entryTop - stop)) * 100) / 100);
+  }
+
+  function hzRows(H, c) {
+    var rows = [];
+    var hi = c && c.zone && c.zone.length === 2 ? Number(c.zone[1]) : null;
+    for (var i = 0; i < HZ.length; i++) {
+      var h = H && H[HZ[i].k];
+      if (!h || h.ok === false) continue;
+      var t = num(h.t), s = num(h.s);
+      if (!t && !s) continue;
+      var cells = [];
+      if (t) cells.push('<span class="st-c"><em>\u0647\u062f\u0641</em><b>' + iso(t) + '</b></span>');
+      if (s) cells.push('<span class="st-c stop"><em>\u0648\u0642\u0641</em><b>' + iso(s) + '</b></span>');
+      var rr = rrFrom(hi != null ? hi : num(c && c.e), num(s), num(t));
+      if (rr) cells.push(rrCell(rr));
+      rows.push('<div class="st-r"><span class="st-lbl">' + HZ[i].n + '</span>' + cells.join('') + '</div>');
+    }
+    return rows.join('');
+  }
+
+  function render() {
+    try {
+      var line = document.querySelector('.egx-entryline');
+      var old = document.getElementById('egx-targets');
+      if (!line) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+      /* الكارت نفسه التطبيق بيعيد كتابة محتواه كل تحديث، فبنحط البلوك كأخ
+         للكارت جوه .egx-pane — مكان ثابت مش بيتمسح. */
+      var card = (line.closest && line.closest('.egx-cplan')) || line.parentNode;
+      /* 31 Dec 2026 1:55am (أحمد): كارت «السعر والدخول» القديم يتشال بالكامل — مكانه الأهداف. */
+      try { if (card && card.style && card.style.display !== 'none') card.style.display = 'none'; } catch (e) {}
+      var host = card && card.parentNode;
+      if (!host) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+      var sym = curSym();
+      var S = snap();
+      if (!sym || !S) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+      var C = (S.CARDS || {})[sym] || null;
+      var H = (S.HORIZONS || {})[sym] || null;
+      var cHtml = (C && C.ok) ? cardRow(C, H) : '';
+      var hHtml = hzRows(H, C);
+      if (!cHtml && !hHtml) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+
+      var html = '<div class="st-h"><span>\u0627\u0644\u0623\u0647\u062f\u0627\u0641</span><em>' + sym + '</em></div>';
+      if (cHtml) html += '<div class="st-r">' + cHtml + '</div>';
+      if (cHtml && hHtml) html += '<div class="st-sep"></div>';
+      html += hHtml;
+
+      var el = old;
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'egx-targets';
+        el.setAttribute('dir', 'rtl');
+        if (card.nextSibling) host.insertBefore(el, card.nextSibling);
+        else host.appendChild(el);
+      } else if (el.parentNode !== host) {
+        /* 30 Dec 2026 11:37pm: شرط previousSibling كان بيخلي السكربت ده وentry-line-fix
+           يقلبوا على بعض كل ٩٠٠ مللي (رعشة صفحة السهم). الترتيب النهائي ثابت:
+           الكارت → #egx-entry1 → #egx-targets. */
+        host.insertBefore(el, card.nextSibling);
+      }
+      if (el.innerHTML !== html) el.innerHTML = html;
+      css();
+    } catch (e) {}
+  }
+
+  var t = null;
+  function soon() { if (t) return; t = setTimeout(function () { t = null; render(); }, 0); }
+  try {
+    var mo = new MutationObserver(soon);
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  (window.__egxTick=window.__egxTick||[]).push(render);
+  if (document.readyState !== 'loading') setTimeout(render, 300);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(render, 300); });
+})();
+
+;
+/* ===== nav-restore.js ===== */
+/* 31 Dec 2026 2:40am (أحمد): الريفريش جوه جلسة يفضل على نفس الصفحة:
+   - الفتح الجديد (تاب جديد / بعد قفل التاب) = الرئيسية.
+   - الريفريش وانت في السوق = السوق، وانت في صفحة سهم = نفس السهم.
+   بنسجّل الشاشة المفتوحة من الطبقة (egxd) في sessionStorage، وبنعيد فتحها بعد التحميل
+   بنفس زرار الشريط بتاعها (مش بتحويل ولا reload زيادة).
+   ممنوع أي reload تلقائي وسط الجلسة. */
+;(function () {
+  'use strict';
+  var K = 'egxd_scr_v1';
+  var BAR = { market: 'market', inv: 'wallet' };
+  function set(v) { try { sessionStorage.setItem(K, v); } catch (e) {} }
+  function clear() { try { sessionStorage.removeItem(K); } catch (e) {} }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-bar],[data-go]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-bar') || b.getAttribute('data-go');
+    if (k === 'back' || k === 'home') { clear(); return; }
+    if (k === 'wallet') { set('inv'); return; }
+    if (k === 'market' || k === 'spec') { set('market'); return; }
+    if (k === 'inv') { set('inv'); return; }
+  }, true);
+  function boot() {
+    var v = null; try { v = sessionStorage.getItem(K); } catch (e) {}
+    /* تنظيف: لو إحنا على الرئيسية مفيش داعي لسهم في الرابط */
+    try {
+      var view = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}') || {};
+      if (!v && view.tab === 'home' && !view.sym) {
+        var u = new URL(location.href);
+        if (u.searchParams.get('s')) { u.searchParams.delete('s'); history.replaceState(null, '', u.toString()); }
+      }
+    } catch (e) {}
+    if (!v) return;
+    /* 31 Dec 2026 3:10am (أحمد): لو المستخدم دوس على سهم وفتح صفحة السهم، ممنوع نعيد فتح
+       طبقة السوق/المحفظة فوقها — ده كان بيخلي الدوسة تحس إنها مش بتدخل السهم. */
+    try {
+      var vw = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}') || {};
+      if (vw.tab === 'chart' && vw.sym) { clear(); return; }
+    } catch (e) {}
+    var bar = BAR[v] || v;
+    var b = document.querySelector('[data-bar="' + bar + '"]');
+    if (b) { try { b.click(); } catch (e) {} }
+  }
+  if (document.readyState !== 'loading') setTimeout(boot, 900);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 900); });
+})();
+
+;(function(){
+  function run(){ var t=window.__egxTick||[]; for(var i=0;i<t.length;i++){ try{ t[i](); }catch(e){} } }
+  function boot(){ setTimeout(run,700); setTimeout(run,2200); setTimeout(run,5500); }
+  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(); });
+})();
