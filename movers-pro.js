@@ -79,7 +79,7 @@
     if (!head) { head = document.createElement('div'); head.className = 'hd'; head.textContent = 'الأسهم الأكثر تحركًا'; box.appendChild(head); }
     if (!tabs) {
       tabs = document.createElement('div'); tabs.className = 'tabs';
-      [['up', 'رابحة'], ['dn', 'خاسرة'], ['act', 'الأكثر نشاطًا']].forEach(function (t) {
+      [['up', 'رابحة'], ['dn', 'خاسرة'], ['act', 'الأكثر تداولًا']].forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-t', t[0]); b.textContent = t[1];
         b.addEventListener('click', function (e) { e.stopPropagation(); SEL = t[0]; box.setAttribute('data-sig', ''); render(box, R); });
         tabs.appendChild(b);

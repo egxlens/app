@@ -29,7 +29,12 @@
     if (b && b.parentNode !== dock) { css(); dock.appendChild(b); }
     var tab = String(view().tab || 'home');
     var want = (tab === 'home');
-    if (want && dock.parentNode !== root) root.appendChild(dock);
+    /* 31 Dec 2026 3:12am (أحمد): السجل وخطة الخروج تحت خالص — جوّه .egx-home بـorder 200
+       عشان مايطلعوش فوق اللوجو (اللوجو order -10 … النشاط 100). */
+    var home = document.querySelector('.egx-home');
+    var host = home || root;
+    if (want && dock.parentNode !== host) host.appendChild(dock);
+    if (dock.style.order !== '200') dock.style.order = '200';
     var disp = want ? 'block' : 'none';
     if (dock.style.display !== disp) dock.style.display = disp;
   }
