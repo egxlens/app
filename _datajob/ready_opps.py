@@ -37,6 +37,11 @@ def build(out, session=None):
         if not c.get('ok'):
             skipped[sym] = 'no card'
             continue
+        # 1 Jan 2027 (أحمد): أي كارت عليه بوابة (rr أو وقف مستحيل) مش «جاهز للدخول» — العدّاد
+        # لازم يطابق اللي على الشبكة بالحرف.
+        if c.get('gate'):
+            skipped[sym] = c.get('gate_why') or 'بوابة'
+            continue
         zone = c.get('zone') or ent.get('zone')
         if not zone or len(zone) != 2:
             skipped[sym] = 'no zone'
