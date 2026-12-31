@@ -2685,6 +2685,12 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function dest(d){
     var el=target(d);
     if(el){ hide(); setTimeout(function(){ el.click(); },40); return; }
+    /* 1 Jan 2027 (أحمد): مربعات المحفظة اللي بتشاور على مربعات مش موجودة في الرئيسية
+       (القناص، الطياري) كانت بترجّع الرئيسية وخلاص. بنروح على الشاشة الحقيقية مباشرة. */
+    try{
+      var _map={'bubble:\u0627\u0644\u0642\u0646\u0627\u0635':'#/qannas','bubble:\u0627\u0644\u0637\u064a\u0627\u0631\u064a':'#/tayari'};
+      if(_map[d]){ hide(); location.hash=_map[d]; return; }
+    }catch(e){}
     try{ sessionStorage.setItem('egxd_pending', d); }catch(e){}
     var v=view(); v.tab='home'; v.menu=true; setView(v); location.reload();
   }
