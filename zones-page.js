@@ -1,4 +1,4 @@
-/* 4.7.276 — «ديب مصر · نطاقات سعرية»: كارت في أول «السوق» يفتح صفحة نطاقات كل سهم
+/* 4.7.276 — «نطاقات سعرية»: كارت في أول «السوق» يفتح صفحة نطاقات كل سهم
    (الحد السفلي والحد العلوي من zones-hist.json). إضافة بس: الشريط زي ما هو، ومفيش تاب سابع. */
 (function(){
   'use strict';
@@ -41,7 +41,7 @@
       var pg=document.getElementById('egxzn-pg');
       if(!pg){
         pg=document.createElement('div'); pg.id='egxzn-pg'; pg.className='egxzn-pg';
-        pg.innerHTML='<div class="egxzn-h"><button class="egxzn-x" type="button">→</button><div><b>ديب مصر · نطاقات سعرية</b>'+
+        pg.innerHTML='<div class="egxzn-h"><button class="egxzn-x" type="button">→</button><div><b>نطاقات سعرية</b>'+
           '<small>الحد السفلي والحد العلوي لكل سهم</small></div></div><div class="egxzn-b" id="egxzn-b"></div>';
         document.body.appendChild(pg);
         pg.querySelector('.egxzn-x').addEventListener('click',function(){ pg.classList.remove('on'); });
@@ -59,7 +59,7 @@
       var mk=document.querySelector('.egxd-mk'); if(!mk) return;
       if(document.getElementById('egxzn-card')) return;
       var b=document.createElement('button'); b.type='button'; b.id='egxzn-card'; b.className='egxzn-card';
-      b.innerHTML='<span class="ic">▤</span><span><b>ديب مصر · نطاقات سعرية</b><small>الحد السفلي والعلوي لكل سهم في السوق</small></span>';
+      b.innerHTML='<span class="ic">▤</span><span><b>نطاقات سعرية</b><small>الحد السفلي والعلوي لكل سهم في السوق</small></span>';
       b.addEventListener('click',open);
       var grid=mk.querySelector('.grid');
       if(grid&&grid.parentNode) grid.parentNode.insertBefore(b,grid); else mk.insertBefore(b,mk.firstChild);
