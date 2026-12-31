@@ -2452,12 +2452,17 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
        المراقبين دول كانوا بيعيدوا الرسم على أي تغيير في الصفحة — والرسم نفسه بيعمل تغيير،
        فالحلقة تغذي نفسها (~٢٢٠ مللي) → رعشة في صفحة السهم.
        دلوقتي بيعيدوا الرسم مرة واحدة عند تغيير الشاشة/السهم، وبعدها ما بيعملوش حاجة. */
-    var _vk='', _vkN=0;
+    var _vk='', _vkAt=0, _vkTot=0;
     function _viewChg(){
       var k='';
       try{ var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}'); k=(v.tab||'')+'|'+(v.sym||''); }catch(e){}
-      if(k!==_vk){ _vk=k; _vkN=0; return true; }
-      _vkN++; return _vkN<4;
+      if(!_vkAt) _vkAt=Date.now();
+      if(k!==_vk){ _vk=k; _vkAt=Date.now(); }
+      _vkTot++;
+      /* نافذة ٥ ثواني بعد فتح الشاشة/السهم (الصفحة تتركّب وتترسم)، وبعدها صفر كتابة،
+         وسقف كلي ٨٠ مرة عشان مايبقاش فيه حلقة تغذي نفسها. */
+      if(_vkTot>80) return false;
+      return (Date.now()-_vkAt)<5000;
     }
     var _hT=0;
     new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; if(!_viewChg()) return; chartLabel(); dedupePlan(); planNotice(); tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
