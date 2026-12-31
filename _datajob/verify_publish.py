@@ -649,7 +649,7 @@ def check_cards_targets(snap, p, root):
             p.add('cards', sym + '.t2', 'target2 %s is not above target1 %s' % (t2, t1))
 
 
-def check_card_labels(snap, p):
+def check_card_labels(snap, p, root=None):
     """30 Dec 2026 11:26pm (أحمد): a card must never show a label with no number behind it —
     «هدف 2» بلا رقم أسوأ من إنه ما يبانش. أي حقل رقمي في الكارت إما غايب خالص أو رقم."""
     cards = snap.get('CARDS') or {}
