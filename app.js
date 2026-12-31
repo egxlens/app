@@ -3889,3 +3889,82 @@ function paint(){
   else { armBody(); tick(); }
   setInterval(tick, 1500);
 })();
+
+;(function(){
+  /* 31 Dec 2026 11:07pm (أحمد): «القناص» و«الطياري» مكانهم مش الرئيسية — يتشالوا خالص،
+     و«أعلى قطاع سيولة» يبان تحت عنوان «السيولة راحت فين النهارده؟» من drop.json (top). */
+  var REMOVE={'القناص':1,'الطياري':1};
+  var topData=null, busy=false, cssDone=false;
+  function css(){
+    if(cssDone||document.getElementById('egx-liq-top-css')) return; cssDone=true;
+    try{
+      var st=document.createElement('style'); st.id='egx-liq-top-css';
+      st.textContent='#egx-liq-top{display:block;font-size:13px;font-weight:800;color:#ffd60a;line-height:1.7;margin:0}'
+        +'#egx-liq-top .n{color:#fff}#egx-liq-top .p{color:#ffd60a;margin-inline-start:4px}';
+      document.head.appendChild(st);
+    }catch(e){}
+  }
+  function stripBubbles(){
+    try{
+      var bs=document.querySelectorAll('.egx-bubbles .egx-bubble');
+      for(var i=bs.length-1;i>=0;i--){
+        var b=bs[i], t=b.querySelector('b');
+        var lab=t?String(t.textContent||'').trim():'';
+        if(REMOVE[lab] && b.parentNode){ b.parentNode.removeChild(b); }
+      }
+      /* الزرارين الكبار في الرئيسية ساكنين في .egx-home-row */
+      var rows=document.querySelectorAll('.egx-home-row');
+      for(var r=0;r<rows.length;r++){
+        var row=rows[r], btn=row.querySelectorAll('button');
+        for(var k=btn.length-1;k>=0;k--){
+          var lab2=String(btn[k].textContent||'').trim();
+          if(REMOVE[lab2] && btn[k].parentNode){ btn[k].parentNode.removeChild(btn[k]); }
+        }
+        if(row.querySelectorAll('button').length===0 && row.parentNode){ row.parentNode.removeChild(row); }
+      }
+    }catch(e){}
+  }
+  function liqCard(){
+    var cards=document.querySelectorAll('.egx-prev');
+    for(var i=0;i<cards.length;i++){
+      if(String(cards[i].textContent||'').indexOf('السيولة راحت فين')>=0) return cards[i];
+    }
+    return null;
+  }
+  function paintTop(){
+    if(!topData) return;
+    var c=liqCard(); if(!c) return;
+    var head=null, kids=c.children;
+    for(var i=0;i<kids.length;i++){ if(kids[i].tagName==='B'){ head=kids[i]; break; } }
+    if(!head) return;
+    css();
+    var el=document.getElementById('egx-liq-top');
+    if(!el){
+      el=document.createElement('div'); el.id='egx-liq-top';
+      if(head.nextSibling) c.insertBefore(el, head.nextSibling); else c.appendChild(el);
+    }
+    var share=String(topData.share);
+    var txt='أعلى قطاع سيولة: '+topData.s+' · '+share+'٪';
+    if(el.textContent!==txt){
+      el.innerHTML='<span class="n">أعلى قطاع سيولة: '+topData.s+'</span><span class="p" dir="ltr">· '+share+'٪</span>';
+    }
+  }
+  function load(){
+    if(busy||topData) return; busy=true;
+    fetch('drop.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      busy=false;
+      var t=(d&&d.top)||null;
+      if(!t||!t.s){
+        var secs=(d&&d.sectors)||[];
+        if(secs.length){ t=secs.slice().sort(function(a,b){return (b.share||0)-(a.share||0)})[0]; }
+      }
+      if(!t||!t.s) return;
+      topData={s:t.s, share:t.share};
+      paintTop();
+    }).catch(function(){ busy=false; });
+  }
+  function tick(){ try{ stripBubbles(); paintTop(); load(); }catch(e){} }
+  setInterval(tick,600);
+  setTimeout(tick,300); setTimeout(tick,1500); setTimeout(tick,4000);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
+})();
