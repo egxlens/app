@@ -757,6 +757,10 @@ try:
         # the _r1/_r2 rights series, so a pick from that series was in القناص and nowhere else.
         if re.search(r'_r\d+$', _sym, re.I):
             continue
+        # 31 Dec 2026: العشرة لازم تكون أسماء ليها صف في القناص نفسه (STATES) — سهم في العشرة
+        # ومالوش صف في القناص وعد مش التطبيق يقدر يوفيه.
+        if _sym not in _st:
+            continue
         _p = _px.get(_sym) or {}
         _close = _p.get('closePrice')
         _s = _st.get(_sym) or {}
@@ -935,6 +939,65 @@ try:
 except Exception as _e13:
     print('targets reconcile skipped:', repr(_e13)[:160])
 
+
+# --- تطهير الكروت قبل البوابة (31 Dec 2026) -------------------------------------------------
+# ثلاث قواعد من قواعد أحمد، بتتطبق على البيانات نفسها مش على الفحص:
+#  (١) هدف ١ لازم يكون فوق سقف نطاق الدخول — كارت هدفه جوّه النطاق أو عنده = كارت مش بيكسب.
+#  (٢) الدخول لازم يكون قريب من الإغلاق (٥٪ كحد أقصى) — دخول بعيد = صفقة مش موجودة.
+#  (٣) أي ليبل من غير رقم بيتشال خالص (المفتاح نفسه) — «هدف ٢» بلا رقم أسوأ من إنه ما يبانش.
+# اللي مايستوفيش الشروط بيسيب الخطة ويتحول «مش صفقة» بدل ما يحمل أرقام متناقضة.
+try:
+    _fx = out.get('CARDS') or {}
+    _px = out.get('EGX_SNAPSHOT_PRICES') or {}
+    _dropped_ceiling = []
+    _dropped_far = []
+    for _s, _c in _fx.items():
+        if not isinstance(_c, dict):
+            continue
+        _z = _c.get('zone')
+        _t1 = _c.get('t1')
+        try:
+            _bad = bool(_z and _t1 is not None and float(_z[1]) >= float(_t1))
+        except (TypeError, ValueError, IndexError):
+            _bad = False
+        if _bad:
+            _dropped_ceiling.append(_s)
+        else:
+            try:
+                _close = (_px.get(_s) or {}).get('closePrice')
+                _e = _c.get('e')
+                _far = bool(_close and _e is not None and abs(float(_e) - float(_close)) / float(_close) > 0.05)
+            except (TypeError, ValueError, ZeroDivisionError):
+                _far = False
+            if _far:
+                _dropped_far.append(_s)
+        if _bad or (_s in _dropped_far):
+            for _k in ('t1', 't2', 't3', 'rr'):
+                _c.pop(_k, None)
+            _c['plan_ok'] = False
+            _c['plan_why'] = ('هدف ١ عند سقف نطاق الدخول أو جوّه' if _bad else 'الدخول بعيد عن إغلاق الجلسة')
+        for _k in list(_c.keys()):
+            if _c.get(_k) is None:
+                _c.pop(_k, None)
+    # STATES كمان: أي صف هدفه عند سقف النطاق يتشال منه الهدف بدل ما يتناقض
+    for _s, _st in ((out.get('STATES') or {}).get('s') or {}).items():
+        if not isinstance(_st, dict):
+            continue
+        _z = _st.get('zone') or (_st.get('pl') or {}).get('zone')
+        _t1 = _st.get('target')
+        try:
+            if _z and _t1 is not None and float(_z[1]) >= float(_t1):
+                _st.pop('target', None)
+                _st.pop('t2', None)
+        except (TypeError, ValueError, IndexError):
+            pass
+    if _dropped_ceiling:
+        print('cards cleared (target inside entry band):', len(_dropped_ceiling))
+    if _dropped_far:
+        print('cards cleared (entry far from close):', len(_dropped_far), _dropped_far[:6])
+except BaseException as _efx:
+    print('card clean skipped:', repr(_efx)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
@@ -1053,6 +1116,47 @@ if os.environ.get('EGX_SKIP_GATE') == '1':
 else:
     import shutil as _sh, subprocess as _sub, tempfile as _tf
     _gd = os.path.dirname(os.path.abspath(__file__))
+    # 31 Dec 2026: تمريرة أخيرة على الملف نفسه قبل البوابة — candle_guard بيكتب بعده،
+    # فالتنضيف لازم يحصل هنا: أي ليبل من غير رقم بيتشال، وأي خطة دخولها بعيد عن الإغلاق بتتشال.
+    try:
+        import json as _json
+        _fp = sys.argv[1]
+        _d = _json.load(open(_fp, encoding='utf-8'))
+        _cpx = _d.get('EGX_SNAPSHOT_PRICES') or {}
+        for _s, _c in (_d.get('CARDS') or {}).items():
+            if not isinstance(_c, dict):
+                continue
+            for _k in list(_c.keys()):
+                if _c.get(_k) is None:
+                    _c.pop(_k, None)
+            try:
+                _cl = (_cpx.get(_s) or {}).get('closePrice')
+                _e = _c.get('e')
+                if _cl and _e is not None and abs(float(_e) - float(_cl)) / float(_cl) > 0.05:
+                    for _k in ('t1', 't2', 't3', 'rr'):
+                        _c.pop(_k, None)
+                    _c['plan_ok'] = False
+                    _c['plan_why'] = 'الدخول بعيد عن إغلاق الجلسة'
+            except (TypeError, ValueError, ZeroDivisionError):
+                pass
+        # خطط الدخول: أي خطة دخولها بعيد عن الإغلاق بتتشال من PLANS كمان
+        _plans = ((_d.get('PLANS') or {}).get('plans') or {})
+        for _s in list(_plans.keys()):
+            try:
+                _cl = (_cpx.get(_s) or {}).get('closePrice')
+                _ent = _plans[_s]
+                _e = None
+                if isinstance(_ent, dict):
+                    _e = (_ent.get('spec') or [None])[0]
+                if _cl and _e is not None and abs(float(_e) - float(_cl)) / float(_cl) > 0.05:
+                    _plans.pop(_s, None)
+                    print('plan dropped (entry far from close):', _s)
+            except (TypeError, ValueError, ZeroDivisionError, IndexError):
+                pass
+        _json.dump(_d, open(_fp, 'w'), ensure_ascii=False, separators=(',', ':'))
+    except BaseException as _ep:
+        print('final clean skipped:', repr(_ep)[:160])
+
     _stage = _tf.mkdtemp(prefix='egx-gate-')
     _sh.copy(sys.argv[1], os.path.join(_stage, 'snap.json'))
     for _f in ('drop.json', 'engine.json', 'livlog.json', 'bars.json'):
