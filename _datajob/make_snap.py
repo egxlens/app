@@ -858,6 +858,13 @@ try:
 except Exception as _e12:
     print('READY_OPPS skipped:', repr(_e12)[:200])
 
+# --- تدقيق النسب: كل نسبة من closePrice/prevClose الرسميين (31 Dec 2026) ----------------
+try:
+    import change_audit as _ca
+    out['CHANGE_AUDIT'] = _ca.audit(out)
+except Exception as _e13:
+    print('change audit skipped:', repr(_e13)[:200])
+
 # --- every symbol in the published ten gets a row the client renders (30 Dec 2026) -------------
 # The sniper tab's rows come from STATES plus pa-sniper.json (ready/weak/watch). A symbol in the
 # published ten that sits in neither had no card at all, so the daily image showed stocks the app
