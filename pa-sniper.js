@@ -3,8 +3,9 @@
    إضافة بس: مفيش شاشة ولا دالة موجودة اتعدلت، ومفيش CSS جديد للكروت. */
 (function () {
   'use strict';
+  var MOUNTED_SIG = '';
   if (window.__egxPA) return; window.__egxPA = 1;
-  var DATA = null, LOADING = false, FAILED = false, MOUNTED_KEY = '';
+  var DATA = null, LOADING = false, FAILED = false, MOUNTED_KEY = '', MOUNTED_SIG = '';
 
   function px(v) {
     if (v == null || !isFinite(v)) return '—';
@@ -116,8 +117,13 @@
     var top0 = document.getElementById('egxPAready');
     var placed = (bar && app) ? (top0 && top0.parentNode === app && top0.previousElementSibling === bar)
       : (top0 && pane.firstChild === top0);
-    if (top0 && document.getElementById('egxPAwatch') && MOUNTED_KEY === key && placed
-      && box.nextSibling && box.nextSibling.id === 'egxPAwatch') return;
+    /* 31 Dec 2026 3:26am (أحمد): كان بيبني القسمين من أول وجديد كل ٩٠٠ مللي لأن الفحص كان
+       بيتشرط على «مكان» العنصر بالظبط، والقناص بيرتّب صفوفه في نفس الوقت → رعشة (٦٦٨ تغيير
+       في ٦ ثواني). بقى الفحص: العنصرين موجودين في الصفحة + نفس بصمة البيانات → مفيش كتابة. */
+    var sig = key + '|' + (box.children ? box.children.length : 0);
+    if (top0 && document.getElementById('egxPAwatch') && MOUNTED_KEY === key
+      && top0.isConnected && document.getElementById('egxPAwatch').isConnected
+      && MOUNTED_SIG === sig) return;
     load(function (d) {
       var html = build(d);
       var top = document.getElementById('egxPAready');
@@ -134,6 +140,7 @@
       fixSizes();
       if (box.nextSibling !== bot) pane.insertBefore(bot, box.nextSibling);
       MOUNTED_KEY = box.getAttribute('data-k') || '';
+      MOUNTED_SIG = MOUNTED_KEY + '|' + (box.children ? box.children.length : 0);
     });
   }
 
