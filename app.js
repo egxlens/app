@@ -2588,9 +2588,13 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     });
   }
   function closePages(){
-    ['egxSessPage','egxLqPage'].forEach(function(id){
+    /* 31 Dec 2026 10:56pm (أحمد): «السوق» كان بيفتح تحت صفحة «محفظة استثمارية»
+       (z 100000 فوق شاشة السوق 99990) فالشاشة ما كانتش بتتغيّر والزرار يبان ميت.
+       أي تغيير شاشة من الشريط السفلي بيقفل الطبقات اللي فوق الأول. */
+    ['egxSessPage','egxLqPage','egxInvPage','egxdSheet'].forEach(function(id){
       var el=document.getElementById(id); if(el) el.classList.remove('on');
     });
+    Array.prototype.forEach.call(document.querySelectorAll('.egx-pfsheet.on'),function(el){ el.classList.remove('on'); });
   }
   function show(n){
     /* 31 Dec 2026 2:17am (أحمد): صفحة القايمة (spec) اتشالت من الواجهة. أي طلب ليها
