@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين</title>
-<script>window.EGX_VER='4.8.5';</script>
+<script>window.EGX_VER='4.8.6';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#080b14}
@@ -59,7 +59,7 @@
     <div class="m2">رجاءً إغلاق الصفقات المضاربية لاستقبال العام الجديد</div>
   </div>
 
-  <div class="ver" id="ver">v4.8.5</div>
+  <div class="ver" id="ver">v4.8.6</div>
 </div>
 
 <script>
@@ -77,7 +77,9 @@
   var ORDER=[
     {sym:'KRDI', name:'نهر الخير للتنمية والأستثمار الزراعى'},
     {sym:'MCQE', name:'مصر للأسمنت - قنا'},
-    {sym:'ZMID', name:'زهراء المعادي للاستثمار والتعمير'}
+    {sym:'ZMID', name:'زهراء المعادي للاستثمار والتعمير'},
+    /* 31 Dec 2026 (أحمد): الكارت الرابع — AMIA. بأمر الأب: مفيش نطاق ولا أهداف ولا وقف على الكارت ده. */
+    {sym:'AMIA', name:'الملتقى العربي للاستثمارات', noPlan:true}
   ];
 
   function num(x){ return (x===null||x===undefined||x==='')?'':String(x); }
@@ -118,7 +120,7 @@
     box.innerHTML='';
     var P=(d&&d.EGX_SNAPSHOT_PRICES)||{}, C=(d&&d.CARDS)||{};
     ORDER.forEach(function(o){
-      var p=P[o.sym]||{}, c=C[o.sym]||null;
+      var p=P[o.sym]||{}, c=o.noPlan?null:(C[o.sym]||null);
       box.appendChild(card(o.sym, (p.nameA||o.name), p.closePrice, p.prevClose, c));
     });
   }
