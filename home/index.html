@@ -7,24 +7,39 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين — الرئيسية</title>
-<script>window.EGX_VER='4.9.2';</script>
+<script>window.EGX_VER='4.9.3';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:#080b14}
+  html,body{margin:0;padding:0;background:#0a0716}
   body{
     font-family:"Cairo","Tajawal","Segoe UI",system-ui,-apple-system,sans-serif;
     color:#EAF0FF;direction:rtl;
-    background:radial-gradient(120% 60% at 50% 0%,#1a1030 0%,#0c1020 45%,#080b14 100%);
-    min-height:100vh;padding:16px 12px 24px;
+    background:radial-gradient(120% 60% at 50% 0%,#1a1030 0%,#0c1020 45%,#0a0716 100%);
+    padding:104px 12px 92px;min-height:100vh;
   }
+  /* الشريط العلوي الثابت */
+  #top{position:fixed;top:0;left:0;right:0;z-index:30;background:rgba(10,7,22,.96);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+  #wbar{display:flex;height:26px;margin:8px 10px 0;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.10)}
+  #wbar .up{background:linear-gradient(180deg,#2f9e63,#227a4c);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#eafff2;direction:ltr;unicode-bidi:isolate}
+  #wbar .dn{background:linear-gradient(180deg,#b8453f,#8d332f);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#ffefee;direction:ltr;unicode-bidi:isolate}
+  #wbar .fl{background:rgba(255,255,255,.08)}
+  #liq{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px 9px;font-size:12px;color:#DCE3EE}
+  #liq b{color:#FFD84A;font-weight:900}
+  #liq .pct{direction:ltr;unicode-bidi:isolate;color:#7CFFB2;font-weight:900}
+  /* المحتوى */
   .wrap{max-width:460px;margin:0 auto}
-  h1{font-size:19px;font-weight:900;color:#FFD84A;margin:2px 0 14px;text-align:center;line-height:1.4}
+  h1{font-size:18px;font-weight:900;color:#FFD84A;margin:2px 0 12px;text-align:center}
   h2{font-size:15px;font-weight:900;color:#EAF0FF;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
-  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,216,74,.5),rgba(255,255,255,.06))}
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,216,74,.45),rgba(255,255,255,.05))}
   .cards{display:flex;flex-direction:column;gap:8px}
   .card{border:1px solid rgba(255,255,255,.10);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.025));padding:10px}
-  .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .top2{display:flex;align-items:center;gap:8px;justify-content:space-between}
   .sym{font-size:12px;font-weight:900;color:#0b1020;background:#FFD84A;border-radius:6px;padding:1px 7px;direction:ltr;unicode-bidi:isolate}
+  .badge{font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .badge.go{color:#0b2018;background:#7CFFB2}
+  .badge.watch{color:#2a1a00;background:#FFC46B}
+  .badge.risk{color:#2a0d0d;background:#FF9B9B}
+  .badge.lead{color:#0b1226;background:#9FB6FF}
   .nm{font-size:11.5px;color:#CFC4DD;flex:1;line-height:1.35;text-align:left}
   .px{display:flex;align-items:baseline;gap:8px;margin-top:6px;justify-content:space-between}
   .px b{font-size:16px;font-weight:900;color:#FFF;direction:ltr;unicode-bidi:isolate}
@@ -34,32 +49,55 @@
   .nums{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
   .nums span{font-size:10.5px;color:#A9B2C6;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
   .nums b{font-size:11px;color:#EAF0FF;font-weight:800;direction:ltr;unicode-bidi:isolate}
-  .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;background:rgba(255,255,255,.03);font-size:11.5px}
-  .row b{font-weight:900;color:#FFD84A;direction:ltr;unicode-bidi:isolate}
-  .row .st{color:#CFC4DD;font-size:11px;flex:1;text-align:right;margin-inline-start:6px}
-  .row .nn{color:#DCE3EE;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;font-size:11px}
-  .search{width:100%;margin:2px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#EAF0FF;font-size:13px;font-family:inherit}
-  .search::placeholder{color:#7b8399}
-  .ver{margin-top:22px;text-align:center;font-size:10.5px;color:#5d6478;direction:ltr;unicode-bidi:isolate}
   .none{font-size:11.5px;color:#A9B2C6;padding:6px 2px}
+  #upd{margin-top:22px;text-align:center;font-size:11px;color:#8b93a8}
+  /* الشريط السفلي الثابت */
+  #bar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(10,7,22,.98);border-top:1px solid rgba(255,255,255,.10);padding:6px 4px 8px}
+  #bar button{flex:1;background:none;border:0;color:#A9B2C6;font-family:inherit;font-size:10.5px;font-weight:800;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+  #bar button.on{color:#FFD84A}
+  #bar button i{display:block;width:18px;height:18px;border-radius:5px;border:1.6px solid currentColor;opacity:.9}
+  /* لوحة القوائم */
+  #panel{position:fixed;inset:0;z-index:60;background:rgba(6,4,14,.97);display:none;overflow:auto;padding:14px 12px 20px}
+  #panel.on{display:block}
+  #panel h3{margin:0 0 10px;font-size:15px;color:#FFD84A}
+  #panel .close{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#EAF0FF;border-radius:8px;padding:5px 10px;font-family:inherit;font-size:12px}
+  #panel .row{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid rgba(255,255,255,.08);border-radius:9px;margin-bottom:6px;font-size:12px;background:rgba(255,255,255,.03)}
+  #panel .row b{color:#FFD84A;direction:ltr;unicode-bidi:isolate}
+  #panel .row .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+
+<div id="top">
+  <div id="wbar"><div class="up" id="wbUp">—</div><div class="fl" id="wbFl"></div><div class="dn" id="wbDn">—</div></div>
+  <div id="liq"><span>السيولة راحت فين: <b id="liqSec">—</b></span><span class="pct" id="liqPct"></span></div>
+</div>
+
 <div class="wrap">
   <h1>محو أمية المتداولين</h1>
 
-  <h2>فرص القناص</h2>
+  <h2>القناص</h2>
   <div class="cards" id="sniper"></div>
 
-  <h2>أسهم تحت المراقبة</h2>
-  <div class="cards" id="watch"></div>
+  <h2>الطياري</h2>
+  <div class="cards" id="risk"></div>
 
-  <h2>أسهم السوق</h2>
-  <input class="search" id="q" type="search" placeholder="ابحث بالاسم أو الرمز" autocomplete="off">
-  <div class="cards" id="market"></div>
+  <h2>الأسهم القيادية</h2>
+  <div class="cards" id="leaders"></div>
 
-  <div class="ver" id="ver">v4.9.2</div>
+  <div id="upd">آخر تحديث: —</div>
 </div>
+
+<div id="bar">
+  <button data-k="market"><i></i>السوق</button>
+  <button data-k="wallet"><i></i>المحفظة</button>
+  <button data-k="mine"><i></i>أسهمى</button>
+  <button data-k="home" class="on"><i></i>الرئيسية</button>
+  <button data-k="tools"><i></i>أدوات</button>
+  <button data-k="back"><i></i>رجوع</button>
+</div>
+
+<div id="panel"><button class="close" id="pclose">إغلاق</button><div id="pbody"></div></div>
 
 <script>
 (function(){
@@ -72,89 +110,110 @@
   }catch(e){}
 
   var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
-  var n=function(v){ return (v===null||v===undefined||v==='')?'—':String(v); };
+  var nv=function(v){ return (v===null||v===undefined||v==='')?'—':String(v); };
 
-  /* كل رقم في الكارت من CARDS وحدها. السعر والتغيير من أسعار نفس اللقطة. */
-  function card(sym, name, price, prev, c){
+  var SNAP=null, SNIPER=null, DROP=null;
+
+  function card(sym, name, price, prev, c, badge, badgeCls){
     var chg='', up=null;
     if(price!=null && prev){ var pct=(price-prev)/prev*100; chg=(pct>=0?'+':'')+pct.toFixed(2)+'%'; up=price>=prev; }
     var h='<div class="card" data-sym="'+esc(sym)+'">';
-    h+='<div class="top"><span class="sym">'+esc(sym)+'</span><span class="nm">'+esc(name)+'</span></div>';
-    h+='<div class="px"><b>'+n(price)+'</b>'+(chg?'<span class="chg '+(up?'up':'dn')+'">'+chg+'</span>':'')+'</div>';
+    h+='<div class="top2"><span class="sym">'+esc(sym)+'</span>'+(badge?'<span class="badge '+badgeCls+'">'+esc(badge)+'</span>':'')+'<span class="nm">'+esc(name)+'</span></div>';
+    h+='<div class="px"><b>'+nv(price)+'</b>'+(chg?'<span class="chg '+(up?'up':'dn')+'">'+chg+'</span>':'')+'</div>';
     if(c){
       h+='<div class="nums">';
-      h+='<span>دخول <b>'+n(c.e)+'</b></span>';
-      h+='<span>هدف ١ <b>'+n(c.t1)+'</b></span>';
-      h+='<span>هدف ٢ <b>'+n(c.t2)+'</b></span>';
-      h+='<span>وقف <b>'+n(c.s)+'</b></span>';
+      h+='<span>دخول <b>'+nv(c.e)+'</b></span>';
+      h+='<span>هدف ١ <b>'+nv(c.t1)+'</b></span>';
+      h+='<span>هدف ٢ <b>'+nv(c.t2)+'</b></span>';
+      h+='<span>وقف <b>'+nv(c.s)+'</b></span>';
       h+='</div>';
     }
     return h+'</div>';
   }
 
-
-  function renderWatch(rows){
-    var el=document.getElementById('watch');
-    var P=(SNAP&&SNAP.EGX_SNAPSHOT_PRICES)||{}, C=(SNAP&&SNAP.CARDS)||{};
-    rows=(rows||[]).slice(0,12);
-    if(!rows.length){ el.innerHTML='<div class="none">مفيش أسهم تحت المراقبة</div>'; return; }
-    el.innerHTML=rows.map(function(r){
-      var s=r.s||'', c=C[s]||null;
-      var st=r.r||r.w||(r.st==='watch'?'تحت التأكيد':'مراقبة');
-      var nums=[];
-      if(c&&c.e!=null) nums.push('دخول '+c.e);
-      if(c&&c.s!=null) nums.push('وقف '+c.s);
-      return '<div class="row" data-sym="'+esc(s)+'"><b>'+esc(s)+'</b><span class="st">'+esc(st)+'</span><span class="nn">'+esc(nums.join(' · '))+'</span></div>';
-    }).join('');
-  }
-
-  var SNAP=null;
-  /* قاعدة أحمد: مفيش سهم يتكرر في الصفحة. اللي ظهر في القناص أو تحت المراقبة مايتكررش في السوق. */
-  function render(watchRows){
+  function render(){
     if(!SNAP) return;
     var P=SNAP.EGX_SNAPSHOT_PRICES||{}, C=SNAP.CARDS||{}, R=SNAP.READY_OPPS||{};
-    var syms=(R.syms||[]).slice();
-    var shown={};
-    syms.forEach(function(s){ shown[s]=1; });
-    (watchRows||[]).slice(0,12).forEach(function(r){ if(r&&r.s) shown[r.s]=1; });
+    var used={};
 
-    var sniperEl=document.getElementById('sniper');
-    if(!syms.length){ sniperEl.innerHTML='<div class="none">مفيش فرص النهاردة</div>'; }
-    else{
-      sniperEl.innerHTML=syms.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null); }).join('');
-    }
+    /* القناص: فرص دخول ← تحت المراقبة ← الباقي */
+    var go=(R.syms||[]).slice();
+    var watchRows=((SNIPER&&SNIPER.watch)||[]).slice();
+    var riskRows=((SNIPER&&SNIPER.weak)||[]).slice();
+    var out=[];
+    go.forEach(function(s){ if(used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null,'فرصة دخول','go')); });
+    watchRows.forEach(function(r){ var s=r.s||''; if(!s||used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'تحت المراقبة','watch')); });
+    Object.keys(C).forEach(function(s){ if(used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||'',p.closePrice,p.prevClose,C[s],'','')); });
+    document.getElementById('sniper').innerHTML=out.join('');
 
-    var keys=Object.keys(C).filter(function(s){ return !shown[s]; });
-    var mEl=document.getElementById('market');
-    mEl.innerHTML=keys.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]); }).join('');
+    /* الطياري: الأسهم الخطرة (من سجل المراقبة الضعيف) — مش متكررة مع اللي فوق */
+    var riskOut=[];
+    riskRows.forEach(function(r){ var s=r.s||''; if(!s||used[s]) return; used[s]=1; var p=P[s]||{}; riskOut.push(card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'خطرة','risk')); });
+    document.getElementById('risk').innerHTML=riskOut.length?riskOut.join(''):'<div class="none">مفيش أسهم خطرة في السجل</div>';
+
+    /* القيادية: كبار السوق من قايمة القيادة، من غير تكرار */
+    var leadOut=[], seenL={};
+    var secs=(SNAP.LEADERS&&SNAP.LEADERS.sectors)||[];
+    secs.forEach(function(sec){ (sec.top||[]).forEach(function(x){ var s=x.sym; if(!s||used[s]||seenL[s]) return; seenL[s]=1; var p=P[s]||{}; leadOut.push(card(s,p.nameA||x.name||'',p.closePrice,p.prevClose,C[s]||null,'قيادي','lead')); }); });
+    leadOut.forEach(function(html){ used[html.split('data-sym="')[1].split('"')[0]]=1; });
+    document.getElementById('leaders').innerHTML=leadOut.length?leadOut.join(''):'<div class="none">مفيش قايمة قيادية</div>';
+
+    /* الشريط العلوي: رابحين/خاسرين بنسب من نفس اللقطة */
+    var up=0,dn=0,fl=0;
+    Object.keys(P).forEach(function(k){ if(/_r\d+$/i.test(k)) return; var r=P[k]||{}; var c=r.closePrice, pc=r.prevClose; if(c==null||!pc) return; if(c>pc) up++; else if(c<pc) dn++; else fl++; });
+    var tot=up+dn+fl||1;
+    var wbUp=document.getElementById('wbUp'), wbDn=document.getElementById('wbDn'), wbFl=document.getElementById('wbFl');
+    wbUp.style.flex=(up||0.001); wbDn.style.flex=(dn||0.001); wbFl.style.flex=(fl||0.001);
+    wbUp.textContent=up; wbDn.textContent=dn;
+    if(!dn) wbDn.textContent='0';
+
+    var top=(DROP&&DROP.sectors&&DROP.sectors[0])||null;
+    document.getElementById('liqSec').textContent=top?top.s:'—';
+    document.getElementById('liqPct').textContent=top?(top.share+'%'):'';
+    var upd=(SNAP.SNIPER_LAST_DATE||(DROP&&DROP.date)||'—');
+    document.getElementById('upd').textContent='آخر تحديث: '+upd;
+
+    /* لوحات الضغط: الرابحين/الخاسرين + توزيع السيولة */
+    document.getElementById('wbar').addEventListener('click',function(){ showMovers(P); });
+    document.getElementById('liq').addEventListener('click',function(){ showSectors(); });
   }
 
-  /* بحث واحد على القايمة اللي في الصفحة — مفيش أي إعادة رسم غير عند الكتابة */
-  var q=document.getElementById('q');
-  q.addEventListener('input',function(){
-    var v=(q.value||'').trim().toLowerCase();
-    var cards=document.getElementById('market').children;
-    for(var i=0;i<cards.length;i++){
-      var el=cards[i], sym=(el.getAttribute('data-sym')||'').toLowerCase();
-      var nm=(el.querySelector('.nm')||{}).textContent||'';
-      nm=nm.toLowerCase();
-      el.style.display=(!v||sym.indexOf(v)===0||nm.indexOf(v)>-1)?'':'none';
-    }
-  });
+  function panel(title, rowsHtml){
+    document.getElementById('pbody').innerHTML='<h3>'+esc(title)+'</h3>'+rowsHtml;
+    document.getElementById('panel').classList.add('on');
+  }
+  document.getElementById('pclose').addEventListener('click',function(){ document.getElementById('panel').classList.remove('on'); });
 
-  /* تحميل واحد، رسم واحد. مفيش مؤقتات ولا مراقبين — الصفحة تستقر بعد الرسم. */
+  function showMovers(P){
+    var arr=Object.keys(P).filter(function(k){return !/_r\d+$/i.test(k)}).map(function(k){
+      var r=P[k]||{}; var c=r.closePrice, pc=r.prevClose;
+      return (c!=null&&pc)?{sym:k, chg:(c-pc)/pc*100, close:c, name:r.nameA||''}:null;
+    }).filter(Boolean).sort(function(a,b){return b.chg-a.chg});
+    var up=arr.filter(function(x){return x.chg>0}), dn=arr.filter(function(x){return x.chg<0}).reverse();
+    var h='<h3 style="font-size:13px;color:#7CFFB2;margin:6px 0">رابحة ('+up.length+')</h3>';
+    h+=up.map(function(x){return '<div class="row"><b>'+esc(x.sym)+'</b><span>'+esc(x.name)+'</span><span class="n">'+x.chg.toFixed(2)+'%</span></div>'}).join('');
+    h+='<h3 style="font-size:13px;color:#FF9B9B;margin:12px 0 6px">خاسرة ('+dn.length+')</h3>';
+    h+=dn.map(function(x){return '<div class="row"><b>'+esc(x.sym)+'</b><span>'+esc(x.name)+'</span><span class="n">'+x.chg.toFixed(2)+'%</span></div>'}).join('');
+    panel('الرابحين والخاسرين', h);
+  }
+
+  function showSectors(){
+    var secs=(DROP&&DROP.sectors)||[];
+    if(!secs.length){ panel('السيولة راحت فين','<div class="row"><span>مفيش توزيع في الملف</span></div>'); return; }
+    var h=secs.map(function(s){ return '<div class="row"><b>'+esc(s.s)+'</b><span>'+esc(String(s.n||''))+' سهم</span><span class="n">'+esc(String(s.share))+'%</span></div>'; }).join('');
+    panel('السيولة راحت فين', h);
+  }
+
   function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }); }
-  Promise.all([
-    load('../snap.json?t='+Date.now()).catch(function(){ return load('snap.json?t='+Date.now()); }).catch(function(){ return null; }),
-    load('../pa-sniper.json?t='+Date.now()).catch(function(){ return {weak:[],watch:[]}; })
-  ]).then(function(res){
-    SNAP=res[0];
-    if(!SNAP) return;
-    var rows=[].concat((res[1]&&res[1].weak)||[], (res[1]&&res[1].watch)||[]).slice(0,12);
-    renderWatch(rows);
-    render(rows);
-  }).catch(function(){});
 
+  Promise.all([
+    load('../snap.json?t='+Date.now()).catch(function(){ return null; }),
+    load('../pa-sniper.json?t='+Date.now()).catch(function(){ return null; }),
+    load('../drop.json?t='+Date.now()).catch(function(){ return null; })
+  ]).then(function(res){
+    SNAP=res[0]; SNIPER=res[1]; DROP=res[2];
+    render();
+  }).catch(function(){});
 })();
 </script>
 </body>
