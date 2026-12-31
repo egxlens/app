@@ -268,6 +268,10 @@ function homeButton(){
           for(var i=0;i<all.length;i++){
             var n=all[i];
             if(n.closest&&n.closest(".egx-home-row")) continue;
+            /* 31 Dec 2026 11:39pm: بعد ما تاب الشريط السفلي بقى اسمه «القناص»، الهاندلر
+               القديم ده كان بيلاقيه ويضغطه كل مرة → لوب كل ٤٠٠ms وshow('market') بتتنادى
+               على طول = رعشة ولاج في المقدمة. زرار الشريط مستثنى خلاص. */
+            if(n.closest&&n.closest("#egxdBar")) continue;
             if(/^\s*\u0627\u0644\u0642\u0646\u0627\u0635\s*$/.test(n.innerText||"")){ n.click(); return; }
           }
         }catch(e){}
