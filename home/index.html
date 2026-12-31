@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>محو أمية المتداولين — الرئيسية</title>
-<script>window.EGX_VER='4.9.3';</script>
+<script>window.EGX_VER='4.9.4';</script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#0a0716}
@@ -136,44 +136,40 @@
     var P=SNAP.EGX_SNAPSHOT_PRICES||{}, C=SNAP.CARDS||{}, R=SNAP.READY_OPPS||{};
     var used={};
 
-    /* القناص: فرص دخول ← تحت المراقبة ← الباقي */
-    var go=(R.syms||[]).slice();
-    var watchRows=((SNIPER&&SNIPER.watch)||[]).slice();
-    var riskRows=((SNIPER&&SNIPER.weak)||[]).slice();
-    var out=[];
-    go.forEach(function(s){ if(used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null,'فرصة دخول','go')); });
-    watchRows.forEach(function(r){ var s=r.s||''; if(!s||used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'تحت المراقبة','watch')); });
-    Object.keys(C).forEach(function(s){ if(used[s]) return; used[s]=1; var p=P[s]||{}; out.push(card(s,p.nameA||'',p.closePrice,p.prevClose,C[s],'','')); });
-    document.getElementById('sniper').innerHTML=out.join('');
+    /* الأولوية: فرص دخول ← تحت المراقبة ← الطياري ← القيادية ← الباقي.
+       كل سهم يظهر مرة واحدة بس في الصفحة كلها. */
+    var go=(R.syms||[]).filter(function(s){ if(used[s]) return false; used[s]=1; return true; });
+    var watchRows=((SNIPER&&SNIPER.watch)||[]).filter(function(r){ var s=r.s; if(!s||used[s]) return false; used[s]=1; return true; });
+    var riskRows=((SNIPER&&SNIPER.weak)||[]).filter(function(r){ var s=r.s; if(!s||used[s]) return false; used[s]=1; return true; });
+    var leadRows=[];
+    ((SNAP.LEADERS&&SNAP.LEADERS.sectors)||[]).forEach(function(sec){
+      (sec.top||[]).forEach(function(x){ var s=x.sym; if(!s||used[s]) return; used[s]=1; leadRows.push(x); });
+    });
 
-    /* الطياري: الأسهم الخطرة (من سجل المراقبة الضعيف) — مش متكررة مع اللي فوق */
-    var riskOut=[];
-    riskRows.forEach(function(r){ var s=r.s||''; if(!s||used[s]) return; used[s]=1; var p=P[s]||{}; riskOut.push(card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'خطرة','risk')); });
-    document.getElementById('risk').innerHTML=riskOut.length?riskOut.join(''):'<div class="none">مفيش أسهم خطرة في السجل</div>';
+    var h1=go.map(function(s){ var p=P[s]||{}; return card(s,p.nameA||'',p.closePrice,p.prevClose,C[s]||null,'فرصة دخول','go'); });
+    var h2=watchRows.map(function(r){ var s=r.s, p=P[s]||{}; return card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'تحت المراقبة','watch'); });
+    var h3=[];
+    Object.keys(C).forEach(function(s){ if(used[s]) return; used[s]=1; var p=P[s]||{}; h3.push(card(s,p.nameA||'',p.closePrice,p.prevClose,C[s],'','')); });
+    document.getElementById('sniper').innerHTML=(h1.concat(h2,h3)).join('')||'<div class="none">مفيش فرص النهاردة</div>';
 
-    /* القيادية: كبار السوق من قايمة القيادة، من غير تكرار */
-    var leadOut=[], seenL={};
-    var secs=(SNAP.LEADERS&&SNAP.LEADERS.sectors)||[];
-    secs.forEach(function(sec){ (sec.top||[]).forEach(function(x){ var s=x.sym; if(!s||used[s]||seenL[s]) return; seenL[s]=1; var p=P[s]||{}; leadOut.push(card(s,p.nameA||x.name||'',p.closePrice,p.prevClose,C[s]||null,'قيادي','lead')); }); });
-    leadOut.forEach(function(html){ used[html.split('data-sym="')[1].split('"')[0]]=1; });
-    document.getElementById('leaders').innerHTML=leadOut.length?leadOut.join(''):'<div class="none">مفيش قايمة قيادية</div>';
+    var riskOut=riskRows.map(function(r){ var s=r.s, p=P[s]||{}; return card(s,p.nameA||r.n||'',p.closePrice,p.prevClose,C[s]||null,'خطرة','risk'); });
+    document.getElementById('risk').innerHTML=riskOut.join('')||'<div class="none">مفيش أسهم خطرة في السجل</div>';
 
-    /* الشريط العلوي: رابحين/خاسرين بنسب من نفس اللقطة */
+    var leadOut=leadRows.map(function(x){ var s=x.sym, p=P[s]||{}; return card(s,p.nameA||x.name||'',p.closePrice,p.prevClose,C[s]||null,'قيادي','lead'); });
+    document.getElementById('leaders').innerHTML=leadOut.join('')||'<div class="none">مفيش قايمة قيادية</div>';
+
+    /* الشريط العلوي */
     var up=0,dn=0,fl=0;
     Object.keys(P).forEach(function(k){ if(/_r\d+$/i.test(k)) return; var r=P[k]||{}; var c=r.closePrice, pc=r.prevClose; if(c==null||!pc) return; if(c>pc) up++; else if(c<pc) dn++; else fl++; });
-    var tot=up+dn+fl||1;
     var wbUp=document.getElementById('wbUp'), wbDn=document.getElementById('wbDn'), wbFl=document.getElementById('wbFl');
     wbUp.style.flex=(up||0.001); wbDn.style.flex=(dn||0.001); wbFl.style.flex=(fl||0.001);
     wbUp.textContent=up; wbDn.textContent=dn;
-    if(!dn) wbDn.textContent='0';
 
     var top=(DROP&&DROP.sectors&&DROP.sectors[0])||null;
     document.getElementById('liqSec').textContent=top?top.s:'—';
     document.getElementById('liqPct').textContent=top?(top.share+'%'):'';
-    var upd=(SNAP.SNIPER_LAST_DATE||(DROP&&DROP.date)||'—');
-    document.getElementById('upd').textContent='آخر تحديث: '+upd;
+    document.getElementById('upd').textContent='آخر تحديث: '+(SNAP.SNIPER_LAST_DATE||(DROP&&DROP.date)||'—');
 
-    /* لوحات الضغط: الرابحين/الخاسرين + توزيع السيولة */
     document.getElementById('wbar').addEventListener('click',function(){ showMovers(P); });
     document.getElementById('liq').addEventListener('click',function(){ showSectors(); });
   }
