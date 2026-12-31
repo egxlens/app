@@ -23,6 +23,8 @@
       var b = bs[i];
       var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
       if (t === 'عرض' && b.style.display !== 'none') b.style.display = 'none';
+      /* 31 Dec 2026 3:17am (أحمد): كارت «سهم · تحليل فوري» بيتشال من الرئيسية (موجود في السوق) */
+      if (t.indexOf('تحليل فوري') >= 0 && b.style.display !== 'none') b.style.display = 'none';
     }
   }
   function build() { css(); hideReviewButtons(); }

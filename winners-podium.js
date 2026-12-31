@@ -10,7 +10,7 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
-      '#egx-podium{order:-4;display:block;margin:12px 10px 6px;direction:rtl}' +
+      '#egx-podium{order:-6;display:block;margin:12px 10px 6px;direction:rtl}' +
       '#egx-podium .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 10px;' +
       'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
       '#egx-podium .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px}' +
@@ -23,6 +23,7 @@
       '#egx-podium .p .rk{font-size:10.5px;font-weight:900;color:#1A0B34;background:#FFD84A;border-radius:999px;' +
       'padding:1px 7px;display:inline-block;margin:3px 0}' +
       '#egx-podium .p b{display:block;font-size:12.5px;color:#EAF0FF;direction:ltr}' +
+      '#egx-podium .p small{display:block;font-size:10px;line-height:1.35;color:#CFC4DD;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '#egx-podium .p .ch{display:block;font-size:11.5px;font-weight:900}' +
       '#egx-podium .p .ch.up{color:#3DDC84}#egx-podium .p .ch.dn{color:#FF7A7A}' +
       '#egx-podium .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
@@ -50,7 +51,7 @@
       var t1 = Number(c.t1), hi = Number(p.high), cl = Number(p.closePrice), pc = Number(p.prevClose);
       if (!(t1 > 0) || !(hi > 0) || hi < t1) return;
       var chg = (pc > 0 && cl > 0) ? (cl - pc) / pc * 100 : 0;
-      out.push({ sym: sym, chg: chg, t1: t1, high: hi });
+      out.push({ sym: sym, chg: chg, t1: t1, high: hi, name: p.nameA || '' });
     });
     out.sort(function (a, b) { return b.chg - a.chg; });
     return out.slice(0, 3);
@@ -60,7 +61,7 @@
     if (box.getAttribute('data-sig') === sig) return;
     box.setAttribute('data-sig', sig);
     box.innerHTML = '';
-    var t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'مدرج الأبطال';
+    var t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'مدرج أبطال القناص';
     box.appendChild(t);
     if (!list.length) {
       var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش فايز النهاردة';
@@ -77,7 +78,8 @@
       d.setAttribute('data-symbol', r.sym);
       var cls = r.chg >= 0 ? 'up' : 'dn';
       d.innerHTML = '<div class="cup">🏆</div><div class="rk">' + (idx + 1) + '</div>' +
-        '<b>' + r.sym + '</b><span class="ch ' + cls + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%</span>';
+        '<b>' + r.sym + '</b><small>' + (r.name || '') + '</small>' +
+        '<span class="ch ' + cls + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%</span>';
       d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
       stage.appendChild(d);
     });
