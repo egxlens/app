@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script src="mo-throttle.js?v=1"></script><script src="tab-persist.js?v=425"></script><script id="egx-verconst">window.EGX_VER='4.7.532';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-home-slim">(function(){
+  /* 31 Dec 2026 (أحمد): الرئيسية مش بتستخدم الملفات دي — مش هتتحمّل أصلًا */
+  var BLOCK = {'past-plans.json':1,'macd.json':1,'sessions-all.json':1,'learn.json':1,'COMI.json':1,'index.json':1,'notices.json':1,'subs.json':1,'flags.json':1};
+  var of = window.fetch;
+  window.fetch = function(u, o){
+    try{
+      var n = String(u && u.url || u).split('?')[0].split('/').pop();
+      if(BLOCK[n]) return Promise.resolve(new Response('{}', {status:200, headers:{'Content-Type':'application/json'}}));
+    }catch(e){}
+    return of.apply(this, arguments);
+  };
+})();</script><script src="mo-throttle.js?v=1"></script><script src="tab-persist.js?v=425"></script><script id="egx-verconst">window.EGX_VER='4.7.532';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -404,5 +415,6 @@ function fix(){
 setTimeout(load,1200); setTimeout(load,4000);
 setInterval(fix,1500);
 }catch(e){}})();</script><script src="sections.js?v=4.7.532"></script>
+<script src="egx-home-fix.js?v=1"></script>
 </body>
 </html>
