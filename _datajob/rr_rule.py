@@ -62,6 +62,23 @@ def gate(out):
                 continue
         except (TypeError, ValueError):
             pass
+        # 1 Jan 2027 (أحمد): النطاق لازم يحتوي الدخول — لو الأرقام اتحدثت والنطاق قديم، بنعيد بناءه.
+        try:
+            _zz = c.get('zone') or []
+            _ee = float(c.get('e'))
+            if len(_zz) == 2:
+                _lo, _hi = float(_zz[0]), float(_zz[1])
+                if not (_lo <= _ee <= _hi):
+                    _hi2 = _ee * 1.02
+                    try:
+                        _t1v = float(c.get('t1'))
+                        if _hi2 >= _t1v:
+                            _hi2 = _t1v * 0.999
+                    except (TypeError, ValueError):
+                        pass
+                    c['zone'] = [round(_ee, 4), round(_hi2, 4)]
+        except (TypeError, ValueError):
+            pass
         # 1 Jan 2027 (أحمد): «جاهز للدخول» = سقف النطاق تحت هدف ١. الكارت كان بيخالف القاعدة دي.
         try:
             _z = c.get('zone') or []
