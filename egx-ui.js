@@ -542,7 +542,10 @@
       '#egx-targets .st-tabs{display:flex;gap:6px;margin:2px 0 7px}' +
       '#egx-targets .st-tab{flex:1;appearance:none;-webkit-appearance:none;font-family:inherit;font-size:11.5px;font-weight:800;' +
       'color:#CFC4DD;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:9px;padding:6px 4px;cursor:pointer}' +
-      '#egx-targets .st-tab.on{color:#12121A;background:#FFD84A;border-color:#FFD84A}';
+      '#egx-targets .st-tab.on{color:#12121A;background:#FFD84A;border-color:#FFD84A}' +
+      /* 31 Dec 2026 4:06am: صف «مدة الصفقة» القديم كان تابات ميتة تحت التابات الشغالة — مخفي،
+         والتابات الحقيقية بقت جوه بلوك «الأهداف». */
+      '.egx-pane .egx-hz{display:none !important}';
     document.head.appendChild(st);
   }
 
