@@ -1094,6 +1094,70 @@ try:
 except BaseException as _efx:
     print('card clean skipped:', repr(_efx)[:160])
 
+
+# --- القناص: قاعدة واحدة صريحة (1 Jan 2027) -----------------------------------
+# سهم يدخل القناص لو التلاتة كلهم صح:
+#   ١) عدّى قاعدة الكورس: STATES[s].state == 'ready' (اختراق مقاومة + شمعة تأكيد)
+#   ٢) إغلاقه ≤ سقف نطاق الدخول بتاعه (تحت الأرضية مقبول: السعر أرخص والوقف ما اتلمسش)
+#   ٣) R:R ≥ 1.5، وهدف ١ هو أقرب مقاومة ناقص هامش البيع (t1 من الكارت)
+# أي سهم مش داخل التلاتة بيتشال من قايمة القناص (بيفضل في الكروت/المراقبة).
+MIN_RR = 1.5
+def sniper_ready_rule(o):
+    cards = o.get('CARDS') or {}
+    states = ((o.get('STATES') or {}).get('s') or {})
+    prices = o.get('EGX_SNAPSHOT_PRICES') or {}
+    picks = o.get('SNIPER_PICKS') or []
+    by_sym = {}
+    for p in picks:
+        sym = p.get('sym') or p.get('s')
+        if sym:
+            by_sym[sym] = p
+    keep, out_list = [], []
+    for sym, st in states.items():
+        if not isinstance(st, dict) or st.get('state') != 'ready':
+            continue
+        c = cards.get(sym) or {}
+        zone = c.get('zone') or st.get('zone') or []
+        try:
+            close = float((prices.get(sym) or {}).get('closePrice'))
+        except (TypeError, ValueError):
+            continue
+        if len(zone) < 2 or zone[1] is None:
+            out_list.append((sym, 'مفيش نطاق دخول'))
+            continue
+        if close > float(zone[1]):
+            out_list.append((sym, 'فات الدخول'))
+            continue
+        try:
+            e = float(c.get('e')); sp = float(c.get('s')); t1 = float(c.get('t1'))
+            rr = (t1 - e) / (e - sp)
+        except (TypeError, ValueError, ZeroDivisionError):
+            out_list.append((sym, 'أرقام الخطة ناقصة'))
+            continue
+        if rr < MIN_RR:
+            out_list.append((sym, 'مكسب/مخاطرة %.2f أقل من 1.5' % rr))
+            continue
+        base = by_sym.get(sym) or {}
+        row = dict(base) if base else {}
+        row.update({'sym': sym, 'close': round(close, 4), 'entry': round(e, 4), 'stop': round(sp, 4),
+                    't1': round(t1, 4), 'rr': round(rr, 2)})
+        row.setdefault('name', (prices.get(sym) or {}).get('nameA') or sym)
+        row.setdefault('days', None); row.setdefault('duration', '')
+        row.setdefault('bucket', 'spec'); row.setdefault('risk', 'mid')
+        row.setdefault('atrPct', None); row.setdefault('turn20', None)
+        row['reason'] = base.get('reason') or 'الدخول والوقف والهدف من خطة السهم'
+        keep.append(row)
+    keep.sort(key=lambda r: (-(r.get('rr') or 0), r['sym']))
+    o['SNIPER_PICKS'] = keep
+    print('القناص rule: %d جاهز، %d خارج (%s)' % (len(keep), len(out_list),
+          ', '.join('%s %s' % (a, b) for a, b in out_list[:12])))
+    return o
+
+try:
+    sniper_ready_rule(out)
+except BaseException as _er:
+    print('sniper rule skipped:', repr(_er)[:160])
+
 json.dump(out, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
 print('snap', sys.argv[1], len(json.dumps(out)), 'bytes, gen', out['SNIPER_GEN'])
 if prev and prev.get('PLANS') and 'PLANS' not in out: sys.exit('refusing to publish: baseline plans would be lost')
