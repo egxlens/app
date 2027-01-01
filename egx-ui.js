@@ -880,6 +880,7 @@
     if (document.getElementById(ID)) return;
     var c = document.createElement('style'); c.id = ID;
     c.textContent =
+      '.egx-home{gap:0!important}' +
       /* الهيرو */
       '.egx-home .egx-home-logo{width:46px!important;height:46px!important}' +
       '.egx-home .egx-home-t{font-size:16px!important;line-height:1.2!important;margin:0!important}' +
@@ -894,11 +895,11 @@
       '#egx-star .src{font-size:8.5px!important;margin:0 2px 2px!important}' +
       '#egx-star .stage{height:auto!important;min-height:0!important;padding:0!important}' +
       '#egx-star .p .crown{font-size:11px!important;margin-bottom:0!important}' +
-      '#egx-star .p .medal{max-width:60px!important}' +
-      '#egx-star .p.gold .medal{max-width:72px!important}' +
-      '#egx-star .p .medal b{font-size:8.5px!important}' +
-      '#egx-star .p.gold .medal b{font-size:10px!important}' +
-      '#egx-star .p .nm{font-size:7.5px!important;min-height:0!important;margin-top:2px!important;line-height:1.15!important;' +
+      '#egx-star .p .medal{max-width:48px!important}' +
+      '#egx-star .p.gold .medal{max-width:58px!important}' +
+      '#egx-star .p .medal b{font-size:7.5px!important}' +
+      '#egx-star .p.gold .medal b{font-size:9px!important}' +
+      '#egx-star .p .nm{font-size:7px!important;min-height:0!important;margin-top:1px!important;line-height:1.1!important;' +
         'display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
       '#egx-star .p .ch{font-size:9.5px!important;margin-top:1px!important;padding:0 7px!important}' +
       '#egx-star .p.gold .ch{font-size:10px!important;padding:1px 9px!important}' +
@@ -908,15 +909,15 @@
       '#egx-mvpro .hd{font-size:11.5px!important;margin:0 2px 3px!important}' +
       '#egx-mvpro .tabs{gap:4px!important;margin:0 0 3px!important}' +
       '#egx-mvpro .tabs button{font-size:10px!important;padding:3px 3px!important}' +
-      '#egx-mvpro .row{padding:2px 4px!important;gap:6px!important}' +
-      '#egx-mvpro .bg{width:21px!important;height:21px!important;border-radius:7px!important;font-size:8.5px!important}' +
+      '#egx-mvpro .row{padding:1px 4px!important;gap:6px!important}' +
+      '#egx-mvpro .bg{width:19px!important;height:19px!important;border-radius:6px!important;font-size:8px!important}' +
       '#egx-mvpro .nm b{font-size:10.5px!important}' +
       '#egx-mvpro .nm small{font-size:8.5px!important}' +
       '#egx-mvpro .px b{font-size:10.5px!important}' +
       '#egx-mvpro .px span{font-size:9.5px!important}' +
       /* كارت السيولة: سطر واحد */
       '.egx-home .egx-prev.egx-liqline{display:flex!important;align-items:center;gap:6px!important;' +
-        'padding:5px 10px!important;min-height:0!important;margin:0 10px!important}' +
+        'padding:4px 10px!important;min-height:0!important;margin:0 10px!important}' +
       '.egx-liqline>b{font-size:10px!important;margin:0!important;flex:0 0 auto;white-space:nowrap}' +
       '.egx-liqline .egx-prev-now{flex:1 1 auto!important;min-width:0;font-size:9.5px!important;margin:0!important;' +
         'display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
