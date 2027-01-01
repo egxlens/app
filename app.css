@@ -333,3 +333,5 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-chart{scroll-margin-top:72px}
 .egx-chart .egx-ma20-lbl{font-size:10px}
 .egx-chart .egx-ma50-lbl{font-size:10px}
+/* 1 Jan 2027: زر الإعلانات يبعد عن المحتوى — تحت فوق شريط التابات بدل ما يغطي الكروت والشارت */
+.egx-cu-zone{top:auto!important;bottom:84px!important;left:12px!important;right:auto!important}
