@@ -1462,6 +1462,9 @@ var PL=null;
       }
     }catch(e){}
   }
+  /* الكارت بيرجع يتعاد رسمه من التطبيق، فالكلاس بيتحط تاني كل شوية (مش بنكرر أي حاجة، نفس الدالة). */
+  setInterval(function(){ try{ liqCard(); }catch(e){} }, 900);
+  setTimeout(function(){ try{ liqCard(); }catch(e){} }, 700);
   function homeBareRun(){
     try{
       var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}');
