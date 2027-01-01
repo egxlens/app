@@ -329,3 +329,8 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-explain-sec .egx-explain-h{display:block;font-size:15px;font-weight:800;margin-bottom:6px;color:#FFD60A}
 .egx-explain-sec p{margin:6px 0;font-size:13px;line-height:1.85}
 .egx-explain-sec .egx-dim{opacity:.72;font-size:12px}
+
+/* 1 Jan 2027 (أحمد): زوم الشارت — أزرار + سحب + قرصة. */
+.egx-zbar{display:flex;gap:6px;justify-content:flex-end;align-items:center;padding:0 6px 6px}
+.egx-zbar button{min-width:34px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e8eef7;font-size:15px;font-weight:800;line-height:1}
+.egx-zbar button:active{background:rgba(255,214,10,.22)}
