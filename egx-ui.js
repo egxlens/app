@@ -261,9 +261,9 @@
       all.push(row);
     });
     var uniq = Object.keys(seen).map(function (k) { return seen[k]; });
-    var up = uniq.slice().sort(function (a, b) { return b.chg - a.chg; }).slice(0, 5);
-    var dn = uniq.slice().sort(function (a, b) { return a.chg - b.chg; }).slice(0, 5);
-    var act = uniq.slice().sort(function (a, b) { return b.vol - a.vol; }).slice(0, 5);
+    var up = uniq.slice().sort(function (a, b) { return b.chg - a.chg; }).slice(0, 3);
+    var dn = uniq.slice().sort(function (a, b) { return a.chg - b.chg; }).slice(0, 3);
+    var act = uniq.slice().sort(function (a, b) { return b.vol - a.vol; }).slice(0, 3);
     return { up: up, dn: dn, act: act };
   }
   var SEL = 'up';
@@ -868,4 +868,73 @@
   (window.__egxTick = window.__egxTick || []).push(build);
   if (document.readyState !== 'loading') setTimeout(build, 1100);
   else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 1100); });
+})();
+;
+/* ===== tight-home.js ===== */
+/* 1 Jan 2027 (أحمد): الرئيسية كلها في شاشة واحدة من غير سكرول — لوجو وعنوان أصغر،
+   النجم مضغوط وباين، الأسهم ٣ صفوف بس، والكارت بقى سطر واحد. */
+;(function () {
+  'use strict';
+  var ID = 'egx-tight-css';
+  function css() {
+    if (document.getElementById(ID)) return;
+    var c = document.createElement('style'); c.id = ID;
+    c.textContent =
+      /* الهيرو */
+      '.egx-home .egx-home-logo{width:46px!important;height:46px!important}' +
+      '.egx-home .egx-home-t{font-size:16px!important;line-height:1.2!important;margin:0!important}' +
+      '.egx-home .egx-home-tag{font-size:9.5px!important;margin-top:1px!important}' +
+      '.egx-home .egx-home-s{font-size:10.5px!important;line-height:1.3!important;margin:3px 0 0!important}' +
+      '.egx-home .egx-subs-pill{font-size:10.5px!important;padding:2px 10px!important;margin-top:4px!important;min-height:0!important}' +
+      '.egx-home .egx-subs-pill b{font-size:12px!important}' +
+      /* النجم */
+      '#egx-star{margin:2px 10px 4px!important}' +
+      '#egx-star .ttl{font-size:13px!important;margin:0 2px!important}' +
+      '#egx-star .dt{font-size:9px!important;margin:0 2px 1px!important}' +
+      '#egx-star .src{font-size:8.5px!important;margin:0 2px 2px!important}' +
+      '#egx-star .stage{height:auto!important;min-height:0!important;padding:0!important}' +
+      '#egx-star .p .crown{font-size:11px!important;margin-bottom:0!important}' +
+      '#egx-star .p .medal{max-width:74px!important}' +
+      '#egx-star .p.gold .medal{max-width:90px!important}' +
+      '#egx-star .p .medal b{font-size:10px!important}' +
+      '#egx-star .p.gold .medal b{font-size:12px!important}' +
+      '#egx-star .p .nm{font-size:8px!important;min-height:0!important;margin-top:3px!important;line-height:1.2!important;' +
+        'display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}' +
+      '#egx-star .p .ch{font-size:10px!important;margin-top:2px!important;padding:1px 8px!important}' +
+      '#egx-star .p.gold .ch{font-size:11px!important;padding:2px 10px!important}' +
+      '#egx-star .p .steps,#egx-star .p .step{height:auto!important}' +
+      /* الأسهم الأكثر تحركًا */
+      '#egx-mvpro{margin:2px 10px 4px!important}' +
+      '#egx-mvpro .hd{font-size:12px!important;margin:0 2px 4px!important}' +
+      '#egx-mvpro .tabs{gap:4px!important;margin:0 0 4px!important}' +
+      '#egx-mvpro .tabs button{font-size:10.5px!important;padding:4px 3px!important}' +
+      '#egx-mvpro .row{padding:3px 4px!important;gap:7px!important}' +
+      '#egx-mvpro .bg{width:24px!important;height:24px!important;border-radius:8px!important;font-size:9px!important}' +
+      '#egx-mvpro .nm b{font-size:11px!important}' +
+      '#egx-mvpro .nm small{font-size:9px!important}' +
+      '#egx-mvpro .px b{font-size:11px!important}' +
+      '#egx-mvpro .px span{font-size:10px!important}' +
+      /* كارت السيولة: سطر واحد */
+      '.egx-home .egx-prev.egx-liqline{display:flex!important;align-items:center;gap:6px!important;' +
+        'padding:7px 10px!important;min-height:0!important;margin:0 10px!important}' +
+      '.egx-liqline>b{font-size:10.5px!important;margin:0!important;flex:0 0 auto;white-space:nowrap}' +
+      '.egx-liqline .egx-prev-now{flex:1 1 auto!important;min-width:0;font-size:9.5px!important;margin:0!important;' +
+        'display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
+      '.egx-liqline .egx-prev-note{display:none!important}' +
+      /* الباقي */
+      '.egx-home .egx-home-st{font-size:10px!important;padding:3px 8px!important;margin:2px auto!important;min-height:0!important}' +
+      '.egx-home .egx-home-f{font-size:9px!important;margin:2px 0!important;line-height:1.3!important}' +
+      '.egx-home .egx-dlbtn{font-size:10.5px!important;padding:6px 12px!important;margin:4px auto!important;min-height:0!important}' +
+      '@media (max-height:790px){' +
+        '.egx-home .egx-dlbtn{display:none!important}' +
+        '.egx-home .egx-home-st{display:none!important}' +
+        '#egx-star .p .medal{max-width:64px!important}' +
+        '#egx-star .p.gold .medal{max-width:78px!important}' +
+      '}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function tick() { try { if (document.querySelector('.egx-home')) css(); } catch (e) {} }
+  (window.__egxTick = window.__egxTick || []).push(tick);
+  if (document.readyState !== 'loading') setTimeout(tick, 400);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });
 })();

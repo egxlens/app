@@ -1450,6 +1450,7 @@ var PL=null;
       Array.prototype.slice.call(c.querySelectorAll('.egx-liq-r,.egx-liq-b')).forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); });
       var extra=c.querySelector('b[style]');
       if(extra) extra.removeAttribute('style');
+      if(c.className.indexOf('egx-liqline')<0) c.className+=' egx-liqline';
       if(c.getAttribute('data-liqtap')!=='1'){
         c.setAttribute('data-liqtap','1');
         c.style.cursor='pointer';
