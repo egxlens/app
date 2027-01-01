@@ -617,7 +617,7 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
-      '#egx-star{order:-4;display:block;margin:14px 10px 10px;direction:rtl;position:relative}' +
+      '#egx-star{order:-6;display:block;margin:14px 10px 10px;direction:rtl;position:relative}' +
       '#egx-star .ttl{font-size:15px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
       'filter:drop-shadow(0 0 7px rgba(255,216,74,.5))}' +
       '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 6px}' +
