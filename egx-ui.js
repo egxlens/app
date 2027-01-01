@@ -169,6 +169,27 @@
    البلوك الأصلي بيتخفي (مش بيتمسح) والبيانات كلها من اللقطة نفسها. */
 ;(function () {
   'use strict';
+  function homeWrap() {
+    var w = document.getElementById('egx-homeblocks');
+    if (w) return w;
+    var app = document.querySelector('.egx-app');
+    if (!app) return null;
+    w = document.createElement('div'); w.id = 'egx-homeblocks';
+    var pane = app.querySelector('.egx-pane');
+    if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    return w;
+  }
+  function onHome() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}');
+      if (v && v.tab) return v.tab === 'home';
+    } catch (e) {}
+    try {
+      var t = new URL(location.href).searchParams.get('tab');
+      return !t || t === 'home';
+    } catch (e) { return true; }
+  }
+
   var CSS = 'egx-mvp-css';
   function css() {
     if (document.getElementById(CSS)) return;
