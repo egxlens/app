@@ -329,3 +329,7 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-explain-sec .egx-explain-h{display:block;font-size:15px;font-weight:800;margin-bottom:6px;color:#FFD60A}
 .egx-explain-sec p{margin:6px 0;font-size:13px;line-height:1.85}
 .egx-explain-sec .egx-dim{opacity:.72;font-size:12px}
+/* 1 Jan 2027: الشارت ما يختبيش تحت الشريط العلوي عند التمرير */
+.egx-chart{scroll-margin-top:72px}
+.egx-chart .egx-ma20-lbl{font-size:10px}
+.egx-chart .egx-ma50-lbl{font-size:10px}
