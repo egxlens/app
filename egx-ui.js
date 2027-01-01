@@ -889,7 +889,7 @@
       '.egx-home .egx-subs-pill{font-size:10.5px!important;padding:2px 10px!important;margin-top:4px!important;min-height:0!important}' +
       '.egx-home .egx-subs-pill b{font-size:12px!important}' +
       /* النجم */
-      '#egx-star{margin:2px 10px 2px!important}' +
+      '#egx-star{margin:1px 10px 1px!important}' +
       '#egx-star .ttl{font-size:13px!important;margin:0 2px!important}' +
       '#egx-star .dt{font-size:9px!important;margin:0 2px 1px!important}' +
       '#egx-star .src{font-size:8.5px!important;margin:0 2px 2px!important}' +
@@ -905,7 +905,7 @@
       '#egx-star .p.gold .ch{font-size:10px!important;padding:1px 9px!important}' +
       '#egx-star .p .steps,#egx-star .p .step{height:auto!important}' +
       /* الأسهم الأكثر تحركًا */
-      '#egx-mvpro{margin:0 10px 2px!important}' +
+      '#egx-mvpro{margin:0 10px 0!important}' +
       '#egx-mvpro .hd{font-size:11.5px!important;margin:0 2px 3px!important}' +
       '#egx-mvpro .tabs{gap:4px!important;margin:0 0 3px!important}' +
       '#egx-mvpro .tabs button{font-size:10px!important;padding:3px 3px!important}' +
