@@ -254,6 +254,7 @@
     return { up: up, dn: dn, act: act };
   }
   var SEL = 'up';
+  try { var _sv = sessionStorage.getItem('egx_mv_tab'); if (_sv) SEL = _sv; } catch (e) {}
   function render(box, R) {
     var list = R[SEL] || [];
     var sig = SEL + '|' + list.map(function (r) { return r.sym + r.chg.toFixed(2); }).join(',');
@@ -265,7 +266,7 @@
       tabs = document.createElement('div'); tabs.className = 'tabs';
       [['up', 'رابحة'], ['dn', 'خاسرة'], ['act', 'الأكثر تداولًا']].forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-t', t[0]); b.textContent = t[1];
-        b.addEventListener('click', function (e) { e.stopPropagation(); SEL = t[0]; box.setAttribute('data-sig', ''); render(box, R); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); SEL = t[0]; try { sessionStorage.setItem('egx_mv_tab', SEL); } catch (er) {} box.setAttribute('data-sig', ''); render(box, R); });
         tabs.appendChild(b);
       });
       box.appendChild(tabs);
@@ -294,7 +295,7 @@
     if (!host) return;
     css();
     var wrap = homeWrap();
-    if (wrap) wrap.style.display = onHome() ? '' : 'none';
+    if (wrap) wrap.style.display = onHome() ? 'flex' : 'none';
     var box = document.getElementById('egx-mvpro');
     if (!box) {
       box = document.createElement('div'); box.id = 'egx-mvpro';
@@ -640,6 +641,7 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
+      '#egx-homeblocks{display:flex;flex-direction:column}' +
       '#egx-star{order:-6;display:block;margin:14px 10px 10px;direction:rtl;position:relative}' +
       '#egx-star .ttl{font-size:15px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
       'filter:drop-shadow(0 0 7px rgba(255,216,74,.5))}' +
@@ -828,7 +830,7 @@
       if (act && act.style.display !== 'none') act.style.display = 'none';
     } catch (e) {}
     var wrap = homeWrap();
-    if (wrap) wrap.style.display = onHome() ? '' : 'none';
+    if (wrap) wrap.style.display = onHome() ? 'flex' : 'none';
     var box = document.getElementById('egx-star');
     if (!box) {
       box = document.createElement('div'); box.id = 'egx-star';
