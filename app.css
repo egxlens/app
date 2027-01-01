@@ -336,3 +336,13 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 /* 1 Jan 2027: زر الإعلانات يبعد عن المحتوى — تحت فوق شريط التابات بدل ما يغطي الكروت والشارت */
 .egx-cu-zone{top:auto!important;bottom:84px!important;left:12px!important;right:auto!important}
 .egx-mv .egx-mvn{font-size:10.5px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+/* 1 Jan 2027: تنظيم الرئيسية — الكارت الأول، هيرو أهدى، أرقام تتقرا بسرعة. مفيش حاجة اتشالت. */
+.egx-home .egx-mv{margin:10px 10px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.10)}
+.egx-home .egx-mvt{font-size:14px;font-weight:900;letter-spacing:.2px;margin:2px 0 10px}
+.egx-home .egx-mvg{gap:14px}
+.egx-home .egx-mvg small{font-size:11px;opacity:.8;letter-spacing:.2px}
+.egx-home .egx-mv .egx-mvn{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07);opacity:.75}
+.egx-home-logo{margin:6px auto 2px}
+.egx-home-t{margin:0 0 2px;line-height:1.25}
+.egx-home-s{margin:0 0 8px;opacity:.8}
+.egx-home .egx-subs-pill{margin:2px auto 16px}
