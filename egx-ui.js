@@ -298,12 +298,6 @@
     c.textContent =
       '.egx-search.egx-hsearch{display:none!important}' +
       '#egxInvBar{display:none!important}' +
-      /* 31 Dec 2026 3:19am (أحمد): مدخل القناص لازم يبان في الرئيسية — الصف اللي فيه
-         «القناص / الطياري» كان مخفي من التطبيق نفسه. بنظهره ونحطه تحت المدرج/الأكثر تحركًا. */
-      '.egx-home-row{display:flex!important;order:-4!important;gap:8px;margin:10px 10px 4px;direction:rtl}' +
-      '.egx-home-row button{flex:1 1 0;font-family:inherit;font-size:13px;font-weight:900;padding:11px 8px;' +
-      'border-radius:14px;cursor:pointer;color:#1A0B34;background:linear-gradient(180deg,#FFD84A,#E9B949);' +
-      'border:1px solid #FFD84A;box-shadow:0 0 12px rgba(255,216,74,.35)}' +
       '#egxdTitle{display:none!important}' +          /* العنوان الكبير — سهم الرجوع بس */
       '#egxdBack{width:30px!important;height:30px!important;padding:0!important;font-size:15px!important}';
     (document.head || document.documentElement).appendChild(c);
