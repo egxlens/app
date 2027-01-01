@@ -1,7 +1,7 @@
 {
  "v": 1,
- "date": "2026-12-30",
- "generated": "2026-12-30T19:10:03Z",
+ "date": "2026-12-31",
+ "generated": "2027-01-01T08:48:32Z",
  "universe": 187,
  "weak_days_used": 62,
  "learn_days": 43,
@@ -13,15 +13,15 @@
    "desc": "Previous day green, closed in the top 40% of its range",
    "learn": {
     "n": 1605,
-    "hit": 0.2779,
-    "base": 0.2313,
-    "lift": 0.0466
+    "hit": 0.2773,
+    "base": 0.2324,
+    "lift": 0.0448
    },
    "test": {
-    "n": 851,
-    "hit": 0.2879,
-    "base": 0.2198,
-    "lift": 0.0681
+    "n": 854,
+    "hit": 0.2881,
+    "base": 0.2212,
+    "lift": 0.0668
    },
    "promoted": false
   },
@@ -29,16 +29,16 @@
    "id": "green_upper_vol1",
    "desc": "Same, with volume >= 1x its 20-day average",
    "learn": {
-    "n": 744,
-    "hit": 0.3441,
-    "base": 0.2313,
-    "lift": 0.1128
+    "n": 743,
+    "hit": 0.3445,
+    "base": 0.2324,
+    "lift": 0.1121
    },
    "test": {
-    "n": 379,
-    "hit": 0.2982,
-    "base": 0.2198,
-    "lift": 0.0783
+    "n": 380,
+    "hit": 0.3,
+    "base": 0.2212,
+    "lift": 0.0788
    },
    "promoted": false
   },
@@ -46,16 +46,16 @@
    "id": "green_upper_vol15",
    "desc": "Same, with volume >= 1.5x its 20-day average",
    "learn": {
-    "n": 499,
-    "hit": 0.3587,
-    "base": 0.2313,
-    "lift": 0.1274
+    "n": 497,
+    "hit": 0.3602,
+    "base": 0.2324,
+    "lift": 0.1277
    },
    "test": {
     "n": 202,
     "hit": 0.3267,
-    "base": 0.2198,
-    "lift": 0.1069
+    "base": 0.2212,
+    "lift": 0.1055
    },
    "promoted": true
   },
@@ -64,15 +64,15 @@
    "desc": "Closed above both SMA20 and SMA50",
    "learn": {
     "n": 3636,
-    "hit": 0.2748,
-    "base": 0.2313,
-    "lift": 0.0434
+    "hit": 0.2767,
+    "base": 0.2324,
+    "lift": 0.0442
    },
    "test": {
-    "n": 634,
-    "hit": 0.2461,
-    "base": 0.2198,
-    "lift": 0.0262
+    "n": 636,
+    "hit": 0.2469,
+    "base": 0.2212,
+    "lift": 0.0256
    },
    "promoted": false
   },
@@ -80,16 +80,16 @@
    "id": "oversold_hammer",
    "desc": "RSI14 < 35 with a hammer candle",
    "learn": {
-    "n": 111,
-    "hit": 0.1081,
-    "base": 0.2313,
-    "lift": -0.1232
+    "n": 109,
+    "hit": 0.1101,
+    "base": 0.2324,
+    "lift": -0.1223
    },
    "test": {
     "n": 63,
     "hit": 0.127,
-    "base": 0.2198,
-    "lift": -0.0928
+    "base": 0.2212,
+    "lift": -0.0942
    },
    "promoted": false
   }
