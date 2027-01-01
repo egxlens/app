@@ -348,3 +348,6 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-layers{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;padding:6px 4px 2px}
 .egx-layer{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfd8e6;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;line-height:1}
 .egx-layer.on{background:rgba(95,227,186,.16);border-color:rgba(95,227,186,.55);color:#bff5e5}
+.egx-zbar{gap:8px}
+.egx-zslider{flex:1 1 auto;min-width:90px;accent-color:#5fe3ba;height:24px}
+.egx-zreset{min-width:46px!important;font-size:12px!important}
