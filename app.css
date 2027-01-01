@@ -371,3 +371,7 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-chart:fullscreen{background:#150e1e;padding:10px;display:flex;flex-direction:column;justify-content:center}
 .egx-chart:fullscreen svg{width:100%;height:auto;max-height:calc(100vh - 64px)}
 @supports (height:100dvh){.egx-chart:fullscreen svg{max-height:calc(100dvh - 64px)}}
+
+/* 1 Jan 2027 (أحمد): علامة صغيرة على المنطقة بدل النص الطويل — دوس عليها تطلع الرسالة. */
+.egx-ann-hit{fill:transparent}
+.egx-ann-dot{stroke-width:2}
