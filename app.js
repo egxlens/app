@@ -2548,7 +2548,18 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function loadStrip(){
     // الحركة بتتحسب من لقطة السوق نفسها (snap) عشان ماتعتمدش على ملف منفصل ممكن مايتكومتش
     function paint(m){ var n=m.n||0; if(!n) return false;
-      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){} document.getElementById('egxdCap').textContent='آخر جلسة '+_df;
+      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){}
+      /* 1 Jan 2027 (أحمد): شريط الرابحين/الخاسرين فوق خالص، وسطر «السيولة راحت فين» تحته —
+         نفس ترتيب 12–13 ديسمبر. كاتب واحد للشريط: الدالة دي بس. */
+      var _up=pct(m.up||0,n), _dn=pct(m.down||0,n), _fl=Math.max(0,100-_up-_dn);
+      var _eU=document.getElementById('egxdUp'), _eD=document.getElementById('egxdDn');
+      var _eG=document.getElementById('egxdG'), _eR=document.getElementById('egxdR'), _eF=document.getElementById('egxdF');
+      if(_eU) _eU.textContent='طالع '+_up+'٪';
+      if(_eD) _eD.textContent='نازل '+_dn+'٪';
+      if(_eG) _eG.style.width=_up+'%';
+      if(_eR) _eR.style.width=_dn+'%';
+      if(_eF) _eF.style.width=_fl+'%';
+      document.getElementById('egxdCap').textContent='آخر جلسة '+_df+' · السيولة راحت فين';
       return true;
     }
     function fromMovers(){
