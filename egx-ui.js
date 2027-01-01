@@ -489,9 +489,9 @@
 /* ===== star-session.js ===== */
 /* 1 Jan 2027 (أحمد): «نجم جلسة اليوم» — بلوك في الرئيسية بدل مدرج الأبطال القديم.
    التلاتة من قايمة القناص (CARDS)، مرتّبين بتغيّر سعر الجلسة الحقيقي
-   (closePrice − prevClose) ÷ prevClose، الأعلى الأول. الأول في النص بالدهبي وأطول،
-   عليه تاج، وحوّل كل سهم إكليل غار، ومنصّة مدرّجة بالرقم الكبير. الاسم العربي + الرمز
-   + النسبة، والدوسة تفتح صفحة السهم. التاريخ من نفس اللقطة. أقل من ٣ = مكان فاضي. */
+   (closePrice − prevClose) ÷ prevClose، الأعلى الأول. ميدالية غار كبيرة وقرص جوّاها
+   للرمز، تاج على الأول، منصّة مدرّجة بالرقم الكبير، شارة نسبة، وكونفيتي.
+   الاسم العربي كامل في سطرين، والدوسة تفتح صفحة السهم. أقل من ٣ = مكان فاضي. */
 ;(function () {
   'use strict';
   var CSS = 'egx-star-css';
@@ -499,36 +499,46 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
-      '#egx-star{order:-5;display:block;margin:12px 10px 6px;direction:rtl;position:relative}' +
-      '#egx-star .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
-      'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
-      '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 8px}' +
-      '#egx-star .stage{display:flex;align-items:flex-end;justify-content:center;gap:6px;position:relative;padding-top:6px}' +
-      '#egx-star .p{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}' +
-      '#egx-star .p .crown{font-size:15px;line-height:1;margin-bottom:-2px;filter:drop-shadow(0 0 6px rgba(255,216,74,.8))}' +
-      '#egx-star .p .medal{position:relative;width:100%;max-width:88px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}' +
+      '#egx-star{order:-5;display:block;margin:14px 10px 10px;direction:rtl;position:relative}' +
+      '#egx-star .ttl{font-size:15px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
+      'filter:drop-shadow(0 0 7px rgba(255,216,74,.5))}' +
+      '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 6px}' +
+      '#egx-star .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px;position:relative;' +
+      'padding:18px 2px 0;min-height:300px}' +
+      '#egx-star .p{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}' +
+      '#egx-star .p .crown{font-size:16px;line-height:1;margin-bottom:1px;filter:drop-shadow(0 0 8px rgba(255,216,74,.85))}' +
+      '#egx-star .p .medal{position:relative;width:100%;max-width:104px;aspect-ratio:1/1;display:flex;' +
+      'align-items:center;justify-content:center;margin:0 auto}' +
+      '#egx-star .p.gold .medal{max-width:128px}' +
       '#egx-star .p .medal svg{position:absolute;inset:0;width:100%;height:100%}' +
-      '#egx-star .p .medal b{position:relative;font-size:12px;font-weight:900;color:#EAF0FF;direction:ltr;letter-spacing:.3px}' +
-      '#egx-star .p .nm{font-size:9.5px;line-height:1.3;color:#CFC4DD;text-align:center;max-width:100%;' +
-      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}' +
-      '#egx-star .p .ch{font-size:12px;font-weight:900;color:#3DDC84}' +
-      '#egx-star .p .ch.dn{color:#FF7A7A}' +
-      '#egx-star .p .step{margin-top:5px;width:100%;border-radius:8px 8px 0 0;display:flex;align-items:center;' +
-      'justify-content:center;font-size:20px;font-weight:900;border:1px solid rgba(255,255,255,.14);border-bottom:0}' +
-      '#egx-star .p.gold .medal{max-width:100px}' +
-      '#egx-star .p.gold b{font-size:13.5px}' +
-      '#egx-star .p.gold .ch{font-size:14px}' +
-      '#egx-star .p.gold .step{height:48px;background:linear-gradient(180deg,rgba(255,216,74,.55),rgba(255,216,74,.22));' +
-      'border-color:rgba(255,216,74,.85);color:#2A1A05;box-shadow:0 -6px 18px rgba(255,216,74,.28)}' +
-      '#egx-star .p.silver .step{height:34px;background:linear-gradient(180deg,rgba(201,210,227,.42),rgba(201,210,227,.16));' +
-      'border-color:rgba(201,210,227,.6);color:#1B2030}' +
-      '#egx-star .p.bronze .step{height:26px;background:linear-gradient(180deg,rgba(205,139,90,.42),rgba(205,139,90,.16));' +
-      'border-color:rgba(205,139,90,.6);color:#2A1508}' +
-      '#egx-star .p.gold .medal svg{filter:drop-shadow(0 0 8px rgba(255,216,74,.55))}' +
+      '#egx-star .p .medal .disc{position:absolute;inset:15%;border-radius:50%;' +
+      'background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.22),rgba(26,11,52,.96) 72%);' +
+      'border:1px solid rgba(255,255,255,.16)}' +
+      '#egx-star .p.gold .medal .disc{border-color:rgba(255,216,74,.65);box-shadow:0 0 26px rgba(255,216,74,.5)}' +
+      '#egx-star .p.silver .medal .disc{border-color:rgba(201,210,227,.5)}' +
+      '#egx-star .p.bronze .medal .disc{border-color:rgba(205,139,90,.5)}' +
+      '#egx-star .p .medal b{position:relative;font-size:13.5px;font-weight:900;color:#F3F0FF;direction:ltr;letter-spacing:.4px}' +
+      '#egx-star .p.gold .medal b{font-size:16px}' +
+      '#egx-star .p .nm{font-size:10.5px;line-height:1.35;color:#D8CFF0;text-align:center;margin-top:7px;min-height:28px;' +
+      'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;' +
+      'overflow-wrap:anywhere;word-break:break-word;padding:0 2px}' +
+      '#egx-star .p .ch{margin-top:6px;font-size:11.5px;font-weight:900;color:#3DDC84;direction:ltr;' +
+      'background:rgba(61,220,132,.15);border:1px solid rgba(61,220,132,.5);border-radius:999px;padding:2px 10px}' +
+      '#egx-star .p.gold .ch{font-size:13px;padding:3px 12px}' +
+      '#egx-star .p .ch.dn{color:#FF7A7A;background:rgba(255,122,122,.15);border-color:rgba(255,122,122,.5)}' +
+      '#egx-star .p .step{width:100%;margin-top:9px;border-radius:10px 10px 0 0;display:flex;align-items:center;' +
+      'justify-content:center;font-weight:900;border:1px solid rgba(255,255,255,.12);border-bottom:0}' +
+      '#egx-star .p.gold .step{height:64px;font-size:32px;color:#2A1A05;' +
+      'background:linear-gradient(180deg,#FFE27A 0%,#FFD84A 45%,#C79A18 100%);' +
+      'border-color:rgba(255,226,122,.9);box-shadow:0 -8px 26px rgba(255,216,74,.35),inset 0 1px 0 rgba(255,255,255,.6)}' +
+      '#egx-star .p.silver .step{height:46px;font-size:25px;color:#1B2030;' +
+      'background:linear-gradient(180deg,#E6ECF7 0%,#C9D2E3 48%,#8E97A8 100%);border-color:rgba(201,210,227,.75)}' +
+      '#egx-star .p.bronze .step{height:34px;font-size:22px;color:#2A1508;' +
+      'background:linear-gradient(180deg,#E0A877 0%,#CD8B5A 48%,#8E5530 100%);border-color:rgba(205,139,90,.75)}' +
       '#egx-star .p.empty{pointer-events:none;cursor:default}' +
-      '#egx-star .p.empty .step{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06);height:20px}' +
+      '#egx-star .p.empty .step{height:18px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06)}' +
       '#egx-star .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}' +
-      '#egx-star .confetti i{position:absolute;width:4px;height:4px;border-radius:1px;opacity:.55}' +
+      '#egx-star .confetti i{position:absolute;display:block;border-radius:1px}' +
       '#egx-star .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
     (document.head || document.documentElement).appendChild(c);
   }
@@ -548,31 +558,33 @@
       return d.toLocaleDateString('ar-EG', { numberingSystem: 'latn', day: 'numeric', month: 'long', timeZone: 'UTC' });
     } catch (e) { return ''; }
   }
-  /* إكليل غار: قوسين + ورقات متوزّعة عليهم، بيترسم بالكود عشان يبقى نضيف على أي مقاس */
+  /* إكليل غار: قوسين تخينين + ورقات كبيرة متوزّعة عليهم */
   function wreath(color) {
-    var leaves = '', cx = 50, cy = 50, R = 39, i, a, x, y;
-    for (i = 0; i < 7; i++) {
-      a = (Math.PI * (0.12 + i * 0.12));
-      var lx = cx - Math.cos(a) * R, ly = cy + Math.sin(a) * R;
-      var rx = cx + Math.cos(a) * R, ry = cy + Math.sin(a) * R;
-      var rot = -28 + i * 12;
-      leaves += '<ellipse cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="4.6" ry="2.1" fill="' + color +
-        '" opacity="' + (0.95 - i * 0.05).toFixed(2) + '" transform="rotate(' + rot + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')"/>';
-      leaves += '<ellipse cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" rx="4.6" ry="2.1" fill="' + color +
-        '" opacity="' + (0.95 - i * 0.05).toFixed(2) + '" transform="rotate(' + (-rot) + ' ' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ')"/>';
+    var leaves = '', cx = 50, cy = 50, R = 36, i, a, lx, ly, rx, ry, rot;
+    for (i = 0; i < 8; i++) {
+      a = Math.PI * (0.10 + i * 0.105);
+      lx = cx - Math.cos(a) * R; ly = cy + Math.sin(a) * R;
+      rx = cx + Math.cos(a) * R; ry = cy + Math.sin(a) * R;
+      rot = -30 + i * 11;
+      leaves += '<ellipse cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="6.4" ry="2.9" fill="' + color +
+        '" opacity="' + (0.98 - i * 0.045).toFixed(2) + '" transform="rotate(' + rot + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')"/>';
+      leaves += '<ellipse cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" rx="6.4" ry="2.9" fill="' + color +
+        '" opacity="' + (0.98 - i * 0.045).toFixed(2) + '" transform="rotate(' + (-rot) + ' ' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ')"/>';
     }
     return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<path d="M50 92 A42 42 0 0 1 12 40" fill="none" stroke="' + color + '" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>' +
-      '<path d="M50 92 A42 42 0 0 0 88 40" fill="none" stroke="' + color + '" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>' +
+      '<path d="M50 93 A43 43 0 0 1 9 42" fill="none" stroke="' + color + '" stroke-width="5" opacity=".95" stroke-linecap="round"/>' +
+      '<path d="M50 93 A43 43 0 0 0 91 42" fill="none" stroke="' + color + '" stroke-width="5" opacity=".95" stroke-linecap="round"/>' +
       leaves + '</svg>';
   }
   function confetti() {
-    var cols = ['#FFD84A', '#3DDC84', '#C9D2E3', '#CD8B5A', '#8B5CF6'];
+    var cols = ['#FFD84A', '#3DDC84', '#C9D2E3', '#CD8B5A', '#A78BFA', '#FF7A7A'];
     var out = '';
-    for (var i = 0; i < 14; i++) {
-      var left = 6 + (i * 6.4) % 88, top = 4 + (i * 37) % 52;
-      out += '<i style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) + '%;background:' + cols[i % cols.length] +
-        ';transform:rotate(' + (i * 47) % 180 + 'deg)"></i>';
+    for (var i = 0; i < 30; i++) {
+      var left = (i * 3.37) % 96, top = (i * 13.7) % 62;
+      var w = 3 + (i % 4), h = 6 + (i % 5), rad = (i % 3 === 0) ? '50%' : '1px';
+      out += '<i style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) + '%;width:' + w + 'px;height:' + h +
+        'px;border-radius:' + rad + ';background:' + cols[i % cols.length] + ';opacity:' + (0.5 + (i % 3) * 0.15).toFixed(2) +
+        ';transform:rotate(' + (i * 53) % 180 + 'deg)"></i>';
     }
     return out;
   }
@@ -603,8 +615,8 @@
       var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش بيانات جلسة النهاردة';
       box.appendChild(n); return;
     }
-    var cf = document.createElement('div'); cf.className = 'confetti'; cf.innerHTML = confetti(); box.appendChild(cf);
     var stage = document.createElement('div'); stage.className = 'stage';
+    var cf = document.createElement('div'); cf.className = 'confetti'; cf.innerHTML = confetti(); stage.appendChild(cf);
     var meta = [
       { idx: 1, cls: 'silver', col: '#C9D2E3' },
       { idx: 0, cls: 'gold', col: '#FFD84A' },
@@ -619,7 +631,7 @@
       var chg = r.chg;
       d.innerHTML =
         (m.idx === 0 ? '<div class="crown">\uD83D\uDC51</div>' : '') +
-        '<div class="medal">' + wreath(m.col) + '<b>' + r.sym + '</b></div>' +
+        '<div class="medal">' + wreath(m.col) + '<div class="disc"></div><b>' + r.sym + '</b></div>' +
         '<div class="nm">' + (r.name || '') + '</div>' +
         '<span class="ch' + (chg >= 0 ? '' : ' dn') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>' +
         '<div class="step">' + (m.idx + 1) + '</div>';
