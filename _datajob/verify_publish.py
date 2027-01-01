@@ -618,7 +618,16 @@ def check_cards_targets(snap, p, root):
             if pr > e * 1.01 and (not ladder or pr > ladder[-1] * 1.001):
                 ladder.append(pr)
         if not ladder:
-            p.add('cards', sym + '.t1', 'no resistance over the entry %s in the bars' % e)
+            # 1 Jan 2027 (أحمد): «أي سهم ليه هدف». لما مفيش مقاومة فوق الدخول، الهدف بيتحسب
+            # من الوقف: الدخول + ١.٥ × المخاطرة. مش سبب لهدف فاضي ولا لخطة من غير هدف.
+            try:
+                _r0 = float(e) - float(s)
+                if float(t1) > float(e) * 1.01 and _r0 > 0 and (float(t1) - float(e)) / _r0 >= 1.49:
+                    p.tick()
+                    continue
+            except (TypeError, ValueError):
+                pass
+            p.add('cards', sym + '.t1', 'no resistance over the entry %s in the bars and no risk-based target' % e)
             continue
         if not close_enough(t1, ladder[0], 0.0005, 0.002):
             # قاعدة العرض (٢٨ ديسمبر): ممنوع كارت يعرض هدف أول أقرب من الوقف.
@@ -632,6 +641,26 @@ def check_cards_targets(snap, p, root):
                     break
             # القاعدة المكتوبة (horizons.cards): الهدف الأول = أول مقاومة، وبس مش أقل من ATR واحد فوق الدخول.
             # فلما أول مقاومة أقرب من ATR، الكارت بيرفع الهدف لـ entry + ATR — والفحص لازم يقبلها.
+            if not _ok:
+                # 1 Jan 2027: الهدف لازم يكون فوق سقف نطاق الدخول. لما أول مقاومة جوّه النطاق،
+                # أي هدف فوق النطاق وبمخاطرة ١.٥ على الأقل هدف صحيح — مش سبب لهدف فاضي.
+                try:
+                    _z = c.get('zone') or []
+                    _ceil = float(_z[1]) if len(_z) >= 2 else None
+                    _r2 = float(e) - float(s)
+                    if (_ceil and ladder[0] <= _ceil * 1.001 and float(t1) > _ceil * 1.001
+                            and _r2 > 0 and (float(t1) - float(e)) / _r2 >= 1.49):
+                        _ok = True
+                except (TypeError, ValueError, IndexError):
+                    pass
+            if not _ok:
+                # الهدف المحسوب من الوقف (الدخول + ١.٥ × المخاطرة) هدف صحيح لما السلم مالوش حاجة
+                try:
+                    _r1 = float(e) - float(s)
+                    if _r1 > 0 and close_enough(t1, float(e) + 1.5 * _r1, 0.005, 0.01):
+                        _ok = True
+                except (TypeError, ValueError):
+                    pass
             if not _ok:
                 try:
                     _atr_pct = (atr_by_sym.get(sym) or None)
