@@ -356,12 +356,3 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-ann-dot{fill:#FFD60A;stroke:#0f0a15;stroke-width:1.5}
 .egx-ann-stem{stroke:#FFD60A;stroke-width:1.2;opacity:.8}
 .egx-ann-txt{font-size:10.5px;font-weight:800;fill:#ffe9a3;font-family:inherit;paint-order:stroke;stroke:#0f0a15;stroke-width:3px}
-
-/* 1 Jan 2027 (أحمد): شارت بحجم الشاشة + شارة الإشارة. */
-.egx-chart.egx-fs{position:fixed;inset:0;z-index:9999;background:#0b0710;border-radius:0;padding:6px;display:flex;flex-direction:column;justify-content:center}
-.egx-chart.egx-fs svg{width:100%;height:auto;max-height:calc(100vh - 70px)}
-.egx-zfs{min-width:34px!important;font-size:15px!important}
-.egx-sig{margin-inline-start:auto;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
-.egx-sig.buy{color:#bff5e5;background:rgba(95,227,186,.16);border-color:rgba(95,227,186,.5)}
-.egx-sig.sell{color:#ffd0d5;background:rgba(255,107,120,.16);border-color:rgba(255,107,120,.5)}
-.egx-sig.wait{color:#cfd8e6;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)}
