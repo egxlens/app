@@ -176,14 +176,20 @@
   function homeWrap() {
     var home = document.querySelector('.egx-home');
     var w = document.getElementById('egx-homeblocks');
-    if (w) {
-      if (home && w.parentNode !== home) home.appendChild(w);
+    if (!w) { w = document.createElement('div'); w.id = 'egx-homeblocks'; }
+    if (home) {
+      if (w.parentNode !== home) home.appendChild(w);
       if (w.style.order !== '-6') w.style.order = '-6';
       return w;
     }
-    if (!home) return null;
-    w = document.createElement('div'); w.id = 'egx-homeblocks'; w.style.order = '-6';
-    home.appendChild(w);
+    /* مفيش رئيسية على الشاشة (صفحة سهم مثلاً): الحاوية بترجع لمكانها القديم
+       بره الصفحة ومخفية، عشان البلوكين ميطلعوش فوق صفحة السهم. */
+    var app = document.querySelector('.egx-app');
+    if (app && w.parentNode !== app) {
+      var pane = app.querySelector('.egx-pane');
+      if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    }
+    if (w.style.order !== '') w.style.order = '';
     return w;
   }
   function onHome() {
@@ -703,14 +709,20 @@
   function homeWrap() {
     var home = document.querySelector('.egx-home');
     var w = document.getElementById('egx-homeblocks');
-    if (w) {
-      if (home && w.parentNode !== home) home.appendChild(w);
+    if (!w) { w = document.createElement('div'); w.id = 'egx-homeblocks'; }
+    if (home) {
+      if (w.parentNode !== home) home.appendChild(w);
       if (w.style.order !== '-6') w.style.order = '-6';
       return w;
     }
-    if (!home) return null;
-    w = document.createElement('div'); w.id = 'egx-homeblocks'; w.style.order = '-6';
-    home.appendChild(w);
+    /* مفيش رئيسية على الشاشة (صفحة سهم مثلاً): الحاوية بترجع لمكانها القديم
+       بره الصفحة ومخفية، عشان البلوكين ميطلعوش فوق صفحة السهم. */
+    var app = document.querySelector('.egx-app');
+    if (app && w.parentNode !== app) {
+      var pane = app.querySelector('.egx-pane');
+      if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    }
+    if (w.style.order !== '') w.style.order = '';
     return w;
   }
   function onHome() {
