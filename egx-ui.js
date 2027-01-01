@@ -928,6 +928,10 @@
       '.egx-home .egx-dlbtn{display:none!important}' +
       '@media (max-height:780px){' +
         '.egx-home .egx-home-st{display:none!important}' +
+        '.egx-home .egx-home-s{display:none!important}' +
+        '.egx-home .egx-home-tag{display:none!important}' +
+        '#egx-star .p .crown{display:none!important}' +
+        '#egx-mvpro .tabs button{padding:2px 3px!important}' +
         '.egx-home .egx-home-f{display:none!important}' +
         '#egx-star .dt{display:none!important}' +
         '#egx-star .src{display:none!important}' +
