@@ -2,7 +2,7 @@
 const CORS = {
   'access-control-allow-origin': 'https://egxlens.github.io',
   'access-control-allow-headers': 'content-type',
-  'access-control-allow-methods': 'POST, OPTIONS, GET'
+  'access-control-allow-methods': 'POST, OPTIONS, GET, DELETE'
 };
 const json = (o, s) => new Response(JSON.stringify(o), {status: s || 200, headers: Object.assign({'content-type': 'application/json; charset=utf-8'}, CORS)});
 
@@ -61,6 +61,19 @@ export default {
       if (!env.ADMIN_KEY || url.searchParams.get('k') !== env.ADMIN_KEY) return json({ok: false, err: 'no'}, 403);
       const v = await env.SUBREQ.get('last');
       return json({ok: true, last: v ? JSON.parse(v) : null});
+    }
+
+
+    if (request.method === 'DELETE' && url.pathname === '/del') {
+      if (!env.ADMIN_KEY || url.searchParams.get('k') !== env.ADMIN_KEY) return json({ok: false, err: 'no'}, 403);
+      const id = url.searchParams.get('id');
+      if (!id) return json({ok: false, err: 'no-id'}, 400);
+      await env.SUBREQ.delete('req:' + id);
+      const lastRaw = await env.SUBREQ.get('last');
+      if (lastRaw) {
+        try { if (JSON.parse(lastRaw).id === id) await env.SUBREQ.delete('last'); } catch (e) {}
+      }
+      return json({ok: true, deleted: id});
     }
 
     return json({ok: false, err: 'not-found'}, 404);
