@@ -1,108 +1,24 @@
 {
  "v": 1,
- "date": "2026-12-30",
- "generated": "2026-12-30T19:10:03Z",
+ "date": "2026-12-31",
+ "generated": "2027-01-01T11:18:28Z",
  "market": {
-  "median_chg": 0.31,
-  "up": 146,
-  "down": 64,
-  "flat": 21,
+  "median_chg": -0.36,
+  "up": 85,
+  "down": 130,
+  "flat": 16,
   "n": 231,
-  "weak_day": false
+  "weak_day": true
  },
  "risers": [
   {
-   "sym": "ELEC",
-   "chg": 16.85,
-   "vol_x": 10.3,
-   "rsi": 20.0,
-   "pos20": 0.02,
-   "ret5": -41.3,
-   "prev_vol_x": 5.93,
-   "tags": [
-    "oversold_at_20d_low",
-    "volume_spike_prev_day"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "ODIN",
-   "chg": 9.95,
-   "vol_x": 8.86,
-   "rsi": 41.0,
-   "pos20": 0.52,
-   "ret5": 2.0,
-   "prev_vol_x": 1.24,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "MOED",
-   "chg": 5.97,
-   "vol_x": 8.02,
-   "rsi": 30.0,
-   "pos20": 0.15,
-   "ret5": 0.2,
-   "prev_vol_x": 0.8,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "EHDR",
-   "chg": 5.56,
-   "vol_x": 2.23,
-   "rsi": 38.0,
-   "pos20": 0.41,
-   "ret5": 2.1,
-   "prev_vol_x": 0.36,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "ADCI",
-   "chg": 5.46,
-   "vol_x": 3.24,
-   "rsi": 26.0,
-   "pos20": 0.14,
-   "ret5": 1.5,
-   "prev_vol_x": 0.24,
-   "tags": [
-    "oversold_at_20d_low"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "GSSC",
-   "chg": 5.45,
-   "vol_x": 20.51,
-   "rsi": 41.0,
-   "pos20": 0.44,
-   "ret5": -1.5,
-   "prev_vol_x": 0.11,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "UEFM",
-   "chg": 5.16,
-   "vol_x": 3.88,
-   "rsi": 17.0,
-   "pos20": 0.03,
-   "ret5": -8.8,
-   "prev_vol_x": 1.42,
-   "tags": [
-    "oversold_at_20d_low"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "ELWA",
-   "chg": 4.86,
-   "vol_x": 1.4,
-   "rsi": 47.0,
-   "pos20": 0.61,
-   "ret5": 8.2,
-   "prev_vol_x": 2.14,
+   "sym": "MIPH",
+   "chg": 10.02,
+   "vol_x": 4.94,
+   "rsi": 52.0,
+   "pos20": 0.77,
+   "ret5": 2.7,
+   "prev_vol_x": 2.03,
    "tags": [
     "volume_spike_prev_day",
     "green_upper_close_volume"
@@ -112,72 +28,326 @@
    ]
   },
   {
-   "sym": "MMAT",
-   "chg": 3.8,
-   "vol_x": 1.92,
-   "rsi": 74.0,
-   "pos20": 0.79,
-   "ret5": 3.9,
-   "prev_vol_x": 0.91,
+   "sym": "INFI",
+   "chg": 8.9,
+   "vol_x": 2.2,
+   "rsi": 45.0,
+   "pos20": 0.45,
+   "ret5": -2.8,
+   "prev_vol_x": 0.16,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
-   "sym": "EGTS",
-   "chg": 3.72,
-   "vol_x": 0.47,
+   "sym": "MPCO",
+   "chg": 6.48,
+   "vol_x": 3.04,
+   "rsi": 43.0,
+   "pos20": 0.65,
+   "ret5": -0.5,
+   "prev_vol_x": 0.88,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "MOSC",
+   "chg": 6.33,
+   "vol_x": 1.8,
+   "rsi": 25.0,
+   "pos20": 0.19,
+   "ret5": -3.7,
+   "prev_vol_x": 0.55,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "EDFM",
+   "chg": 6.19,
+   "vol_x": 6.0,
+   "rsi": 88.0,
+   "pos20": 0.73,
+   "ret5": -0.4,
+   "prev_vol_x": 0.58,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "AIFI",
+   "chg": 5.26,
+   "vol_x": 4.56,
+   "rsi": 65.0,
+   "pos20": 0.88,
+   "ret5": 4.0,
+   "prev_vol_x": 0.71,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ELWA",
+   "chg": 5.0,
+   "vol_x": 1.67,
+   "rsi": 64.0,
+   "pos20": 0.95,
+   "ret5": 14.6,
+   "prev_vol_x": 1.4,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ORWE",
+   "chg": 4.93,
+   "vol_x": 1.28,
    "rsi": 48.0,
-   "pos20": 0.46,
-   "ret5": -2.4,
-   "prev_vol_x": 0.64,
+   "pos20": 0.41,
+   "ret5": 0.3,
+   "prev_vol_x": 0.4,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "MMAT",
+   "chg": 4.77,
+   "vol_x": 1.51,
+   "rsi": 80.0,
+   "pos20": 0.93,
+   "ret5": 2.8,
+   "prev_vol_x": 1.92,
    "tags": [
-    "quiet_riser_low_volume"
+    "green_upper_close_volume"
    ],
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
+  },
+  {
+   "sym": "OLFI",
+   "chg": 4.49,
+   "vol_x": 4.76,
+   "rsi": 52.0,
+   "pos20": 0.56,
+   "ret5": 3.5,
+   "prev_vol_x": 1.24,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "SDTI",
+   "chg": 4.24,
+   "vol_x": 1.17,
+   "rsi": 41.0,
+   "pos20": 0.26,
+   "ret5": 1.2,
+   "prev_vol_x": 0.58,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ADCI",
+   "chg": 4.02,
+   "vol_x": 7.9,
+   "rsi": 50.0,
+   "pos20": 0.47,
+   "ret5": 6.7,
+   "prev_vol_x": 3.24,
+   "tags": [
+    "volume_spike_prev_day"
+   ],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ZEOT",
+   "chg": 3.72,
+   "vol_x": 0.93,
+   "rsi": 46.0,
+   "pos20": 0.55,
+   "ret5": -4.0,
+   "prev_vol_x": 0.39,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "GIHD",
+   "chg": 3.42,
+   "vol_x": 1.11,
+   "rsi": 42.0,
+   "pos20": 0.53,
+   "ret5": 1.7,
+   "prev_vol_x": 0.86,
+   "tags": [],
    "promoted_rule_hits": []
   },
   {
    "sym": "CICH",
-   "chg": 3.7,
-   "vol_x": 0.76,
-   "rsi": 62.0,
-   "pos20": 0.98,
-   "ret5": 3.6,
-   "prev_vol_x": 0.35,
+   "chg": 3.19,
+   "vol_x": 1.71,
+   "rsi": 67.0,
+   "pos20": 0.92,
+   "ret5": 6.3,
+   "prev_vol_x": 0.76,
+   "tags": [],
+   "promoted_rule_hits": []
+  }
+ ],
+ "fallers": [
+  {
+   "sym": "RAKT",
+   "chg": -4.97,
+   "vol_x": 2.14,
+   "rsi": 100,
+   "pos20": 0.77,
+   "ret5": 0.0,
+   "prev_vol_x": 0.89,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "GPPL",
+   "chg": -4.51,
+   "vol_x": 14.68,
+   "rsi": 0.0,
+   "pos20": 0.0,
+   "ret5": -5.0,
+   "prev_vol_x": 45.38,
    "tags": [
-    "quiet_riser_low_volume"
+    "oversold_at_20d_low",
+    "volume_spike_prev_day"
    ],
    "promoted_rule_hits": []
   },
   {
-   "sym": "ELKA",
-   "chg": 3.68,
-   "vol_x": 1.5,
-   "rsi": 43.0,
-   "pos20": 0.38,
-   "ret5": 0.0,
-   "prev_vol_x": 0.37,
+   "sym": "ARAB",
+   "chg": -4.5,
+   "vol_x": 2.67,
+   "rsi": 63.0,
+   "pos20": 0.53,
+   "ret5": -0.3,
+   "prev_vol_x": 2.36,
+   "tags": [
+    "volume_spike_prev_day"
+   ],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "SPIN",
+   "chg": -4.07,
+   "vol_x": 2.68,
+   "rsi": 55.0,
+   "pos20": 0.79,
+   "ret5": 0.1,
+   "prev_vol_x": 0.45,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
-   "sym": "ISMA",
-   "chg": 3.67,
-   "vol_x": 1.71,
-   "rsi": 47.0,
-   "pos20": 0.33,
-   "ret5": -0.6,
-   "prev_vol_x": 0.24,
+   "sym": "ELEC",
+   "chg": -3.85,
+   "vol_x": 1.9,
+   "rsi": 27.0,
+   "pos20": 0.25,
+   "ret5": 20.4,
+   "prev_vol_x": 8.12,
+   "tags": [
+    "volume_spike_prev_day",
+    "green_upper_close_volume"
+   ],
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
+  },
+  {
+   "sym": "OIH",
+   "chg": -3.82,
+   "vol_x": 1.57,
+   "rsi": 50.0,
+   "pos20": 0.83,
+   "ret5": 4.0,
+   "prev_vol_x": 2.87,
+   "tags": [
+    "volume_spike_prev_day"
+   ],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "KABO",
+   "chg": -3.74,
+   "vol_x": 2.6,
+   "rsi": 78.0,
+   "pos20": 1.0,
+   "ret5": 12.2,
+   "prev_vol_x": 2.01,
+   "tags": [
+    "volume_spike_prev_day",
+    "green_upper_close_volume"
+   ],
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
+  },
+  {
+   "sym": "EBSC",
+   "chg": -3.07,
+   "vol_x": 0.23,
+   "rsi": 37.0,
+   "pos20": 0.32,
+   "ret5": 5.2,
+   "prev_vol_x": 0.25,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
-   "sym": "DOMT",
-   "chg": 3.5,
-   "vol_x": 8.29,
+   "sym": "PRDC",
+   "chg": -3.05,
+   "vol_x": 0.93,
+   "rsi": 57.0,
+   "pos20": 0.81,
+   "ret5": 2.5,
+   "prev_vol_x": 1.31,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "LUTS",
+   "chg": -2.73,
+   "vol_x": 0.82,
    "rsi": 44.0,
-   "pos20": 0.45,
+   "pos20": 0.41,
+   "ret5": 8.7,
+   "prev_vol_x": 2.96,
+   "tags": [
+    "volume_spike_prev_day"
+   ],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "IFAP",
+   "chg": -2.72,
+   "vol_x": 0.82,
+   "rsi": 68.0,
+   "pos20": 0.89,
+   "ret5": 8.5,
+   "prev_vol_x": 1.98,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "GGCC",
+   "chg": -2.62,
+   "vol_x": 0.91,
+   "rsi": 49.0,
+   "pos20": 0.53,
+   "ret5": 2.1,
+   "prev_vol_x": 0.99,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "SVCE",
+   "chg": -2.5,
+   "vol_x": 1.15,
+   "rsi": 54.0,
+   "pos20": 0.64,
    "ret5": 4.5,
-   "prev_vol_x": 2.67,
+   "prev_vol_x": 2.17,
    "tags": [
     "volume_spike_prev_day"
    ],
@@ -185,36 +355,40 @@
   },
   {
    "sym": "CERA",
-   "chg": 3.31,
-   "vol_x": 1.87,
-   "rsi": 36.0,
-   "pos20": 0.25,
-   "ret5": 2.4,
-   "prev_vol_x": 0.65,
+   "chg": -2.38,
+   "vol_x": 0.81,
+   "rsi": 45.0,
+   "pos20": 0.52,
+   "ret5": 5.9,
+   "prev_vol_x": 1.87,
+   "tags": [
+    "green_upper_close_volume"
+   ],
+   "promoted_rule_hits": [
+    "green_upper_vol15"
+   ]
+  },
+  {
+   "sym": "MCRO",
+   "chg": -2.38,
+   "vol_x": 0.75,
+   "rsi": 48.0,
+   "pos20": 0.72,
+   "ret5": 5.0,
+   "prev_vol_x": 1.43,
    "tags": [],
    "promoted_rule_hits": []
   }
  ],
- "fallers": [
+ "contrarian_risers": [
   {
-   "sym": "GPPL",
-   "chg": -5.0,
-   "vol_x": 45.38,
-   "rsi": 100,
-   "pos20": 1.0,
-   "ret5": 0.0,
-   "prev_vol_x": null,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "LUTS",
-   "chg": -3.85,
-   "vol_x": 2.96,
-   "rsi": 55.0,
-   "pos20": 0.53,
-   "ret5": 12.4,
-   "prev_vol_x": 4.02,
+   "sym": "MIPH",
+   "chg": 10.02,
+   "vol_x": 4.94,
+   "rsi": 52.0,
+   "pos20": 0.77,
+   "ret5": 2.7,
+   "prev_vol_x": 2.03,
    "tags": [
     "volume_spike_prev_day",
     "green_upper_close_volume"
@@ -224,152 +398,91 @@
    ]
   },
   {
-   "sym": "MICH",
-   "chg": -2.49,
-   "vol_x": 1.12,
-   "rsi": 44.0,
-   "pos20": 0.26,
-   "ret5": 3.8,
-   "prev_vol_x": 1.49,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "AREH",
-   "chg": -2.44,
-   "vol_x": 0.64,
-   "rsi": 71.0,
-   "pos20": 0.96,
-   "ret5": 17.1,
-   "prev_vol_x": 2.26,
-   "tags": [
-    "volume_spike_prev_day",
-    "extended_5d_gain_at_high",
-    "green_upper_close_volume"
-   ],
-   "promoted_rule_hits": [
-    "green_upper_vol15"
-   ]
-  },
-  {
-   "sym": "NINH",
-   "chg": -2.39,
-   "vol_x": 2.61,
-   "rsi": 43.0,
-   "pos20": 0.37,
-   "ret5": 4.4,
-   "prev_vol_x": 1.64,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "NCCW",
-   "chg": -1.97,
-   "vol_x": 0.79,
-   "rsi": 54.0,
-   "pos20": 0.66,
-   "ret5": 2.2,
-   "prev_vol_x": 4.38,
-   "tags": [
-    "volume_spike_prev_day",
-    "green_upper_close_volume"
-   ],
-   "promoted_rule_hits": [
-    "green_upper_vol15"
-   ]
-  },
-  {
-   "sym": "GIHD",
-   "chg": -1.84,
-   "vol_x": 0.86,
-   "rsi": 56.0,
-   "pos20": 0.65,
-   "ret5": 2.8,
-   "prev_vol_x": 1.03,
+   "sym": "INFI",
+   "chg": 8.9,
+   "vol_x": 2.2,
+   "rsi": 45.0,
+   "pos20": 0.45,
+   "ret5": -2.8,
+   "prev_vol_x": 0.16,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
    "sym": "MPCO",
-   "chg": -1.82,
-   "vol_x": 0.88,
-   "rsi": 61.0,
-   "pos20": 0.78,
-   "ret5": 0.0,
-   "prev_vol_x": 0.5,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "LCSW",
-   "chg": -1.8,
-   "vol_x": 1.78,
-   "rsi": 20.0,
-   "pos20": 0.05,
-   "ret5": -7.4,
-   "prev_vol_x": 2.97,
-   "tags": [
-    "oversold_at_20d_low",
-    "volume_spike_prev_day"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "GTWL",
-   "chg": -1.33,
-   "vol_x": 0.31,
-   "rsi": 17.0,
-   "pos20": 0.13,
-   "ret5": -2.7,
-   "prev_vol_x": 1.26,
-   "tags": [
-    "oversold_at_20d_low"
-   ],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "COPR",
-   "chg": -1.29,
-   "vol_x": 0.94,
-   "rsi": 61.0,
-   "pos20": 0.37,
-   "ret5": 6.7,
-   "prev_vol_x": 0.8,
-   "tags": [],
-   "promoted_rule_hits": []
-  },
-  {
-   "sym": "AMIA",
-   "chg": -1.27,
-   "vol_x": 1.01,
-   "rsi": 34.0,
-   "pos20": 0.13,
+   "chg": 6.48,
+   "vol_x": 3.04,
+   "rsi": 43.0,
+   "pos20": 0.65,
    "ret5": -0.5,
-   "prev_vol_x": 1.0,
+   "prev_vol_x": 0.88,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
-   "sym": "CCAP",
-   "chg": -1.21,
-   "vol_x": 0.5,
+   "sym": "MOSC",
+   "chg": 6.33,
+   "vol_x": 1.8,
+   "rsi": 25.0,
+   "pos20": 0.19,
+   "ret5": -3.7,
+   "prev_vol_x": 0.55,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "EDFM",
+   "chg": 6.19,
+   "vol_x": 6.0,
+   "rsi": 88.0,
+   "pos20": 0.73,
+   "ret5": -0.4,
+   "prev_vol_x": 0.58,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "AIFI",
+   "chg": 5.26,
+   "vol_x": 4.56,
    "rsi": 65.0,
-   "pos20": 0.76,
-   "ret5": -0.5,
-   "prev_vol_x": 0.57,
+   "pos20": 0.88,
+   "ret5": 4.0,
+   "prev_vol_x": 0.71,
    "tags": [],
    "promoted_rule_hits": []
   },
   {
-   "sym": "ICFC",
-   "chg": -1.18,
-   "vol_x": 0.98,
-   "rsi": 58.0,
+   "sym": "ELWA",
+   "chg": 5.0,
+   "vol_x": 1.67,
+   "rsi": 64.0,
+   "pos20": 0.95,
+   "ret5": 14.6,
+   "prev_vol_x": 1.4,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ORWE",
+   "chg": 4.93,
+   "vol_x": 1.28,
+   "rsi": 48.0,
+   "pos20": 0.41,
+   "ret5": 0.3,
+   "prev_vol_x": 0.4,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "MMAT",
+   "chg": 4.77,
+   "vol_x": 1.51,
+   "rsi": 80.0,
    "pos20": 0.93,
-   "ret5": 7.0,
-   "prev_vol_x": 2.72,
+   "ret5": 2.8,
+   "prev_vol_x": 1.92,
    "tags": [
-    "volume_spike_prev_day",
     "green_upper_close_volume"
    ],
    "promoted_rule_hits": [
@@ -377,35 +490,94 @@
    ]
   },
   {
-   "sym": "RTVC",
-   "chg": -1.16,
-   "vol_x": 4.83,
-   "rsi": 7.0,
-   "pos20": 0.24,
-   "ret5": -12.5,
-   "prev_vol_x": 1.38,
+   "sym": "OLFI",
+   "chg": 4.49,
+   "vol_x": 4.76,
+   "rsi": 52.0,
+   "pos20": 0.56,
+   "ret5": 3.5,
+   "prev_vol_x": 1.24,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "SDTI",
+   "chg": 4.24,
+   "vol_x": 1.17,
+   "rsi": 41.0,
+   "pos20": 0.26,
+   "ret5": 1.2,
+   "prev_vol_x": 0.58,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ADCI",
+   "chg": 4.02,
+   "vol_x": 7.9,
+   "rsi": 50.0,
+   "pos20": 0.47,
+   "ret5": 6.7,
+   "prev_vol_x": 3.24,
+   "tags": [
+    "volume_spike_prev_day"
+   ],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "ZEOT",
+   "chg": 3.72,
+   "vol_x": 0.93,
+   "rsi": 46.0,
+   "pos20": 0.55,
+   "ret5": -4.0,
+   "prev_vol_x": 0.39,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "GIHD",
+   "chg": 3.42,
+   "vol_x": 1.11,
+   "rsi": 42.0,
+   "pos20": 0.53,
+   "ret5": 1.7,
+   "prev_vol_x": 0.86,
+   "tags": [],
+   "promoted_rule_hits": []
+  },
+  {
+   "sym": "CICH",
+   "chg": 3.19,
+   "vol_x": 1.71,
+   "rsi": 67.0,
+   "pos20": 0.92,
+   "ret5": 6.3,
+   "prev_vol_x": 0.76,
    "tags": [],
    "promoted_rule_hits": []
   }
  ],
- "contrarian_risers": [],
  "promoted_rule_hits": [
-  "ELWA",
-  "IFAP",
-  "MCRO",
+  "MIPH",
+  "MMAT",
+  "FAIT",
+  "DSCW",
+  "CIRA",
+  "ISMA",
+  "MPRC",
+  "ALUM",
+  "MBSC",
+  "EHDR",
+  "CNFN",
+  "EMFD",
+  "MOED",
+  "ODIN",
+  "MILS",
+  "DOMT",
+  "CERA",
   "KABO",
-  "ACAMD",
-  "MOSC",
-  "COSG",
-  "EGSA",
-  "ICID",
-  "AIFI",
-  "ALCN",
-  "ARAB",
-  "ICFC",
-  "NCCW",
-  "AREH",
-  "LUTS"
+  "ELEC"
  ],
  "note": "Educational research log. Not advice. Not read by the app."
 }
