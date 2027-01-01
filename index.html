@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.686';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.687';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -34,7 +34,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.686">
+<link rel="stylesheet" href="app.css?v=4.7.687">
 <!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
      عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
      فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
@@ -539,23 +539,7 @@ html:not(.egx-ok) .egx-gate::before{content:"";position:absolute;inset:0;z-index
   }
   setInterval(check,20000); setTimeout(check,2500);
 })();</script>
-<script id="egx-adplace">(function(){
-  /* 1 Jan 2027: زر الإعلانات كان بيغطي الشارت — بنحركه فوق شريط التابات بأنماط inline مهمة. */
-  function place(){
-    try{
-      var els=document.querySelectorAll('.egx-cu-zone');
-      for(var i=0;i<els.length;i++){
-        var e=els[i];
-        e.style.setProperty('top','50px','important');
-        e.style.setProperty('bottom','auto','important');
-        e.style.setProperty('left','8px','important');
-        e.style.setProperty('right','auto','important');
-        e.style.setProperty('justify-content','flex-start','important');
-      }
-    }catch(err){}
-  }
-  setInterval(place,1200); setTimeout(place,600);
-})();</script>
+
 
 </body>
 </html>
