@@ -12,9 +12,13 @@ say(){ printf '%s\n' "$*"; }
 VJ=$(curl -s "$BASE/version.json?t=$RANDOM" 2>/dev/null)
 if [ -z "$VJ" ]; then VJ=$(tools web_fetch --url "$BASE/version.json" --json | jq -r '.[0].text'); fi
 V=$(printf '%s' "$VJ" | jq -r '.v // empty' 2>/dev/null)
-HTML=$(tools web_fetch --url "$BASE/index.html" --json | jq -r '.[0].text')
-EGX=$(printf '%s' "$HTML" | grep -o "EGX_VER='[^']*'" | head -1 | sed "s/EGX_VER='//;s/'//")
-CSS=$(printf '%s' "$HTML" | grep -o "app\.css?v=[0-9.]*" | head -1 | sed 's/.*v=//')
+L0=$(tools cloud_browser_scheduler acquire --config config-h --task-description "smoke version $V" --json | jq -r .lease_id)
+tools cloud_browser navigate --lease-id "$L0" --url "$BASE/?v=$(date +%s)" --json >/dev/null
+VP=$(tools cloud_browser execute-js --lease-id "$L0" --script '(function(){var d=document,h=d.documentElement.innerHTML;var m=h.match(/EGX_VER=\x27([^\x27]+)\x27/);var c=d.querySelector("link[href*=app.css]");return JSON.stringify({egx:m?m[1]:"",css:c?((c.getAttribute("href")||"").split("v=")[1]||""):""});})()' --json | jq -r '.content // .result // .')
+EGX=$(printf '%s' "$VP" | jq -r '.egx // empty')
+CSS=$(printf '%s' "$VP" | jq -r '.css // empty')
+tools cloud_browser report --lease-id "$L0" --website egxlens.github.io --outcome success --did found --json >/dev/null
+tools cloud_browser_scheduler release --lease-id "$L0" --json >/dev/null
 say "version.json=$V  EGX_VER=$EGX  app.css=$CSS"
 if [ -z "$V" ] || [ "$V" != "$EGX" ] || [ "$V" != "$CSS" ]; then
   say "FAIL: the three version places disagree"; fail=1
