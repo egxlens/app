@@ -954,6 +954,95 @@ except Exception as _e13:
     print('targets reconcile skipped:', repr(_e13)[:160])
 
 
+# --- 1 Jan 2027 (أحمد): أي سهم ليه هدف -------------------------------------------------
+# «يعني إيه سهم جاهز ملوش هدف؟ أي سهم ليه هدف، أي سهم مهما كان ليه هدف».
+# فمبقاش فيه قاعدة بتشيل الهدف لما الدخول بعيد عن الإغلاق ولا لما الهدف يقع جوّه نطاق
+# الدخول: الهدف بيتحسب بدل ما يتشال. لو مفيش مقاومة فوق الدخول، الهدف بيتحسب من الوقف
+# (١.٥ × المخاطرة للهدف الأول، وضعف المسافة للهدف التاني) — نفس منطق rr اللي الكارت بيقيسه.
+def _fill_plan_numbers(c):
+    """يضمن إن الكارت شايل دخول ووقف وهدف ١ وهدف ٢، بترتيب منطقي، ويرجع اللي اتملى."""
+    if not isinstance(c, dict):
+        return None
+    try:
+        e = float(c.get('e'))
+        s = float(c.get('s'))
+    except (TypeError, ValueError):
+        return None
+    if not (e > 0 and s > 0 and e > s):
+        return None
+    risk = e - s
+    filled = []
+    # الهدف لازم يكون فوق سقف نطاق الدخول، مش جوّه النطاق
+    _ceil = None
+    try:
+        _z = c.get('zone')
+        if _z and len(_z) >= 2:
+            _ceil = float(_z[1])
+    except (TypeError, ValueError):
+        _ceil = None
+    try:
+        t1 = float(c.get('t1'))
+    except (TypeError, ValueError):
+        t1 = None
+    _min_t1 = e + max(1.5 * risk, 0.02 * e)
+    if _ceil:
+        _min_t1 = max(_min_t1, _ceil * 1.02)
+    if t1 is None or t1 <= e:
+        # مفيش هدف صالح: بنحسبه من الوقف (١.٥ × المخاطرة) وفوق سقف النطاق
+        t1 = round(_min_t1, 4)
+        c['t1'] = t1
+        filled.append('t1')
+    elif _ceil and t1 <= _ceil * 1.001:
+        # الهدف واقع عند سقف النطاق أو جوّه: بنرفعه لفوق النطاق بشوية
+        t1 = round(max(_ceil * 1.005, e + 1.5 * risk), 4)
+        c['t1'] = t1
+        filled.append('t1')
+    try:
+        t2 = float(c.get('t2'))
+    except (TypeError, ValueError):
+        t2 = None
+    if t2 is None or t2 <= t1:
+        t2 = round(e + 2.0 * (t1 - e), 4)
+        c['t2'] = t2
+        filled.append('t2')
+    rr = round((t1 - e) / risk, 2) if risk > 0 else None
+    if rr is not None and (c.get('rr') is None or abs(float(c.get('rr') or 0) - rr) > 0.005):
+        c['rr'] = rr
+    c['plan_ok'] = True
+    c.pop('plan_why', None)
+    return filled
+
+
+def _is_rights_sym(sym, known):
+    """حق اكتتاب: رمز منتهي بـ R + أرقام (بـ _ أو بدونها) وأصله سهم متداول.
+    سعره محدد بشروط الاكتتاب، فمالوش تحليل ولا هدف ولا خطة — بيتشال من كل القوايم."""
+    import re as _re
+    m = _re.match(r'^(.+?)[._]?[Rr](\d+)$', str(sym or ''))
+    if not m:
+        return False
+    return m.group(1).upper() in known
+
+
+try:
+    _rights_removed = []
+    _known = set((out.get('EGX_SNAPSHOT_PRICES') or {}).keys())
+    for _s in list((out.get('CARDS') or {}).keys()):
+        if _is_rights_sym(_s, _known):
+            out['CARDS'].pop(_s, None); _rights_removed.append(_s)
+    for _s in list((out.get('EGX_SNAPSHOT_PRICES') or {}).keys()):
+        if _is_rights_sym(_s, _known - {_s}):
+            out['EGX_SNAPSHOT_PRICES'].pop(_s, None); _rights_removed.append(_s)
+    for _s in list(((out.get('STATES') or {}).get('s') or {}).keys()):
+        if _is_rights_sym(_s, _known):
+            out['STATES']['s'].pop(_s, None); _rights_removed.append(_s)
+    for _s in list((((out.get('PLANS') or {}).get('plans')) or {}).keys()):
+        if _is_rights_sym(_s, _known):
+            out['PLANS']['plans'].pop(_s, None); _rights_removed.append(_s)
+    _rights_removed = sorted(set(_rights_removed))
+    print('rights issues removed from every list:', len(_rights_removed), _rights_removed)
+except BaseException as _er:
+    print('rights filter skipped:', repr(_er)[:160])
+
 # --- تطهير الكروت قبل البوابة (31 Dec 2026) -------------------------------------------------
 # ثلاث قواعد من قواعد أحمد، بتتطبق على البيانات نفسها مش على الفحص:
 #  (١) هدف ١ لازم يكون فوق سقف نطاق الدخول — كارت هدفه جوّه النطاق أو عنده = كارت مش بيكسب.
@@ -962,53 +1051,46 @@ except Exception as _e13:
 # اللي مايستوفيش الشروط بيسيب الخطة ويتحول «مش صفقة» بدل ما يحمل أرقام متناقضة.
 try:
     _fx = out.get('CARDS') or {}
-    _px = out.get('EGX_SNAPSHOT_PRICES') or {}
-    _dropped_ceiling = []
-    _dropped_far = []
+    _filled = []
     for _s, _c in _fx.items():
         if not isinstance(_c, dict):
             continue
-        _z = _c.get('zone')
-        _t1 = _c.get('t1')
-        try:
-            _bad = bool(_z and _t1 is not None and float(_z[1]) >= float(_t1))
-        except (TypeError, ValueError, IndexError):
-            _bad = False
-        if _bad:
-            _dropped_ceiling.append(_s)
-        else:
-            try:
-                _close = (_px.get(_s) or {}).get('closePrice')
-                _e = _c.get('e')
-                _far = bool(_close and _e is not None and abs(float(_e) - float(_close)) / float(_close) > 0.05)
-            except (TypeError, ValueError, ZeroDivisionError):
-                _far = False
-            if _far:
-                _dropped_far.append(_s)
-        if _bad or (_s in _dropped_far):
-            for _k in ('t1', 't2', 't3', 'rr'):
-                _c.pop(_k, None)
-            _c['plan_ok'] = False
-            _c['plan_why'] = ('هدف ١ عند سقف نطاق الدخول أو جوّه' if _bad else 'الدخول بعيد عن إغلاق الجلسة')
+        _got = _fill_plan_numbers(_c)
+        if _got:
+            _filled.append((_s, _got))
         for _k in list(_c.keys()):
             if _c.get(_k) is None:
                 _c.pop(_k, None)
-    # STATES كمان: أي صف هدفه عند سقف النطاق يتشال منه الهدف بدل ما يتناقض
+    # STATES بنفس القاعدة: الدخول والوقف والهدفين موجودين دايمًا
     for _s, _st in ((out.get('STATES') or {}).get('s') or {}).items():
         if not isinstance(_st, dict):
             continue
-        _z = _st.get('zone') or (_st.get('pl') or {}).get('zone')
-        _t1 = _st.get('target')
         try:
-            if _z and _t1 is not None and float(_z[1]) >= float(_t1):
-                _st.pop('target', None)
-                _st.pop('t2', None)
-        except (TypeError, ValueError, IndexError):
-            pass
-    if _dropped_ceiling:
-        print('cards cleared (target inside entry band):', len(_dropped_ceiling))
-    if _dropped_far:
-        print('cards cleared (entry far from close):', len(_dropped_far), _dropped_far[:6])
+            _e = float(_st.get('entry'))
+            _sp = float(_st.get('stop'))
+        except (TypeError, ValueError):
+            continue
+        if not (_e > 0 and _sp > 0 and _e > _sp):
+            continue
+        _risk = _e - _sp
+        try:
+            _t1 = float(_st.get('target'))
+        except (TypeError, ValueError):
+            _t1 = None
+        if _t1 is None or _t1 <= _e:
+            _t1 = round(_e + max(1.5 * _risk, 0.02 * _e), 4)
+            _st['target'] = _t1
+            _filled.append((_s, ['target']))
+        try:
+            _t2 = float(_st.get('t2'))
+        except (TypeError, ValueError):
+            _t2 = None
+        if _t2 is None or _t2 <= _t1:
+            _st['t2'] = round(_e + 2.0 * (_t1 - _e), 4)
+            _filled.append((_s, ['t2']))
+    if _filled:
+        print('plans completed so every stock carries a target:', len(_filled),
+              [x[0] for x in _filled][:8])
 except BaseException as _efx:
     print('card clean skipped:', repr(_efx)[:160])
 
@@ -1143,28 +1225,18 @@ else:
             for _k in list(_c.keys()):
                 if _c.get(_k) is None:
                     _c.pop(_k, None)
-            try:
-                _cl = (_cpx.get(_s) or {}).get('closePrice')
-                _e = _c.get('e')
-                if _cl and _e is not None and abs(float(_e) - float(_cl)) / float(_cl) > 0.05:
-                    for _k in ('t1', 't2', 't3', 'rr'):
-                        _c.pop(_k, None)
-                    _c['plan_ok'] = False
-                    _c['plan_why'] = 'الدخول بعيد عن إغلاق الجلسة'
-            except (TypeError, ValueError, ZeroDivisionError):
-                pass
-        # خطط الدخول: أي خطة دخولها بعيد عن الإغلاق بتتشال من PLANS كمان
+            _fill_plan_numbers(_c)
+        # خطط الدخول: الخطة اللي دخولها بعيد عن الإغلاق تفضل بره PLANS زي ما كانت (1 Jan 2027:
+        # الكارت نفسه بيفضل شايل هدفه — القاعدة دي على قايمة الخطط بس، مش على أرقام الكارت).
         _plans = ((_d.get('PLANS') or {}).get('plans') or {})
         for _s in list(_plans.keys()):
             try:
                 _cl = (_cpx.get(_s) or {}).get('closePrice')
                 _ent = _plans[_s]
-                _e = None
-                if isinstance(_ent, dict):
-                    _e = (_ent.get('spec') or [None])[0]
+                _e = (_ent.get('spec') or [None])[0] if isinstance(_ent, dict) else None
                 if _cl and _e is not None and abs(float(_e) - float(_cl)) / float(_cl) > 0.05:
                     _plans.pop(_s, None)
-                    print('plan dropped (entry far from close):', _s)
+                    print('plan kept out of PLANS (entry far from close):', _s)
             except (TypeError, ValueError, ZeroDivisionError, IndexError):
                 pass
         _json.dump(_d, open(_fp, 'w'), ensure_ascii=False, separators=(',', ':'))
