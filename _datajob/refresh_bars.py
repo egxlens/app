@@ -31,6 +31,29 @@ snap_path = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-')
 bars_path = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('-') else os.path.join(ROOT, 'bars.json')
 dry = '--dry' in sys.argv
 
+def split_symbol_files(doc):
+    """Write bars/<SYM>.json from the same bars the app just got in bars.json.
+
+    The chart reads one small file per symbol (app.js: fetch("bars/"+SYM+".json")),
+    so a bars.json that moves forward while these files stay put leaves every chart
+    on the last day they were written. Every refresh now writes both.
+    """
+    bars_dir = os.path.join(ROOT, 'bars')
+    os.makedirs(bars_dir, exist_ok=True)
+    n = 0
+    for sym, rows in (doc.get('bars') or {}).items():
+        if not rows:
+            continue
+        with open(os.path.join(bars_dir, sym + '.json'), 'w', encoding='utf-8') as fh:
+            fh.write(json.dumps({'name': sym, 'bars': rows}, separators=(',', ':')))
+        n += 1
+    return n
+
+if '--split-only' in sys.argv:
+    doc = json.load(open(bars_path, encoding='utf-8'))
+    print(json.dumps({'split_only': True, 'date': doc.get('date'), 'symbols': split_symbol_files(doc)}))
+    sys.exit(0)
+
 snap = json.load(open(snap_path, encoding='utf-8'))
 px = snap.get('EGX_SNAPSHOT_PRICES') or {}
 if not px:
@@ -152,10 +175,12 @@ last = max((r[0] for rows in cb.values() for r in rows), default=0)
 date = '%04d-%02d-%02d' % (last // 10000, (last // 100) % 100, last % 100) if last else None
 behind = sorted(s for s, rows in cb.items() if rows and rows[-1][0] < sday)
 doc = {'date': date, 'bars': cb}
+split = 0
 if not dry:
     s = json.dumps(doc, separators=(',', ':'))
     open(bars_path, 'w', encoding='utf-8').write(s)
+    split = split_symbol_files(doc)
 print(json.dumps({'before': before, 'after': date, 'session': session, 'symbols': len(cb),
                   'extended': extended, 'already_current': kept, 'session_bar_written': appended,
-                  'behind': behind[:20], 'behind_count': len(behind), 'adjusted': adjusted, 'dry': dry}))
+                  'behind': behind[:20], 'behind_count': len(behind), 'adjusted': adjusted, 'split': split, 'dry': dry}))
 sys.exit(0 if date == session else 1)
