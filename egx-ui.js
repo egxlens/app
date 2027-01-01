@@ -175,7 +175,7 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
-      '.egx-mv{display:none!important}' +
+      '.egx-mv{display:block!important}' + '#egx-mvpro{display:none!important}' +
       '#egx-mvpro{order:-5;display:block;margin:10px 10px 6px;direction:rtl;' +
       'background:linear-gradient(180deg,rgba(30,16,58,.92),rgba(22,12,44,.92));' +
       'border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:10px 10px 6px}' +
