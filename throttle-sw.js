@@ -23,6 +23,10 @@ self.addEventListener('fetch', function (ev) {
         await new Promise(function (r) { setTimeout(r, 50); });
       }
     });
-    return new Response(stream, { status: res.status, statusText: res.statusText, headers: res.headers });
+    var hd = new Headers();
+    try { res.headers.forEach(function (v, k) { hd.set(k, v); }); } catch (e) {}
+    /* the body is already decompressed here, so the encoding and length headers must go */
+    hd.delete('content-encoding'); hd.delete('content-length'); hd.delete('transfer-encoding');
+    return new Response(stream, { status: res.status, statusText: res.statusText, headers: hd });
   })());
 });
