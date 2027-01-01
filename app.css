@@ -341,3 +341,5 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-planline.t1{stroke:#6ee7a8}
 .egx-planline.t2{stroke:#3fa9f5}
 .egx-planline.stop{stroke:#ff6b78}
+.egx-mark-edge{font-size:11px;font-weight:800;font-family:inherit;paint-order:stroke;stroke:#0f0a15;stroke-width:3px}
+.egx-mark-edge.entry{fill:#5fe3ba}.egx-mark-edge.t1{fill:#6ee7a8}.egx-mark-edge.t2{fill:#3fa9f5}.egx-mark-edge.stop{fill:#ff6b78}
