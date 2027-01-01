@@ -171,118 +171,6 @@
 
 
 ;
-/* ===== winners-podium.js ===== */
-/* 31 Dec 2026 3:13am (أحمد): «مدرج الأبطال» بدل بلوك «نشاط الأسهم المعروضة في التطبيق».
-   أعلى ٣ أسهم من قايمة القناص حققوا هدفهم في الجلسة، مرتّبين بفرق النسبة:
-   الأول في النص وأعلى، التاني يمين، التالت شمال. كأس + رقم المركز + الاسم + النسبة.
-   مفيش فايز → «مفيش فايز النهاردة».
-   البيانات من اللقطة نفسها: هدف الكارت (CARDS[sym].t1) وأعلى سعر في الجلسة (high). */
-;(function () {
-  'use strict';
-  var CSS = 'egx-podium-css';
-  function css() {
-    if (document.getElementById(CSS)) return;
-    var c = document.createElement('style'); c.id = CSS;
-    c.textContent =
-      '#egx-podium{order:-6;display:block;margin:12px 10px 6px;direction:rtl}' +
-      '#egx-podium .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 10px;' +
-      'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
-      '#egx-podium .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px}' +
-      '#egx-podium .p{flex:1 1 0;border-radius:14px 14px 6px 6px;padding:8px 6px;text-align:center;' +
-      'background:linear-gradient(180deg,rgba(255,216,74,.16),rgba(255,255,255,.04));' +
-      'border:1px solid rgba(255,216,74,.35);cursor:pointer}' +
-      '#egx-podium .p.first{background:linear-gradient(180deg,rgba(255,216,74,.34),rgba(255,255,255,.06));' +
-      'border-color:rgba(255,216,74,.75);padding-bottom:14px;box-shadow:0 0 14px rgba(255,216,74,.22)}' +
-      '#egx-podium .p .cup{font-size:16px;line-height:1}' +
-      '#egx-podium .p .rk{font-size:10.5px;font-weight:900;color:#1A0B34;background:#FFD84A;border-radius:999px;' +
-      'padding:1px 7px;display:inline-block;margin:3px 0}' +
-      '#egx-podium .p b{display:block;font-size:12.5px;color:#EAF0FF;direction:ltr}' +
-      '#egx-podium .p small{display:block;font-size:10px;line-height:1.35;color:#CFC4DD;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#egx-podium .p .ch{display:block;font-size:11.5px;font-weight:900}' +
-      '#egx-podium .p .ch.up{color:#3DDC84}#egx-podium .p .ch.dn{color:#FF7A7A}' +
-      '#egx-podium .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
-    (document.head || document.documentElement).appendChild(c);
-  }
-  function open(sym) {
-    try {
-      sessionStorage.setItem('egx_nav_intent', '1');
-      sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
-      var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
-      history.replaceState(null, '', u.toString());
-      location.reload();
-    } catch (e) {}
-  }
-  function winners(S) {
-    var P = (S && S.EGX_SNAPSHOT_PRICES) || {}, C = (S && S.CARDS) || {};
-    var st = (S && S.STATES && S.STATES.s) || {};
-    var ten = ((S && S.SNIPER_TEN) || {}).rows || [];
-    var set = {};
-    ten.forEach(function (r) { if (r && r.sym) set[r.sym] = 1; });
-    Object.keys(st).forEach(function (k) { set[k] = 1; });
-    var out = [];
-    Object.keys(set).forEach(function (sym) {
-      var c = C[sym] || {}, p = P[sym] || {};
-      var t1 = Number(c.t1), hi = Number(p.high), cl = Number(p.closePrice), pc = Number(p.prevClose);
-      if (!(t1 > 0) || !(hi > 0) || hi < t1) return;
-      var chg = (pc > 0 && cl > 0) ? (cl - pc) / pc * 100 : 0;
-      out.push({ sym: sym, chg: chg, t1: t1, high: hi, name: p.nameA || '' });
-    });
-    out.sort(function (a, b) { return b.chg - a.chg; });
-    return out.slice(0, 3);
-  }
-  function render(box, list) {
-    var sig = list.map(function (r) { return r.sym + r.chg.toFixed(2); }).join(',') || 'none';
-    if (box.getAttribute('data-sig') === sig) return;
-    box.setAttribute('data-sig', sig);
-    box.innerHTML = '';
-    var t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'مدرج أبطال القناص';
-    box.appendChild(t);
-    if (!list.length) {
-      var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش فايز النهاردة';
-      box.appendChild(n); return;
-    }
-    var stage = document.createElement('div'); stage.className = 'stage';
-    /* الترتيب البصري: التاني يمين، الأول في النص، التالت شمال */
-    var order = [1, 0, 2];
-    order.forEach(function (idx) {
-      var r = list[idx];
-      if (!r) { var sp = document.createElement('div'); sp.style.flex = '1 1 0'; stage.appendChild(sp); return; }
-      var d = document.createElement('div');
-      d.className = 'p' + (idx === 0 ? ' first' : '');
-      d.setAttribute('data-symbol', r.sym);
-      var cls = r.chg >= 0 ? 'up' : 'dn';
-      d.innerHTML = '<div class="cup">🏆</div><div class="rk">' + (idx + 1) + '</div>' +
-        '<b>' + r.sym + '</b><small>' + (r.name || '') + '</small>' +
-        '<span class="ch ' + cls + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%</span>';
-      d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
-      stage.appendChild(d);
-    });
-    box.appendChild(stage);
-  }
-  function build() {
-    var S = window.__EGX_SNAPD;
-    if (!S || !S.EGX_SNAPSHOT_PRICES) return;
-    var prevs = [].slice.call(document.querySelectorAll('.egx-prev'));
-    var act = prevs.filter(function (e) { return (e.textContent || '').indexOf('نشاط الأسهم') >= 0; })[0];
-    if (!act) return;
-    css();
-    /* بلوك النشاط بيتخفي (مش بيتمسح) والمدرج بياخد مكانه */
-    if (act.style.display !== 'none') act.style.display = 'none';
-    var box = document.getElementById('egx-podium');
-    if (!box) {
-      box = document.createElement('div'); box.id = 'egx-podium';
-      act.parentNode.insertBefore(box, act);
-    } else if (!box.parentNode) {
-      act.parentNode.insertBefore(box, act);
-    }
-    render(box, winners(S));
-  }
-  (window.__egxTick=window.__egxTick||[]).push(build);
-  if (document.readyState !== 'loading') setTimeout(build, 900);
-  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 900); });
-})();
-
-;
 /* ===== home-trim.js ===== */
 /* 31 Dec 2026 2:25am (أحمد): تخفيف الرئيسية — ٣ حاجات اتشالوا من الشاشة والداتا بتاعتهم
    محفوظة زي ما هي (مفيش أي حذف):
@@ -599,11 +487,11 @@
 
 ;
 /* ===== star-session.js ===== */
-/* 1 Jan 2027 (أحمد): «نجم جلسة اليوم» — بلوك جديد في الرئيسية، مستقل عن مدرج الأبطال.
-   التلاتة من قايمة القناص نفسها (CARDS)، مرتّبين بتغيّر سعر الجلسة الحقيقي
+/* 1 Jan 2027 (أحمد): «نجم جلسة اليوم» — بلوك في الرئيسية بدل مدرج الأبطال القديم.
+   التلاتة من قايمة القناص (CARDS)، مرتّبين بتغيّر سعر الجلسة الحقيقي
    (closePrice − prevClose) ÷ prevClose، الأعلى الأول. الأول في النص بالدهبي وأطول،
-   التاني فضي على جنب، التالت برونزي على الجنب التاني. الاسم العربي + الرمز + النسبة،
-   والدوسة تفتح صفحة السهم. التاريخ من نفس اللقطة. لو أقل من ٣، الباقي يفضل فاضي. */
+   عليه تاج، وحوّل كل سهم إكليل غار، ومنصّة مدرّجة بالرقم الكبير. الاسم العربي + الرمز
+   + النسبة، والدوسة تفتح صفحة السهم. التاريخ من نفس اللقطة. أقل من ٣ = مكان فاضي. */
 ;(function () {
   'use strict';
   var CSS = 'egx-star-css';
@@ -611,28 +499,36 @@
     if (document.getElementById(CSS)) return;
     var c = document.createElement('style'); c.id = CSS;
     c.textContent =
-      '#egx-star{order:-5;display:block;margin:12px 10px 6px;direction:rtl}' +
+      '#egx-star{order:-5;display:block;margin:12px 10px 6px;direction:rtl;position:relative}' +
       '#egx-star .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
       'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
-      '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 10px}' +
-      '#egx-star .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px}' +
-      '#egx-star .p{flex:1 1 0;border-radius:16px 16px 8px 8px;padding:9px 6px 10px;text-align:center;' +
-      'border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(26,11,52,.86));cursor:pointer}' +
-      '#egx-star .p.gold{background:linear-gradient(180deg,rgba(255,216,74,.30),rgba(26,11,52,.9));' +
-      'border-color:rgba(255,216,74,.8);padding:14px 6px 16px;box-shadow:0 0 16px rgba(255,216,74,.22)}' +
-      '#egx-star .p.gold b{font-size:14px}#egx-star .p.gold .ch{font-size:15px}' +
-      '#egx-star .p.silver{background:linear-gradient(180deg,rgba(201,210,227,.22),rgba(26,11,52,.9));border-color:rgba(201,210,227,.55);margin-top:20px}' +
-      '#egx-star .p.bronze{background:linear-gradient(180deg,rgba(205,139,90,.24),rgba(26,11,52,.9));border-color:rgba(205,139,90,.55);margin-top:20px}' +
-      '#egx-star .p .rk{font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;display:inline-block;margin:0 0 5px;color:#1A0B34}' +
-      '#egx-star .p.gold .rk{background:#FFD84A}' +
-      '#egx-star .p.silver .rk{background:#C9D2E3}' +
-      '#egx-star .p.bronze .rk{background:#CD8B5A}' +
-      '#egx-star .p b{display:block;font-size:12.5px;color:#EAF0FF;direction:ltr;line-height:1.3}' +
-      '#egx-star .p small{display:block;font-size:10px;line-height:1.35;color:#CFC4DD;opacity:.92;' +
-      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#egx-star .p .ch{display:block;font-size:13px;font-weight:900;margin-top:4px;color:#3DDC84}' +
+      '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 8px}' +
+      '#egx-star .stage{display:flex;align-items:flex-end;justify-content:center;gap:6px;position:relative;padding-top:6px}' +
+      '#egx-star .p{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}' +
+      '#egx-star .p .crown{font-size:15px;line-height:1;margin-bottom:-2px;filter:drop-shadow(0 0 6px rgba(255,216,74,.8))}' +
+      '#egx-star .p .medal{position:relative;width:100%;max-width:88px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}' +
+      '#egx-star .p .medal svg{position:absolute;inset:0;width:100%;height:100%}' +
+      '#egx-star .p .medal b{position:relative;font-size:12px;font-weight:900;color:#EAF0FF;direction:ltr;letter-spacing:.3px}' +
+      '#egx-star .p .nm{font-size:9.5px;line-height:1.3;color:#CFC4DD;text-align:center;max-width:100%;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}' +
+      '#egx-star .p .ch{font-size:12px;font-weight:900;color:#3DDC84}' +
       '#egx-star .p .ch.dn{color:#FF7A7A}' +
-      '#egx-star .p.empty{background:transparent;border-color:rgba(255,255,255,.06);cursor:default;pointer-events:none}' +
+      '#egx-star .p .step{margin-top:5px;width:100%;border-radius:8px 8px 0 0;display:flex;align-items:center;' +
+      'justify-content:center;font-size:20px;font-weight:900;border:1px solid rgba(255,255,255,.14);border-bottom:0}' +
+      '#egx-star .p.gold .medal{max-width:100px}' +
+      '#egx-star .p.gold b{font-size:13.5px}' +
+      '#egx-star .p.gold .ch{font-size:14px}' +
+      '#egx-star .p.gold .step{height:48px;background:linear-gradient(180deg,rgba(255,216,74,.55),rgba(255,216,74,.22));' +
+      'border-color:rgba(255,216,74,.85);color:#2A1A05;box-shadow:0 -6px 18px rgba(255,216,74,.28)}' +
+      '#egx-star .p.silver .step{height:34px;background:linear-gradient(180deg,rgba(201,210,227,.42),rgba(201,210,227,.16));' +
+      'border-color:rgba(201,210,227,.6);color:#1B2030}' +
+      '#egx-star .p.bronze .step{height:26px;background:linear-gradient(180deg,rgba(205,139,90,.42),rgba(205,139,90,.16));' +
+      'border-color:rgba(205,139,90,.6);color:#2A1508}' +
+      '#egx-star .p.gold .medal svg{filter:drop-shadow(0 0 8px rgba(255,216,74,.55))}' +
+      '#egx-star .p.empty{pointer-events:none;cursor:default}' +
+      '#egx-star .p.empty .step{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06);height:20px}' +
+      '#egx-star .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}' +
+      '#egx-star .confetti i{position:absolute;width:4px;height:4px;border-radius:1px;opacity:.55}' +
       '#egx-star .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
     (document.head || document.documentElement).appendChild(c);
   }
@@ -651,6 +547,34 @@
       if (isNaN(d.getTime())) return '';
       return d.toLocaleDateString('ar-EG', { numberingSystem: 'latn', day: 'numeric', month: 'long', timeZone: 'UTC' });
     } catch (e) { return ''; }
+  }
+  /* إكليل غار: قوسين + ورقات متوزّعة عليهم، بيترسم بالكود عشان يبقى نضيف على أي مقاس */
+  function wreath(color) {
+    var leaves = '', cx = 50, cy = 50, R = 39, i, a, x, y;
+    for (i = 0; i < 7; i++) {
+      a = (Math.PI * (0.12 + i * 0.12));
+      var lx = cx - Math.cos(a) * R, ly = cy + Math.sin(a) * R;
+      var rx = cx + Math.cos(a) * R, ry = cy + Math.sin(a) * R;
+      var rot = -28 + i * 12;
+      leaves += '<ellipse cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="4.6" ry="2.1" fill="' + color +
+        '" opacity="' + (0.95 - i * 0.05).toFixed(2) + '" transform="rotate(' + rot + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')"/>';
+      leaves += '<ellipse cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" rx="4.6" ry="2.1" fill="' + color +
+        '" opacity="' + (0.95 - i * 0.05).toFixed(2) + '" transform="rotate(' + (-rot) + ' ' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ')"/>';
+    }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path d="M50 92 A42 42 0 0 1 12 40" fill="none" stroke="' + color + '" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>' +
+      '<path d="M50 92 A42 42 0 0 0 88 40" fill="none" stroke="' + color + '" stroke-width="2.4" opacity=".85" stroke-linecap="round"/>' +
+      leaves + '</svg>';
+  }
+  function confetti() {
+    var cols = ['#FFD84A', '#3DDC84', '#C9D2E3', '#CD8B5A', '#8B5CF6'];
+    var out = '';
+    for (var i = 0; i < 14; i++) {
+      var left = 6 + (i * 6.4) % 88, top = 4 + (i * 37) % 52;
+      out += '<i style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) + '%;background:' + cols[i % cols.length] +
+        ';transform:rotate(' + (i * 47) % 180 + 'deg)"></i>';
+    }
+    return out;
   }
   function top3(S) {
     var P = (S && S.EGX_SNAPSHOT_PRICES) || {}, C = (S && S.CARDS) || {};
@@ -679,22 +603,26 @@
       var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش بيانات جلسة النهاردة';
       box.appendChild(n); return;
     }
+    var cf = document.createElement('div'); cf.className = 'confetti'; cf.innerHTML = confetti(); box.appendChild(cf);
     var stage = document.createElement('div'); stage.className = 'stage';
     var meta = [
-      { idx: 1, cls: 'silver' },
-      { idx: 0, cls: 'gold' },
-      { idx: 2, cls: 'bronze' }
+      { idx: 1, cls: 'silver', col: '#C9D2E3' },
+      { idx: 0, cls: 'gold', col: '#FFD84A' },
+      { idx: 2, cls: 'bronze', col: '#CD8B5A' }
     ];
     meta.forEach(function (m) {
       var r = list[m.idx];
       var d = document.createElement('div');
-      if (!r) { d.className = 'p empty'; stage.appendChild(d); return; }
+      if (!r) { d.className = 'p empty'; d.innerHTML = '<div class="step"></div>'; stage.appendChild(d); return; }
       d.className = 'p ' + m.cls;
       d.setAttribute('data-symbol', r.sym);
       var chg = r.chg;
-      d.innerHTML = '<div class="rk">' + (m.idx + 1) + '</div>' +
-        '<b>' + r.sym + '</b><small>' + (r.name || '') + '</small>' +
-        '<span class="ch' + (chg >= 0 ? '' : ' dn') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>';
+      d.innerHTML =
+        (m.idx === 0 ? '<div class="crown">\uD83D\uDC51</div>' : '') +
+        '<div class="medal">' + wreath(m.col) + '<b>' + r.sym + '</b></div>' +
+        '<div class="nm">' + (r.name || '') + '</div>' +
+        '<span class="ch' + (chg >= 0 ? '' : ' dn') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>' +
+        '<div class="step">' + (m.idx + 1) + '</div>';
       d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
       stage.appendChild(d);
     });
@@ -706,12 +634,16 @@
     var home = document.querySelector('.egx-home') || document.querySelector('.egx-app');
     if (!home) return;
     css();
+    /* البلوك القديم «نشاط الأسهم المعروضة في التطبيق» فضل مخفي زي ما المدرج القديم كان بيعمله */
+    try {
+      var prevs = [].slice.call(document.querySelectorAll('.egx-prev'));
+      var act = prevs.filter(function (e) { return (e.textContent || '').indexOf('\u0646\u0634\u0627\u0637 \u0627\u0644\u0623\u0633\u0647\u0645') >= 0; })[0];
+      if (act && act.style.display !== 'none') act.style.display = 'none';
+    } catch (e) {}
     var box = document.getElementById('egx-star');
     if (!box) {
       box = document.createElement('div'); box.id = 'egx-star';
-      var pod = document.getElementById('egx-podium');
-      if (pod && pod.parentNode) pod.parentNode.insertBefore(box, pod.nextSibling);
-      else home.insertBefore(box, home.firstChild);
+      home.insertBefore(box, home.firstChild);
     }
     render(box, top3(S));
   }
