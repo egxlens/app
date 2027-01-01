@@ -364,3 +364,10 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 /* 1 Jan 2027 (أحمد): «الزرار مش موجود» — شريط فوق الصفحة (egxd-top, z-index 100002) كان بيغطي زرار القفل.
    رفعنا مكتبة النماذج فوقه، فالقفل بقى ظاهر وبيتضغط في أي عرض. */
 .egx-lib{z-index:100030}
+
+/* 1 Jan 2027 (أحمد): شيب صغير «نماذج» مع شيبس الطبقات، وشيب الشاشة الكاملة في شريط الزوم. */
+.egx-layer-lib{background:rgba(255,214,10,.14);border-color:rgba(255,214,10,.5);color:#ffe9a3}
+.egx-zfs{min-width:34px!important;font-size:16px!important}
+.egx-chart:fullscreen{background:#150e1e;padding:10px;display:flex;flex-direction:column;justify-content:center}
+.egx-chart:fullscreen svg{width:100%;height:auto;max-height:calc(100vh - 64px)}
+@supports (height:100dvh){.egx-chart:fullscreen svg{max-height:calc(100dvh - 64px)}}
