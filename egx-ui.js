@@ -300,8 +300,9 @@
     });
   }
   function build() {
-    var S = window.__EGX_SNAPD;
-    if (!S || !S.EGX_SNAPSHOT_PRICES) return;
+    /* 1 Jan 2027 (أحمد): البلوك بيرسم إطاره فوراً وبعدين يتعبّى لما البيانات توصل —
+       قبل كده كان بيختفي خالص لو اللقطة اتأخرت على شبكة بطيئة. */
+    var S = window.__EGX_SNAPD || {};
     var mv = document.querySelector('.egx-mv');
     var host = (mv && mv.parentNode) ? mv.parentNode
       : (document.querySelector('.egx-home') || document.querySelector('.egx-app'));
@@ -814,10 +815,7 @@
     box.appendChild(src);
     var dd = fmtDate(data.date);
     if (dd) { var s2 = document.createElement('div'); s2.className = 'dt'; s2.textContent = 'آخر جلسة ' + dd; box.appendChild(s2); }
-    if (!list.length) {
-      var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش بيانات جلسة النهاردة';
-      box.appendChild(n); return;
-    }
+    /* من غير بيانات: المنصة بتترسم فاضية بدل ما البلوك يختفي أو نكتب رسالة للعميل. */
     var stage = document.createElement('div'); stage.className = 'stage';
     var cf = document.createElement('div'); cf.className = 'confetti'; cf.innerHTML = confetti(); stage.appendChild(cf);
     var meta = [
@@ -844,8 +842,7 @@
     box.appendChild(stage);
   }
   function build() {
-    var S = window.__EGX_SNAPD;
-    if (!S || !S.EGX_SNAPSHOT_PRICES) return;
+    var S = window.__EGX_SNAPD || {};
     var home = document.querySelector('.egx-home') || document.querySelector('.egx-app');
     if (!home) return;
     css();
