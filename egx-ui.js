@@ -895,8 +895,8 @@
       '#egx-star .src{font-size:8.5px!important;margin:0 2px 2px!important}' +
       '#egx-star .stage{height:auto!important;min-height:0!important;padding:0!important}' +
       '#egx-star .p .crown{font-size:11px!important;margin-bottom:0!important}' +
-      '#egx-star .p .medal{max-width:48px!important}' +
-      '#egx-star .p.gold .medal{max-width:58px!important}' +
+      '#egx-star .p .medal{max-width:44px!important}' +
+      '#egx-star .p.gold .medal{max-width:54px!important}' +
       '#egx-star .p .medal b{font-size:7.5px!important}' +
       '#egx-star .p.gold .medal b{font-size:9px!important}' +
       '#egx-star .p .nm{font-size:7px!important;min-height:0!important;margin-top:1px!important;line-height:1.1!important;' +
@@ -909,7 +909,7 @@
       '#egx-mvpro .hd{font-size:11.5px!important;margin:0 2px 3px!important}' +
       '#egx-mvpro .tabs{gap:4px!important;margin:0 0 3px!important}' +
       '#egx-mvpro .tabs button{font-size:10px!important;padding:3px 3px!important}' +
-      '#egx-mvpro .row{padding:1px 4px!important;gap:6px!important}' +
+      '#egx-mvpro .row{padding:0 4px!important;gap:6px!important}' +
       '#egx-mvpro .bg{width:19px!important;height:19px!important;border-radius:6px!important;font-size:8px!important}' +
       '#egx-mvpro .nm b{font-size:10.5px!important}' +
       '#egx-mvpro .nm small{font-size:8.5px!important}' +
@@ -917,19 +917,23 @@
       '#egx-mvpro .px span{font-size:9.5px!important}' +
       /* كارت السيولة: سطر واحد */
       '.egx-home .egx-prev.egx-liqline{display:flex!important;align-items:center;gap:6px!important;' +
-        'padding:4px 10px!important;min-height:0!important;margin:0 10px!important}' +
+        'padding:3px 10px!important;min-height:0!important;margin:0 10px!important}' +
       '.egx-liqline>b{font-size:10px!important;margin:0!important;flex:0 0 auto;white-space:nowrap}' +
       '.egx-liqline .egx-prev-now{flex:1 1 auto!important;min-width:0;font-size:9.5px!important;margin:0!important;' +
         'display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
       '.egx-liqline .egx-prev-note{display:none!important}' +
       /* الباقي */
-      '.egx-home .egx-home-st{font-size:9.5px!important;padding:2px 8px!important;margin:1px auto!important;min-height:0!important}' +
-      '.egx-home .egx-home-f{font-size:8.5px!important;margin:1px 0 0!important;line-height:1.25!important}' +
+      '.egx-home .egx-home-st{font-size:9px!important;padding:1px 6px!important;margin:0 auto!important;min-height:0!important}' +
+      '.egx-home .egx-home-f{font-size:8.5px!important;margin:0!important;line-height:1.2!important}' +
       '.egx-home .egx-dlbtn{display:none!important}' +
-      '@media (max-height:760px){' +
+      '@media (max-height:780px){' +
         '.egx-home .egx-home-st{display:none!important}' +
-        '#egx-star .p .medal{max-width:54px!important}' +
-        '#egx-star .p.gold .medal{max-width:66px!important}' +
+        '.egx-home .egx-home-f{display:none!important}' +
+        '#egx-star .dt{display:none!important}' +
+        '#egx-star .src{display:none!important}' +
+        '#egx-star .p .medal{max-width:38px!important}' +
+        '#egx-star .p.gold .medal{max-width:46px!important}' +
+        '#egx-mvpro .nm small{display:none!important}' +
       '}';
     (document.head || document.documentElement).appendChild(c);
   }
