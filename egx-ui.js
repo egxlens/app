@@ -272,14 +272,16 @@
       : (document.querySelector('.egx-home') || document.querySelector('.egx-app'));
     if (!host) return;
     css();
+    var wrap = homeWrap();
+    if (wrap) wrap.style.display = onHome() ? '' : 'none';
     var box = document.getElementById('egx-mvpro');
     if (!box) {
       box = document.createElement('div'); box.id = 'egx-mvpro';
       if (mv && mv.parentNode) mv.parentNode.insertBefore(box, mv);
-      else host.insertBefore(box, host.firstChild);
+      else (wrap || host).insertBefore(box, (wrap || host).firstChild);
     } else if (!box.parentNode) {
       if (mv && mv.parentNode) mv.parentNode.insertBefore(box, mv);
-      else host.insertBefore(box, host.firstChild);
+      else (wrap || host).insertBefore(box, (wrap || host).firstChild);
     }
     render(box, rows(S));
   }
@@ -661,6 +663,29 @@
       '#egx-star .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
     (document.head || document.documentElement).appendChild(c);
   }
+  /* 1 Jan 2027 (أحمد): البلوكين بيتحقنوا في حاوية خاصة بالرئيسية بس، وبتختفي
+     أول ما تفتح صفحة سهم — عشان صفحة السهم تبدأ من أول الشاشة. الحالة بتتحفظ
+     لأننا بنخفي الحاوية مش بنمسحها. */
+  function homeWrap() {
+    var w = document.getElementById('egx-homeblocks');
+    if (w) return w;
+    var app = document.querySelector('.egx-app');
+    if (!app) return null;
+    w = document.createElement('div'); w.id = 'egx-homeblocks';
+    var pane = app.querySelector('.egx-pane');
+    if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    return w;
+  }
+  function onHome() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem('egx_view_v1') || '{}');
+      if (v && v.tab) return v.tab === 'home';
+    } catch (e) {}
+    try {
+      var t = new URL(location.href).searchParams.get('tab');
+      return !t || t === 'home';
+    } catch (e) { return true; }
+  }
   function open(sym) {
     try {
       sessionStorage.setItem('egx_nav_intent', '1');
@@ -781,10 +806,13 @@
       var act = prevs.filter(function (e) { return (e.textContent || '').indexOf('\u0646\u0634\u0627\u0637 \u0627\u0644\u0623\u0633\u0647\u0645') >= 0; })[0];
       if (act && act.style.display !== 'none') act.style.display = 'none';
     } catch (e) {}
+    var wrap = homeWrap();
+    if (wrap) wrap.style.display = onHome() ? '' : 'none';
     var box = document.getElementById('egx-star');
     if (!box) {
       box = document.createElement('div'); box.id = 'egx-star';
-      home.insertBefore(box, home.firstChild);
+      var host = wrap || home;
+      host.insertBefore(box, host.firstChild);
     }
     render(box, top3(S));
   }
