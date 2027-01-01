@@ -169,14 +169,21 @@
    البلوك الأصلي بيتخفي (مش بيتمسح) والبيانات كلها من اللقطة نفسها. */
 ;(function () {
   'use strict';
+  /* 1 Jan 2027 (أحمد): اللوجو + الاسم + السطر + عدد المشتركين بيجوا الأول،
+     بعدهم النجم، بعدهم الأسهم الأكثر تحركًا، بعدهم السيولة. عشان ده يحصل
+     الحاوية بتقعد جوه الرئيسية نفسها (مع اللوجو) وبتاخد order -6،
+     فمفيش أي عنصر بيتنقل من مكانه. */
   function homeWrap() {
+    var home = document.querySelector('.egx-home');
     var w = document.getElementById('egx-homeblocks');
-    if (w) return w;
-    var app = document.querySelector('.egx-app');
-    if (!app) return null;
-    w = document.createElement('div'); w.id = 'egx-homeblocks';
-    var pane = app.querySelector('.egx-pane');
-    if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    if (w) {
+      if (home && w.parentNode !== home) home.appendChild(w);
+      if (w.style.order !== '-6') w.style.order = '-6';
+      return w;
+    }
+    if (!home) return null;
+    w = document.createElement('div'); w.id = 'egx-homeblocks'; w.style.order = '-6';
+    home.appendChild(w);
     return w;
   }
   function onHome() {
@@ -689,14 +696,21 @@
   /* 1 Jan 2027 (أحمد): البلوكين بيتحقنوا في حاوية خاصة بالرئيسية بس، وبتختفي
      أول ما تفتح صفحة سهم — عشان صفحة السهم تبدأ من أول الشاشة. الحالة بتتحفظ
      لأننا بنخفي الحاوية مش بنمسحها. */
+  /* 1 Jan 2027 (أحمد): اللوجو + الاسم + السطر + عدد المشتركين بيجوا الأول،
+     بعدهم النجم، بعدهم الأسهم الأكثر تحركًا، بعدهم السيولة. عشان ده يحصل
+     الحاوية بتقعد جوه الرئيسية نفسها (مع اللوجو) وبتاخد order -6،
+     فمفيش أي عنصر بيتنقل من مكانه. */
   function homeWrap() {
+    var home = document.querySelector('.egx-home');
     var w = document.getElementById('egx-homeblocks');
-    if (w) return w;
-    var app = document.querySelector('.egx-app');
-    if (!app) return null;
-    w = document.createElement('div'); w.id = 'egx-homeblocks';
-    var pane = app.querySelector('.egx-pane');
-    if (pane && pane.parentNode === app) app.insertBefore(w, pane); else app.insertBefore(w, app.firstChild);
+    if (w) {
+      if (home && w.parentNode !== home) home.appendChild(w);
+      if (w.style.order !== '-6') w.style.order = '-6';
+      return w;
+    }
+    if (!home) return null;
+    w = document.createElement('div'); w.id = 'egx-homeblocks'; w.style.order = '-6';
+    home.appendChild(w);
     return w;
   }
   function onHome() {
