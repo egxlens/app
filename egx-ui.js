@@ -596,3 +596,125 @@
   if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(); });
 })();
+
+;
+/* ===== star-session.js ===== */
+/* 1 Jan 2027 (أحمد): «نجم جلسة اليوم» — بلوك جديد في الرئيسية، مستقل عن مدرج الأبطال.
+   التلاتة من قايمة القناص نفسها (CARDS)، مرتّبين بتغيّر سعر الجلسة الحقيقي
+   (closePrice − prevClose) ÷ prevClose، الأعلى الأول. الأول في النص بالدهبي وأطول،
+   التاني فضي على جنب، التالت برونزي على الجنب التاني. الاسم العربي + الرمز + النسبة،
+   والدوسة تفتح صفحة السهم. التاريخ من نفس اللقطة. لو أقل من ٣، الباقي يفضل فاضي. */
+;(function () {
+  'use strict';
+  var CSS = 'egx-star-css';
+  function css() {
+    if (document.getElementById(CSS)) return;
+    var c = document.createElement('style'); c.id = CSS;
+    c.textContent =
+      '#egx-star{order:-5;display:block;margin:12px 10px 6px;direction:rtl}' +
+      '#egx-star .ttl{font-size:13.5px;font-weight:900;color:#FFD84A;margin:2px 2px 2px;' +
+      'filter:drop-shadow(0 0 6px rgba(255,216,74,.45))}' +
+      '#egx-star .dt{font-size:10.5px;font-weight:700;color:#CFC4DD;margin:0 2px 10px}' +
+      '#egx-star .stage{display:flex;align-items:flex-end;justify-content:center;gap:8px}' +
+      '#egx-star .p{flex:1 1 0;border-radius:16px 16px 8px 8px;padding:9px 6px 10px;text-align:center;' +
+      'border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(26,11,52,.86));cursor:pointer}' +
+      '#egx-star .p.gold{background:linear-gradient(180deg,rgba(255,216,74,.30),rgba(26,11,52,.9));' +
+      'border-color:rgba(255,216,74,.8);padding-bottom:22px;box-shadow:0 0 16px rgba(255,216,74,.22)}' +
+      '#egx-star .p.silver{background:linear-gradient(180deg,rgba(201,210,227,.22),rgba(26,11,52,.9));border-color:rgba(201,210,227,.55)}' +
+      '#egx-star .p.bronze{background:linear-gradient(180deg,rgba(205,139,90,.24),rgba(26,11,52,.9));border-color:rgba(205,139,90,.55)}' +
+      '#egx-star .p .rk{font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;display:inline-block;margin:0 0 5px;color:#1A0B34}' +
+      '#egx-star .p.gold .rk{background:#FFD84A}' +
+      '#egx-star .p.silver .rk{background:#C9D2E3}' +
+      '#egx-star .p.bronze .rk{background:#CD8B5A}' +
+      '#egx-star .p b{display:block;font-size:12.5px;color:#EAF0FF;direction:ltr;line-height:1.3}' +
+      '#egx-star .p small{display:block;font-size:10px;line-height:1.35;color:#CFC4DD;opacity:.92;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#egx-star .p .ch{display:block;font-size:13px;font-weight:900;margin-top:4px;color:#3DDC84}' +
+      '#egx-star .p .ch.dn{color:#FF7A7A}' +
+      '#egx-star .p.empty{background:transparent;border-color:rgba(255,255,255,.06);cursor:default;pointer-events:none}' +
+      '#egx-star .none{font-size:12.5px;color:#CFC4DD;padding:10px 4px;text-align:center}';
+    (document.head || document.documentElement).appendChild(c);
+  }
+  function open(sym) {
+    try {
+      sessionStorage.setItem('egx_nav_intent', '1');
+      sessionStorage.setItem('egx_view_v1', JSON.stringify({ tab: 'chart', sym: sym, menu: false, mp: null }));
+      var u = new URL(location.href); u.searchParams.set('tab', 'chart'); u.searchParams.set('s', sym);
+      history.replaceState(null, '', u.toString());
+      location.reload();
+    } catch (e) {}
+  }
+  function fmtDate(iso) {
+    try {
+      var d = new Date(String(iso).slice(0, 10) + 'T12:00:00Z');
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('ar-EG', { numberingSystem: 'latn', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    } catch (e) { return ''; }
+  }
+  function top3(S) {
+    var P = (S && S.EGX_SNAPSHOT_PRICES) || {}, C = (S && S.CARDS) || {};
+    var rows = [], date = '';
+    Object.keys(C).forEach(function (sym) {
+      var p = P[sym]; if (!p) return;
+      var cl = Number(p.closePrice), pc = Number(p.prevClose);
+      if (!(cl > 0) || !(pc > 0)) return;
+      if (!date && p.lastTradeDate) date = p.lastTradeDate;
+      rows.push({ sym: sym, chg: (cl - pc) / pc * 100, name: p.nameA || '' });
+    });
+    rows.sort(function (a, b) { return b.chg - a.chg; });
+    return { rows: rows.slice(0, 3), date: date };
+  }
+  function render(box, data) {
+    var list = data.rows;
+    var sig = list.map(function (r) { return r.sym + r.chg.toFixed(2); }).join(',') + '|' + data.date;
+    if (box.getAttribute('data-sig') === sig) return;
+    box.setAttribute('data-sig', sig);
+    box.innerHTML = '';
+    var t = document.createElement('div'); t.className = 'ttl'; t.textContent = 'نجم جلسة اليوم';
+    box.appendChild(t);
+    var dd = fmtDate(data.date);
+    if (dd) { var s2 = document.createElement('div'); s2.className = 'dt'; s2.textContent = 'آخر جلسة ' + dd; box.appendChild(s2); }
+    if (!list.length) {
+      var n = document.createElement('div'); n.className = 'none'; n.textContent = 'مفيش بيانات جلسة النهاردة';
+      box.appendChild(n); return;
+    }
+    var stage = document.createElement('div'); stage.className = 'stage';
+    var meta = [
+      { idx: 1, cls: 'silver' },
+      { idx: 0, cls: 'gold' },
+      { idx: 2, cls: 'bronze' }
+    ];
+    meta.forEach(function (m) {
+      var r = list[m.idx];
+      var d = document.createElement('div');
+      if (!r) { d.className = 'p empty'; stage.appendChild(d); return; }
+      d.className = 'p ' + m.cls;
+      d.setAttribute('data-symbol', r.sym);
+      var chg = r.chg;
+      d.innerHTML = '<div class="rk">' + (m.idx + 1) + '</div>' +
+        '<b>' + r.sym + '</b><small>' + (r.name || '') + '</small>' +
+        '<span class="ch' + (chg >= 0 ? '' : ' dn') + '">' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>';
+      d.addEventListener('click', function (e) { e.stopPropagation(); open(r.sym); });
+      stage.appendChild(d);
+    });
+    box.appendChild(stage);
+  }
+  function build() {
+    var S = window.__EGX_SNAPD;
+    if (!S || !S.EGX_SNAPSHOT_PRICES) return;
+    var home = document.querySelector('.egx-home') || document.querySelector('.egx-app');
+    if (!home) return;
+    css();
+    var box = document.getElementById('egx-star');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'egx-star';
+      var pod = document.getElementById('egx-podium');
+      if (pod && pod.parentNode) pod.parentNode.insertBefore(box, pod.nextSibling);
+      else home.insertBefore(box, home.firstChild);
+    }
+    render(box, top3(S));
+  }
+  (window.__egxTick = window.__egxTick || []).push(build);
+  if (document.readyState !== 'loading') setTimeout(build, 1100);
+  else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 1100); });
+})();
