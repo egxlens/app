@@ -349,3 +349,9 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 /* 1 Jan 2027: مدخل مكتبة النماذج تحت الشارت (مش فوق الشموع) */
 .egx-libopen{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:8px 10px 12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#EAF0FF;font-family:inherit;font-size:13.5px;font-weight:800;text-align:right;justify-content:flex-start}
 .egx-libopen svg{width:18px;height:18px;opacity:.9}
+
+/* 1 Jan 2027 (أحمد): طلب الاشتراك ما يقفش عند طريق مسدود — خطوة واتساب واضحة، وبديل بالرقم، وعلامة «تم» */
+.egx-sub-step{display:block;font-size:12.5px;font-weight:800;color:#ffd84a;margin:10px 0 2px;text-align:center;line-height:1.6}
+.egx-sub-fb2{display:block;font-size:12px;color:#cfc4dd;line-height:1.8;margin-top:10px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:8px 10px}
+.egx-sub-fb2 a{color:#3ddc97;font-weight:900;text-decoration:none;direction:ltr;display:inline-block}
+.egx-sub-sent{margin-top:8px;font-size:12.5px;font-weight:800;color:#3ddc97;text-align:center;line-height:1.7}
