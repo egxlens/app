@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.714';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.728';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -34,18 +34,27 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.714">
+<link rel="stylesheet" href="app.css?v=4.7.728">
 <!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
      عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
      فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
 <script id="egx-boot">(function(){
   var files=['egx-ui.js','app.js'], done=false;
+  /* 1 Jan 2027 (أحمد): الملفات كانت بتتحمّل مرة واحدة، ولو أي واحد فشل على شبكة موبايل
+     بطيئة الصفحة كانت تفضل ناقصة (من غير لوجو ولا بلوكات). بقى كل ملف بيتعاد طلبه
+     لوحده لحد ٤ مرات، ولو ملف فشل خالص الباقي بيكمل. */
+  function loadOne(src, v, tries){
+    tries = tries || 0;
+    var s=document.createElement('script');
+    s.src=src+'?v='+v+(tries?('&r='+tries):''); s.async=false; s.defer=false;
+    s.onerror=function(){
+      try{ if(s.parentNode) s.parentNode.removeChild(s); }catch(e){}
+      if(tries<3) setTimeout(function(){ loadOne(src, v, tries+1); }, 400*(tries+1));
+    };
+    document.body.appendChild(s);
+  }
   function add(v){
-    for(var i=0;i<files.length;i++){
-      var s=document.createElement('script');
-      s.src=files[i]+'?v='+v; s.async=false; s.defer=false;
-      document.body.appendChild(s);
-    }
+    for(var i=0;i<files.length;i++) loadOne(files[i], v, 0);
     try{ var f=document.getElementById('egx-appver'); if(f) f.textContent='v'+v; }catch(e){}
   }
   var t=setTimeout(function(){ if(!done){ done=true; add(window.EGX_VER||'1'); } }, 3000);
@@ -76,6 +85,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="image" href="/app/logo-hero.jpg">
 <title>محو أمية المتداولين</title>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -496,32 +506,7 @@ html:not(.egx-ok) .egx-gate::before{content:"";position:absolute;inset:0;z-index
 }
 </style>
 
-<script id="egx-chartguard">(function(){
-  /* 1 Jan 2027: لو صفحة الشارت فتحت من غير شارت (خطأ رندر) نعرض رسالة وتحديث بدل شاشة فاضية. */
-  var tries=0;
-  function view(){try{return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{};}catch(e){return {};}}
-  function box(){
-    if(document.getElementById('egx-cherr'))return;
-    var d=document.createElement('div'); d.id='egx-cherr';
-    d.setAttribute('dir','rtl');
-    d.style.cssText='position:fixed;left:12px;right:12px;top:90px;z-index:100050;background:#241436;border:1px solid rgba(255,107,107,.55);border-radius:16px;padding:14px;text-align:center;color:#ffd7db;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.45)';
-    d.innerHTML='<div style="margin-bottom:10px">الشارت مش قادر يترسم دلوقتي.</div>'+
-      '<button id="egx-cherr-b" type="button" style="font-family:inherit;font-size:13px;font-weight:900;padding:9px 18px;border-radius:11px;border:0;background:linear-gradient(180deg,#FFD84A,#E9B949);color:#1A0B34">حدّث الشارت</button>';
-    document.body.appendChild(d);
-    var b=document.getElementById('egx-cherr-b');
-    if(b)b.addEventListener('click',function(){location.reload();});
-  }
-  function tick(){
-    var v=view();
-    if(v.tab!=='chart'){var e=document.getElementById('egx-cherr'); if(e)e.remove(); return;}
-    if(document.querySelector('.egx-chart')){var f=document.getElementById('egx-cherr'); if(f)f.remove(); return;}
-    if(document.readyState!=='complete')return;
-    if(tries===0){tries=1; return;}
-    box();
-  }
-  setInterval(tick,1500);
-  setTimeout(tick,3500);
-})();</script>
+<!-- 1 Jan 2027: رسالة فشل الشارت اتشالت بالكامل — مفيش رسالة فشل توصل للعميل. -->
 <script id="egx-verlabel">(function(){
   /* 1 Jan 2027: ليبيل النسخة يقرا من version.json — لو مختلف عن النسخة المحمّلة نكتب «بيتحدّث». */
   function setLbl(t){try{var f=document.getElementById('egx-appver'); if(f&&f.textContent!==t)f.textContent=t;}catch(e){}}

@@ -213,11 +213,11 @@ body{padding-top:calc(93px + env(safe-area-inset-top))!important}
 .egxd-wrap{padding-top:calc(112px + env(safe-area-inset-top))}
 
 
-#egx-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:none}
-#egx-wm.on{display:block}
-#egx-wm b{position:absolute;font:600 11px/1.2 system-ui,Segoe UI,Arial;color:#cfc6e6;opacity:.17;letter-spacing:.6px;direction:ltr}
-#egx-wm b.a{left:12px;top:74px}
-#egx-wm b.b{right:12px;bottom:96px}
+
+
+
+
+
 html.egx-hide #root,html.egx-hide #egxd,html.egx-hide #egxdHdr,html.egx-hide #egxdTop,html.egx-hide #egxdBar,html.egx-hide #egx-stale{filter:blur(16px) brightness(.55)}
 
 
