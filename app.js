@@ -2802,37 +2802,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
 
 ;
 
-(function(){
-  if(document.getElementById('egx-wm')) return;
-  var u=''; try{ var l=JSON.parse(localStorage.getItem('egx_license_v1')||'null'); if(l&&typeof l.u==='string') u=l.u; }catch(e){}
-  if(!u) return;
-  var W=document.createElement('div'); W.id='egx-wm'; W.setAttribute('aria-hidden','true');
-  var safe=String(u).replace(/[<>&"]/g,'');
-  // رقم المستخدم ما يظهرش كامل على أي شاشة (طلب أحمد 22 ديسمبر 16:29) — بنسيب آخر ٤ أرقام كعلامة
-  safe='EGX-'+safe.slice(-4);
-  W.innerHTML='<b class="a">'+safe+'</b><b class="b">'+safe+'</b>';
-  document.body.appendChild(W);
-  function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
-  function mkOn(){ var s=document.querySelector('.egxd-scr.on'); return !!(s&&s.getAttribute('data-scr')==='market'); }
-  /* 1 Jan 2027: العلامة كانت بتظهر على الرئيسية لأن الحكم كان على حالة قديمة محفوظة
-     في المتصفح. بقت تتحكم من الشاشة اللي على العنوان فعلاً، فمفيش أي كود بيبان للعميل
-     في الرئيسية أو أي شاشة تانية. */
-  function paint(){
-    var q=location.search||'';
-    var isChart=/[?&]tab=chart(&|$)/.test(q);
-    var isSniper=/[?&]tab=sniper(&|$)/.test(q);
-    var el=document.querySelector('.egxd-scr.on');
-    var onScr=el&&el.getAttribute?el.getAttribute('data-scr'):'';
-    if(onScr==='market'){ W.classList.remove('on'); return; }
-    W.classList.toggle('on', isChart||isSniper||mkOn());
-  }
-  setInterval(paint,500); paint();
-  function hide(){ document.documentElement.classList.add('egx-hide'); }
-  function show(){ document.documentElement.classList.remove('egx-hide'); }
-  document.addEventListener('visibilitychange',function(){ if(document.hidden) hide(); else show(); });
-  window.addEventListener('blur',hide); window.addEventListener('focus',show);
-  ['pointerdown','touchstart','keydown'].forEach(function(t){ window.addEventListener(t,show,{passive:true}); });
-})();
+/* 1 Jan 2027 (أحمد): علامة «EGX-…» اتشالت من الشاشة نهائياً — مفيش أي كود داخلي بيبان للعميل. */
 
 ;
 
