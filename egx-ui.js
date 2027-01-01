@@ -917,14 +917,14 @@
       '#egx-mvpro .px span{font-size:9.5px!important}' +
       /* كارت السيولة: سطر واحد */
       '.egx-home .egx-prev.egx-liqline{display:flex!important;align-items:center;gap:6px!important;' +
-        'padding:3px 10px!important;min-height:0!important;margin:0 10px!important}' +
+        'padding:2px 10px!important;min-height:0!important;margin:0 10px!important}' +
       '.egx-liqline>b{font-size:10px!important;margin:0!important;flex:0 0 auto;white-space:nowrap}' +
       '.egx-liqline .egx-prev-now{flex:1 1 auto!important;min-width:0;font-size:9.5px!important;margin:0!important;' +
         'display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
       '.egx-liqline .egx-prev-note{display:none!important}' +
       /* الباقي */
       '.egx-home .egx-home-st{font-size:9px!important;padding:1px 6px!important;margin:0 auto!important;min-height:0!important}' +
-      '.egx-home .egx-home-f{font-size:8.5px!important;margin:0!important;line-height:1.2!important}' +
+      '.egx-home .egx-home-f{font-size:8px!important;margin:0!important;line-height:1.1!important}' +
       '.egx-home .egx-dlbtn{display:none!important}' +
       '@media (max-height:780px){' +
         '.egx-home .egx-home-st{display:none!important}' +
