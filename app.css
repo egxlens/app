@@ -343,3 +343,8 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-planline.stop{stroke:#ff6b78}
 .egx-mark-edge{font-size:11px;font-weight:800;font-family:inherit;paint-order:stroke;stroke:#0f0a15;stroke-width:3px}
 .egx-mark-edge.entry{fill:#5fe3ba}.egx-mark-edge.t1{fill:#6ee7a8}.egx-mark-edge.t2{fill:#3fa9f5}.egx-mark-edge.stop{fill:#ff6b78}
+
+/* 1 Jan 2027 (أحمد): طبقات الشارت ظاهرة تحت الشارت، مش جو «أدوات متقدمة». */
+.egx-layers{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;padding:6px 4px 2px}
+.egx-layer{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfd8e6;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;line-height:1}
+.egx-layer.on{background:rgba(95,227,186,.16);border-color:rgba(95,227,186,.55);color:#bff5e5}
