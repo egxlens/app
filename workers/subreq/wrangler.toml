@@ -1,0 +1,12 @@
+# egx-subreq — stores subscription requests from the site and notifies Ahmed.
+# Deployed by Cloudflare Workers Builds from this folder (Workers & Pages > egx-subreq > Settings > Build).
+name = "egx-subreq"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Records live here. Created 1 Jan 2027 in the same account, separate from EGXLENS_BOT.
+[[kv_namespaces]]
+binding = "SUBREQ"
+id = "1b357c41ac6e4031ae997be9ba43636e"
+
+# ADMIN_KEY and the Telegram pair are Worker secrets, never in this file (the repo is public).
