@@ -1109,13 +1109,21 @@ def check_plan_sources(root, p):
         idx = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
     except OSError:
         idx = ''
-    if 'cards-sync.js' not in idx:
-        p.add('plan-src', 'index.html', 'كارت القناص مش محمّل cards-sync.js')
-    cs = os.path.join(root, 'cards-sync.js')
-    if not os.path.exists(cs):
-        p.add('plan-src', 'cards-sync.js', 'ملف ربط كارت القناص مش موجود')
-    elif 'CARDS[sym]' not in open(cs, encoding='utf-8').read():
-        p.add('plan-src', 'cards-sync.js', 'كارت القناص مش بيقرا CARDS')
+    # 1 كانون الثاني 2027: index.html مبقالوش بيحمّل cards-sync.js — من 4.7.536 الصفحة
+    # بتحمّل egx-ui.js و app.js بس، من بلوك التشغيل egx-boot. ربط الكارت بـCARDS بقى
+    # جوه app.js (خطة الكارت) وegx-ui.js (الأهداف على شاشة السهم)، فالفحص بيتأكد من
+    # الاتنين دول بدل ما يدوّر على سكربت مش موجود في الصفحة أصلًا.
+    if "files=['egx-ui.js','app.js']" not in idx:
+        p.add('plan-src', 'index.html', 'الصفحة مش بتحمّل egx-ui.js و app.js من بلوك التشغيل')
+    if '__EGX_SNAPD.CARDS[e]' not in js:
+        p.add('plan-src', 'app.js', 'كارت القناص مش بيقرا CARDS (__EGX_SNAPD.CARDS)')
+    try:
+        ui = open(os.path.join(root, 'egx-ui.js'), encoding='utf-8').read()
+    except OSError:
+        ui = ''
+        p.add('plan-src', 'egx-ui.js', 'مش لاقي egx-ui.js')
+    if 'CARDS[sym]' not in ui:
+        p.add('plan-src', 'egx-ui.js', 'شاشة السهم مش بتقرا CARDS')
     if len(p.items) == before:
         p.tick()
 
