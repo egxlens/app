@@ -356,3 +356,7 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-ann-dot{fill:#FFD60A;stroke:#0f0a15;stroke-width:1.5}
 .egx-ann-stem{stroke:#FFD60A;stroke-width:1.2;opacity:.8}
 .egx-ann-txt{font-size:10.5px;font-weight:800;fill:#ffe9a3;font-family:inherit;paint-order:stroke;stroke:#0f0a15;stroke-width:3px}
+
+/* 1 Jan 2027 (أحمد): زرار قفل «مكتبة النماذج» يفضل ثابت فوق وهو بيزحلق. */
+.egx-lib-head{position:sticky;top:-14px;z-index:6;background:inherit;padding:10px 0 8px;margin:-10px 0 6px}
+.egx-lib-head button{min-width:40px;min-height:40px;font-size:19px;line-height:1}
