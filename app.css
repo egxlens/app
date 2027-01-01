@@ -360,3 +360,7 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 /* 1 Jan 2027 (أحمد): زرار قفل «مكتبة النماذج» يفضل ثابت فوق وهو بيزحلق. */
 .egx-lib-head{position:sticky;top:-14px;z-index:6;background:inherit;padding:10px 0 8px;margin:-10px 0 6px}
 .egx-lib-head button{min-width:40px;min-height:40px;font-size:19px;line-height:1}
+
+/* 1 Jan 2027 (أحمد): «الزرار مش موجود» — شريط فوق الصفحة (egxd-top, z-index 100002) كان بيغطي زرار القفل.
+   رفعنا مكتبة النماذج فوقه، فالقفل بقى ظاهر وبيتضغط في أي عرض. */
+.egx-lib{z-index:100030}
