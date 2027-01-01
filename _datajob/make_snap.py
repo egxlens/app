@@ -149,7 +149,7 @@ if os.path.exists(os.path.join(os.path.dirname(_ts), 'empty.flag')):
     print('no new data before the open - keeping the published snapshot unchanged')
     sys.exit(0)
 src = open(_ts, encoding='utf-8').read()
-names = ['SNIPER_GEN','SNIPER_AT','SNIPER_LAST_DATE','SNIPER_SOURCE_LABEL','SNIPER_TECHNICAL_DATE','EGX_SNAPSHOT_MOVERS','EGX_SNAPSHOT_PRICES',
+names = ['SNIPER_GEN','SNIPER_AT','SNIPER_LAST_DATE','SNIPER_SOURCE_LABEL','SNIPER_TECHNICAL_DATE','EGX_SNAPSHOT_PRICES',
          'SNIPER_PICKS','SNIPER_INV','SNIPER_INV_NEAR','SNIPER_UNIVERSE','TAYARI_LIST','SNIPER_EGX','OWN_HIST','STATES']
 out = {'v': 1}
 _KEEP_INV = []
