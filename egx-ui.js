@@ -865,4 +865,7 @@
   (window.__egxTick = window.__egxTick || []).push(build);
   if (document.readyState !== 'loading') setTimeout(build, 1100);
   else document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 1100); });
+  /* 1 Jan 2027 (أحمد): على شبكة بطيئة الرئيسية بتظهر بعد ما البرنامج يتحمّل، فالمحاولة
+     الواحدة كانت بتضيع. بقى بيحاول كل شوية لحد ما يلاقي الرئيسية ويرسم. */
+  setInterval(function () { try { build(); } catch (e) {} }, 1200);
 })();
