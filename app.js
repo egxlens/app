@@ -2814,7 +2814,18 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   document.body.appendChild(W);
   function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
   function mkOn(){ var s=document.querySelector('.egxd-scr.on'); return !!(s&&s.getAttribute('data-scr')==='market'); }
-  function paint(){ var v=view(); var onScr=(document.querySelector('.egxd-scr.on')||{}).getAttribute?document.querySelector('.egxd-scr.on').getAttribute('data-scr'):''; if(onScr==='market'){ W.classList.remove('on'); return; } W.classList.toggle('on',(v.tab==='sniper')||(v.tab==='chart')||mkOn()); }
+  /* 1 Jan 2027: العلامة كانت بتظهر على الرئيسية لأن الحكم كان على حالة قديمة محفوظة
+     في المتصفح. بقت تتحكم من الشاشة اللي على العنوان فعلاً، فمفيش أي كود بيبان للعميل
+     في الرئيسية أو أي شاشة تانية. */
+  function paint(){
+    var q=location.search||'';
+    var isChart=/[?&]tab=chart(&|$)/.test(q);
+    var isSniper=/[?&]tab=sniper(&|$)/.test(q);
+    var el=document.querySelector('.egxd-scr.on');
+    var onScr=el&&el.getAttribute?el.getAttribute('data-scr'):'';
+    if(onScr==='market'){ W.classList.remove('on'); return; }
+    W.classList.toggle('on', isChart||isSniper||mkOn());
+  }
   setInterval(paint,500); paint();
   function hide(){ document.documentElement.classList.add('egx-hide'); }
   function show(){ document.documentElement.classList.remove('egx-hide'); }
