@@ -333,8 +333,7 @@ function homeButton(){
   var SHARIA="\u062A\u0646\u0628\u064A\u0647 \u0627\u0644\u0634\u0631\u064A\u0639\u0629";
   var drop=null;
   function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
-  function fmt(v){return String(v).replace(".",",");}function fmtAr(v){return (typeof lat==="function"?lat(fmt(v)):fmt(v));}
-  function loadDrop(cb){
+  function fmt(v){return String(v).replace(".",",");}function loadDrop(cb){
     try{
       fetch("drop.json?o="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
         if(j&&j.sectors&&j.sectors.length){ drop=j; paint(); if(cb) cb(); }
@@ -1192,25 +1191,6 @@ var PL=null;
     d.addEventListener('click',function(ev){ try{ ev.stopPropagation(); ev.preventDefault(); }catch(e){} go(d.getAttribute('data-symbol')||sym); });
     return d;
   }
-  function t2num(v){ var r=Math.round(v*100)/100; return String(r); }
-  function t2For(sym,t1){
-    var base=(location.pathname.indexOf('/preview/')>=0?'../hist/':'hist/');
-    return fetch(base+sym+'.json',{cache:'force-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
-      if(!j||!j.sessions||j.sessions.length<10) return null;
-      var S=j.sessions, n=S.length, o=S[n-1].close, last=S[n-1];
-      if(!(o>0)) return null;
-      var a=[{v:o+(last.high-last.low),side:'res'}], lo=Math.max(2,n-60), p;
-      for(p=lo;p<n-2;p++){
-        var x=S[p].high;
-        if(x>S[p-1].high&&x>S[p-2].high&&x>S[p+1].high&&x>S[p+2].high) a.push({v:x,side:'res'});
-      }
-      var arr=a.filter(function(q){return q.v>=o*0.995;}).sort(function(u,m){return u.v-m.v;});
-      var cl=[];
-      for(p=0;p<arr.length;p++){ var prev=cl[cl.length-1]; if(!prev||Math.abs(arr[p].v-prev.v)/o>=0.012) cl.push(arr[p]); }
-      var up=cl.map(function(q){return q.v;}).filter(function(v){return v>t1*1.0005;}).sort(function(u,m){return u-m;});
-      return up.length?up[0]:null;
-    });
-  }
   function fillT2(box,syms){
     try{
       syms.forEach(function(sym){
@@ -1222,17 +1202,6 @@ var PL=null;
   function notes(){
     var d=document.createElement('div');d.className='egx-note';
     d.innerHTML='<span>دخول على مراحل — الجزء الواحد لحد 10% من المحفظة</span><span>الوقف جايز يتضرب والخسارة واردة</span>';
-    return d;
-  }
-  function planDetails(){
-    var d=document.createElement('details');d.className='egx-plan';
-    var sm=document.createElement('summary');sm.innerHTML='<span>خطة الجلسة</span><em style="font-style:normal;opacity:.6">دوس تفتح</em>';
-    d.appendChild(sm);
-    var bn=document.createElement('div');bn.className='egx-bn';
-    bn.innerHTML='<div class="bn-t">◈ <b>محو أمية المتداولين</b> · بورصة مصر</div>'+
-      '<div class="bn-x">السوق داخل على مجهول، والمجهول يلزمه كاش: خليك 80% كاش وجهّز لإشارة الدخول.</div>';
-    d.appendChild(bn);
-    d.appendChild(planCard());
     return d;
   }
   function closeIdeas(){
@@ -1255,12 +1224,6 @@ var PL=null;
     if(list)b.appendChild(list);
     pg.classList.add('on');
     try{pg.scrollTop=0;}catch(e){}
-  }
-  function ideasBtn(){
-    var b=document.createElement('button');b.type='button';b.className='egx-ideasbtn';
-    b.innerHTML='<span>سجل الأفكار</span><em style="font-style:normal;opacity:.6">←</em>';
-    b.addEventListener('click',function(e){e.stopPropagation();openIdeas();});
-    return b;
   }
   function pinned(){
     var items=[];
@@ -1549,17 +1512,6 @@ var PL=null;
       }).catch(function(){});
     }catch(e){}
   }
-  function tabsNav(tab){
-    try{
-      var hs=hooks(); if(!hs) return false;
-      for(var i=0;i<hs.length;i++){
-        var hh=hs[i]; if(!hh||!hh.queue||!hh.queue.dispatch) continue;
-        var v=hh.memoizedState;
-        if(typeof v==='string'&&TABS.indexOf(v)>=0){ hh.queue.dispatch(tab); return true; }
-      }
-    }catch(e){}
-    return false;
-  }
   function homeBareRun(){
     try{
       var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}');
@@ -1794,38 +1746,12 @@ var PL=null;
       }
     }catch(e){}
   }
-  function chartOrder(){
-    try{
-      var v=null; try{ v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){}
-      if(!v||v.tab!=='chart') return;
-      var pane=document.querySelector('.egx-pane'); if(!pane) return;
-      var hero=pane.querySelector('.egx-hero');
-      var plan=document.getElementById('egx-chartplan');
-      if(!hero||!plan) return;
-      if(hero.nextElementSibling===plan) return;
-      pane.insertBefore(hero, plan);
-    }catch(e){}
-  }
-
   function oneSource(){
     try{
       var v=null; try{ v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){}
       if(!v||v.tab!=='chart') return;
       Array.prototype.forEach.call(document.querySelectorAll('.egx-cmp'),function(e){
         if((e.innerText||'').indexOf('\u0627\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u0623\u062e\u064a\u0631\u0629')>=0){ e.style.display='none'; }
-      });
-    }catch(e){}
-  }
-
-  function chartLegend(){
-    try{
-      var ch=document.querySelector('.egx-chart'); if(!ch) return;
-      Array.prototype.forEach.call(ch.querySelectorAll('text,tspan,span,div'),function(n){
-        if(n.children && n.children.length) return;
-        var t=(n.textContent||'').trim(); if(!t) return;
-        if(t.indexOf('\u0642\u0645\u0629 \u0645\u0632\u062f\u0648\u062c\u0629')>=0 || /^\u061F+$/.test(t)){
-          if(n.style.display!=='none') n.style.display='none';
-        }
       });
     }catch(e){}
   }
@@ -2604,14 +2530,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
   function hide(){ wrap.classList.remove('on'); paint(); }
   function toHome(){ var v=view(); v.tab='home'; v.menu=true; setView(v); location.reload(); }
-  function clickBubble(label){
-    var list=document.querySelectorAll('.egx-bubble'), hit=null;
-    Array.prototype.forEach.call(list,function(b){
-      var t=b.querySelector('b'); if(t && t.textContent.trim()===label) hit=b;
-    });
-    if(hit){ hit.click(); return true; }
-    return false;
-  }
   function target(d){
     if(d.indexOf('id:')===0) return document.getElementById(d.slice(3));
     var label=d.slice(7), hit=null;
@@ -3560,7 +3478,6 @@ function paint(){
     } catch (e) {}
   }
   var SEL = 'in';
-  function btxt(r) { var e = r.querySelector('.egx-st'); return e ? (e.textContent || '') : ''; }
   function rowsOf(box) {
     return [].slice.call(box.children).filter(function (x) { return x.classList && x.classList.contains('egx-strow'); });
   }
@@ -3599,15 +3516,6 @@ function paint(){
         (document.head || document.documentElement).appendChild(sw);
       }
     } catch (e) {}
-  }
-  function tabsEl(box) {
-    var t = document.getElementById('egx-split-tabs');
-    if (t && t.parentNode === box) return t;
-    t = document.createElement('div');
-    t.id = 'egx-split-tabs';
-    t.style.cssText = 'display:flex;gap:8px;margin:10px 2px 6px;direction:rtl';
-    box.insertBefore(t, box.firstChild);
-    return t;
   }
   function btn(t, key, label) {
     var b = t.querySelector('[data-egx-tab="' + key + '"]');
