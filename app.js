@@ -22,7 +22,62 @@
     }
   }catch(e){}
 })();
-;(function(){var K='egx_view_v1';function put(o){try{var u=new URL(location.href);if(o&&o.tab){u.searchParams.set('tab',o.tab);if(o.sym){u.searchParams.set('s',o.sym);}else{u.searchParams.delete('s');}}history.replaceState(null,'',u.toString());}catch(e){}}var oset=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(String(k)===K){var o=null;try{o=JSON.parse(v);}catch(e){}if(o&&o.tab){put(o);}}}catch(e){}return oset.apply(this,arguments);};try{if(!sessionStorage.getItem(K)){var lsv=localStorage.getItem('egx_view_ls_v1');if(lsv){sessionStorage.setItem(K,lsv);}}}catch(e){}})();
+;(function(){
+  var K='egx_view_v1', SK='egx_scroll_v1', HK='egx_hist_v1', sup=false;
+  function rd(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}}
+  function wr(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function put(o){try{var u=new URL(location.href);if(o&&o.tab){u.searchParams.set('tab',o.tab);if(o.sym){u.searchParams.set('s',o.sym);}else{u.searchParams.delete('s');}}history.replaceState(null,'',u.toString());}catch(e){}}
+  function key(o){return o&&o.tab?String(o.tab)+(o.sym?'|'+o.sym:''):'';}
+  function saveScroll(){try{var c=rd(K)||{};var k=key(c);if(!k)return;var m=rd(SK)||{};m[k]=Math.round(window.scrollY||0);wr(SK,m);}catch(e){}}
+  function hist(){var h=rd(HK);return h&&h.length?h:[];}
+  function pushHist(prev){try{var k=key(prev);if(!k)return;var h=hist();if(h.length&&h[h.length-1]===k)return;h.push(k);if(h.length>12)h=h.slice(h.length-12);wr(HK,h);}catch(e){}}
+  window.__egxNav={
+    saveScroll:saveScroll, hist:hist,
+    back:function(){
+      var sels=[['.egx-lib','.egx-lib-head button'],['.egx-pat-box','.egx-pat-box-head button'],['.egx-tip','.egx-tip button']];
+      for(var i=0;i<sels.length;i++){
+        var box=document.querySelector(sels[i][0]);
+        if(box&&box.getClientRects().length){var b=box.querySelector(sels[i][1]);if(b){b.click();return true;}}
+      }
+      var h=hist();
+      if(h.length){
+        var k=h.pop(); wr(HK,h);
+        var p=k.split('|'), v={tab:p[0]||'home'}; if(p[1]) v.sym=p[1];
+        sup=true; try{sessionStorage.setItem(K,JSON.stringify(v));}catch(e){} sup=false;
+        location.reload(); return true;
+      }
+      return false;
+    },
+    restoreScroll:function(){
+      try{
+        var c=rd(K)||{}, k=key(c); if(!k) return;
+        var m=rd(SK)||{}, y=m[k];
+        if(typeof y!=='number'||y<=0) return;
+        var n=0, t=setInterval(function(){
+          n++;
+          if(document.documentElement.scrollHeight>y+window.innerHeight*0.6||n>20){window.scrollTo(0,y);clearInterval(t);}
+        },150);
+      }catch(e){}
+    }
+  };
+  var oset=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+    try{
+      if(String(k)===K){
+        var prev=rd(K), next=null;
+        try{next=JSON.parse(v);}catch(e){}
+        if(next&&next.tab){
+          if(!sup&&prev&&prev.tab&&key(prev)!==key(next)){saveScroll();pushHist(prev);}
+          put(next);
+        }
+      }
+    }catch(e){}
+    return oset.apply(this,arguments);
+  };
+  try{if(!sessionStorage.getItem(K)){var lsv=localStorage.getItem('egx_view_ls_v1');if(lsv){sessionStorage.setItem(K,lsv);}}}catch(e){}
+  function boot(){setTimeout(function(){try{window.__egxNav.restoreScroll();}catch(e){}},700);}
+  if(document.readyState==='complete'||document.readyState==='interactive')boot();else window.addEventListener('DOMContentLoaded',boot);
+})();
 
 /* كاش وتوحيد طلبات JSON (22 ديسمبر 16:01): نفس الملف كان بيتسحب ٣ و٤ مرات في التحميل الواحد */
 (function(){
@@ -496,6 +551,7 @@ function homeButton(){
       b.addEventListener("click",function(){
         var p=document.getElementById("egxLqPage");
         if(p&&p.classList.contains("on")){ closePage(); return; }
+        try{ if(window.__egxNav&&window.__egxNav.back()) return; }catch(e){}
         goHome();
       });
       document.body.appendChild(b);
