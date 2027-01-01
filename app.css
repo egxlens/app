@@ -377,7 +377,7 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-ann-dot{stroke-width:2}
 
 /* 1 Jan 2027 (أحمد): وضع كبير جوه التطبيق — الشارت يملأ الشاشة والشيبس جوّه. */
-.egx-chart.egx-fs{position:fixed;inset:0;z-index:100040;background:#150e1e;display:flex;flex-direction:column;padding:8px;box-sizing:border-box;overflow:hidden}
+.egx-chart.egx-fs{position:fixed;inset:0;width:100vw;height:100vh;z-index:100060;background:#150e1e;display:flex;flex-direction:column;padding:6px;box-sizing:border-box;overflow:hidden;max-width:none;margin:0}
 .egx-chart.egx-fs svg{width:100%;height:auto;flex:0 0 auto;max-height:calc(100% - 6px)}
 .egx-chart.egx-fs .egx-layers{padding:2px 0 4px;justify-content:flex-start}
 .egx-fsx{min-width:34px!important;height:28px;border-radius:8px;border:1px solid rgba(255,107,107,.6);background:rgba(255,107,107,.16);color:#ffd7db;font-size:17px;font-weight:900;line-height:1}
