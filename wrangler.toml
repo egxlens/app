@@ -1,0 +1,10 @@
+# egx-subreq — the subscription-request worker (source in workers/subreq/).
+# Deployed by Cloudflare Workers Builds from the repository root on every push to main.
+# Secrets (ADMIN_KEY, TG_TOKEN, TG_CHAT) live in the dashboard, never in this file.
+name = "egx-subreq"
+main = "workers/subreq/src/index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "SUBREQ"
+id = "1b357c41ac6e4031ae997be9ba43636e"
