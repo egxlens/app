@@ -3724,102 +3724,6 @@ function paint(){
   /* 30 Dec 2026 11:32pm (أحمد): صفحة السهم من غير شارت — التحليل بس.
      الشارت نفسه (svg .egx-chart) وزرايره بيتشالوا من الشاشة؛ الأرقام والدعوم والمقاومات
      كنصوص وحالة الدخول والسيولة والترند بتفضل. */
-  function chartOff() {
-    try {
-      var st = document.getElementById('egx-nochart-css');
-      if (!st) {
-        st = document.createElement('style');
-        st.id = 'egx-nochart-css';
-        st.textContent =
-          '.egx-chart{display:none!important}' +
-          '.egx-tv,.egx-tvcard,[data-egx-chart="1"]{display:none!important}';
-        (document.head || document.documentElement).appendChild(st);
-      }
-      var cs = [].slice.call(document.querySelectorAll('.egx-chart, .egx-chart svg, [class*="egx-chart"]'));
-      for (var ci = 0; ci < cs.length; ci++) {
-        if (cs[ci].style.display !== 'none') cs[ci].style.setProperty('display', 'none', 'important');
-      }
-      /* 30 Dec 2026 11:44pm (أحمد): قسم «أدوات متقدمة» وشرايحه (فيبوناتشي · دعوم ومقاومات ·
-         مستويات الخطة · متوسطات) ملهوش لازمة — بيتشال من الشاشة، والبيانات زي ما هي. */
-      var kill = [].slice.call(document.querySelectorAll('.egx-tools-btn, .egx-chips, .egx-tools'));
-      for (var ki = 0; ki < kill.length; ki++) {
-        if (kill[ki].style.display !== 'none') kill[ki].style.setProperty('display', 'none', 'important');
-      }
-      /* 30 Dec 2026 11:45pm (أحمد): بلوك واحد أول الصفحة تحت السعر: نطاق الدخول · هدف ١ ·
-         هدف ٢ · وقف الخسارة. هدف ٢ يختفي لو مش موجود. */
-      try {
-        var vv = null; try { vv = JSON.parse(sessionStorage.getItem('egx_view_v1') || 'null'); } catch (e0) {}
-        var sym4 = (vv && vv.tab === 'chart' && vv.sym) ? String(vv.sym) : null;
-        var S4 = window.__EGX_SNAPD || {};
-        var C4 = sym4 ? ((S4.CARDS || {})[sym4] || null) : null;
-        var old4 = document.getElementById('egx-top4');
-        if (!sym4 || !C4 || !C4.ok) { if (old4 && old4.parentNode) old4.parentNode.removeChild(old4); }
-        else {
-          var fn = function (x) { var n = Number(x); return String(n >= 1 ? (Math.round(n * 100) / 100) : (Math.round(n * 1000) / 1000)); };
-          var z = C4.zone && C4.zone.length === 2 ? ('\u2066' + fn(C4.zone[0]) + ' – ' + fn(C4.zone[1]) + '\u2069') : null;
-          var cells = '';
-          if (z) cells += '<div class="t4c in"><em>نطاق الدخول</em><b>' + z + '</b></div>';
-          if (C4.t1 != null) cells += '<div class="t4c tg"><em>هدف ١</em><b>' + fn(C4.t1) + '</b></div>';
-          if (C4.t2 != null && isFinite(Number(C4.t2))) cells += '<div class="t4c tg"><em>هدف ٢</em><b>' + fn(C4.t2) + '</b></div>';
-          if (C4.s != null) cells += '<div class="t4c st"><em>وقف الخسارة</em><b>' + fn(C4.s) + '</b></div>';
-          if (cells && window.__egxTop4Sig === cells && document.getElementById('egx-top4')) { /* مفيش تغيير — مفيش كتابة */ }
-          else if (cells) {
-            window.__egxTop4Sig = cells;
-            var st4 = document.getElementById('egx-top4-css');
-            if (!st4) {
-              st4 = document.createElement('style'); st4.id = 'egx-top4-css';
-              st4.textContent = '#egx-top4{display:flex;gap:8px;margin:8px 2px 4px;direction:rtl;flex-wrap:wrap}' +
-                '#egx-top4 .t4c{flex:1 1 0;min-width:78px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 6px;text-align:center}' +
-                '#egx-top4 .t4c em{display:block;font-style:normal;font-size:10.5px;opacity:.8;color:#CFC4DD;margin-bottom:3px}' +
-                '#egx-top4 .t4c b{font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#3DDC84;white-space:nowrap;letter-spacing:-.2px}' +
-                '#egx-top4 .t4c.st b{color:#FF7B7B}';
-              (document.head || document.documentElement).appendChild(st4);
-            }
-            var html4 = cells;
-            var el4 = old4;
-            if (!el4) { el4 = document.createElement('div'); el4.id = 'egx-top4'; }
-            if (el4.innerHTML !== html4) el4.innerHTML = html4;
-            /* البلوك يبقى تحت السعر مباشرة (فوق سطر الدخول وقسم الأهداف) */
-            var hero4 = document.querySelector('.egx-hero') || document.querySelector('.egx-simple');
-            var host4 = (hero4 && hero4.parentNode) || (document.querySelector('.egx-pane'));
-            if (host4 && el4.parentNode !== host4) host4.insertBefore(el4, hero4 ? hero4.nextSibling : host4.firstChild);
-          }
-        }
-      } catch (e) {}
-      /* شرائح طبقات الشارت (فيبوناتشي · دعوم ومقاومات · مستويات الخطة · متوسطات) تتشال */
-      try {
-        var chs = [].slice.call(document.querySelectorAll('div'));
-        for (var ch = 0; ch < chs.length && ch < 3000; ch++) {
-          var e5 = chs[ch];
-          var t5 = e5.textContent || '';
-          if (t5.indexOf('فيبوناتشي') >= 0 && t5.length < 120 && e5.children.length < 14 && e5.getBoundingClientRect().height < 160) {
-            if (e5.style.display !== 'none') e5.style.setProperty('display', 'none', 'important');
-          }
-        }
-      } catch (e) {}
-      var c = document.querySelector('.egx-chart');
-      if (c) {
-        var w = c.parentElement;
-        if (w && w.getBoundingClientRect().height < 420 && w.style.display !== 'none') w.style.setProperty('display', 'none', 'important');
-      }
-      var bs = [].slice.call(document.querySelectorAll('button'));
-      for (var i = 0; i < bs.length; i++) {
-        var t = (bs[i].innerText || '').replace(/\s+/g, ' ').trim();
-        if (/^(الشارت|الشارت بيقول إيه؟|وضع التدريب)$/.test(t) && bs[i].style.display !== 'none') {
-          bs[i].style.display = 'none';
-        }
-      }
-      var tw = [].slice.call(document.querySelectorAll('div,section,a'));
-      for (var j = 0; j < tw.length && j < 4000; j++) {
-        var x = tw[j];
-        if (x.children.length > 6) continue;
-        var tx = (x.textContent || '');
-        if (tx.indexOf('TradingView') >= 0 && x.getBoundingClientRect().height > 20 && x.getBoundingClientRect().height < 220) {
-          x.style.display = 'none';
-        }
-      }
-    } catch (e) {}
-  }
   function watchBox() {
     try {
       var box = document.getElementById('egx-states');
@@ -3828,7 +3732,7 @@ function paint(){
       box.__egxObs.observe(box, { childList: true });
     } catch (e) {}
   }
-  function tick() { try { window.__egxSplitState(); watchBox(); chartOff(); } catch (e) {} }
+  function tick() { try { window.__egxSplitState(); watchBox(); } catch (e) {} }
   if (!window.__egxShariaLoaded) { window.__egxShariaLoaded = 1; loadSharia(); }
   function armBody() {
     try {
