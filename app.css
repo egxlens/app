@@ -391,3 +391,4 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-ex-row b{color:#ffd60a;font-size:12.5px}
 .egx-ex-row span{opacity:.85;line-height:1.5}
 .egx-lib-none{font-size:12px;opacity:.7;margin-top:6px}
+.egx-fs-adv{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;padding:6px 2px 2px}
