@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.684';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.685';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -34,7 +34,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.684">
+<link rel="stylesheet" href="app.css?v=4.7.685">
 <!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
      عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
      فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
@@ -556,19 +556,6 @@ html:not(.egx-ok) .egx-gate::before{content:"";position:absolute;inset:0;z-index
   }
   setInterval(place,1200); setTimeout(place,600);
 })();</script>
-<script id="egx-capfix">(function(){
-  /* 1 Jan 2027: سطر شرح كارت الأسهم كان بيعرض قوس ناقص «(0» بسبب اتجاه النص مع الرقم — بنشيل الأقواس. */
-  function fix(){
-    try{
-      var n=document.querySelector('.egx-mv .egx-mvn');
-      if(!n)return;
-      var t=n.textContent||'';
-      if(t.indexOf('(')<0&&t.indexOf(')')<0)return;
-      var c=t.replace(/\(([^)]*)\)/g,'$1').replace(/\s+/g,' ').trim();
-      if(c&&c!==t)n.textContent=c;
-    }catch(e){}
-  }
-  setInterval(fix,1200); setTimeout(fix,700);
-})();</script>
+
 </body>
 </html>
