@@ -958,7 +958,7 @@ var PL=null;
     '.egx-strow .t>em{font-style:normal;font-size:11.5px;opacity:.75}'+
     '.egx-strow .n{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;opacity:.92}'+
     '.egx-strow .n b{font-variant-numeric:tabular-nums}'+
-    '.egx-strow .lv{margin-top:6px;font-size:12px;opacity:.75}'+'.egx-strow.wait{opacity:.85}.egx-wline{font-size:12.5px;line-height:1.95;opacity:.82;text-align:right;unicode-bidi:plaintext;word-break:break-word;padding:2px 4px 4px}'+'.egx-rr{margin-top:6px;font-size:12px;opacity:.8}'+'.egx-rr b{color:#E9B949}'+'.egx-scen2{margin:10px 0;padding:10px 12px;border-radius:12px;background:#ffffff0a}'+'.egx-scen2 .h{margin-bottom:6px;opacity:.85}'+'.egx-scen2 .r{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}'+'.egx-phsum{margin:4px 0 8px;font-size:12px;opacity:.8}'+'.egx-liq-r{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px}'+'.egx-liq-r .v{font-weight:700}'+'.egx-liq-r .p{color:#E9B949;font-weight:800}'+'.egx-liq-b{height:6px;border-radius:4px;background:#ffffff14;margin-top:4px;overflow:hidden}'+'.egx-liq-b i{display:block;height:100%;background:#E9B949}'+
+    '.egx-strow .lv{margin-top:6px;font-size:12px;opacity:.75}'+'.egx-strow.wait{opacity:.85}.egx-wline{font-size:12.5px;line-height:1.95;opacity:.82;text-align:right;unicode-bidi:plaintext;word-break:break-word;padding:2px 4px 4px}'+'.egx-rr{margin-top:6px;font-size:12px;opacity:.8}'+'.egx-rr b{color:#E9B949}'+'.egx-scen2{margin:10px 0;padding:10px 12px;border-radius:12px;background:#ffffff0a}'+'.egx-scen2 .h{margin-bottom:6px;opacity:.85}'+'.egx-scen2 .r{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}'+'.egx-phsum{margin:4px 0 8px;font-size:12px;opacity:.8}'
     '.egx-pinwrap{margin:10px 0 4px}'+'.egx-pin{border:1px solid rgba(61,220,132,.45);background:linear-gradient(180deg,rgba(61,220,132,.11),rgba(61,220,132,.04));border-radius:16px;padding:11px 13px;margin:8px 0;cursor:pointer;box-shadow:0 0 0 1px rgba(61,220,132,.10),0 6px 18px rgba(61,220,132,.12)}'+'.egx-pin .ph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}'+'.egx-pin .ph>b{font-size:17px;font-weight:900}'+'.egx-pin .ph>em{font-style:normal;font-size:11.5px;opacity:.75}'+'.egx-pin .pn{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12.5px}'+'.egx-pin .pn b{color:#ffd84a;font-variant-numeric:tabular-nums}'+'.egx-pin .pn i{font-style:normal;font-size:10.5px;opacity:.62;margin-inline-start:4px}'+'.egx-note{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:11px;line-height:1.75;opacity:.75}'+
     '.egx-stfold{margin:14px 0 6px;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:0 12px}'+
     '.egx-stfold>summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:900;list-style:none;display:flex;justify-content:space-between;gap:8px}'+
@@ -1444,32 +1444,21 @@ var PL=null;
       var cards=Array.prototype.slice.call(pane.querySelectorAll('.egx-prev')).filter(function(e){return (e.innerText||'').indexOf('السيولة راحت فين')>=0;});
       if(!cards.length) return;
       var c=cards[0];
-      if(c.getAttribute('data-liq')==='1') return;
-      c.setAttribute('data-liq','1');
-      if(!document.getElementById('egx-liq-css')){
-        var st=document.createElement('style'); st.id='egx-liq-css';
-        st.textContent='.egx-liq-r{display:flex!important;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;font-size:13px}'+
-          '.egx-liq-r .n{flex:1 1 auto;opacity:.9;text-align:right}'+
-          '.egx-liq-r .v{flex:0 0 auto;font-weight:700;direction:ltr;unicode-bidi:isolate}'+
-          '.egx-liq-r .p{flex:0 0 56px;text-align:left;color:#E9B949;font-weight:800;direction:ltr;unicode-bidi:isolate}'+
-          '.egx-liq-b{height:6px;border-radius:4px;background:#ffffff14;margin-top:5px;overflow:hidden}'+
-          '.egx-liq-b i{display:block;height:100%;background:#E9B949}';
-        document.head.appendChild(st);
-      }
-      fetch('/app/drop.json?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
-        var eod=(j&&j.eod)||{sectors:(j&&j.sectors),total:(j&&j.total)};
-        var secs=((eod&&eod.sectors)||[]).filter(function(x){return x&&x.s&&x.share>0;}).slice().sort(function(a,b){return b.share-a.share;});
-        if(!secs.length) return;
-        var tot=(eod&&eod.total)||(j&&j.total)||0;
-        var fmt=function(v){ if(!v) return ''; return v>=1e9?(v/1e9).toFixed(2)+' مليار':(v/1e6).toFixed(0)+' مليون'; };
-        var out='<b style="display:block;margin-bottom:2px">السيولة راحت فين النهارده؟</b>';
-        secs.slice(0,5).forEach(function(x){
-          var val=tot?tot*x.share/100:0;
-          out+='<div class="egx-liq-r"><span class="n">'+x.s+'</span><span class="v">'+(val?fmt(val)+' ج':'')+'</span><span class="p">'+x.share.toFixed(1)+'٪</span></div>'+
-               '<div class="egx-liq-b"><i style="width:'+Math.max(4,Math.min(100,x.share*3))+'%"></i></div>';
+      /* 1 Jan 2027 (أحمد): وش الكارت بقى العنوان + سطر واحد بيقول السيولة راحت فين
+         + «تقسيم تقريبي، مش توصية». صفوف القطاعات والنسب والأرقام والشرائط اتشالت
+         من الوش، ومكانها صفحة «السيولة راحت فين» اللي بتتفتح بالدوس على الكارت. */
+      Array.prototype.slice.call(c.querySelectorAll('.egx-liq-r,.egx-liq-b')).forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); });
+      var extra=c.querySelector('b[style]');
+      if(extra) extra.removeAttribute('style');
+      if(c.getAttribute('data-liqtap')!=='1'){
+        c.setAttribute('data-liqtap','1');
+        c.style.cursor='pointer';
+        c.addEventListener('click',function(ev){
+          ev.preventDefault();
+          var top=document.getElementById('egxdTop');
+          if(top) top.click();
         });
-        c.innerHTML=out;
-      }).catch(function(){});
+      }
     }catch(e){}
   }
   function homeBareRun(){
@@ -1826,7 +1815,7 @@ var PL=null;
   }
 
 function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=document.createElement('style'); st.id='egx-ccss'; st.textContent=".egx-strow.rd{background:linear-gradient(158deg,#3E2179 0%,#2B1454 55%,#1A0B34 100%)!important;border:1px solid #8B5CF6!important;border-radius:16px!important;padding:11px 13px 12px!important;margin:11px 0!important;position:relative!important;overflow:hidden!important;cursor:pointer!important;box-shadow:0 12px 24px rgba(0,0,0,.48),0 0 0 1px rgba(139,92,246,.30),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -18px 30px rgba(0,0,0,.30)!important}.egx-strow.rd:first-of-type{margin-top:6px!important}.egx-strow.rd::before{content:'';position:absolute;left:0;right:0;top:0;height:48%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,0))}.egx-strow.rd::after{content:'';position:absolute;top:8px;bottom:8px;right:0;width:3px;border-radius:3px;pointer-events:none;background:linear-gradient(180deg,#FFD84A,#E9B949)}.egx-strow.rd:active{transform:scale(.994)}.egx-strow.rd .t>b{color:#FFD84A!important;font-size:18px!important;letter-spacing:.4px!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important}.egx-strow.rd .egx-st{background:#FFD84A!important;color:#1A0B34!important;border-color:#FFD84A!important;font-weight:900!important;box-shadow:0 1px 0 rgba(0,0,0,.35)!important}.egx-strow.rd .n{color:#FFFFFF!important;opacity:1!important;gap:12px!important}.egx-strow.rd .n span{color:#DCE3EE!important;opacity:1!important}.egx-strow.rd .n b{color:#FFFFFF!important;font-weight:900!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important}.egx-strow.rd .egx-rr{color:#E8EDF5!important;opacity:1!important}.egx-strow.rd .egx-rr b{color:#FFD84A!important;font-weight:900!important}.egx-strow.rd .egx-note,.egx-strow.rd .egx-note span{color:#C9D3E6!important;opacity:1!important}.egx-strow.rd .egx-phist{color:#E3E9F6!important;opacity:1!important}.egx-strow.rd .egx-phist b{color:#FFD84A!important}.egx-strow.rd .egx-above{color:#8CF0BC!important}.egx-strow.rd .egx-unv{color:#FFD84A!important}"; document.head.appendChild(st); }
-    function _ctCss(){ if(document.getElementById('egx-ct-css')) return; var s=document.createElement('style'); s.id='egx-ct-css'; s.textContent="#egx-secsheet .box{background:#0b1120}#egx-secsheet .sub{color:#CBD5E1!important;opacity:1!important}#egx-secsheet .sec{border-top:1px solid rgba(255,255,255,.12)}#egx-secsheet .sr .nm{color:#FFFFFF!important}#egx-secsheet .sr .vv{color:#FFD45E!important}#egx-secsheet .tr .sy{color:#FFFFFF!important}#egx-secsheet .tr .an{color:#DCE3EE!important;opacity:1!important;font-size:11.5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;word-break:break-word}#egx-secsheet .tr{align-items:flex-start!important}#egx-secsheet .tr .sy,#egx-secsheet .tr .tv,#egx-secsheet .tr .tp{margin-top:1px}#egx-secsheet .tr .tv{color:#FFD45E!important}#egx-secsheet .tr .tp{color:#FFD45E!important;opacity:1!important}#egx-liqbar .l1{color:#FFD45E!important}#egx-liqbar .l2{color:#DCE3EE!important;opacity:.95!important}#egx-yday .yh b{color:#FFD45E!important}#egx-yday .yh small{color:#DCE3EE!important;opacity:1!important}#egx-yday .ys span{color:#F2F5FA!important;background:rgba(255,255,255,.10)!important}#egx-yday .yr .lv{opacity:1!important;color:#E8EDF5!important}#egx-yday .yr .lv em{color:#CBD5E1!important;opacity:1!important}#egx-yday .yr .sy{color:#FFFFFF!important}#egx-yday .yf{color:#CBD5E1!important;opacity:1!important}.egx-liq-r .n{color:#E8EDF5!important;opacity:1!important}.egx-strow.rd .egx-note{color:#CBD5E1!important}.egx-strow.rd .n{color:#E8EDF5!important}.egx-strow.rd .t{color:#FFFFFF!important}"; document.head.appendChild(s); }
+    function _ctCss(){ if(document.getElementById('egx-ct-css')) return; var s=document.createElement('style'); s.id='egx-ct-css'; s.textContent="#egx-secsheet .box{background:#0b1120}#egx-secsheet .sub{color:#CBD5E1!important;opacity:1!important}#egx-secsheet .sec{border-top:1px solid rgba(255,255,255,.12)}#egx-secsheet .sr .nm{color:#FFFFFF!important}#egx-secsheet .sr .vv{color:#FFD45E!important}#egx-secsheet .tr .sy{color:#FFFFFF!important}#egx-secsheet .tr .an{color:#DCE3EE!important;opacity:1!important;font-size:11.5px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;word-break:break-word}#egx-secsheet .tr{align-items:flex-start!important}#egx-secsheet .tr .sy,#egx-secsheet .tr .tv,#egx-secsheet .tr .tp{margin-top:1px}#egx-secsheet .tr .tv{color:#FFD45E!important}#egx-secsheet .tr .tp{color:#FFD45E!important;opacity:1!important}#egx-liqbar .l1{color:#FFD45E!important}#egx-liqbar .l2{color:#DCE3EE!important;opacity:.95!important}#egx-yday .yh b{color:#FFD45E!important}#egx-yday .yh small{color:#DCE3EE!important;opacity:1!important}#egx-yday .ys span{color:#F2F5FA!important;background:rgba(255,255,255,.10)!important}#egx-yday .yr .lv{opacity:1!important;color:#E8EDF5!important}#egx-yday .yr .lv em{color:#CBD5E1!important;opacity:1!important}#egx-yday .yr .sy{color:#FFFFFF!important}#egx-yday .yf{color:#CBD5E1!important;opacity:1!important}.egx-strow.rd .egx-note{color:#CBD5E1!important}.egx-strow.rd .n{color:#E8EDF5!important}.egx-strow.rd .t{color:#FFFFFF!important}"; document.head.appendChild(s); }
   function navFix(){
     try{
       try{ if(!sessionStorage.getItem('egx_view_v1')) sessionStorage.setItem('egx_view_v1',JSON.stringify({tab:'home',sym:'COMI',menu:true,mp:null})); }catch(e){}
@@ -3701,19 +3690,11 @@ function paint(){
 })();
 
 ;(function(){
-  /* 31 Dec 2026 11:07pm (أحمد): «القناص» و«الطياري» مكانهم مش الرئيسية — يتشالوا خالص،
-     و«أعلى قطاع سيولة» يبان تحت عنوان «السيولة راحت فين النهارده؟» من drop.json (top). */
+  /* 31 Dec 2026 11:07pm (أحمد): «القناص» و«الطياري» مكانهم مش الرئيسية — يتشالوا خالص.
+     1 Jan 2027 (أحمد): سطر «أعلى قطاع سيولة» اتشال من وش كارت السيولة،
+     عشان الوش يبقى سطر واحد بس زي ما طلب. */
   var REMOVE={'القناص':1,'الطياري':1};
-  var topData=null, busy=false, cssDone=false;
-  function css(){
-    if(cssDone||document.getElementById('egx-liq-top-css')) return; cssDone=true;
-    try{
-      var st=document.createElement('style'); st.id='egx-liq-top-css';
-      st.textContent='#egx-liq-top{display:block;font-size:13px;font-weight:800;color:#ffd60a;line-height:1.7;margin:0}'
-        +'#egx-liq-top .n{color:#fff}#egx-liq-top .p{color:#ffd60a;margin-inline-start:4px}';
-      document.head.appendChild(st);
-    }catch(e){}
-  }
+  
   function stripBubbles(){
     try{
       var bs=document.querySelectorAll('.egx-bubbles .egx-bubble');
@@ -3731,39 +3712,9 @@ function paint(){
     }
     return null;
   }
-  function paintTop(){
-    if(!topData) return;
-    var c=liqCard(); if(!c) return;
-    var head=null, kids=c.children;
-    for(var i=0;i<kids.length;i++){ if(kids[i].tagName==='B'){ head=kids[i]; break; } }
-    if(!head) return;
-    css();
-    var el=document.getElementById('egx-liq-top');
-    if(!el){
-      el=document.createElement('div'); el.id='egx-liq-top';
-      if(head.nextSibling) c.insertBefore(el, head.nextSibling); else c.appendChild(el);
-    }
-    var share=String(topData.share);
-    var txt='أعلى قطاع سيولة: '+topData.s+' · '+share+'٪';
-    if(el.textContent!==txt){
-      el.innerHTML='<span class="n">أعلى قطاع سيولة: '+topData.s+'</span><span class="p" dir="ltr">· '+share+'٪</span>';
-    }
-  }
-  function load(){
-    if(busy||topData) return; busy=true;
-    fetch('drop.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      busy=false;
-      var t=(d&&d.top)||null;
-      if(!t||!t.s){
-        var secs=(d&&d.sectors)||[];
-        if(secs.length){ t=secs.slice().sort(function(a,b){return (b.share||0)-(a.share||0)})[0]; }
-      }
-      if(!t||!t.s) return;
-      topData={s:t.s, share:t.share};
-      paintTop();
-    }).catch(function(){ busy=false; });
-  }
-  function tick(){ try{ stripBubbles(); paintTop(); load(); }catch(e){} }
+  
+  
+  function tick(){ try{ stripBubbles(); }catch(e){} }
   setInterval(tick,600);
   setTimeout(tick,300); setTimeout(tick,1500); setTimeout(tick,4000);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
