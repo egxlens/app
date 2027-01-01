@@ -351,3 +351,8 @@ body .egx-cu-zone{top:92px!important;right:10px!important;left:auto!important;bo
 .egx-zbar{gap:8px}
 .egx-zslider{flex:1 1 auto;min-width:90px;accent-color:#5fe3ba;height:24px}
 .egx-zreset{min-width:46px!important;font-size:12px!important}
+
+/* 1 Jan 2027 (أحمد): سبب الدخول مرسوم على الشارت عند الشمعة اللي منها جه القرار. */
+.egx-ann-dot{fill:#FFD60A;stroke:#0f0a15;stroke-width:1.5}
+.egx-ann-stem{stroke:#FFD60A;stroke-width:1.2;opacity:.8}
+.egx-ann-txt{font-size:10.5px;font-weight:800;fill:#ffe9a3;font-family:inherit;paint-order:stroke;stroke:#0f0a15;stroke-width:3px}
