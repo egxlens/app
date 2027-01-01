@@ -60,6 +60,8 @@
       }catch(e){}
     }
   };
+  var _st=null;
+  try{window.addEventListener('scroll',function(){if(_st)return;_st=setTimeout(function(){_st=null;saveScroll();},300);},{passive:true});}catch(e){}
   var oset=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
     try{
@@ -67,7 +69,7 @@
         var prev=rd(K), next=null;
         try{next=JSON.parse(v);}catch(e){}
         if(next&&next.tab){
-          if(!sup&&prev&&prev.tab&&key(prev)!==key(next)){saveScroll();pushHist(prev);}
+          if(!sup&&prev&&prev.tab&&key(prev)!==key(next)){if(!((rd(SK)||{})[key(prev)]>0))saveScroll();pushHist(prev);}
           put(next);
         }
       }
