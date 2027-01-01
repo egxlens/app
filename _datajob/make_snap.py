@@ -1184,10 +1184,13 @@ else:
     # الواجهة (SNIPER_TEN في sections.js و cards-sync.js في index.html) بتتقرا من مكان
     # التطبيق الفعلي: مجلد home/ (شجرة 4.7.532). لو المجلد مش موجود ترجع للجذر زي الأول.
     _appdir = os.path.join(_gd, '..', 'home')
-    if not os.path.exists(os.path.join(_appdir, 'index.html')):
+    # 1 Jan 2027: home/ بقى فيه صفحة الترحيب بس (index.html + الأيقونات)، مش شجرة التطبيق،
+    # فالحارس كان بيقول «مش لاقي app.js» و«sections.js مش بيقرا SNIPER_TEN» وهو بيبص على
+    # مجلد مفيهوش التطبيق. الشرط بقى وجود app.js نفسه، وإلا يرجع لجذر الريبو اللي فيه التطبيق.
+    if not os.path.exists(os.path.join(_appdir, 'app.js')):
         _appdir = os.path.join(_gd, '..')
     print('gate reads the app from:', os.path.abspath(_appdir))
-    for _f in ('index.html', 'plan-override.js', 'app.js', 'cards-sync.js', 'sections.js', 'version.json'):
+    for _f in ('index.html', 'plan-override.js', 'app.js', 'egx-ui.js', 'cards-sync.js', 'sections.js', 'version.json'):
         _src = os.path.join(_appdir, _f)
         if os.path.exists(_src):
             _sh.copy(_src, os.path.join(_stage, _f))

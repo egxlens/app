@@ -25,6 +25,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 1 Jan 2027: the bars move before anything is built on them. Until now the
+      # snapshot (and the cards inside it) was built first and the bars were refreshed
+      # afterwards, so the cards and the picks rebuilt in the next step were computed on
+      # two different ladders - the pre-publish check then reported them as differences
+      # (89 of them on 1 Jan: picks, zones and cards). Refresh first, build once.
+      - name: Refresh bars.json before the build
+        run: |
+          python _datajob/refresh_bars.py snap.json bars.json || echo "bars refresh reported a gap - continuing"
       - name: Scan and build snap.json
         run: bash _datajob/build_session.sh
         env:
@@ -71,6 +79,7 @@ jobs:
             if [ "$attempt" = "3" ]; then break; fi
             echo "gate blocked - waiting 180s for the exchange feed to settle, then rebuilding"
             sleep 180
+            python _datajob/refresh_bars.py snap.json bars.json || echo "bars refresh reported a gap - continuing"
             bash _datajob/build_session.sh || exit 1
             python _datajob/refresh_bars.py snap.json bars.json || echo "bars refresh reported a gap - continuing"
             python _datajob/pa_setups.py bars.json "$RUNNER_TEMP/pa.json" || echo "pa rebuild failed - continuing"
