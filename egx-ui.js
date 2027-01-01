@@ -707,9 +707,16 @@
     return out;
   }
   function top3(S) {
-    var P = (S && S.EGX_SNAPSHOT_PRICES) || {}, C = (S && S.CARDS) || {};
+    var P = (S && S.EGX_SNAPSHOT_PRICES) || {};
+    /* 1 Jan 2027 (أحمد): النجم من قايمة القناص بس — اتحاد SNIPER_TEN وSTATES.s.
+       ممنوع أي سهم من برّه القناص يظهر هنا، حتى لو كسب أكتر. */
+    var st = (S && S.STATES && S.STATES.s) || {};
+    var ten = (S && S.SNIPER_TEN && S.SNIPER_TEN.rows) || [];
+    var pool = {};
+    ten.forEach(function (r) { if (r && r.sym) pool[r.sym] = 1; });
+    Object.keys(st).forEach(function (k) { pool[k] = 1; });
     var rows = [], date = '';
-    Object.keys(C).forEach(function (sym) {
+    Object.keys(pool).forEach(function (sym) {
       var p = P[sym]; if (!p) return;
       var cl = Number(p.closePrice), pc = Number(p.prevClose);
       if (!(cl > 0) || !(pc > 0)) return;
@@ -717,6 +724,7 @@
       rows.push({ sym: sym, chg: (cl - pc) / pc * 100, name: p.nameA || '' });
     });
     rows.sort(function (a, b) { return b.chg - a.chg; });
+    if (!date) { try { var k0 = Object.keys(P)[0]; if (k0 && P[k0].lastTradeDate) date = P[k0].lastTradeDate; } catch (e) {} }
     return { rows: rows.slice(0, 3), date: date };
   }
   function render(box, data) {
