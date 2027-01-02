@@ -2124,8 +2124,8 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       _vkN++; return _vkN<4;
     }
     var _hT=0;
-    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; if(!_viewChg()) return; chartLabel(); dedupePlan();  tabSplit(); navFix(); liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
-    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){ if(!_viewChg()) return; render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();tabSplit();navFix();liqCard(); _liqCss(); liqBar(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(function(){ var n=Date.now(); if(n-_hT<800) return; _hT=n; if(!_viewChg()) return; chartLabel(); dedupePlan();  tabSplit(); navFix();  _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel(); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(function(){if(NAVDONE)return;clearTimeout(t);t=setTimeout(function(){ if(!_viewChg()) return; render();keyNote();staleBanner();toolsVer();markAbove();entryLine();chartLabel();mktWords();dedupePlan();tabSplit();navFix(); _cardCss(); cardOrderRun(); pinMerge(); cardOrderRun(); _ctCss(); cardColorCss(); cleanCards(); homeClean(); liqHiCss(); planNums(); oneSource(); chartShow(); chartClean(); horizonPanel();},200);}).observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
 })();
