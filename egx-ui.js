@@ -68,11 +68,6 @@
   function build() {
     var scr = document.querySelector('.egxd-scr[data-scr="market"]');
     var old = document.getElementById('egx-mstrip');
-    /* 2 Jan 2027 (أحمد): «فرص القناص» مابقاش يظهر في صفحة السوق — القناص ليه صفحته،
-       ومفيش حاجة تظهر مرتين. السوق = البحث وشبكة الأسهم بس. */
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    window.__egxStripSig = null;
-    return;
     if (!scr) { if (old && old.parentNode) old.parentNode.removeChild(old); window.__egxStripSig = null; return; }
     var S = window.__EGX_SNAPD || null;
     /* البيانات لسه ما نزلتش: استنى التِك الجاي بدل ما نكتب «مفيش فرص» غلط */

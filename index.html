@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.741';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.730';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -34,7 +34,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.741">
+<link rel="stylesheet" href="app.css?v=4.7.730">
 <!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
      عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
      فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
@@ -187,19 +187,16 @@
     <div class="egxd-top"><h1>استثمار</h1><p>أسهم بأفق شهور، مش مضاربات</p></div>
     <nav class="egxd-links">
       <a class="egxd-lnk" data-dest="id:egxInvTile">أسهم استثمارية <span>الأسهم الاستثمارية وقوائمها</span></a>
-      <a class="egxd-lnk" data-dest="pf:open">محفظتي <span>تابع أسهمك وقيّمها</span></a>
+      <a class="egxd-lnk" data-dest="bubble:محفظتي">محفظتي <span>تابع أسهمك وقيّمها</span></a>
       <a class="egxd-lnk" data-dest="bubble:أتعلّم">أتعلّم <span>أساسيات المستويات</span></a>
     </nav>
   </section>
 </div>
 
 <div class="egxd-top" id="egxdTop" role="button" tabindex="0" aria-label="السيولة راحت فين">
-  <div class="side up" id="egxdUp">طالع —</div>
   <div class="mid">
-    <div class="track"><i class="g" id="egxdG" style="width:33%"></i><i class="r" id="egxdR" style="width:57%"></i><i class="f" id="egxdF" style="width:10%"></i></div>
     <div class="cap" id="egxdCap">السيولة راحت فين</div>
   </div>
-  <div class="side dn" id="egxdDn">نازل —</div>
 </div>
 <div class="egxd-sheet" id="egxdSheet">
   <div class="pn">
@@ -210,11 +207,10 @@
   </div>
 </div>
 <div class="egxd-bar" id="egxdBar">
-  <button data-bar="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="1.9"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.9"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.9"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.9"/></svg>السوق</button>
-  <button data-bar="sniper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>القناص</button>
+  <button data-bar="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
   <button data-bar="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 10.5V20h12v-9.5"/></svg>الرئيسية</button>
   <button data-bar="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="12.5" rx="3"/><path d="M3 10.5h18"/><circle cx="16.5" cy="14.8" r="1.2"/></svg>المحفظة</button>
-  <button data-bar="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
+  <button data-bar="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="1.9"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.9"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.9"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.9"/></svg>القناص</button>
 </div>
 
 
@@ -251,22 +247,7 @@
 
 
 
-<script id="egx-homelogo">(function(){
-  /* 2 Jan 2027 (أحمد): اللوجو رجع على الموبايل — صغير (٣٨ نقطة) فوق بلوكات الرئيسية،
-     مش بيزحزح الشريط العلوي ولا بياخد من أول شاشة. بيتحط مرة واحدة بس. */
-  function add(){
-    try{
-      if(document.getElementById('egx-homelogo-img')) return;
-      var hb=document.getElementById('egx-homeblocks'); if(!hb) return;
-      var im=document.createElement('img'); im.id='egx-homelogo-img';
-      im.src='/app/logo-hero.jpg'; im.alt='محو أمية المتداولين';
-      im.style.cssText='display:block;width:38px;height:38px;border-radius:12px;object-fit:cover;margin:2px auto 6px;opacity:.95;order:-99';
-      hb.insertBefore(im, hb.firstChild);
-    }catch(e){}
-  }
-  try{ var mo=new MutationObserver(add); mo.observe(document.body,{childList:true,subtree:true}); }catch(e){}
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',add); else add();
-})();</script><script id="egx-ver-js">(function(){function p(){try{if(document.getElementById('egx-appver'))return;var d=document.createElement('div');d.id='egx-appver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();setTimeout(p,1500);})();</script><script id="egx-head-lane">
+<script id="egx-ver-js">(function(){function p(){try{if(document.getElementById('egx-appver'))return;var d=document.createElement('div');d.id='egx-appver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();setTimeout(p,1500);})();</script><script id="egx-head-lane">
 (function(){try{
 function paint(){
   try{
