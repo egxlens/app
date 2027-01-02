@@ -2785,6 +2785,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
      اتشالت من مسار الفتح. الشاشة نفسها لسه في الصفحة (الرجوع جواها شغال). */
   else if(!v.tab || v.tab==='home'){ hide(); }
   else { hide(); }
+  /* 2 Jan 2027 (أحمد): أي دوسة على الصفحة بتعيد حساب الزرار النشط بعد لحظة — كده صفحة
+     «محفظة استثمارية» اللي بتتفتح من كارت في الرئيسية بتنوّر «المحفظة» من غير أي مؤقّت. */
+  document.addEventListener('click',function(){ setTimeout(paint,60); },true);
   window.addEventListener('pageshow',function(){ paint(); });
 })();
 
