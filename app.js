@@ -633,12 +633,12 @@ function homeButton(){
       '.egx-cplan .f{font-size:11px;opacity:.7;margin-top:6px}'+'#egx-chartplan.noplan{border-color:rgba(255,255,255,.14)!important;background:rgba(255,255,255,.045)!important;box-shadow:none!important}#egx-chartplan .why{display:block!important;font-size:11.5px;opacity:.8;margin-top:6px;color:#DCE3EE}#egx-chartplan .egx-dr{display:block!important;font-size:11.5px;opacity:.85;margin-top:6px;color:#DCE3EE}#egx-chartplan .n{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:7px 16px!important;margin-top:9px!important}#egx-chartplan .n>span{display:inline-flex!important;align-items:baseline!important;gap:5px!important;white-space:nowrap!important;line-height:1.5!important}#egx-chartplan .n>span>b{font-variant-numeric:tabular-nums}',
       '#egxInvBar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(138,107,255,.45);background:linear-gradient(90deg,#241a3d,#1a1330);color:#f4efff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:start}',
       '#egxInvBar em{font-style:normal;color:#cdc3e6;font-size:12px;font-weight:700}',
-      '#egxInvPage{position:fixed;inset:0;z-index:9810;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff;padding-top:calc(45px + env(safe-area-inset-top));box-sizing:border-box}',
+      '#egxInvPage{position:fixed;inset:0;z-index:9810;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff}',
       '#egxInvPage.on{display:block}',
-      '#egxInvPage .ih{position:sticky;top:calc(45px + env(safe-area-inset-top));z-index:2;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
+      '#egxInvPage .ih{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
       '#egxInvPage .ih b{font-size:17px}',
       '#egxInvPage .ih small{display:block;font-size:11.5px;opacity:.7}',
-      '#egxInvPage .ib{padding:10px 12px calc(96px + env(safe-area-inset-bottom))}',
+      '#egxInvPage .ib{padding:10px 12px 40px}',
       '.ivh{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:14px;font-weight:800;color:#ffe066}',
       '.ivh:before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,#ffd60a,#8a6bff)}',
       '.ivnote{font-size:11.5px;color:#cdc3e6;line-height:1.65;margin:0 0 8px}',
@@ -2449,24 +2449,15 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function view(){ try{ return JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){ return {}; } }
   function setView(o){ try{ sessionStorage.setItem('egx_view_v1', JSON.stringify(o)); }catch(e){} }
   function cur(){ var s=wrap.querySelector('.egxd-scr.on'); return s?s.getAttribute('data-scr'):''; }
-  function pfOn(){ var p=document.getElementById('egxPfPage'); return !!(p&&/(^|\s)on(\s|$)/.test(p.className)); }
   function paint(){
-    var c=cur(), on=wrap.classList.contains('on'), v=view();
-    var pf=pfOn();
-    /* 2 Jan 2027 (أحمد): كل زرار في الشريط بيبان نشط على الشاشة اللي هو بيفتحها.
-       الرئيسية = مفيش طبقة مفتوحة ومفيش تاب تاني. المحفظة = صفحة محفظتي أو قايمة الاستثمار. */
-    var isHome=!on&&!pf&&(!v.tab||v.tab==='home');
-    var isSniper=!on&&!pf&&v.tab==='sniper';
+    var c=cur(), on=wrap.classList.contains('on');
     Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
       var k=b.getAttribute('data-bar'), act=false;
-      if(k==='home') act=isHome;
-      else if(k==='market') act=on&&c==='market';
-      else if(k==='wallet') act=pf||(on&&c==='inv');
-      else if(k==='sniper') act=isSniper;
+      /* 31 Dec 2026 2:17am (أحمد): «السوق» بيفتح شبكة السوق الحقيقية مش صفحة القايمة */
+      if(on){ act=(k==='home'&&c==='doors')||(k==='market'&&c==='market')||(k==='wallet'&&c==='inv'); }
       b.classList.toggle('on',act);
-      b.classList.toggle('off',k==='back'&&isHome);
+      b.classList.toggle('off',k==='back'&&on&&c==='doors');
     });
-    window.__egxBarPaint=paint;
   }
   function closePages(){
     /* 31 Dec 2026 10:56pm (أحمد): «السوق» كان بيفتح تحت صفحة «محفظة استثمارية»
@@ -2497,8 +2488,6 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     return hit;
   }
   function dest(d){
-    /* 2 Jan 2027 (أحمد): «محفظتي» بقت بتفتح صفحة محفظتي الحقيقية — مفيش مربع بالاسم ده. */
-    if(d==='pf:open'){ hide(); if(window.__egxPfOpen) window.__egxPfOpen(); return; }
     var el=target(d);
     if(el){ hide(); setTimeout(function(){ el.click(); },40); return; }
     /* 1 Jan 2027 (أحمد): مربعات المحفظة اللي بتشاور على مربعات مش موجودة في الرئيسية
@@ -2544,18 +2533,14 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     var k=b.getAttribute('data-bar');
-    /* 2 Jan 2027 (أحمد): خمسة أزرار، وكل واحد بيفتح شاشته هو.
-       السوق = شبكة السوق · القناص = تاب القناص · الرئيسية = الرئيسية · المحفظة = محفظتي.
-       «رجوع» بيقفل اللي مفتوح، وعلى الرئيسية مابيعملش حاجة (مش ريلود). */
+    /* 31 Dec 2026 2:21am (أحمد): «الرئيسية» تفتح الرئيسية الكبيرة (اللوجو + المستخدم +
+       الرابحين/الخاسرين + السيولة + القناص)، وصفحة doors الصغيرة اتشالت من التنقّل.
+       «رجوع» بيقفل الطبقة ويرجّعك للتطبيق، مش لصفحة تانية. */
     if(k==='back'){
-      if(wrap.classList.contains('on')){ hide(); }
-      else if(pfOn()){ if(window.__egxPfClose) window.__egxPfClose(); }
-      return;
-    }
-    if(k==='home'){ toHome(); return; }
-    if(k==='wallet'){ if(window.__egxPfOpen) window.__egxPfOpen(); return; }
-    if(k==='market'){ show('market'); loadMarket(); return; }
-    if(k==='sniper'){ hide(); var v3=view(); v3.tab='sniper'; v3.menu=false; setView(v3); location.reload(); return; }
+      if(wrap.classList.contains('on')){ hide(); } else { toHome(); }
+    } else if(k==='home'){ toHome(); }
+    else if(k==='wallet'){ show('inv'); }
+    else if(k==='market'){ show('market'); loadMarket(); }
   });
 
   var topBar=document.getElementById('egxdTop'), sheet=document.getElementById('egxdSheet');
@@ -2563,18 +2548,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function loadStrip(){
     // الحركة بتتحسب من لقطة السوق نفسها (snap) عشان ماتعتمدش على ملف منفصل ممكن مايتكومتش
     function paint(m){ var n=m.n||0; if(!n) return false;
-      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){}
-      /* 1 Jan 2027 (أحمد): شريط الرابحين/الخاسرين فوق خالص، وسطر «السيولة راحت فين» تحته —
-         نفس ترتيب 12–13 ديسمبر. كاتب واحد للشريط: الدالة دي بس. */
-      var _up=pct(m.up||0,n), _dn=pct(m.down||0,n), _fl=Math.max(0,100-_up-_dn);
-      var _eU=document.getElementById('egxdUp'), _eD=document.getElementById('egxdDn');
-      var _eG=document.getElementById('egxdG'), _eR=document.getElementById('egxdR'), _eF=document.getElementById('egxdF');
-      if(_eU) _eU.textContent='طالع '+_up+'٪';
-      if(_eD) _eD.textContent='نازل '+_dn+'٪';
-      if(_eG) _eG.style.width=_up+'%';
-      if(_eR) _eR.style.width=_dn+'%';
-      if(_eF) _eF.style.width=_fl+'%';
-      document.getElementById('egxdCap').textContent='آخر جلسة '+_df+' · السيولة راحت فين';
+      var _dd=m.date||'',_df=_dd; try{ _df=new Date(_dd+'T12:00:00Z').toLocaleDateString('ar-EG',{numberingSystem:'latn',day:'numeric',month:'long',timeZone:'UTC'}); }catch(e){} document.getElementById('egxdCap').textContent='آخر جلسة '+_df;
       return true;
     }
     function fromMovers(){
@@ -3805,97 +3779,4 @@ function paint(){
   }
   restore();
   window.addEventListener('pageshow', function(){ setTimeout(restore,80); });
-})();
-
-;
-/* 2 Jan 2027 (أحمد): صفحة «محفظتي» — الأسهم اللي المستخدم ضافها بنفسه.
-   نفس المخزن اللي زرار «أضف السهم للمحفظة» بيكتب فيه (egx_invpf_v1)، والأرقام من خطة
-   السهم نفسها (__egxPlan) — مفيش مخزن تاني ومفيش حساب تاني. الصفحة تحت الشريطين
-   (padding فوق/تحت) عشان العنوان وآخر كارت مايتغطوش. */
-(function () {
-  'use strict';
-  if (window.__egxPfPage) return; window.__egxPfPage = 1;
-  var KEY = 'egx_invpf_v1';
-  function store(){ try{ var m=JSON.parse(localStorage.getItem(KEY)||'{}'); return (m&&typeof m==='object')?m:{}; }catch(e){ return {}; } }
-  function save(m){ try{ localStorage.setItem(KEY, JSON.stringify(m)); }catch(e){} }
-  function syms(){ return Object.keys(store()).filter(function(s){ return /^[A-Z0-9]{1,12}$/.test(s); }).sort(); }
-  function n(x){ if(x==null||!isFinite(x)) return '—'; return String(Math.round(x*1000)/1000); }
-  function lri(t){ return '\u2066'+t+'\u2069'; }
-  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-  function css(){
-    if(document.getElementById('egxPfCss')) return;
-    var st=document.createElement('style'); st.id='egxPfCss';
-    st.textContent=[
-      '#egxPfPage{position:fixed;inset:0;z-index:100000;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0a14;color:#f4efff;direction:rtl;box-sizing:border-box;padding-top:calc(45px + env(safe-area-inset-top))}',
-      '#egxPfPage.on{display:block}',
-      '#egxPfPage .ih{position:sticky;top:calc(45px + env(safe-area-inset-top));z-index:2;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
-      '#egxPfPage .ih b{font-size:17px}',
-      '#egxPfPage .ih small{display:block;font-size:11.5px;opacity:.7}',
-      '#egxPfPage .back{background:none;border:1px solid rgba(255,255,255,.2);color:inherit;border-radius:999px;width:32px;height:32px;font-size:15px;cursor:pointer;flex:0 0 auto}',
-      '#egxPfPage .ib{padding:10px 12px calc(96px + env(safe-area-inset-bottom))}',
-      '#egxPfPage .pc{background:#1a1330;border:1px solid rgba(138,107,255,.35);border-radius:14px;padding:12px;margin:10px 0}',
-      '#egxPfPage .pt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
-      '#egxPfPage .pt b{font-size:15px;direction:ltr}',
-      '#egxPfPage .pt em{font-style:normal;font-size:11px;color:#cdc3e6}',
-      '#egxPfPage .pg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0 8px}',
-      '#egxPfPage .pg div{background:#120e22;border-radius:10px;padding:7px 8px;text-align:center}',
-      '#egxPfPage .pg span{display:block;font-size:10px;color:#cdc3e6;margin-bottom:2px}',
-      '#egxPfPage .pg b{font-size:13px;font-variant-numeric:tabular-nums}',
-      '#egxPfPage .pg .z b{color:#a9c8ff}#egxPfPage .pg .g b{color:#8ef0a8}#egxPfPage .pg .r b{color:#ff9aa2}',
-      '#egxPfPage .pdel{width:100%;margin-top:8px;background:rgba(255,123,123,.12);border:1px solid rgba(255,123,123,.5);color:#ffb3b3;border-radius:10px;padding:8px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}',
-      '#egxPfPage .pempty{text-align:center;padding:26px 10px;color:#cdc3e6;font-size:13px;line-height:1.9}',
-      '#egxPfPage .pgo{margin-top:12px;background:#ffe066;border:0;color:#141022;border-radius:12px;padding:11px 18px;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer}'
-    ].join('');
-    document.head.appendChild(st);
-  }
-  function build(){
-    if(document.getElementById('egxPfPage')) return;
-    var pg=el('div'); pg.id='egxPfPage';
-    var h=el('div','ih');
-    var b=el('button','back','→'); b.type='button'; b.setAttribute('aria-label','رجوع'); b.addEventListener('click',close);
-    var t=el('div'); t.appendChild(el('b',null,'محفظتي')); t.appendChild(el('small',null,'الأسهم اللي ضفتها بنفسك — الأرقام من خطة كل سهم'));
-    h.appendChild(b); h.appendChild(t);
-    var body=el('div','ib'); body.id='egxPfBody';
-    pg.appendChild(h); pg.appendChild(body);
-    document.body.appendChild(pg);
-  }
-  function render(){
-    var body=document.getElementById('egxPfBody'); if(!body) return;
-    body.innerHTML='';
-    var list=syms();
-    if(!list.length){
-      var e=el('div','pempty','محفظتك فاضية. ضيف أي سهم من صفحة الأسهم الاستثمارية وهتلاقيه هنا.');
-      var g=el('button','pgo','افتح الأسهم الاستثمارية'); g.type='button';
-      g.addEventListener('click',function(){ var bar=document.getElementById('egxInvBar'); close(); if(bar) bar.click(); });
-      e.appendChild(document.createElement('br')); e.appendChild(g);
-      body.appendChild(e); return;
-    }
-    list.forEach(function(sym){
-      var c=el('div','pc');
-      var p=null; try{ p=window.__egxPlan?window.__egxPlan(sym):null; }catch(e){}
-      var top=el('div','pt'); top.appendChild(el('b',null,sym));
-      top.appendChild(el('em',null,(p&&p.label)?p.label:''));
-      c.appendChild(top);
-      var g=el('div','pg');
-      function cell(lab,val,cls){ var d=el('div',cls||''); d.appendChild(el('span',null,lab)); d.appendChild(el('b',null,val)); return d; }
-      var zone=(p&&p.zoneLo!=null&&p.zoneHi!=null)?(n(p.zoneLo)+' – '+n(p.zoneHi)):'—';
-      g.appendChild(cell('نطاق الدخول',lri(zone),'z'));
-      g.appendChild(cell('وقف',(p&&p.stop!=null)?lri(n(p.stop)):'—','r'));
-      g.appendChild(cell('هدف ١',(p&&p.t1!=null)?lri(n(p.t1)):'—','g'));
-      g.appendChild(cell('هدف ٢',(p&&p.t2!=null)?lri(n(p.t2)):'—','g'));
-      g.appendChild(cell('إغلاق',(p&&p.close!=null)?lri(n(p.close)):'—'));
-      var rr='—';
-      if(p&&p.entry!=null&&p.stop!=null&&p.t1!=null&&p.entry>p.stop){ rr=(Math.round(((p.t1-p.entry)/(p.entry-p.stop))*100)/100).toFixed(2); }
-      g.appendChild(cell('مكسب/مخاطرة',lri(rr)));
-      c.appendChild(g);
-      var d=el('button','pdel','شيل من المحفظة'); d.type='button';
-      d.addEventListener('click',function(){ var mm=store(); delete mm[sym]; save(mm); render(); try{ window.__egxBarPaint&&window.__egxBarPaint(); }catch(e){} });
-      c.appendChild(d);
-      body.appendChild(c);
-    });
-  }
-  function open(){ css(); build(); render(); var p=document.getElementById('egxPfPage'); if(p){ p.classList.add('on'); p.scrollTop=0; } try{ window.__egxBarPaint&&window.__egxBarPaint(); }catch(e){} }
-  function close(){ var p=document.getElementById('egxPfPage'); if(p) p.classList.remove('on'); try{ window.__egxBarPaint&&window.__egxBarPaint(); }catch(e){} }
-  window.__egxPfOpen=open; window.__egxPfClose=close;
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',css); else css();
 })();
