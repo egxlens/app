@@ -2356,29 +2356,77 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
   if(topBar){ loadStrip(); }
 
-  /* 2 Jan 2027 (أحمد): «السيولة راحت فين» اتمسحت من الجذور، بس تليفون لسه شايل HTML قديم
-     في تاب مفتوح بيقدر يعرض الكارت القديم (النص الافتراضي في الـHTML القديم) — لأن عنوان
-     النسخة في الشاشة بيتكتب من version.json مباشرة، فالرقم يبان جديد والمحتوى قديم.
-     هنا: بنشيل صفحة السيولة من الصفحة فورًا لو موجودة، وبنفضّي نص الكارت، وبنجبر تحديث
-     الصفحة مرة واحدة لكل نسخة عشان الـHTML نفسه يتجدد (بحد أقصى محاولة واحدة — ممنوع حلقة). */
+  /* 2 Jan 2027 (أحمد): «السيولة راحت فين» اتمسحت من الجذور، بس نسخ قديمة من الـHTML
+     لسه ممكن تعرض الكارت (والعنوان في الشاشة بيتكتب من version.json، فبيبان جديد وهو قديم).
+     الحل هنا مش بالـid: بندوّر على النص نفسه ونشيل البلوك اللي شايله، مع حماية لصفحات
+     الخطة/السهم وصندوق الإفصاح. بيشتغل أول ما الصفحة تقوم، وبعد كده كل شوية (محدود)
+     ولو الصفحة اتغيّرت — عشان النسخة القديمة بترسم الكارت متأخر. */
   (function(){
+    var P1='السيولة راحت فين', P2='تقسيم تقريبي';
+    var GUARD='.egx-disc,#egx-chartplan,#egx-chart,.egx-chartplan,.egx-planbox,.egx-stockpage,[data-plan],#egxIdeasPage,#egx-chartplan *';
+    function bad(t){ return t.indexOf(P1)>=0 || t.indexOf(P2)>=0; }
+    function cardish(el){
+      var p=el,d=0;
+      while(p&&d<4){ var c=String(p.className||''); if(/liq|prev|card|block|tile|panel|box/i.test(c)) return true; p=p.parentElement; d++; }
+      return false;
+    }
+    function kill(){
+      var n=0;
+      try{
+        var all=document.querySelectorAll('body *');
+        for(var i=0;i<all.length;i++){
+          var e=all[i];
+          if(!e.parentNode||e.children.length) continue;
+          if(e.closest&&e.closest(GUARD)) continue;
+          var t=String(e.textContent||'');
+          if(!bad(t)) continue;
+          if(t.indexOf(P1)<0 && !cardish(e)) continue;
+          var target=e,up=0;
+          while(target.parentElement&&up<6){
+            var p=target.parentElement;
+            if(p===document.body) break;
+            if(p.id==='egx-homeblocks'||p.id==='egxd'||(p.classList&&p.classList.contains('egx-app'))) break;
+            if(!bad(String(p.textContent||''))) break;
+            if(p.closest&&p.closest(GUARD)) break;
+            var cls=String(p.className||'');
+            if(/liq|prev|card|block|box|tile|panel/i.test(cls)||p.children.length<=2){ target=p; up++; } else break;
+          }
+          var tc=String(target.className||'');
+          if(target.id==='egx-homeblocks'||target.id==='egxd'||tc.indexOf('egx-app')>=0||tc.indexOf('egxd-scr')>=0) continue;
+          if(target.parentNode){ target.parentNode.removeChild(target); n++; }
+        }
+      }catch(e){}
+      return n;
+    }
+    var sh=document.getElementById('egxdSheet');
+    var cap0=document.getElementById('egxdCap');
+    var oldHTML=!!sh || !!(cap0&&String(cap0.textContent||'').indexOf('السيولة')>=0);
+    if(sh&&sh.parentNode) sh.parentNode.removeChild(sh);
+    if(topBar){ topBar.removeAttribute('role'); topBar.removeAttribute('tabindex'); topBar.removeAttribute('aria-label'); }
+    if(cap0&&String(cap0.textContent||'').indexOf('السيولة')>=0) cap0.textContent='';
+    try{ if(kill()>0) oldHTML=true; }catch(e){}
+    var runs=0,iv=setInterval(function(){
+      runs++;
+      try{ if(kill()>0) oldHTML=true; }catch(e){}
+      if(runs>=24) clearInterval(iv);
+    },700);
+    var mo=null;
     try{
-      var sh=document.getElementById('egxdSheet');
-      var cap0=document.getElementById('egxdCap');
-      var oldHTML=!!sh || !!(cap0 && String(cap0.textContent||'').indexOf('السيولة')>=0);
-      if(sh&&sh.parentNode) sh.parentNode.removeChild(sh);
-      if(topBar){ topBar.removeAttribute('role'); topBar.removeAttribute('tabindex'); topBar.removeAttribute('aria-label'); }
-      if(cap0 && String(cap0.textContent||'').indexOf('السيولة')>=0) cap0.textContent='';
-      var v=String(window.EGX_VER||''), key='egx_html_fix_for', seen='';
-      try{ seen=sessionStorage.getItem(key)||''; }catch(e){}
-      if(oldHTML && v && seen!==v){
-        try{ sessionStorage.setItem(key,v); }catch(e){}
-        try{
-          var u=new URL(location.href); u.searchParams.set('v',v); u.searchParams.set('h','1');
-          location.replace(u.toString());
-        }catch(e){}
-      }
+      var pend=null;
+      mo=new MutationObserver(function(){
+        if(pend) return;
+        pend=setTimeout(function(){ pend=null; try{ if(kill()>0) oldHTML=true; }catch(e){} },250);
+      });
+      mo.observe(document.body,{childList:true,subtree:true});
+      setTimeout(function(){ try{ mo.disconnect(); }catch(e){} },20000);
     }catch(e){}
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ try{ if(kill()>0) oldHTML=true; }catch(e){} } });
+    var v=String(window.EGX_VER||''), key='egx_html_fix_for', seen='';
+    try{ seen=sessionStorage.getItem(key)||''; }catch(e){}
+    if(oldHTML&&v&&seen!==v){
+      try{ sessionStorage.setItem(key,v); }catch(e){}
+      try{ var u=new URL(location.href); u.searchParams.set('v',v); u.searchParams.set('h','1'); location.replace(u.toString()); }catch(e){}
+    }
   })();
 
   var mkRows=null, mkSt={}, mkStates={}, mkCards={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
