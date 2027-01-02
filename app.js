@@ -2356,6 +2356,31 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   }
   if(topBar){ loadStrip(); }
 
+  /* 2 Jan 2027 (أحمد): «السيولة راحت فين» اتمسحت من الجذور، بس تليفون لسه شايل HTML قديم
+     في تاب مفتوح بيقدر يعرض الكارت القديم (النص الافتراضي في الـHTML القديم) — لأن عنوان
+     النسخة في الشاشة بيتكتب من version.json مباشرة، فالرقم يبان جديد والمحتوى قديم.
+     هنا: بنشيل صفحة السيولة من الصفحة فورًا لو موجودة، وبنفضّي نص الكارت، وبنجبر تحديث
+     الصفحة مرة واحدة لكل نسخة عشان الـHTML نفسه يتجدد (بحد أقصى محاولة واحدة — ممنوع حلقة). */
+  (function(){
+    try{
+      var sh=document.getElementById('egxdSheet');
+      var cap0=document.getElementById('egxdCap');
+      var oldHTML=!!sh || !!(cap0 && String(cap0.textContent||'').indexOf('السيولة')>=0);
+      if(sh&&sh.parentNode) sh.parentNode.removeChild(sh);
+      if(topBar){ topBar.removeAttribute('role'); topBar.removeAttribute('tabindex'); topBar.removeAttribute('aria-label'); }
+      if(cap0 && String(cap0.textContent||'').indexOf('السيولة')>=0) cap0.textContent='';
+      var v=String(window.EGX_VER||''), key='egx_html_fix_for', seen='';
+      try{ seen=sessionStorage.getItem(key)||''; }catch(e){}
+      if(oldHTML && v && seen!==v){
+        try{ sessionStorage.setItem(key,v); }catch(e){}
+        try{
+          var u=new URL(location.href); u.searchParams.set('v',v); u.searchParams.set('h','1');
+          location.replace(u.toString());
+        }catch(e){}
+      }
+    }catch(e){}
+  })();
+
   var mkRows=null, mkSt={}, mkStates={}, mkCards={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
   function renderMk(){
