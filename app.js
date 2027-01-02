@@ -526,6 +526,8 @@ function homeButton(){
       '#egxInvPage .ih{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid rgba(255,255,255,.12);background:#0d0a14}',
       '#egxInvPage .ih b{font-size:17px}',
       '#egxInvPage .ih small{display:block;font-size:11.5px;opacity:.7}',
+      '#egxInvPage{padding-top:calc(51px + env(safe-area-inset-top))}',
+      '#egxInvPage .ih{top:calc(51px + env(safe-area-inset-top))!important}',
       '#egxInvPage .ib{padding:10px 12px 40px}',
       '.ivh{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:14px;font-weight:800;color:#ffe066}',
       '.ivh:before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,#ffd60a,#8a6bff)}',
@@ -2283,6 +2285,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     /* 2 Jan 2027 (أحمد): مربع «محفظتي» كان بيرجّع الرئيسية من غير ما يفتح حاجة.
        بقى بيفتح شاشة المحفظة الحقيقية. */
     try{ if(d==='bubble:محفظتي' && window.__egxPfOpen){ hide(); setTimeout(function(){ window.__egxPfOpen(); },60); return; } }catch(e){}
+    /* 2 Jan 2027 (أحمد): مربع «أسهم استثمارية» كان بيشاور على عنصر مش موجود، فبيرجّع للرئيسية.
+       بقى بيفتح صفحة المحفظة الاستثمارية نفسها. */
+    try{ if(d==='id:egxInvTile'){ hide(); setTimeout(function(){ var _b=document.getElementById('egxInvBar'); if(_b) _b.click(); },60); return; } }catch(e){}
     var el=target(d);
     if(el){ hide(); setTimeout(function(){ el.click(); },40); return; }
     /* 1 Jan 2027 (أحمد): مربعات المحفظة اللي بتشاور على مربعات مش موجودة في الرئيسية
