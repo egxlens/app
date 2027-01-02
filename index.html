@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="egx-verconst">window.EGX_VER='4.7.737';</script><script id="egx-vercheck">(function(){try{
+<head><script id="egx-verconst">window.EGX_VER='4.7.738';</script><script id="egx-vercheck">(function(){try{
   var cur=window.EGX_VER||'';
   function wipe(){
     var jobs=[];
@@ -34,7 +34,7 @@
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') run(false); });
   window.addEventListener('focus', function(){ run(false); });
 }catch(e){}})();</script><script id="egx-errbeacon">window.__egxerr=[];window.addEventListener('error',function(e){try{window.__egxerr.push(String(e.message||'').slice(0,120)+' @'+(e.lineno||0))}catch(_){}});</script>
-<link rel="stylesheet" href="app.css?v=4.7.737">
+<link rel="stylesheet" href="app.css?v=4.7.738">
 <!-- 31 Dec 2026 3:51am (أحمد): الـHTML ممكن يوصل من كاش GitHub Pages لمدة ١٠ دقايق.
      عشان كده السكربتات بتتحمّل بعنوان مربوط بالنسخة اللي في version.json (بيتسحب no-store)،
      فالنسخة الجديدة توصل حتى لو الـHTML نفسه قديم. لو الطلب اتأخر/فشل: بنحمّل نسخة الـHTML. -->
@@ -251,7 +251,22 @@
 
 
 
-<script id="egx-ver-js">(function(){function p(){try{if(document.getElementById('egx-appver'))return;var d=document.createElement('div');d.id='egx-appver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();setTimeout(p,1500);})();</script><script id="egx-head-lane">
+<script id="egx-homelogo">(function(){
+  /* 2 Jan 2027 (أحمد): اللوجو رجع على الموبايل — صغير (٣٨ نقطة) فوق بلوكات الرئيسية،
+     مش بيزحزح الشريط العلوي ولا بياخد من أول شاشة. بيتحط مرة واحدة بس. */
+  function add(){
+    try{
+      if(document.getElementById('egx-homelogo-img')) return;
+      var hb=document.getElementById('egx-homeblocks'); if(!hb) return;
+      var im=document.createElement('img'); im.id='egx-homelogo-img';
+      im.src='/app/logo-hero.jpg'; im.alt='محو أمية المتداولين';
+      im.style.cssText='display:block;width:38px;height:38px;border-radius:12px;object-fit:cover;margin:2px auto 6px;opacity:.95';
+      hb.insertBefore(im, hb.firstChild);
+    }catch(e){}
+  }
+  try{ var mo=new MutationObserver(add); mo.observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',add); else add();
+})();</script><script id="egx-ver-js">(function(){function p(){try{if(document.getElementById('egx-appver'))return;var d=document.createElement('div');d.id='egx-appver';d.textContent='v'+(window.EGX_VER||'');d.setAttribute('aria-hidden','true');document.body.appendChild(d);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',p);else p();setTimeout(p,1500);})();</script><script id="egx-head-lane">
 (function(){try{
 function paint(){
   try{
