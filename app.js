@@ -3072,13 +3072,15 @@ function paint(){
       var zone=(r.zone_txt||pl.zone||'').replace(/\u2066|\u2069/g,'');
       var lri=function(t){ return t? ('\u2066'+t+'\u2069') : t; };
       var near=num(r.t_near), far=num(r.t_far);
+      var hasPlan=!!(zone||near||far||r.no_stop||r.status||pl.stop);
       var stopLine=r.no_stop? 'بدون وقف (مفيش دعم مؤكد تحت السعر)' : (pl.stop? String(pl.stop) : 'تحت الدعم');
       var h='<div class="pfc" data-pfsym="'+sym+'">';
       h+='<div class="pfrow"><b>'+sym+'</b><span>'+(r.name||'')+'</span>'+(r.status?'<span class="pfst">'+r.status+'</span>':'')+'</div>';
       if(zone) h+='<div class="pfk"><span>منطقة الدخول</span><b>'+lri(zone)+'</b></div>';
       if(near) h+='<div class="pfk"><span>الهدف الأول</span><b>'+lri(near)+'</b></div>';
       if(far)  h+='<div class="pfk"><span>الهدف الثاني</span><b>'+lri(far)+'</b></div>';
-      h+='<div class="pfk"><span>الوقف</span><b>'+stopLine+'</b></div>';
+      if(hasPlan) h+='<div class="pfk"><span>الوقف</span><b>'+stopLine+'</b></div>';
+      else h+='<div class="pfn">مفيش خطة محفوظة للسهم ده — افتح «إدارة الصفقة» واكتب أرقامك.</div>';
       if(r.chip_txt) h+='<div class="pfn">'+r.chip_txt+'</div>';
       h+='<div class="pfbtns"><button class="mg" type="button" data-pfmanage="'+sym+'">إدارة الصفقة</button><button class="rm" type="button" data-pfrm="'+sym+'">شيل</button></div>';
       h+='</div>';
