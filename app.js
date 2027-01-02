@@ -2280,6 +2280,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     return hit;
   }
   function dest(d){
+    /* 2 Jan 2027 (أحمد): مربع «محفظتي» كان بيرجّع الرئيسية من غير ما يفتح حاجة.
+       بقى بيفتح شاشة المحفظة الحقيقية. */
+    try{ if(d==='bubble:محفظتي' && window.__egxPfOpen){ hide(); setTimeout(function(){ window.__egxPfOpen(); },60); return; } }catch(e){}
     var el=target(d);
     if(el){ hide(); setTimeout(function(){ el.click(); },40); return; }
     /* 1 Jan 2027 (أحمد): مربعات المحفظة اللي بتشاور على مربعات مش موجودة في الرئيسية
@@ -2993,10 +2996,132 @@ function paint(){
     setTimeout(reopen,1200);
     setInterval(paint,1500);
   }
+  try{ window.__egxPfManage=openSheet; window.__egxPfRepaint=paint; }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 
 ;
+
+
+/* ===== محفظتي: شاشة المحفظة الاستثمارية الحقيقية (2 Jan 2027) =====
+   بتقرا اللي اتضاف من «محفظة استثمارية» (egx_invpf_v1) وبتعرضه بخطته وأرقامه.
+   مفيش أي لمس للبار أو الرئيسية أو الشريط. */
+(function(){
+  var KEY='egx_invpf_v1';
+  function store(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function rowOf(sym){
+    try{ var d=window.__EGXINV; if(!d) return null;
+      for(var i=0;i<(d.blocks||[]).length;i++){ var rs=d.blocks[i].rows||[];
+        for(var j=0;j<rs.length;j++){ if(rs[j].sym===sym) return rs[j]; } } }catch(e){}
+    return null;
+  }
+  function num(x){ if(x==null||!isFinite(x)) return null; var v=Math.round(x*100)/100; return String(v); }
+  function css(){
+    if(document.getElementById('egxpf-css')) return;
+    var st=document.createElement('style'); st.id='egxpf-css';
+    st.textContent=
+      '#egxPfPage{position:fixed;inset:0;z-index:100000;background:#0d0a14;color:#f2eefb;display:none;overflow-y:auto;direction:rtl;padding:14px 14px calc(104px + env(safe-area-inset-bottom));}'
+     +'#egxPfPage.on{display:block}'
+     +'#egxPfPage .pfh{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}'
+     +'#egxPfPage .pfh b{font-size:20px;font-weight:900}'
+     +'#egxPfPage .pfh small{font-size:11.5px;color:#a99ac9;font-weight:700}'
+     +'#egxPfPage .pfx{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f2eefb;font-size:15px}'
+     +'#egxPfPage .pfc{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:12px 13px;margin-bottom:10px}'
+     +'#egxPfPage .pfrow{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}'
+     +'#egxPfPage .pfrow b{font-size:15px;font-weight:900}'
+     +'#egxPfPage .pfrow span{font-size:11.5px;color:#b7a9d6}'
+     +'#egxPfPage .pfst{margin-inline-start:auto;font-size:10.5px;font-weight:800;color:#ffd84a;background:rgba(255,216,74,.12);border:1px solid rgba(255,216,74,.35);border-radius:99px;padding:2px 9px}'
+     +'#egxPfPage .pfk{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;color:#cfc6e6}'
+     +'#egxPfPage .pfk b{color:#f2eefb;font-weight:800}'
+     +'#egxPfPage .pfn{font-size:11px;color:#a99ac9;margin-top:4px}'
+     +'#egxPfPage .pfbtns{display:flex;gap:8px;margin-top:10px}'
+     +'#egxPfPage .pfbtns button{flex:1;border-radius:12px;padding:9px 0;font-size:12.5px;font-weight:800;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f2eefb}'
+     +'#egxPfPage .pfbtns .mg{background:linear-gradient(135deg,#8b5cf6,#6d3fd1);border-color:rgba(255,255,255,.22)}'
+     +'#egxPfPage .pfbtns .rm{color:#ff9db0;border-color:rgba(255,120,150,.35)}'
+     +'#egxPfPage .pfempty{text-align:center;padding:34px 10px;color:#b7a9d6;font-size:13px}'
+     +'#egxPfPage .pfgo{margin-top:14px;border-radius:14px;padding:12px 18px;font-size:13.5px;font-weight:900;border:1px solid rgba(255,255,255,.2);background:linear-gradient(135deg,#8b5cf6,#6d3fd1);color:#fff}'
+     +'#egx-pfopen{display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% - 4px);margin:2px 2px 12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(139,92,246,.55);background:linear-gradient(135deg,rgba(139,92,246,.30),rgba(233,185,73,.14));color:#f2eefb;font-size:13px;font-weight:900}'
+     +'#egx-pfopen small{font-size:11px;font-weight:700;color:#e8ddff}';
+    document.head.appendChild(st);
+  }
+  function page(){
+    var p=document.getElementById('egxPfPage'); if(p) return p;
+    p=document.createElement('div'); p.id='egxPfPage';
+    p.innerHTML='<div class="pfh"><b>محفظتي</b><small id="egxpfCount"></small><button class="pfx" type="button" aria-label="اقفل">✕</button></div><div id="egxpfList"></div>';
+    p.querySelector('.pfx').addEventListener('click',function(){ p.classList.remove('on'); });
+    document.body.appendChild(p);
+    return p;
+  }
+  function render(){
+    css();
+    var p=page(), list=p.querySelector('#egxpfList'), m=store();
+    var syms=Object.keys(m);
+    p.querySelector('#egxpfCount').textContent = syms.length? (syms.length+' سهم') : '';
+    if(!syms.length){
+      list.innerHTML='<div class="pfempty">محفظتك فاضية.<br>ضيف أسهم من «محفظة استثمارية» وهتلاقيها هنا بخطتها.<br><button class="pfgo" type="button" id="egxpfGo">افتح محفظة استثمارية</button></div>';
+      var go=list.querySelector('#egxpfGo');
+      if(go) go.addEventListener('click',function(){
+        p.classList.remove('on');
+        var b=document.getElementById('egxInvBar'); if(b) b.click();
+      });
+      return;
+    }
+    list.innerHTML=syms.map(function(sym){
+      var r=rowOf(sym)||{}, pl=(m[sym]||{}).plan||{};
+      var zone=(r.zone_txt||pl.zone||'').replace(/\u2066|\u2069/g,'');
+      var near=num(r.t_near), far=num(r.t_far);
+      var stopLine=r.no_stop? 'بدون وقف (مفيش دعم مؤكد تحت السعر)' : (pl.stop? String(pl.stop) : 'تحت الدعم');
+      var h='<div class="pfc" data-pfsym="'+sym+'">';
+      h+='<div class="pfrow"><b>'+sym+'</b><span>'+(r.name||'')+'</span>'+(r.status?'<span class="pfst">'+r.status+'</span>':'')+'</div>';
+      if(zone) h+='<div class="pfk"><span>منطقة الدخول</span><b>'+zone+'</b></div>';
+      if(near) h+='<div class="pfk"><span>الهدف الأول</span><b>'+near+'</b></div>';
+      if(far)  h+='<div class="pfk"><span>الهدف الثاني</span><b>'+far+'</b></div>';
+      h+='<div class="pfk"><span>الوقف</span><b>'+stopLine+'</b></div>';
+      if(r.chip_txt) h+='<div class="pfn">'+r.chip_txt+'</div>';
+      h+='<div class="pfbtns"><button class="mg" type="button" data-pfmanage="'+sym+'">إدارة الصفقة</button><button class="rm" type="button" data-pfrm="'+sym+'">شيل</button></div>';
+      h+='</div>';
+      return h;
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('[data-pfmanage]'),function(b){
+      b.addEventListener('click',function(){ try{ if(window.__egxPfManage) window.__egxPfManage(b.getAttribute('data-pfmanage')); }catch(e){} });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('[data-pfrm]'),function(b){
+      b.addEventListener('click',function(){
+        var sym=b.getAttribute('data-pfrm'), m2=store(); delete m2[sym]; save(m2);
+        try{ if(window.__egxPfRepaint) window.__egxPfRepaint(); }catch(e){}
+        render();
+      });
+    });
+  }
+  function open(){ css(); render(); page().classList.add('on'); }
+  function close(){ var p=document.getElementById('egxPfPage'); if(p) p.classList.remove('on'); }
+  window.__egxPfOpen=open; window.__egxPfClose=close; window.__egxPfRefresh=render;
+
+  /* زرار الدخول جوه صفحة «محفظة استثمارية» نفسها */
+  function entry(){
+    try{
+      var pg=document.getElementById('egxInvPage');
+      if(!pg||!/(^|\s)on(\s|$)/.test(pg.className)) return;
+      var body=pg.querySelector('.ib'); if(!body) return;
+      var n=Object.keys(store()).length;
+      var b=document.getElementById('egx-pfopen');
+      if(!b){ b=document.createElement('button'); b.type='button'; b.id='egx-pfopen';
+        b.addEventListener('click',function(){ open(); });
+        body.parentNode.insertBefore(b, body);
+      }
+      var txt='محفظتي'+(n?(' · '+n+' سهم'):' · فاضية')+' ←';
+      if(b.textContent!==txt) b.textContent=txt;
+    }catch(e){}
+  }
+  setInterval(entry,900);
+  document.addEventListener('click',function(e){
+    var p=document.getElementById('egxPfPage');
+    if(!p||!p.classList.contains('on')) return;
+    var t=e.target;
+    try{ if(t.closest&&t.closest('#egxdBar [data-bar=back]')){ e.preventDefault(); e.stopPropagation(); close(); } }catch(_){}
+  },true);
+})();
 
 /* بلوك «ليه اخترنا الأسهم دي؟» فوق محفظة استثمارية + علامة «مراجعة الشريعة» على الـ١١ (طلب أحمد، 22 ديسمبر 09:59) */
 (function(){
