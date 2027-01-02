@@ -3217,7 +3217,19 @@ function paint(){
   }
   function box(){
     var d=document.createElement('div'); d.id='egx-whyinv';
-    d.innerHTML='<b class="h">ليه اخترنا الأسهم دي؟</b><ul>'+CRIT.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+    /* 2 Jan 2027 (أحمد): سطرين بس ظاهرين، والباقي ورا «المزيد» — الصندوق كان بياكل الشاشة. */
+    var li=function(x){ return '<li>'+x+'</li>'; };
+    var first=CRIT.slice(0,2), rest=CRIT.slice(2);
+    d.innerHTML='<b class="h">ليه اخترنا الأسهم دي؟</b><ul>'+first.map(li).join('')+'</ul>'
+      +(rest.length?('<ul id="egx-whyinv-more" style="display:none">'+rest.map(li).join('')+'</ul>'
+      +'<button type="button" id="egx-whyinv-btn" style="margin:6px 0 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#e7dcff;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer">المزيد</button>'):'');
+    var b=d.querySelector('#egx-whyinv-btn');
+    if(b) b.addEventListener('click',function(){
+      var m=document.getElementById('egx-whyinv-more'); if(!m) return;
+      var open=m.style.display!=='none';
+      m.style.display=open?'none':'block';
+      b.textContent=open?'المزيد':'أقل';
+    });
     return d;
   }
   function tick(){
