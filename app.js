@@ -347,27 +347,6 @@ function homeButton(){
   }
   
   
-  function buildPage(){
-    if(document.getElementById("egxLqPage")) return;
-    var p=document.createElement("div"); p.id="egxLqPage"; p.dir="rtl";
-    var h=el("div","lqh");
-    var back=document.createElement("button"); back.type="button"; back.className="egx-lqback"; back.textContent="\u2192";
-    back.addEventListener("click",closePage);
-    var t=el("div");
-    t.appendChild(el("b",null,T.LIQ)); t.appendChild(el("small",null,T.SUB));
-    h.appendChild(back); h.appendChild(t);
-    var body=el("div","lqb"); body.id="egxLqBody";
-    p.appendChild(h); p.appendChild(body);
-    document.body.appendChild(p);
-  }
-  function openPage(){
-    if(!drop){ loadDrop(function(){ openPage(); }); return; }
-    buildPage();
-    var p=document.getElementById("egxLqPage"); if(!p) return;
-    try{ p.style.background=getComputedStyle(document.body).backgroundColor||"#0d0a14"; p.style.color="#f4efff"; }catch(e){}
-    fillPage(); p.classList.add("on"); try{ p.scrollTop=0; }catch(e){}
-  }
-  function closePage(){ var p=document.getElementById("egxLqPage"); if(p) p.classList.remove("on"); }
   function openSym(sym){
     try{
       if(!/^[A-Z0-9]{2,12}$/.test(String(sym||""))) return;
@@ -375,92 +354,6 @@ function homeButton(){
       v.tab="chart"; v.sym=String(sym); v.menu=false; v.mp=null;
       sessionStorage.setItem("egx_view_v1",JSON.stringify(v)); location.reload();
     }catch(e){}
-  }
-  function chgOf(q){
-    try{ var c=+q.closePrice, pr=+q.prevClose; if(!(c>0)||!(pr>0)) return null; return (c/pr-1)*100; }catch(e){ return null; }
-  }
-  function sessionDate(){
-    try{
-      if(drop&&drop.date) return String(drop.date).slice(0,10);
-      if(snapD&&snapD.SNIPER_LAST_DATE) return String(snapD.SNIPER_LAST_DATE).slice(0,10);
-    }catch(e){}
-    return "";
-  }
-  function arDate(iso){
-    try{
-      var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||"")); if(!m) return String(iso||"");
-      var mon=["\u064A\u0646\u0627\u064A\u0631","\u0641\u0628\u0631\u0627\u064A\u0631","\u0645\u0627\u0631\u0633","\u0623\u0628\u0631\u064A\u0644","\u0645\u0627\u064A\u0648","\u064A\u0648\u0646\u064A\u0648","\u064A\u0648\u0644\u064A\u0648","\u0623\u063A\u0633\u0637\u0633","\u0633\u0628\u062A\u0645\u0628\u0631","\u0623\u0643\u062A\u0648\u0628\u0631","\u0646\u0648\u0641\u0645\u0628\u0631","\u062F\u064A\u0633\u0645\u0628\u0631"];
-      var ar=function(x){return (typeof lat==="function"?lat(String(x)):String(x));};
-      return ar(String(+m[3]))+" "+mon[+m[2]-1]+" "+ar(String(+m[1]));
-    }catch(e){ return String(iso||""); }
-  }
-  function isEligible(k,q){
-    try{
-      if(/_r\d+$/i.test(String(k))) return false;
-      var lt=String((q&&q.lastTradeDate)||"").slice(0,10);
-      var sd=sessionDate();
-      var lv=false;try{lv=!!(drop&&(drop.market==="open"||drop.live===true));}catch(e){}if(!lv&&sd&&lt&&lt!==sd) return false;
-      return true;
-    }catch(e){ return true; }
-  }
-  function sectorTop3(name){
-    if(!snapD||!snapD.EGX_SNAPSHOT_PRICES) return [];
-    var out=[];
-    Object.keys(snapD.EGX_SNAPSHOT_PRICES).forEach(function(k){
-      var q=snapD.EGX_SNAPSHOT_PRICES[k];
-      if(!q||String(q.sectorA||"")!==String(name)) return;
-      if(!isEligible(k,q)) return;
-      var c=chgOf(q); if(c===null) return;
-      out.push({sym:k,chg:c,close:q.closePrice});
-    });
-    out.sort(function(a,b){return b.chg-a.chg;});
-    return out.slice(0,3);
-  }
-  function toggleSector(btn,name){
-    var open=btn.classList.contains("on");
-    var page=document.getElementById("egxLqPage");
-    if(page){ var olds=page.querySelectorAll(".lq3"); for(var i=0;i<olds.length;i++) olds[i].parentNode.removeChild(olds[i]);
-      var ons=page.querySelectorAll(".lqr.on"); for(var j=0;j<ons.length;j++) ons[j].classList.remove("on"); }
-    if(open) return;
-    btn.classList.add("on");
-    var list=sectorTop3(name);
-    var box=document.createElement("div"); box.className="lq3";
-    box.appendChild(el("div","lq3h","\u0623\u0642\u0648\u0649 \u0033 \u0641\u064A \u0627\u0644\u0642\u0637\u0627\u0639 \u0628\u062A\u0631\u062A\u064A\u0628 \u0646\u0633\u0628\u0629 \u0627\u0644\u062A\u063A\u064A\u0651\u0631"));
-    if(!list.length){ box.appendChild(el("div","lq3h","\u0645\u0641\u064A\u0634 \u0623\u0633\u0647\u0645 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u0643\u0641\u0627\u064A\u0629 \u0641\u064A \u0627\u0644\u0642\u0637\u0627\u0639 \u062F\u0647")); btn.appendChild(box); return; }
-    list.forEach(function(it){
-      var r=document.createElement("button"); r.type="button"; r.className="lq3row";
-      r.appendChild(el("b",null,it.sym));
-      var vv=Math.round(it.chg*100)/100; var i2=el("i",vv<0?"dn":null,(vv>0?"+":"")+fmt(vv)+"\u0025");
-      r.appendChild(i2);
-      r.addEventListener("click",function(ev){ ev.stopPropagation(); openSym(it.sym); });
-      box.appendChild(r);
-    });
-    if(list.length<3){ box.appendChild(el("div","lq3h",(list.length===0?"__NONE__":(list.length===1?"\u0633\u0647\u0645 \u0648\u0627\u062D\u062F \u0628\u0633 \u0645\u0637\u0627\u0628\u0642 \u0644\u0644\u0634\u0631\u0637 \u0641\u064A \u0627\u0644\u0642\u0637\u0627\u0639 \u062F\u0647":"\u0633\u0647\u0645\u064A\u0646 \u0628\u0633 \u0645\u0637\u0627\u0628\u0642\u064A\u0646 \u0644\u0644\u0634\u0631\u0637 \u0641\u064A \u0627\u0644\u0642\u0637\u0627\u0639 \u062F\u0647")))); }
-    btn.appendChild(box);
-  }
-  function fillPage(){
-    var body=document.getElementById("egxLqBody"); if(!body||!drop) return;
-    body.innerHTML="";
-    var secs=(drop.sectors||[]).slice();
-    var mx=0; secs.forEach(function(s){ if(s.share>mx) mx=s.share; });
-    var note=el("div","lqnote","\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u062C\u0648\u0647 \u0643\u0644 \u0642\u0637\u0627\u0639: \u0646\u0633\u0628\u0629 \u062A\u063A\u064A\u0651\u0631 \u0633\u0639\u0631 \u0627\u0644\u0625\u063A\u0644\u0627\u0642 \u0639\u0646 \u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u062C\u0644\u0633\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629\u060C \u0646\u0641\u0633 \u062A\u0631\u062A\u064A\u0628 \u0628\u0644\u0648\u0643 \u00AB\u0623\u0643\u062B\u0631 \u0627\u0644\u0623\u0633\u0647\u0645 \u0627\u0631\u062A\u0641\u0627\u0639\u064B\u0627\u00BB \u0641\u064A \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629. \u062A\u0639\u0644\u064A\u0645\u064A\u060C \u0645\u0634 \u062A\u0648\u0635\u064A\u0629.");
-    try{ note.textContent=note.textContent+" \u00b7 \u062C\u0644\u0633\u0629 "+arDate(sessionDate())+" \u00b7 \u0623\u0633\u0647\u0645 \u0639\u0627\u062F\u064A\u0629 \u0627\u062A\u062F\u0627\u0648\u0644\u062A \u0641\u064A \u0627\u0644\u062C\u0644\u0633\u0629 \u062F\u064A \u0628\u0633\u060C \u0645\u0646 \u063A\u064A\u0631 \u062D\u0642\u0648\u0642 \u0627\u0643\u062A\u062A\u0627\u0628"; }catch(e){}
-    body.appendChild(note);
-    secs.forEach(function(s){
-      var r=document.createElement("button"); r.type="button"; r.className="lqr";
-      r.addEventListener("click",function(ev){ ev.stopPropagation(); toggleSector(r,s.s); });
-      var top=el("div","lqt");
-      top.appendChild(el("div",null,s.s));
-      top.appendChild(el("span",null,fmt(s.share)+"\u0025"));
-      var bar=el("div","lqbar"); var fill=el("i");
-      fill.style.width=Math.max(3,Math.round(mx?s.share/mx*100:0))+"%";
-      bar.appendChild(fill);
-      r.appendChild(top); r.appendChild(bar);
-      r.appendChild(el("div","lqn",(s.n!=null?s.n:"\u2014")+" "+T.STK));
-      body.appendChild(r);
-    });
-    var f=el("div","lqf",(drop.total?T.TOT+": "+fmt(drop.total):"")+" \u00b7 "+T.DISC);
-    body.appendChild(f);
   }
   function goHome(){
     try{
@@ -474,16 +367,11 @@ function homeButton(){
     if(!b){
       b=document.createElement("button"); b.type="button"; b.id="egxBackBtn"; b.className="egx-backbtn";
       b.textContent="\u2190 "+T.BACK;
-      b.addEventListener("click",function(){
-        var p=document.getElementById("egxLqPage");
-        if(p&&p.classList.contains("on")){ closePage(); return; }
-        goHome();
-      });
+      b.addEventListener("click",function(){ goHome(); });
       document.body.appendChild(b);
     }
     var v="home"; try{ v=String((JSON.parse(sessionStorage.getItem("egx_view_v1")||"{}").tab)||"home"); }catch(e){}
-    var po=false; try{ var p2=document.getElementById("egxLqPage"); po=!!(p2&&p2.classList.contains("on")); }catch(e){}
-    b.style.display=(v!=="home"&&!po)?"flex":"none";
+    b.style.display=(v!=="home")?"flex":"none";
   }
   var snapD=null;
   function loadSnap(){
@@ -1438,29 +1326,6 @@ var PL=null;
       }
     }catch(e){}
   }
-  function liqCard(){
-    try{
-      var pane=document.querySelector('.egx-pane'); if(!pane) return;
-      var cards=Array.prototype.slice.call(pane.querySelectorAll('.egx-prev')).filter(function(e){return (e.innerText||'').indexOf('السيولة راحت فين')>=0;});
-      if(!cards.length) return;
-      var c=cards[0];
-      /* 1 Jan 2027 (أحمد): وش الكارت بقى العنوان + سطر واحد بيقول السيولة راحت فين
-         + «تقسيم تقريبي، مش توصية». صفوف القطاعات والنسب والأرقام والشرائط اتشالت
-         من الوش، ومكانها صفحة «السيولة راحت فين» اللي بتتفتح بالدوس على الكارت. */
-      Array.prototype.slice.call(c.querySelectorAll('.egx-liq-r,.egx-liq-b')).forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); });
-      var extra=c.querySelector('b[style]');
-      if(extra) extra.removeAttribute('style');
-      if(c.getAttribute('data-liqtap')!=='1'){
-        c.setAttribute('data-liqtap','1');
-        c.style.cursor='pointer';
-        c.addEventListener('click',function(ev){
-          ev.preventDefault();
-          var top=document.getElementById('egxdTop');
-          if(top) top.click();
-        });
-      }
-    }catch(e){}
-  }
   function homeBareRun(){
     try{
       var v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}');
@@ -1570,79 +1435,6 @@ var PL=null;
       sh.style.display='';
     }catch(e){}
   }
-  function _liqCss(){ if(document.getElementById('egx-liq-css2')) return; var s=document.createElement('style'); s.id='egx-liq-css2'; s.textContent="#egx-liqbar{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:1 1 auto;background:transparent;border:0;padding:2px 4px;cursor:pointer;text-align:right}#egx-liqbar .l1{font-size:13px;font-weight:800;color:#E9B949;white-space:nowrap}#egx-liqbar .l2{font-size:10px;opacity:.62;white-space:nowrap}#egx-liqbar:active{opacity:.8}#egx-secsheet{position:fixed;inset:0;z-index:99999;background:rgba(6,8,14,.72);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}#egx-secsheet .box{width:100%;max-width:430px;max-height:82vh;overflow:auto;background:#0d1220;border:1px solid rgba(233,185,73,.35);border-radius:16px 16px 0 0;padding:14px 14px 22px}#egx-secsheet .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}#egx-secsheet .hd b{font-size:16px;color:#E9B949}#egx-secsheet .x{background:transparent;border:0;color:#fff;font-size:20px;opacity:.7;padding:0 4px}#egx-secsheet .sub{font-size:11px;opacity:.6;margin-bottom:12px}#egx-secsheet .sec{border-top:1px solid rgba(255,255,255,.07);padding:10px 0}#egx-secsheet .sr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px}#egx-secsheet .sr .nm{font-weight:800}#egx-secsheet .sr .vv{font-weight:800;color:#E9B949;direction:ltr;unicode-bidi:isolate}#egx-secsheet .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin:6px 0 8px;overflow:hidden}#egx-secsheet .bar i{display:block;height:100%;background:linear-gradient(90deg,#E9B949,#F2D07A)}#egx-secsheet .tr{display:flex;align-items:baseline;gap:8px;font-size:12px;padding:3px 0}#egx-secsheet .tr .sy{flex:0 0 58px;font-weight:800}#egx-secsheet .tr .an{flex:1 1 auto;opacity:.75;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#egx-secsheet .tr .tv{flex:0 0 auto;direction:ltr;unicode-bidi:isolate;font-weight:700}#egx-secsheet .tr .tp{flex:0 0 46px;text-align:left;direction:ltr;unicode-bidi:isolate;font-size:11px;opacity:.8}"; document.head.appendChild(s); }
-
-  function liqFmt(v){
-    if(v==null) return '—';
-    if(v>=1e9) return (v/1e9).toFixed(2)+' مليار';
-    if(v>=1e6) return (v/1e6).toFixed(1)+' مليون';
-    if(v>=1e3) return Math.round(v/1e3)+' ألف';
-    return Math.round(v).toString();
-  }
-  function liqData(){
-    var st=(SNAPD&&SNAPD.SEC_TOP)||null;
-    if(!st||!st.sectors||!st.sectors.length) return null;
-    var tot=(st.total!=null)?st.total:0;
-    if(!tot){ st.sectors.forEach(function(s){ tot+=s.v||0; }); }
-    return {date:st.date, total:tot, sectors:st.sectors};
-  }
-  function secSheetOpen(){
-    var d=liqData(); if(!d) return;
-    var old=document.getElementById('egx-secsheet'); if(old) old.parentNode.removeChild(old);
-    var w=document.createElement('div'); w.id='egx-secsheet';
-    var html='<div class="box"><div class="hd"><b>السيولة راحت فين</b><button class="x" type="button">✕</button></div>'+
-      '<div class="sub">إغلاق '+d.date+' · إجمالي سيولة السوق '+liqFmt(d.total)+' ج.م</div>';
-    d.sectors.forEach(function(s){
-      var share=d.total?(100*s.v/d.total):0;
-      html+='<div class="sec"><div class="sr"><span class="nm">'+s.s+'</span><span class="vv">'+share.toFixed(1)+'% · '+liqFmt(s.v)+'</span></div>'+
-        '<div class="bar"><i style="width:'+Math.max(2,share).toFixed(1)+'%"></i></div>';
-      (s.top||[]).forEach(function(t){
-        html+='<div class="tr"><span class="sy">'+t.sym+'</span><span class="an">'+(t.name||'')+'</span>'+
-          '<span class="tv">'+liqFmt(t.v)+'</span><span class="tp">'+t.share.toFixed(1)+'%</span></div>';
-      });
-      html+='</div>';
-    });
-    html+='<div class="sub" style="margin-top:10px;opacity:.5">الأرقام من ملف الجلسة المجمد. تعليمي مش توصية.</div></div>';
-    w.innerHTML=html;
-    w.addEventListener('click',function(e){ if(e.target===w) w.parentNode.removeChild(w); });
-    var x=w.querySelector('.x'); if(x) x.addEventListener('click',function(){ if(w.parentNode) w.parentNode.removeChild(w); });
-    document.body.appendChild(w);
-  }
-  function liqBar(){
-    try{
-      var hd=document.querySelector('header.egx-appbar'); if(!hd) return;
-      var d=liqData(); if(!d) return;
-      Array.prototype.forEach.call(hd.querySelectorAll('.egx-mkt'),function(s){ s.style.display='none'; });
-      var el=document.getElementById('egx-liqbar');
-      if(!el){
-        el=document.createElement('button'); el.id='egx-liqbar'; el.type='button';
-        el.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); secSheetOpen(); });
-        var brand=hd.querySelector('.egx-brandbtn');
-        if(brand && brand.nextSibling) hd.insertBefore(el, brand.nextSibling); else hd.appendChild(el);
-      }
-      var top=d.sectors[0];
-      var share=d.total?(100*top.v/d.total):0;
-      var l1='أكثر قطاع سيولة: '+top.s+' '+share.toFixed(1)+'%';
-      var mk=hd.querySelector('.egx-mkt');
-      var l2=(mk?(mk.textContent||'').trim():'');
-      if(el.getAttribute('data-t')!==l1+'|'+l2){
-        el.setAttribute('data-t',l1+'|'+l2);
-        el.innerHTML='<span class="l1">'+l1+'</span>'+(l2?'<span class="l2">'+l2+'</span>':'');
-      }
-    }catch(e){}
-  }
-
-  function homeClean(){
-    try{
-      var v=null; try{ v=JSON.parse(sessionStorage.getItem('egx_view_v1')||'{}')||{}; }catch(e){}
-      var st=document.getElementById('egx-homeclean');
-      if(!st){ st=document.createElement('style'); st.id='egx-homeclean'; document.head.appendChild(st); }
-      var css=(v&&v.tab==='home')?'.egx-mkt,.egx-bell{display:none!important}#egx-liqbar .l2{display:none!important}':'';
-      if(st.textContent!==css) st.textContent=css;
-    }catch(e){}
-  }
-
-  function liqHiCss(){ if(document.getElementById('egx-liqhi-css')) return; var s=document.createElement('style'); s.id='egx-liqhi-css'; s.textContent="#egx-liqbar{background:linear-gradient(135deg,rgba(233,185,73,.28) 0%,rgba(139,92,246,.24) 58%,rgba(233,185,73,.12) 100%)!important;border:1px solid rgba(233,185,73,.66)!important;border-radius:14px!important;padding:8px 14px!important;margin:3px 6px!important;max-width:66vw!important;align-items:flex-end!important;gap:2px!important;overflow:hidden!important;position:relative!important;box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px rgba(233,185,73,.16)!important}#egx-liqbar::before{content:'';position:absolute;left:0;right:0;top:0;height:52%;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}#egx-liqbar .l1{font-size:16px!important;font-weight:900!important;color:#FFD84A!important;letter-spacing:.2px!important;text-shadow:0 1px 2px rgba(0,0,0,.65)!important;line-height:1.3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}#egx-liqbar .l2{font-size:9.5px!important;color:#DCE3EE!important;opacity:.92!important;white-space:nowrap!important;line-height:1.2!important}#egx-liqbar:active{transform:scale(.99)}"; document.head.appendChild(s); }
     function planNums(){
     try{
       var rnd=function(v){ var d=(v<1)?3:2; var m=Math.pow(10,d); return String(Math.round(v*m)/m); };
@@ -2463,7 +2255,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     /* 31 Dec 2026 10:56pm (أحمد): «السوق» كان بيفتح تحت صفحة «محفظة استثمارية»
        (z 100000 فوق شاشة السوق 99990) فالشاشة ما كانتش بتتغيّر والزرار يبان ميت.
        أي تغيير شاشة من الشريط السفلي بيقفل الطبقات اللي فوق الأول. */
-    ['egxSessPage','egxLqPage','egxInvPage','egxdSheet'].forEach(function(id){
+    ['egxSessPage','egxInvPage'].forEach(function(id){
       var el=document.getElementById(id); if(el) el.classList.remove('on');
     });
     Array.prototype.forEach.call(document.querySelectorAll('.egx-pfsheet.on'),function(el){ el.classList.remove('on'); });
@@ -2543,8 +2335,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
     else if(k==='market'){ show('market'); loadMarket(); }
   });
 
-  var topBar=document.getElementById('egxdTop'), sheet=document.getElementById('egxdSheet');
-  function pct(a,n){ return n>0 ? Math.round(a*100/n) : 0; }
+  var topBar=document.getElementById('egxdTop');
   function loadStrip(){
     // الحركة بتتحسب من لقطة السوق نفسها (snap) عشان ماتعتمدش على ملف منفصل ممكن مايتكومتش
     function paint(m){ var n=m.n||0; if(!n) return false;
@@ -2563,34 +2354,7 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
       return fromMovers();
     }).catch(function(){ return fromMovers(); });
   }
-  function loadSheet(){
-    var box=document.getElementById('egxdSecs');
-    if(box.getAttribute('data-ready')==='1') return;
-    fetch('drop.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      var secs=(d.sectors||[]).slice().sort(function(a,b){return (b.share||0)-(a.share||0)});
-      var max=secs.length?Math.max.apply(null,secs.map(function(x){return x.share||0})):1;
-      box.innerHTML=secs.map(function(x){
-        var w=max>0?Math.max(6,(x.share||0)/max*100):0;
-        return '<div class="egxd-sec"><div class="row1"><b>'+x.s+'</b><span class="pct">'+String(x.share)+'٪</span></div>'+
-               '<div class="bar"><i style="width:'+w.toFixed(1)+'%"></i></div>'+
-               '<span class="n">'+x.n+' سهم</span></div>';
-      }).join('');
-      var _eodD=(d.eod||{}).date||d.date;
-      var _sub=(_eodD!==d.date) ? ('بيانات جلسة '+String(Number(_eodD.slice(8,10)))+' — هتتحدث بعد الإغلاق') : ('آخر جلسة '+_eodD+(d.market==='closed'?' · السوق مقفول':' · الجلسة شغالة'));
-      document.getElementById('egxdSheetSub').textContent=_sub+' — القطاعات مرتبة بالسيولة';
-      box.setAttribute('data-ready','1');
-    }).catch(function(){ box.innerHTML='<p class="sub">مش قادر أقرا البيانات دلوقتي</p>'; });
-  }
-  function openSheet(){ loadSheet(); sheet.classList.add('on'); }
-  function closeSheet(){ sheet.classList.remove('on'); }
-  if(topBar){
-    topBar.addEventListener('click',openSheet);
-    topBar.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' ') openSheet(); });
-    sheet.addEventListener('click',function(e){ if(e.target===sheet) closeSheet(); });
-    document.getElementById('egxdSheetX').addEventListener('click',closeSheet);
-    loadStrip();
-  }
-
+  if(topBar){ loadStrip(); }
 
   var mkRows=null, mkSt={}, mkStates={}, mkCards={}, mkBox=document.getElementById('egxdMkGrid'), mkQ=document.getElementById('egxdMkQ'), mkEmpty=document.getElementById('egxdMkEmpty');
   function fmt(n){ return (n==null)?'—':(Math.round(n*1000)/1000).toString(); }
@@ -3686,15 +3450,6 @@ function paint(){
       }
     }catch(e){}
   }
-  function liqCard(){
-    var cards=document.querySelectorAll('.egx-prev');
-    for(var i=0;i<cards.length;i++){
-      if(String(cards[i].textContent||'').indexOf('السيولة راحت فين')>=0) return cards[i];
-    }
-    return null;
-  }
-  
-  
   function tick(){ try{ stripBubbles(); }catch(e){} }
   setInterval(tick,600);
   setTimeout(tick,300); setTimeout(tick,1500); setTimeout(tick,4000);

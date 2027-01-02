@@ -170,27 +170,6 @@ html:not(.egx-ok) body>*:not(#root):not(script):not(style){display:none!importan
   font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer}
 .egxd-top .mid{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .egxd-top .cap{font-size:10.5px;font-weight:700;color:#a99ac9;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.egxd-sheet{position:fixed;inset:0;z-index:99998;display:none;background:rgba(6,4,12,.62);backdrop-filter:blur(3px)}
-.egxd-sheet.on{display:block}
-.egxd-sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow-y:auto;
-  border-radius:26px 26px 0 0;padding:16px 16px calc(96px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(32,22,58,.99),rgba(14,9,26,.99));
-  border-top:1.5px solid rgba(255,214,10,.6);box-shadow:0 -20px 50px rgba(0,0,0,.7);
-  font-family:"Cairo",-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f6f1ff;animation:egxdUp .26s ease-out both}
-@keyframes egxdUp{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
-.egxd-sheet h2{margin:0;font-size:18px;font-weight:900}
-.egxd-sheet .sub{margin:4px 0 14px;font-size:11.5px;color:#a99ac9}
-.egxd-sheet .x{position:absolute;top:14px;left:14px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
-  background:rgba(255,255,255,.06);color:#f6f1ff;font-size:15px;line-height:1;cursor:pointer}
-.egxd-sec{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.egxd-sec:last-child{border-bottom:0}
-.egxd-sec .row1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.egxd-sec b{font-size:13.5px;font-weight:800}
-.egxd-sec .pct{font-size:13.5px;font-weight:900;color:#ffd60a}
-.egxd-sec .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
-.egxd-sec .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8a6bff,#ffd60a)}
-.egxd-sec .n{font-size:10.5px;color:#a99ac9}
-@media (prefers-reduced-motion: reduce){.egxd-sheet .pn{animation:none}}
 .egx-tabs{display:none!important}
 body{padding-top:calc(62px + env(safe-area-inset-top))!important;padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}
 
