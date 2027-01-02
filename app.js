@@ -2450,18 +2450,19 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
   function setView(o){ try{ sessionStorage.setItem('egx_view_v1', JSON.stringify(o)); }catch(e){} }
   function cur(){ var s=wrap.querySelector('.egxd-scr.on'); return s?s.getAttribute('data-scr'):''; }
   function pfOn(){ var p=document.getElementById('egxPfPage'); return !!(p&&/(^|\s)on(\s|$)/.test(p.className)); }
+  function invOn(){ var p=document.getElementById('egxInvPage'); return !!(p&&/(^|\s)on(\s|$)/.test(p.className)); }
   function paint(){
     var c=cur(), on=wrap.classList.contains('on'), v=view();
     var pf=pfOn();
     /* 2 Jan 2027 (أحمد): كل زرار في الشريط بيبان نشط على الشاشة اللي هو بيفتحها.
        الرئيسية = مفيش طبقة مفتوحة ومفيش تاب تاني. المحفظة = صفحة محفظتي أو قايمة الاستثمار. */
-    var isHome=!on&&!pf&&(!v.tab||v.tab==='home');
+    var isHome=!on&&!pf&&!invOn()&&(!v.tab||v.tab==='home');
     var isSniper=!on&&!pf&&v.tab==='sniper';
     Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
       var k=b.getAttribute('data-bar'), act=false;
       if(k==='home') act=isHome;
       else if(k==='market') act=on&&c==='market';
-      else if(k==='wallet') act=pf||(on&&c==='inv');
+      else if(k==='wallet') act=pf||invOn()||(on&&c==='inv');
       else if(k==='sniper') act=isSniper;
       b.classList.toggle('on',act);
       b.classList.toggle('off',k==='back'&&isHome);
@@ -2548,8 +2549,9 @@ function cardColorCss(){ if(document.getElementById('egx-ccss')) return; var st=
        السوق = شبكة السوق · القناص = تاب القناص · الرئيسية = الرئيسية · المحفظة = محفظتي.
        «رجوع» بيقفل اللي مفتوح، وعلى الرئيسية مابيعملش حاجة (مش ريلود). */
     if(k==='back'){
-      if(wrap.classList.contains('on')){ hide(); }
-      else if(pfOn()){ if(window.__egxPfClose) window.__egxPfClose(); }
+      if(wrap.classList.contains('on')){ hide(); return; }
+      if(pfOn()){ if(window.__egxPfClose) window.__egxPfClose(); return; }
+      if(invOn()){ var ib=document.querySelector('#egxInvPage .ih .egx-lqback'); if(ib) ib.click(); return; }
       return;
     }
     if(k==='home'){ toHome(); return; }
