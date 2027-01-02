@@ -3021,7 +3021,7 @@ function paint(){
     if(document.getElementById('egxpf-css')) return;
     var st=document.createElement('style'); st.id='egxpf-css';
     st.textContent=
-      '#egxPfPage{position:fixed;inset:0;z-index:100000;background:#0d0a14;color:#f2eefb;display:none;overflow-y:auto;direction:rtl;padding:14px 14px calc(104px + env(safe-area-inset-bottom));}'
+      '#egxPfPage{position:fixed;inset:0;z-index:100000;background:#0d0a14;color:#f2eefb;display:none;overflow-y:auto;direction:rtl;padding:calc(58px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));}'
      +'#egxPfPage.on{display:block}'
      +'#egxPfPage .pfh{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}'
      +'#egxPfPage .pfh b{font-size:20px;font-weight:900}'
@@ -3070,13 +3070,14 @@ function paint(){
     list.innerHTML=syms.map(function(sym){
       var r=rowOf(sym)||{}, pl=(m[sym]||{}).plan||{};
       var zone=(r.zone_txt||pl.zone||'').replace(/\u2066|\u2069/g,'');
+      var lri=function(t){ return t? ('\u2066'+t+'\u2069') : t; };
       var near=num(r.t_near), far=num(r.t_far);
       var stopLine=r.no_stop? 'بدون وقف (مفيش دعم مؤكد تحت السعر)' : (pl.stop? String(pl.stop) : 'تحت الدعم');
       var h='<div class="pfc" data-pfsym="'+sym+'">';
       h+='<div class="pfrow"><b>'+sym+'</b><span>'+(r.name||'')+'</span>'+(r.status?'<span class="pfst">'+r.status+'</span>':'')+'</div>';
-      if(zone) h+='<div class="pfk"><span>منطقة الدخول</span><b>'+zone+'</b></div>';
-      if(near) h+='<div class="pfk"><span>الهدف الأول</span><b>'+near+'</b></div>';
-      if(far)  h+='<div class="pfk"><span>الهدف الثاني</span><b>'+far+'</b></div>';
+      if(zone) h+='<div class="pfk"><span>منطقة الدخول</span><b>'+lri(zone)+'</b></div>';
+      if(near) h+='<div class="pfk"><span>الهدف الأول</span><b>'+lri(near)+'</b></div>';
+      if(far)  h+='<div class="pfk"><span>الهدف الثاني</span><b>'+lri(far)+'</b></div>';
       h+='<div class="pfk"><span>الوقف</span><b>'+stopLine+'</b></div>';
       if(r.chip_txt) h+='<div class="pfn">'+r.chip_txt+'</div>';
       h+='<div class="pfbtns"><button class="mg" type="button" data-pfmanage="'+sym+'">إدارة الصفقة</button><button class="rm" type="button" data-pfrm="'+sym+'">شيل</button></div>';
